@@ -79,6 +79,15 @@ describe('diffSnapshots', () => {
     ])
   })
 
+  it('compares overloads by text, so an inserted overload leaves the others unchanged', () => {
+    const symbol = (signatures: string[]) => ({ id: 'lib!load', kind: 'function' as const, signatures, members: [] })
+    const before: ApiSnapshot = { package: 'lib', version: '1.0.0', symbols: [symbol(['function load(a: A): A'])] }
+    const after: ApiSnapshot = { ...before, version: '1.1.0', symbols: [symbol(['function load(b: B): B', 'function load(a: A): A'])] }
+    expect(diffSnapshots(before, after).changed).toEqual([
+      { id: 'lib!load', changes: [{ after: 'function load(b: B): B' }] },
+    ])
+  })
+
   it('reports nothing for equal snapshots', () => {
     expect(isEmptyDiff(diffSnapshots(v1, { ...v1, version: '1.0.1' }))).toBe(true)
   })

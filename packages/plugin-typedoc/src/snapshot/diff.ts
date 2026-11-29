@@ -54,18 +54,19 @@ function diffDeclarations(before: SnapshotSymbol, after: SnapshotSymbol): Declar
   ]
 }
 
+/**
+ * Overloads are compared by text, not position: an overload present on both
+ * sides is unchanged even when others were inserted before it. Removed and
+ * added overloads are paired in order so a rewrite reads as before → after.
+ */
 function diffLists(before: string[], after: string[]): DeclarationChange[] {
-  const changes: DeclarationChange[] = []
-  const length = Math.max(before.length, after.length)
-  for (let index = 0; index < length; index++) {
-    if (before[index] !== after[index]) {
-      changes.push({
-        ...(before[index] === undefined ? {} : { before: before[index] }),
-        ...(after[index] === undefined ? {} : { after: after[index] }),
-      })
-    }
-  }
-  return changes
+  const removed = before.filter(item => !after.includes(item))
+  const added = after.filter(item => !before.includes(item))
+  const length = Math.max(removed.length, added.length)
+  return Array.from({ length }, (_, index) => ({
+    ...(removed[index] === undefined ? {} : { before: removed[index] }),
+    ...(added[index] === undefined ? {} : { after: added[index] }),
+  }))
 }
 
 function diffMembers(before: SnapshotSymbol, after: SnapshotSymbol): DeclarationChange[] {
