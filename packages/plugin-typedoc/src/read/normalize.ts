@@ -30,6 +30,9 @@ export interface NormalizeOptions {
   warn: (message: string) => void
 }
 
+/** Title TypeDoc gives to symbols without `@category`; the model treats them as uncategorized. */
+export const UNCATEGORIZED = '__uncategorized__'
+
 const FALLBACK_TITLES: Record<ApiSymbolKind, string> = {
   function: 'Functions',
   interface: 'Types',
@@ -266,9 +269,6 @@ function groupByCategory(
     .map(([title, group]) => ({ title, symbols: sortSymbols(group) }))
   return [...named, ...fallback]
 }
-
-/** Title TypeDoc gives to symbols without `@category`; the model treats them as uncategorized. */
-export const UNCATEGORIZED = '__uncategorized__'
 
 function sortSymbols(symbols: ApiSymbol[]): ApiSymbol[] {
   return [...symbols].sort((left, right) => left.name.localeCompare(right.name))

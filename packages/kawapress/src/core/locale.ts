@@ -7,6 +7,7 @@ const PATH_SUFFIX_RE = /([?#].*)$/
 /**
  * Locale key that a route path belongs to. `root` owns every path outside the
  * other locale prefixes; the longest matching prefix wins.
+ * @category Routing
  */
 export function resolveLocaleIndex(path: string, localeKeys: Iterable<string>): string {
   const pathname = path.replace(PATH_SUFFIX_RE, '')

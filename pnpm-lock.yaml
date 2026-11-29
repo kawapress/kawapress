@@ -307,6 +307,9 @@ importers:
       '@kawapress/plugin-og-image':
         specifier: workspace:*
         version: link:../packages/plugin-og-image
+      '@kawapress/plugin-typedoc':
+        specifier: workspace:*
+        version: link:../packages/plugin-typedoc
       '@kawapress/plugin-vue-component-demo':
         specifier: workspace:*
         version: link:../packages/plugin-vue-component-demo
@@ -319,6 +322,9 @@ importers:
       kawapress:
         specifier: workspace:*
         version: link:../packages/kawapress
+      typedoc:
+        specifier: catalog:node
+        version: 0.28.20(typescript@6.0.3)
       typescript:
         specifier: catalog:dev
         version: 6.0.3

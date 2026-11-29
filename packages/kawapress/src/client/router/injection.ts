@@ -6,12 +6,18 @@ import { inject } from 'vue'
 /** Injection key of the router a KawaPress app provides. */
 export const routerKey: InjectionKey<AppRouterInstance> = Symbol('kawapress:router')
 
-/** Router of the current app: navigation, guards and the current route. */
+/**
+ * Router of the current app: navigation, guards and the current route.
+ * @category Routing
+ */
 export function useRouter(): Router {
   return useAppRouter()
 }
 
-/** Current route of the app, updated by every navigation. */
+/**
+ * Current route of the app, updated by every navigation.
+ * @category Routing
+ */
 export function useRoute(): Readonly<ShallowRef<Route>> {
   return useAppRouter().currentRoute
 }

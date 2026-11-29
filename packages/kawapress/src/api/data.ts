@@ -5,16 +5,27 @@ import type { MaybePromise } from './plugin'
 const CONTENT_LOADER_SPEC = Symbol.for('kawapress.content-loader-spec')
 const CONTENT_LOADER_EXECUTOR = Symbol.for('kawapress.content-loader-executor')
 
+/**
+ * Options for matching files, passed to tinyglobby; the working folder and path form are fixed.
+ * @category Data loading
+ */
 export type DataLoaderGlobOptions = Omit<
   GlobOptions,
   'absolute' | 'cwd' | 'patterns'
 >
 
+/**
+ * Extra options of a data loader.
+ * @category Data loading
+ */
 export interface DataLoaderOptions {
   globOptions?: DataLoaderGlobOptions
 }
 
-/** What `load()` can use to read local files; whatever it reads is tracked. */
+/**
+ * What `load()` can use to read local files; whatever it reads is tracked.
+ * @category Data loading
+ */
 export interface DataLoaderContext {
   /**
    * Reads a UTF-8 text file and records it as a dependency of this loader. A
@@ -29,22 +40,36 @@ export interface DataLoaderContext {
   glob: (pattern: string | readonly string[]) => Promise<string[]>
 }
 
-/** Recommended form: no `watch`, `load()` receives the context. */
+/**
+ * Recommended form: no `watch`, `load()` receives the context.
+ * @category Data loading
+ */
 export interface TrackedDataLoader<T = unknown> {
   watch?: undefined
   load: (context: DataLoaderContext) => MaybePromise<T>
   options?: DataLoaderOptions
 }
 
-/** VitePress-compatible form: `load()` receives the files `watch` matches, then the context. */
+/**
+ * VitePress-compatible form: `load()` receives the files `watch` matches, then the context.
+ * @category Data loading
+ */
 export interface WatchDataLoader<T = unknown> {
   watch: string | string[]
   load: (watchedFiles: string[], context: DataLoaderContext) => MaybePromise<T>
   options?: DataLoaderOptions
 }
 
+/**
+ * A data loader in either form: tracked, or VitePress-compatible with `watch`.
+ * @category Data loading
+ */
 export type DataLoader<T = unknown> = TrackedDataLoader<T> | WatchDataLoader<T>
 
+/**
+ * Facts about the site that a loader can use: its root, source and public folders, and the site data.
+ * @category Data loading
+ */
 export interface DataLoaderConfig {
   /** Absolute site root. */
   readonly root: string
@@ -56,6 +81,10 @@ export interface DataLoaderConfig {
   readonly site: Readonly<SiteData>
 }
 
+/**
+ * One page a content loader returns.
+ * @category Data loading
+ */
 export interface ContentData {
   url: string
   frontmatter: Record<string, unknown>
@@ -64,17 +93,29 @@ export interface ContentData {
   excerpt?: string
 }
 
+/**
+ * A parsed Markdown file given to a custom `excerpt` function.
+ * @category Data loading
+ */
 export interface ContentExcerptFile {
   data: Record<string, unknown>
   content: string
   excerpt?: string
 }
 
+/**
+ * How a content loader produces excerpts: `true` for the default, a separator string, or a function that fills `excerpt` of the parsed file.
+ * @category Data loading
+ */
 export type ContentExcerpt
   = | boolean
     | string
     | ((file: ContentExcerptFile, options?: unknown) => void)
 
+/**
+ * Options of {@link createContentLoader}.
+ * @category Data loading
+ */
 export interface ContentLoaderOptions<T = ContentData[]> {
   includeSrc?: boolean
   render?: boolean
@@ -83,6 +124,10 @@ export interface ContentLoaderOptions<T = ContentData[]> {
   globOptions?: DataLoaderGlobOptions
 }
 
+/**
+ * The loader {@link createContentLoader} returns. It is a loader with `watch`, and its `load()` can also be called without arguments.
+ * @category Data loading
+ */
 export interface ContentLoader<T = ContentData[]> extends WatchDataLoader<T> {
   load: (watchedFiles?: string[]) => Promise<T>
 }
@@ -97,13 +142,31 @@ export type ContentLoaderExecutor = (
   watchedFiles?: string[],
 ) => Promise<unknown>
 
-/** Declares a data loader; both forms are overloads so `load()` gets the parameters its form has. */
+/**
+ * Declares a data loader; both forms are overloads so `load()` gets the parameters its form has.
+ * @category Data loading
+ * @example
+ * ```ts
+ * import { defineLoader } from 'kawapress'
+ *
+ * export default defineLoader({
+ *   async load({ read }) {
+ *     const manifest = JSON.parse(await read('./package.json')) as { version: string }
+ *     return manifest.version
+ *   },
+ * })
+ * ```
+ */
 export function defineLoader<T>(loader: TrackedDataLoader<T>): TrackedDataLoader<T>
 export function defineLoader<T>(loader: WatchDataLoader<T>): WatchDataLoader<T>
 export function defineLoader<T>(loader: DataLoader<T>): DataLoader<T> {
   return loader
 }
 
+/**
+ * Creates a data loader that reads the Markdown files matching `watch` and returns, for each, its URL and frontmatter, and optionally its source, rendered HTML and excerpt. Export the result from a `.data.ts` file.
+ * @category Data loading
+ */
 export function createContentLoader<T = ContentData[]>(
   watch: string | string[],
   options: ContentLoaderOptions<T> = {},

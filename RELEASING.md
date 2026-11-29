@@ -112,7 +112,8 @@ pnpm release:prepare @kawapress/plugin-mermaid=0.2.1
 # 2. 写更新日志：在 CHANGELOG.md 和 CHANGELOG.zh-CN.md 顶部加这个版本的一节，
 #    并更新两份文件底部的版本链接。写法见下面的「发布说明」一节。
 
-# 3. 提交并推 main（版本号和更新日志放在同一个提交里）
+# 3. 提交并推 main（版本号和更新日志放在同一个提交里；发 kawapress 时 API 快照是新文件，要先 git add）
+git add -A docs/api-snapshots
 git commit -am "chore: 发布 plugin-mermaid 0.2.1"
 git push origin main
 
@@ -134,6 +135,7 @@ gh release create v2026-05-30-mermaid --title "0.2.1" --notes-file <正文文件
 - 包名必须写完整的 npm 名（`@kawapress/plugin-mermaid`、`kawapress`）。目录名等简写一律拒绝，避免以后重名时发错包。
 - 新版本必须高于该包当前的版本。
 - **tag 只负责启动工作流，不表示版本号**：任何以 `v` 开头、没用过的名字都行，例如 `v2026-05-30`、`v0.3.0`。每次发布用一个新 tag。发布哪些包、发哪个版本，由已提交的各 `package.json` 决定。
+- 发 `kawapress` 时，`release:prepare` 在改完版本号后会运行 `kawapress-typedoc snapshot`，把新版本的 API 快照写进 `docs/api-snapshots/kawapress/<版本>.json`，随版本号和更新日志放进同一个提交。文档站的 API 变更页靠这些快照生成；快照只记签名，不记注释。命令失败时版本号已经改好，按报错处理后手动运行 `pnpm --dir docs exec kawapress-typedoc snapshot`，再提交。
 - 核心版本组的三个包必须一起写、写同一个版本，否则 `release:prepare` 报错。`create-kawapress` 里的 `kawapressVersion` 记着新建站点要装的核心版本，`release:prepare` 会自动把它改成 `kawapress` 的新版本。
 - **每个包可以有自己的 README**：在 `packages/<目录>/` 下放 `README.md` 和 `README-zh-CN.md`，发布时原样打进包里。缺哪个就用仓库根目录的 `README.md` / `README.zh-CN.md` 补上，所以没写的包不受影响。中文版必须叫 `README-zh-CN.md`（用短横线）：npm 在包页面上展示第一个匹配 `README.*` 的文件，叫 `README.zh-CN.md` 会排在 `README.md` 前面，把中文版当成主页面。
 - 插件对 `kawapress` 的 peer 依赖写成明确的兼容范围，例如 `"kawapress": "workspace:>=0.8.3 <0.10.0"`，发布后就是 `>=0.8.3 <0.10.0`。核心发新版本时，范围内的插件不用跟着发。核心的新版本超出某个插件的范围时，`release:prepare` 会报错：确认插件和新核心兼容后，放宽它的范围，并给这个插件也升一个版本。只有插件用到了核心新增的 API 时，才提高范围的下限。

@@ -1,5 +1,5 @@
-import type { ApiEntry, ApiModel, ApiSkillOptions, ApiSymbol } from './types'
 import type { ApiLinks } from './render/routes'
+import type { ApiEntry, ApiModel, ApiSkillOptions, ApiSymbol } from './types'
 import { codeBlock } from './render/markdown'
 import { resolveApiLinks } from './render/routes'
 
@@ -31,8 +31,8 @@ function referencePath(entry: ApiEntry): string {
 
 function renderSkillIndex(model: ApiModel, skill: ApiSkillOptions): string {
   const modules = model.entries.map((entry) => {
-    const summary = entry.summary ? `: ${plain(entry.summary)}` : ''
-    return `- \`${entry.name}\`${summary} See [${referencePath(entry)}](${referencePath(entry)}).`
+    const summary = entry.summary ? ` ${plain(entry.summary)}` : ''
+    return `- \`${entry.name}\`:${summary} Reference: [${referencePath(entry)}](${referencePath(entry)}).`
   })
   return `${[
     '---',

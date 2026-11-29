@@ -7,6 +7,7 @@ import { useAppRouter } from './injection'
  * Renders the current page, or the not-found page for a route the page table
  * does not know. Nothing is rendered while the first page is still loading; the
  * app mounts only after that, so a reader never sees an empty frame.
+ * @category Routing
  */
 export default defineComponent({
   name: 'KawaRouterView',

@@ -6,11 +6,12 @@ import lastUpdatedPlugin from '@kawapress/plugin-last-updated'
 import mathjaxPlugin from '@kawapress/plugin-mathjax'
 import mermaidPlugin from '@kawapress/plugin-mermaid'
 import ogImagePlugin from '@kawapress/plugin-og-image'
+import typedocPlugin from '@kawapress/plugin-typedoc'
 import vueComponentDemoPlugin from '@kawapress/plugin-vue-component-demo'
 import vueComponentMetaPlugin from '@kawapress/plugin-vue-component-meta'
 import vueReplPlugin from '@kawapress/plugin-vue-repl'
 import { nagi } from 'kawapress/nagi'
-import { guideSidebars, pluginSidebars } from './sidebar'
+import { apiSidebars, guideSidebars, pluginSidebars } from './sidebar'
 
 export default nagi({
   title: 'KawaPress',
@@ -24,6 +25,29 @@ export default nagi({
     fileTreePlugin(),
     vueReplPlugin(),
     vueComponentMetaPlugin(),
+    typedocPlugin({
+      entries: {
+        'kawapress': '../packages/kawapress/src/index.ts',
+        'kawapress/generator': '../packages/kawapress/src/generator.ts',
+        'kawapress/client': '../packages/kawapress/src/client/index.ts',
+      },
+      categoryOrder: [
+        'Site config',
+        'Plugins',
+        'Data loading',
+        'Markdown',
+        'Pages',
+        'Routing',
+        'Client',
+        'Dead links',
+        'Theming',
+        'Utilities',
+      ],
+      skill: {
+        name: 'kawapress-api',
+        description: 'Reference for the KawaPress TypeScript API (kawapress, kawapress/generator, kawapress/client). Use it when writing kawapress.config.ts, plugins, data loaders or runtime code, instead of guessing signatures.',
+      },
+    }),
     vueComponentDemoPlugin(),
     ogImagePlugin({ hostname: 'https://kawapress.dev', logo: '/kawapress-logo.png' }),
     lastUpdatedPlugin({
@@ -51,10 +75,12 @@ export default nagi({
     nav: [
       { text: '指南', link: '/guide/what-is-kawapress', activeMatch: '/guide' },
       { text: '插件', link: '/plugins/', activeMatch: '/plugins' },
+      { text: 'API', link: '/api/', activeMatch: '/api' },
     ],
     sidebar: {
       '/guide/': guideSidebars.zhCN,
       '/plugins/': pluginSidebars.zhCN,
+      '/api/': apiSidebars.zhCN,
     },
   },
   locales: {
@@ -70,10 +96,12 @@ export default nagi({
         nav: [
           { text: 'Guide', link: '/en/guide/what-is-kawapress', activeMatch: '/en/guide' },
           { text: 'Plugins', link: '/en/plugins/', activeMatch: '/en/plugins' },
+          { text: 'API', link: '/en/api/', activeMatch: '/en/api' },
         ],
         sidebar: {
           '/en/guide/': guideSidebars.en,
           '/en/plugins/': pluginSidebars.en,
+          '/en/api/': apiSidebars.en,
         },
       },
     },

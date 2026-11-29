@@ -12,6 +12,10 @@ async function runGit(cwd: string, args: string[]): Promise<string> {
   return stdout
 }
 
+/**
+ * Names the caller, so a warning about missing git history says who skipped what.
+ * @category Pages
+ */
 export interface ReadGitLastUpdatedOptions {
   /** Prefix of the warning, naming the caller, e.g. `KawaPress Sitemap`. */
   label: string
@@ -24,6 +28,7 @@ export interface ReadGitLastUpdatedOptions {
  * in one `git log` call, keyed by absolute path. Returns `undefined` with a
  * warning outside a git repository or in a shallow clone, where the dates
  * would be wrong.
+ * @category Pages
  */
 export async function readGitLastUpdated(
   siteRoot: string,
@@ -55,6 +60,10 @@ export async function readGitLastUpdated(
   return parseGitLog(output, siteRoot)
 }
 
+/**
+ * Turns the output of the `git log` call of {@link readGitLastUpdated} into last commit times, keyed by absolute path.
+ * @category Pages
+ */
 export function parseGitLog(output: string, siteRoot: string): Map<string, number> {
   const timestamps = new Map<string, number>()
   for (const record of output.split(RECORD_SEPARATOR)) {

@@ -77,6 +77,8 @@ Expose both entries in `package.json`:
 
 A Generator Plugin runs in Node.js during the build to handle configuration, Markdown compilation, page metadata, and build-time assets. It is created with `definePlugin()`. Its `name` is the stable identity of the plugin and should match the npm package name.
 
+<ApiSignature of="kawapress!definePlugin" />
+
 ### Defining a Generator Plugin {#defining-generator-plugin}
 
 By convention, a plugin exports a factory function so users can pass options:

@@ -4,6 +4,7 @@ import type { ResolvedTypedocOptions } from './options'
 import type { TypedocPluginOptions } from './types'
 import { createRequire } from 'node:module'
 import { addPageComponent, definePlugin, resolveLocaleIndex } from 'kawapress'
+import { describeApiPage } from './describe-page'
 import { DEFAULT_ROUTE, resolveTypedocOptions } from './options'
 import { registerApiPages } from './pages'
 import { localePrefix, normalizeRoute } from './render/routes'
@@ -81,7 +82,10 @@ export function typedocPlugin(options: TypedocPluginOptions): TypedocPlugin {
       })
       api.markdown((compiler) => {
         markdown = compiler
-        installTwoslashCheck(compiler, PLUGIN_NAME, message => console.warn(`KawaPress TypeDoc: ${message}`))
+        installTwoslashCheck(compiler, {
+          warn: message => console.warn(`KawaPress TypeDoc: ${message}`),
+          describePage: pagePath => describeApiPage(pagePath, getResolved().route, service.peek()),
+        })
         installApiSignature(compiler, {
           tag: SIGNATURE_TAG,
           prefixOf: path => localePrefix(resolveLocaleIndex(path, Object.keys(site?.locales ?? {}))),

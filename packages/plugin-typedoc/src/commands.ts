@@ -1,9 +1,9 @@
 import type { TypedocPluginHandle } from './index'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, join, relative } from 'node:path'
+import { renderSkillFiles } from './skill'
 import { createSnapshots } from './snapshot/snapshot'
 import { writeSnapshots } from './snapshot/store'
-import { renderSkillFiles } from './skill'
 
 export interface SnapshotCommandResult {
   written: string[]

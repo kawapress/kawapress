@@ -24,8 +24,8 @@ import type { PageHeader } from './site'
  *
  * A field only exists in the type while the package that declares it is part of
  * the program, so give every field an optional type: the site may not use it.
+ * @category Site config
  */
-
 export interface ThemeConfig {}
 
 /**
@@ -43,6 +43,7 @@ export interface ThemeConfig {}
  *
  * The keys are optional because the value comes from the author. Check it at
  * runtime before trusting it.
+ * @category Pages
  */
 export interface PageFrontmatter {
   title?: string
@@ -52,6 +53,10 @@ export interface PageFrontmatter {
   [key: string]: unknown
 }
 
+/**
+ * The data of a page that reaches the browser: its route, title, headings and frontmatter.
+ * @category Pages
+ */
 export interface PageData {
   path: string
   title: string

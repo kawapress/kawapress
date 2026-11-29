@@ -1,6 +1,6 @@
 # 006 TypeScript API 文档插件
 
-- 状态：进行中
+- 状态：已完成，待发布
 - 关联 issue：#105
 - 关联规约：`.agents/specs/plugin-typedoc/`；依赖 `.agents/specs/core-plugin-pages/`
 - 参照实现：`packages/plugin-vue-component-meta`（类型分析常驻、`ComponentApi` 标签改写、`SsgMarkdown` 输出）
@@ -24,3 +24,12 @@
 ## 验证
 
 `pnpm test`、`pnpm lint`、`pnpm typecheck`、`pnpm build`、`pnpm test:e2e` 全部通过；对照规约「验收」逐条检查。
+
+## 核心缺口
+
+核心未改动。实施中遇到的缺口：
+
+- `pages()` 在 `configResolved()` 里调用会被静默忽略：页面注册表在 `configResolved()` 之前读取注册列表。插件因此在 `config()` 里按 locale 键声明页面组，生成函数运行时再读取已解析的选项。可以考虑让这种调用报错，或让注册表晚一点读取。
+- `kawapress/generator` 没有导出站点配置的加载函数（`loadSiteConfig`），`kawapress-typedoc` 命令自己用 Vite 的 `runnerImport` 重复了一份加载逻辑。
+- nagi 的自动侧边栏不读取 frontmatter 的排序或分组信息，插件页面只能按路径字母排序，官方文档站为 API 区手写入口级别的侧边栏。
+- plugin-llms 把任何以 `.md` 结尾的模块 id 当成页面，所以带查询参数的虚拟模块 id 不能以 `.md` 结尾。

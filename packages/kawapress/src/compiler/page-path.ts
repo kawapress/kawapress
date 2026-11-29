@@ -19,6 +19,7 @@ export function markdownFileToSourcePath(file: string, sourceRoot: string): stri
  * `/a/intro.md` for `packages/a/src/intro.md` and the rule
  * `'packages/:pkg/src/:page*': ':pkg/:page*'`. Without rewrites it is the
  * source path. The route of the page and its relative links both start here.
+ * @category Pages
  */
 export function markdownFileToPagePath(
   file: string,
@@ -28,7 +29,10 @@ export function markdownFileToPagePath(
   return resolvePagePathRewriter(rewrites)(markdownFileToSourcePath(file, resolve(sourceRoot)))
 }
 
-/** Public route of a Markdown file, after `rewrites`. */
+/**
+ * Public route of a Markdown file, after `rewrites`.
+ * @category Pages
+ */
 export function markdownFileToRoutePath(
   file: string,
   sourceRoot: string,

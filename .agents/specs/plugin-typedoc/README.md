@@ -2,7 +2,7 @@
 
 包名 `@kawapress/plugin-typedoc`。构建时读 TypeScript 源码里的导出与 JSDoc，生成 API 参考页面；同一份数据还用于普通文章里的签名引用、版本之间的 API 变更页，以及给 Agent 用的 Skill。
 
-状态：设计已确认，待实施。
+状态：已实施，待发布。
 
 - 依赖的核心能力：`.agents/specs/core-plugin-pages/`（`api.pages()`）
 - 参照的同类插件：`.agents/specs/plugin-vue-component-meta/`（构建期类型分析、给 Agent 的 Markdown 输出）
@@ -85,6 +85,8 @@ interface TypedocPluginOptions {
 ```ts
 interface ApiModel {
   entries: ApiEntry[]
+  /** 分析读到的源文件（绝对路径），用来判断模型是否过期。 */
+  sourceFiles: string[]
 }
 
 interface ApiEntry {
@@ -95,25 +97,30 @@ interface ApiEntry {
   description: string
   /** 入口所属 npm 包（向上找到的 package.json），用于快照。 */
   packageName: string
+  packageVersion: string
+  /** 页面路径段：`name` 里的 `/` 换成 `-`。 */
+  slug: string
   categories: ApiCategory[]
 }
 
 interface ApiCategory {
-  /** `@category` 的值；没有标注时是按种类兜底的组名（函数、类型、类、变量）。 */
+  /** `@category` 的值；没有标注时是按种类兜底的组名（Functions、Types、Classes、Variables）。 */
   title: string
+  /** 兜底组为 true，页面按所在 locale 翻译它的标题。 */
+  fallback?: boolean
   symbols: ApiSymbol[]
 }
 
 interface ApiSymbol {
   name: string
   kind: 'function' | 'interface' | 'type' | 'class' | 'variable' | 'enum' | 'namespace'
-  /** 每个重载一条，已格式化的 TypeScript 声明文本。 */
+  /** 每个重载一条，已格式化的 TypeScript 声明文本；接口、类、枚举只有头部（`interface Name<T> extends Base`），成员在 `members`。 */
   signatures: string[]
   summary: string          // 注释第一段
   description: string      // 注释其余部分（Markdown）
   parameters: ApiParameter[]
   returns?: string
-  /** 接口、类、对象类型的成员；成员不单独成页。 */
+  /** 接口、类、枚举、对象类型的成员；成员不单独成页。 */
   members: ApiMember[]
   examples: string[]       // `@example` 的代码（Markdown）
   since?: string           // JSDoc `@since`，没有时由快照推出
@@ -124,12 +131,27 @@ interface ApiSymbol {
   sourceUrl?: string       // 源码的远程链接（TypeDoc 的 gitRemote/gitRevision）
 }
 
+interface ApiMember {
+  name: string
+  kind: 'property' | 'method' | 'constructor' | 'accessor' | 'index' | 'enum-member'
+  /** 成员的声明文本，例如 `size?: 'small' | 'large'`、`close(): void`。 */
+  signature: string
+  type: string
+  optional: boolean
+  readonly: boolean
+  summary: string
+  deprecated?: string
+}
+
 /** `模块名!符号名`，与 TypeDoc 声明引用写法一致，例如 `kawapress!defineConfig`。 */
 type ApiSymbolId = string
 ```
 
-- 带 `@internal`、`@hidden`、`@ignore` 的符号不进模型。
-- `{@link X}` 解析成指向 X 页面的链接；解析不到时显示成行内代码，并在构建时警告，指出源文件与行号。
+- 带 `@internal`、`@hidden`、`@ignore` 的符号，以及类的 private、protected 成员不进模型。
+- 签名文本由 TypeDoc 的类型信息格式化而来（不是源码原文）：字符串字面量用单引号，过长的参数列表、联合类型与对象类型分行。
+- 模型里的 Markdown 文字（summary、description、示例等）把 `{@link X}` 写成 `[`X`](api:<符号 id>)`；各个渲染处按所在 locale 把它换成真正的页面链接。解析不到时显示成行内代码，并在构建时警告，指出符号、源文件与行号。
+- 入口所属的 npm 包与版本来自入口文件向上最近的 package.json。同名符号（例如函数与同名命名空间）合并成一页。
+- 模型按源文件的修改时间与大小判断是否过期；多个页面组、`ApiSignature` 与命令行共用一次分析。
 
 ## 页面
 
@@ -145,7 +167,8 @@ type ApiSymbolId = string
   5. description。
   6. 示例。
   7. 相关类型（`references` 的链接列表）、另见（`see`）。
-- frontmatter：`title` 为符号名，`description` 为 summary，`editLink` 为 `sourceUrl`（没有就不给）；模块总览页带 `sidebar` 排序信息，使侧边栏按分类排列。
+- frontmatter：`title` 为符号名，`description` 为 summary，`editLink` 为 `sourceUrl`（没有就不给）。nagi 的自动侧边栏只按路径字母排序，不读取排序或分组信息，所以符号的分类分组由模块总览页呈现；站点想在侧边栏里导航，在 `themeConfig.sidebar` 里为 `<route>` 手写入口级别的链接（官方文档站就是这样做的）。
+- 页面组在 `config()` 钩子里按 locale 键声明（`pages()` 的页面注册表在 `configResolved()` 之前建立，之后再调用会被忽略），生成函数运行时才读取已解析的选项与站点根目录。变更页的路由用一个参数 `[changes]`，没有快照时生成函数返回空数组，所以页面只在有快照时存在。
 - 页面上的固定文字（「参数」「返回值」「相关类型」等）按所在 locale 显示，内置中英文，其他语言回退英文；JSDoc 内容只有一种语言，所有 locale 共用。
 - 签名代码块不做行内类型链接，类型之间的跳转统一放在「相关类型」，HTML 与 `.md` 内容一致。
 
@@ -154,7 +177,7 @@ type ApiSymbolId = string
 - `@example` 里的 `ts`、`tsx` 代码块在生成的 Markdown 里写成带 `twoslash` 的代码块，由 `plugin-shiki` 的 Twoslash 编译与渲染。
 - 示例里 `import` 本包的写法按站点根目录的正常模块解析（monorepo 里文档站把包作为依赖即可），插件不注入路径映射。
 - 示例有类型错误时构建失败，错误信息指出符号与源文件；示例想故意展示错误时按 Twoslash 的 `@errors` 写法标注。
-- 站点没有开启 Twoslash 时，示例按普通代码块渲染，并在启动时警告一次。
+- 站点没有开启 Twoslash 时，示例按普通代码块渲染，并在渲染第一个带示例的页面时警告一次。
 
 ## 普通文章里引用签名
 
@@ -173,8 +196,8 @@ type ApiSymbolId = string
 - **快照位置**：`<snapshotDir>/<packageName>/<version>.json`，一个 npm 包一个目录，不同包的版本号互不影响。
 - **生成快照**：命令 `kawapress-typedoc snapshot`（在站点根目录执行，读取站点配置里的插件选项），为每个包当前 `package.json` 版本写一份快照；该版本已有快照时不覆盖，加 `--force` 才覆盖。构建本身从不写快照。
 - **变更页**（`<route>changes`）：按包、按版本倒序列出相邻两个快照之间的「新增 / 改动（旧签名 → 新签名）/ 弃用 / 删除」，符号名链接到详情页（已删除的不链接）。只列已发布版本，当前源码与最新快照的差异不进页面，只在构建与开发服务器启动时在控制台打印摘要。
-- **推导 since**：符号没有写 `@since` 时，取它最早出现的快照版本。
-- KawaPress 自己的发版流程在 `release:prepare` 中运行 `kawapress-typedoc snapshot`，快照随发版提交一起进入仓库。
+- **推导 since**：符号没有写 `@since` 时，取它最早出现的快照版本。每个包最旧的那份快照是起点，不能说明其中的符号何时引入，所以只有最早出现在更晚快照里的符号才有推导出的版本。
+- KawaPress 自己的发版流程在 `release:prepare` 改完版本号之后（发 `kawapress` 时）运行 `kawapress-typedoc snapshot`，快照随发版提交一起进入仓库。官方文档站的快照在 `docs/api-snapshots/`。
 
 ## Agent Skill
 
@@ -183,7 +206,7 @@ type ApiSymbolId = string
 - 构建产物 `<route>skill/` 下输出 `SKILL.md` 与 `references/<entry>.md`：
   - `SKILL.md`：frontmatter 的 `name`、`description` 取自选项；正文是何时使用这份技能、各入口的一行说明与对应 reference 文件。
   - `references/<entry>.md`：该入口按分类排列的全部签名、summary、参数要点与示例，紧凑、无页面装饰。
-- 命令 `kawapress-typedoc skill --out <dir>` 把同样的内容写到仓库目录，便于随 npm 包一起发布。
+- 命令 `kawapress-typedoc skill --out <dir>` 把同样的内容写到仓库目录，便于随 npm 包一起发布。命令读取站点配置（`kawapress.config.ts`，默认当前目录，`--root` 指定），用 `setupGeneratorPlugins()` 建立插件，再从插件对象的 `typedoc` 句柄取得选项与模型服务。
 - Skill 只来自 `ApiModel`，不读页面 HTML。
 
 ## 开发时

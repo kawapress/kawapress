@@ -26,7 +26,15 @@ export function formatTypeParameters(parameters: readonly TypeParameterReflectio
 
 /** Type text on one line; TypeDoc's own printer decides how each kind reads. */
 export function formatType(type: SomeType | undefined): string {
-  return type ? singleQuoted(type.toString()) : 'any'
+  if (!type) {
+    return 'any'
+  }
+  // TypeDoc prints a function type without its type parameters.
+  if (type.type === 'reflection' && type.declaration.signatures?.length === 1 && !type.declaration.children?.length) {
+    const [signature] = type.declaration.signatures
+    return `${formatTypeParameters(signature.typeParameters)}(${(signature.parameters ?? []).map(formatParameter).join(', ')}) => ${signature.type ? formatType(signature.type) : 'void'}`
+  }
+  return singleQuoted(type.toString())
 }
 
 /** TypeDoc prints string literals with double quotes; the API reads with single quotes. */

@@ -1,3 +1,8 @@
+/**
+ * The core of KawaPress: the site config, the plugin APIs, data loaders and the types they share. Import it in `kawapress.config.ts`, in plugins and in data loader files.
+ * @packageDocumentation
+ */
+
 export { defineConfig, definePreset } from './api/config'
 export type { KawapressConfig, KawapressPreset } from './api/config'
 export { createContentLoader, defineLoader } from './api/data'

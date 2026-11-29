@@ -48,6 +48,11 @@ export class ApiModelService {
     return this.current.model
   }
 
+  /** The model of the last analysis, if there was one. Never starts an analysis. */
+  peek(): ApiModel | undefined {
+    return this.current?.model
+  }
+
   /** Source files of the last analysis, normalized with forward slashes; empty before the first one. */
   sourceFiles(): ReadonlySet<string> {
     return new Set(this.current?.model.sourceFiles.map(file => file.replaceAll('\\', '/')))

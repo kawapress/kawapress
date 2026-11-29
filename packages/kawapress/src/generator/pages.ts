@@ -11,7 +11,10 @@ import { markdownPagePathToRoutePath } from '../core/markdown-route'
 /** Directories that never hold pages: build output and installed packages. */
 const IGNORED_DIRECTORIES = new Set(['dist', 'node_modules'])
 
-/** One Markdown page on disk. */
+/**
+ * One Markdown page on disk.
+ * @category Pages
+ */
 export interface MarkdownPage {
   /** Absolute path of the Markdown file. */
   file: string
@@ -26,7 +29,10 @@ export interface MarkdownPage {
   routePath: string
 }
 
-/** Where the pages of a site are. */
+/**
+ * Where the pages of a site are.
+ * @category Pages
+ */
 export interface MarkdownPageScope {
   /** Absolute directory holding the Markdown sources, that is the resolved `srcDir`. */
   sourceRoot: string
@@ -48,6 +54,7 @@ export interface MarkdownPageScope {
 /**
  * The pages of a resolved site config: the scope KawaPress itself uses to list
  * pages, with absolute source and public folders.
+ * @category Pages
  */
 export function resolveMarkdownPageScope(site: ResolvedSiteConfig): MarkdownPageScope {
   const sourceRoot = resolve(site.root, site.srcDir)
@@ -63,6 +70,7 @@ export function resolveMarkdownPageScope(site: ResolvedSiteConfig): MarkdownPage
  * Every Markdown page below `scope.sourceRoot`, in the order the site itself
  * reads them: directories before their content, both sorted by name, files
  * outside the public directory only.
+ * @category Pages
  */
 export async function listMarkdownPages(
   scope: MarkdownPageScope,
@@ -94,7 +102,10 @@ function assertUniqueRoutes(pages: readonly MarkdownPage[]): void {
   }
 }
 
-/** Whether `file` is a page of this scope, without reading any directory. */
+/**
+ * Whether `file` is a page of this scope, without reading any directory.
+ * @category Pages
+ */
 export function isMarkdownPage(file: string, scope: MarkdownPageScope): boolean {
   const sourceRoot = resolve(scope.sourceRoot)
   return isMarkdownPageFile(file, sourceRoot, resolvePublicDirectory(scope))

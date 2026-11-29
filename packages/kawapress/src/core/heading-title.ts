@@ -31,6 +31,7 @@ const FORMATTING_MARKUP_TYPES = new Set([
  * type this function has never seen keeps its `content` too, so a Markdown
  * plugin can never make heading text disappear, and the title of a page never
  * depends on which plugins a site installed.
+ * @category Pages
  */
 export function resolveHeadingTitle(inline: Token): string {
   return collapseWhitespace(readPlainText(inline.children ?? []))

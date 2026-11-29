@@ -5,6 +5,10 @@ import type { HeadConfig } from '../core/head'
 import type { LocaleConfig, PageRewrites } from '../core/site'
 import type { KawaPressPlugin } from './plugin'
 
+/**
+ * The site config that `kawapress.config.ts` exports.
+ * @category Site config
+ */
 export interface KawapressConfig {
   title?: string
   /**
@@ -37,12 +41,33 @@ export interface KawapressConfig {
   deadLinks?: false | DeadLinkConfig
 }
 
+/**
+ * Declares the site config in `kawapress.config.ts`. It only adds types.
+ * @category Site config
+ * @example
+ * ```ts
+ * import { defineConfig } from 'kawapress'
+ *
+ * export default defineConfig({
+ *   title: 'My Site',
+ *   locales: { root: { label: 'English', lang: 'en' } },
+ * })
+ * ```
+ */
 export function defineConfig(config: KawapressConfig): KawapressConfig {
   return config
 }
 
+/**
+ * A function that returns a site config with the preset's defaults merged in; made by {@link definePreset}.
+ * @category Site config
+ */
 export type KawapressPreset = (config?: KawapressConfig) => KawapressConfig
 
+/**
+ * Creates a preset: a function that merges the preset's config with the config a site passes to it. A site plugin with the same `name` as a preset plugin replaces it.
+ * @category Site config
+ */
 export function definePreset(presetConfig: KawapressConfig): KawapressPreset {
   return (userConfig = {}) => ({
     ...presetConfig,

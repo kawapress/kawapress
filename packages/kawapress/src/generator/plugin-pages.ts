@@ -30,6 +30,7 @@ export function pluginPageModuleId(sourcePath: string): string {
 /**
  * Source path of a plugin page, read from either form of its id: the request
  * id or the resolved id below the site root. `undefined` for any other id.
+ * @category Pages
  */
 export function pluginPageSourcePath(id: string): string | undefined {
   const normalized = id.replaceAll('\\', '/')

@@ -1,11 +1,19 @@
 import type { PageHeader } from './site'
 
+/**
+ * Title, description and title template of a page.
+ * @category Pages
+ */
 export interface PageMetadata {
   title: string
   description?: string
   titleTemplate?: string | false
 }
 
+/**
+ * Reads `title`, `description` and `titleTemplate` from frontmatter. Without a `title`, the first level-1 heading is the title.
+ * @category Pages
+ */
 export function resolvePageMetadata(
   frontmatter: Record<string, unknown>,
   headers: ReadonlyArray<Pick<PageHeader, 'level' | 'title'>>,
@@ -28,6 +36,10 @@ export function resolvePageMetadata(
   }
 }
 
+/**
+ * The text of `<title>` for a page: its `titleTemplate` applied to the page title, or `Page title | Site title`.
+ * @category Pages
+ */
 export function resolveDocumentTitle(
   metadata: PageMetadata,
   siteTitle: string,

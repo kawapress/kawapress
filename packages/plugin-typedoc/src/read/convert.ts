@@ -3,6 +3,7 @@ import type { ApiModel } from '../types'
 import type { EntryModule } from './normalize'
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
+import { Application, Converter, Logger, LogLevel } from 'typedoc'
 import { buildApiModel, UNCATEGORIZED } from './normalize'
 
 export interface ReadEntry {
@@ -25,20 +26,19 @@ export interface PackageInfo {
   version: string
 }
 
-/** Runs TypeDoc's converter over the entries and normalizes the result. */
-export async function readApiModel(options: ReadOptions): Promise<ApiModel> {
-  const { Application, Converter, Logger, LogLevel } = await import('typedoc')
+/** Collects the warnings and errors of a TypeDoc run instead of printing them. */
+class CollectingLogger extends Logger {
+  messages: { level: number, text: string }[] = []
 
-  class CollectingLogger extends Logger {
-    messages: { level: number, text: string }[] = []
-
-    override log(message: string, level: number): void {
-      if (level >= LogLevel.Warn) {
-        this.messages.push({ level, text: message })
-      }
+  override log(message: string, level: number): void {
+    if (level >= LogLevel.Warn) {
+      this.messages.push({ level, text: message })
     }
   }
+}
 
+/** Runs TypeDoc's converter over the entries and normalizes the result. */
+export async function readApiModel(options: ReadOptions): Promise<ApiModel> {
   const app = await Application.bootstrapWithPlugins({
     entryPoints: options.entries.map(entry => entry.file),
     ...(options.tsconfig ? { tsconfig: options.tsconfig } : {}),

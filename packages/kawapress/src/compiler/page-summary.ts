@@ -8,6 +8,10 @@ import { resolvePageMetadata } from '../core/page-metadata'
 import { installJsonFrontmatterCompatibility } from './frontmatter-compat'
 import { useMarkdownItPlugin } from './markdown-it-compat'
 
+/**
+ * Reads the summary of a page from its source and keeps it until the source changes.
+ * @category Markdown
+ */
 export interface PageSummaryReader {
   /**
    * Reads the summary of `source`. `file` is only the cache key, so a file that
@@ -24,6 +28,7 @@ interface SummaryEnv {
  * Reads route summaries without running the Markdown pipeline, so listing the
  * site never renders pages: no Shiki, no Twoslash, no MathJax and no plugin
  * `pageData()` handler runs here.
+ * @category Markdown
  */
 export function createPageSummaryReader(): PageSummaryReader {
   const md = createSummaryMarkdown()

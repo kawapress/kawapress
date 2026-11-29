@@ -2,6 +2,10 @@ import type { Ref } from 'vue'
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useSite } from './composables'
 
+/**
+ * The appearance of the current page.
+ * @category Client
+ */
 export interface Appearance {
   /** Whether the current page uses the dark appearance. */
   isDark: Ref<boolean>
@@ -11,6 +15,7 @@ export interface Appearance {
  * Follows the `dark`/`light` class on `<html>`, falling back to the operating
  * system preference when neither class is present. Themes only need to toggle
  * that class; components do not depend on a particular theme implementation.
+ * @category Client
  */
 export function useAppearance(): Appearance {
   const site = useSite()

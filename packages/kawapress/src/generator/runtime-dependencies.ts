@@ -63,6 +63,7 @@ interface ChainCandidate {
  *   useRuntimeDependencies(config, '@your-scope/plugin-name', ['some-browser-lib'])
  * })
  * ```
+ * @category Plugins
  */
 export function useRuntimeDependencies(
   config: UserConfig,

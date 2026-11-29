@@ -1,6 +1,6 @@
 import type { MarkdownExit } from 'markdown-exit'
-import type { ApiModel, ApiSymbol } from '../types'
 import type { ApiLinks } from '../render/routes'
+import type { ApiModel, ApiSymbol } from '../types'
 import { codeBlock } from '../render/markdown'
 import { resolveApiLinks } from '../render/routes'
 
@@ -42,12 +42,12 @@ export function lookupSymbol(model: ApiModel, of: string): SymbolLookup {
  * the HTML with the site base; the Markdown keeps site-relative links like the
  * generated pages do.
  */
-export function buildSignatureData(
+export async function buildSignatureData(
   symbol: ApiSymbol,
   links: ApiLinks,
   markdown: MarkdownExit | undefined,
   withBase: (path: string) => string,
-): SignatureData {
+): Promise<SignatureData> {
   const href = links.symbol(symbol.id) ?? links.overview
   const summary = resolveApiLinks(symbol.summary, links)
   const source = [
@@ -61,13 +61,13 @@ export function buildSignatureData(
     name: symbol.name,
     href: withBase(href),
     markdown: source,
-    codeHtml: symbol.signatures.map(signature => highlight(signature, markdown)).join(''),
+    codeHtml: (await Promise.all(symbol.signatures.map(signature => highlight(signature, markdown)))).join(''),
     summaryHtml: symbol.summary ? (markdown?.renderInline(resolveApiLinks(symbol.summary, baseLinks)) ?? '') : '',
   }
 }
 
-function highlight(code: string, markdown: MarkdownExit | undefined): string {
-  const highlighted = markdown?.options.highlight?.(code, 'ts', '', {})
+async function highlight(code: string, markdown: MarkdownExit | undefined): Promise<string> {
+  const highlighted = await markdown?.options.highlight?.(code, 'ts', '', {})
   return highlighted ?? `<pre><code>${escapeHtml(code)}</code></pre>`
 }
 

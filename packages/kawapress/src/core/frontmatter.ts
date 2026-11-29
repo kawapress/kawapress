@@ -1,3 +1,7 @@
+/**
+ * Rewrites a source whose frontmatter is a JSON object into the frontmatter form the Markdown pipeline reads. Any other source is returned unchanged.
+ * @category Markdown
+ */
 export function normalizeFrontmatterSource(source: string): string {
   const offset = source.startsWith('\uFEFF') ? 1 : 0
   if (source[offset] !== '{') {

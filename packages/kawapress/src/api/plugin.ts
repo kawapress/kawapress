@@ -9,8 +9,16 @@ import type { MaybePromise, RegisterPluginPages } from './plugin-pages'
 
 export type { MaybePromise } from './plugin-pages'
 
+/**
+ * A hook handler. It receives the hook's value and may be asynchronous.
+ * @category Plugins
+ */
 export type GeneratorPluginHandler<T> = (value: T) => MaybePromise<void>
 
+/**
+ * A built page as `pageArtifact()` and `buildArtifacts()` handlers see it.
+ * @category Plugins
+ */
 export interface PageBuildArtifact {
   /** Markdown source of the page, with `<!--@include-->` and `<<<` written out. */
   source: string
@@ -33,6 +41,10 @@ export interface PageBuildArtifact {
   pageData: Readonly<PageData>
 }
 
+/**
+ * What a `buildArtifacts()` handler receives: every built page, a way to write extra files into the output folder, and a way to import a module the build wrote.
+ * @category Plugins
+ */
 export interface BuildArtifactsContext {
   pages: readonly PageBuildArtifact[]
   emitFile: (
@@ -42,10 +54,16 @@ export interface BuildArtifactsContext {
   importModule: <T = unknown>(path: string) => Promise<T>
 }
 
-/** Where a page comes from: a Markdown file in srcDir, or a plugin's `pages()`. */
+/**
+ * Where a page comes from: a Markdown file in srcDir, or a plugin's `pages()`.
+ * @category Plugins
+ */
 export type PageOrigin = 'file' | 'plugin'
 
-/** Where the page being processed comes from. Generator-only; never sent to the browser. */
+/**
+ * Where the page being processed comes from. Generator-only; never sent to the browser.
+ * @category Plugins
+ */
 export interface PageDataContext {
   origin: PageOrigin
   /** Absolute path of the Markdown source file. Missing for a plugin page. */
@@ -57,11 +75,19 @@ export interface PageDataContext {
   sourcePath: string
 }
 
+/**
+ * A `pageData()` handler. It receives the page data to change and where the page comes from.
+ * @category Plugins
+ */
 export type PageDataHandler = (
   pageData: PageData,
   context: Readonly<PageDataContext>,
 ) => MaybePromise<void>
 
+/**
+ * What `setup(api)` of a Generator Plugin receives: one method per hook. A method adds a handler; the handlers of several plugins run in plugin order.
+ * @category Plugins
+ */
 export interface GeneratorPluginAPI {
   /** Changes the site config. Values are raw here: defaults are not applied yet. */
   config: (handler: GeneratorPluginHandler<SiteConfig>) => void
@@ -89,20 +115,53 @@ export interface GeneratorPluginAPI {
   ) => void
 }
 
+/**
+ * The `setup()` of a Generator Plugin. It registers hooks on `api`.
+ * @category Plugins
+ */
 export type GeneratorPluginSetup
   = (api: GeneratorPluginAPI) => MaybePromise<void>
 
+/**
+ * A Generator Plugin: a stable `name` and a `setup()` that registers hooks.
+ * @category Plugins
+ */
 export interface KawaPressPlugin {
   name: string
   setup: GeneratorPluginSetup
 }
 
+/**
+ * Declares a Generator Plugin. It only adds types: `name` is the stable identity of the plugin and `setup(api)` registers its hooks.
+ * @category Plugins
+ * @example
+ * ```ts
+ * import { definePlugin } from 'kawapress'
+ *
+ * export default definePlugin({
+ *   name: 'my-plugin',
+ *   setup(api) {
+ *     api.configResolved((site) => {
+ *       console.log(`Building ${site.title}`)
+ *     })
+ *   },
+ * })
+ * ```
+ */
 export function definePlugin(plugin: KawaPressPlugin): KawaPressPlugin {
   return plugin
 }
 
+/**
+ * A Runtime Plugin hook handler. It receives the hook's value and may be asynchronous.
+ * @category Plugins
+ */
 export type RuntimePluginHandler<T> = (value: T) => MaybePromise<void>
 
+/**
+ * What `setup(api)` of a Runtime Plugin receives: methods to place components in outlets and to reach the Vue app and the router.
+ * @category Plugins
+ */
 export interface RuntimePluginAPI {
   /** Places a component before the theme's own content of an outlet. */
   prependToOutlet: (outlet: OutletName, item: OutletItemInput) => void
@@ -112,14 +171,26 @@ export interface RuntimePluginAPI {
   router: (handler: RuntimePluginHandler<Router>) => void
 }
 
+/**
+ * The `setup()` of a Runtime Plugin. It registers hooks on `api`.
+ * @category Plugins
+ */
 export type RuntimePluginSetup
   = (api: RuntimePluginAPI) => MaybePromise<void>
 
+/**
+ * A Runtime Plugin: a stable `name` and a `setup()` that registers hooks.
+ * @category Plugins
+ */
 export interface RuntimePlugin {
   name: string
   setup: RuntimePluginSetup
 }
 
+/**
+ * Declares a Runtime Plugin, which runs in the browser and while pages are rendered on the server. It only adds types.
+ * @category Plugins
+ */
 export function defineRuntimePlugin(plugin: RuntimePlugin): RuntimePlugin {
   return plugin
 }

@@ -1,6 +1,7 @@
 /**
  * Style tokens every KawaPress site has, no matter which theme is installed.
  * Plugins only read these names; themes override the values.
+ * @category Theming
  */
 export const KAWA_TOKEN_NAMES = [
   '--kawa-c-bg',
@@ -22,11 +23,16 @@ export const KAWA_TOKEN_NAMES = [
   '--kawa-shadow-overlay',
 ] as const
 
+/**
+ * Name of a `--kawa-*` CSS variable that plugins can use.
+ * @category Theming
+ */
 export type KawaTokenName = typeof KAWA_TOKEN_NAMES[number]
 
 /**
  * Style layers, lowest priority first. Site CSS written without a layer wins
  * over all three, so site authors override themes with plain CSS.
+ * @category Theming
  */
 export const KAWA_LAYER_ORDER = '@layer kawa.base, kawa.plugin, kawa.theme;'
 
@@ -34,6 +40,7 @@ export const KAWA_LAYER_ORDER = '@layer kawa.base, kawa.plugin, kawa.theme;'
  * Neutral defaults emitted into every page. `light-dark()` follows the visitor's
  * color scheme; `color-scheme: light dark` must live in the same layer for the
  * function to resolve without a theme.
+ * @category Theming
  */
 export const KAWA_DEFAULT_TOKENS = `@layer kawa.base {
   :root {

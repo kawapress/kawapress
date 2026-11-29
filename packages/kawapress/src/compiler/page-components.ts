@@ -8,7 +8,10 @@
  * and pages that never produce the tag never download the component module.
  */
 
-/** One component that the template of a page uses. */
+/**
+ * One component that the template of a page uses.
+ * @category Plugins
+ */
 export interface PageComponent {
   /**
    * Name of the tag in the page template, for example `AcmeChart` in
@@ -23,7 +26,10 @@ export interface PageComponent {
   from: string
 }
 
-/** Part of the Markdown `env` that carries the page components. */
+/**
+ * Part of the Markdown `env` that carries the page components.
+ * @category Plugins
+ */
 export interface PageComponentEnv {
   /** Public route of the page being rendered. Only used in error messages. */
   path?: string
@@ -47,6 +53,7 @@ const SCRIPT_OPEN_RE = /<\s*script[^>]*>/
  * Call it with the `env` of the rule that produced the tag. Declaring the same
  * name and module twice is harmless, because a page can render a component many
  * times; declaring the same name from two modules is an error.
+ * @category Plugins
  */
 export function addPageComponent(
   env: PageComponentEnv,

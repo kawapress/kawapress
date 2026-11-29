@@ -2,6 +2,7 @@ import type { GeneratorPluginAPI, LocaleConfig, PluginPagesContext } from 'kawap
 import type { ResolvedTypedocOptions } from './options'
 import type { ApiLabels } from './render/labels'
 import type { ApiLinks } from './render/routes'
+import type { ApiModelService } from './service'
 import type { PackageHistory } from './snapshot/history'
 import type { ApiModel } from './types'
 import { existsSync } from 'node:fs'
@@ -12,7 +13,6 @@ import { renderModulePage, renderOverviewPage } from './render/module-pages'
 import { createApiLinks, localePrefix } from './render/routes'
 import { renderSymbolPage } from './render/symbol-page'
 import { inferSince, loadHistories, summarizeUnreleased } from './snapshot/history'
-import { ApiModelService } from './service'
 
 export interface ApiPagesDeps {
   /** The resolved options; only read while pages are generated, after the site config is resolved. */
@@ -95,7 +95,7 @@ export function registerApiPages(api: GeneratorPluginAPI, deps: ApiPagesDeps): v
       if (!reported.has(model)) {
         reported.add(model)
         for (const line of summarizeUnreleased(model, histories)) {
-          console.info(`KawaPress TypeDoc: ${line}`)
+          console.warn(`KawaPress TypeDoc: ${line}`)
         }
       }
       return [{ changes: CHANGES_PAGE, ...renderChangesPage(histories, locale.labels, locale.links) }]
@@ -103,12 +103,12 @@ export function registerApiPages(api: GeneratorPluginAPI, deps: ApiPagesDeps): v
   }
 }
 
-function localeKeys({ locales, only }: ApiPagesDeps): string[] {
+function localeKeys({ locales, only }: ApiPagesDeps): readonly string[] {
   const all = Object.keys(locales)
   const keys = only ?? all
   const unknown = keys.filter(key => !all.includes(key))
   if (unknown.length > 0) {
-    throw new Error(`KawaPress TypeDoc: ${'`locales`'} lists ${unknown.join(', ')}, but the site only has ${all.join(', ')}.`)
+    throw new Error(`KawaPress TypeDoc: the option "locales" lists ${unknown.join(', ')}, but the site only has ${all.join(', ')}.`)
   }
   return keys
 }

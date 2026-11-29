@@ -63,7 +63,8 @@ function rewriteTag(
     throw new Error(`KawaPress TypeDoc: <${options.tag}> on ${page} needs \`of\`, for example <${options.tag} of="my-lib!myFunction" />.`)
   }
 
-  const query = new URLSearchParams({ of, prefix: options.prefixOf(path), page })
+  // The id must not end in the page's `.md`, or Markdown transforms would take the module for a page.
+  const query = new URLSearchParams({ of, prefix: options.prefixOf(path), page, kind: 'component' })
   const from = `${SIGNATURE_MODULE}?${query.toString()}`
   // One import per distinct symbol on the page.
   const name = `KawaApiSignature_${createHash('sha1').update(from).digest('hex').slice(0, 8)}`

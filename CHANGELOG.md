@@ -6,6 +6,11 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- **`@kawapress/plugin-typedoc`**: TypeScript API reference generated at build time from your exports and JSDoc. Symbols are grouped by `@category`, `@example` blocks are compiled with Twoslash, `<ApiSignature of="my-lib!myFunction" />` shows a signature in any article, per-version API snapshots (`kawapress-typedoc snapshot`) produce an API changes page, and an Agent Skill (`kawapress-typedoc skill`) comes from the same data.
+- The `kawapress` API reference at `/api/` of the docs site, with `@category` and summaries added to the exports of `kawapress`, `kawapress/generator` and `kawapress/client`.
+
 ## [0.9.1] - 2026-11-28
 
 Published: `kawapress` 0.9.1, `create-kawapress` 0.9.1, `@kawapress/preset-nagi` 0.9.1. No other package has a new version.

@@ -58,7 +58,7 @@ export function createSignatureVitePlugin(config: SignatureVitePluginOptions): P
         this.error(`KawaPress TypeDoc: <ApiSignature of="${of}"> on ${page}: ${found.error}`)
       }
       const links = createApiLinks(model, prefix, config.options().route)
-      const data = buildSignatureData(found.symbol, links, config.markdown(), path => withBase(path, config.base()))
+      const data = await buildSignatureData(found.symbol, links, config.markdown(), path => withBase(path, config.base()))
       // The source files themselves are watched through the module graph: see hotUpdate.
       return `
 import { h } from 'vue'

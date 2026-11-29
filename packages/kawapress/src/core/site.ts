@@ -2,8 +2,16 @@ import type { PageData, ThemeConfig } from './extension-points'
 import type { HeadConfig } from './head'
 import { assertJsonSerializable } from './json'
 
+/**
+ * Writing direction of a language.
+ * @category Site config
+ */
 export type LocaleDirection = 'ltr' | 'rtl'
 
+/**
+ * One language of a multilingual site.
+ * @category Site config
+ */
 export interface LocaleConfig {
   label: string
   lang?: string
@@ -20,11 +28,16 @@ export interface LocaleConfig {
  * Moves pages to other routes: rules from a source path pattern to a page
  * path, or a function from the source path to the page path. Paths are
  * relative to srcDir and keep their `.md` extension.
+ * @category Site config
  */
 export type PageRewrites
   = | Record<string, string>
     | ((id: string) => string | undefined)
 
+/**
+ * The site config as `config()` handlers of plugins see it: raw values, before defaults are applied.
+ * @category Site config
+ */
 export interface SiteConfig {
   title?: string
   /** Description of pages that set none in frontmatter or locale config. */
@@ -44,6 +57,7 @@ export interface SiteConfig {
  * The site config with every default applied and every value checked, after
  * all plugin `config()` hooks ran. Generator plugins read it in
  * `configResolved()` instead of repeating KawaPress's defaults.
+ * @category Site config
  */
 export interface ResolvedSiteConfig {
   /** Absolute path of the site root, the folder of `kawapress.config.ts`. */
@@ -64,7 +78,10 @@ export interface ResolvedSiteConfig {
   readonly locales: Readonly<Record<string, LocaleConfig>>
 }
 
-/** Raw site data exposed to the client via virtual module. */
+/**
+ * Raw site data exposed to the client via virtual module.
+ * @category Site config
+ */
 export interface SiteData {
   title: string
   description?: string
@@ -74,7 +91,10 @@ export interface SiteData {
   locales: Record<string, LocaleConfig>
 }
 
-/** Site data resolved for the current route and locale. */
+/**
+ * Site data resolved for the current route and locale.
+ * @category Site config
+ */
 export interface ResolvedSiteData {
   title: string
   /** Description of the current locale, falling back to the site description. */
@@ -92,6 +112,10 @@ export interface ResolvedSiteData {
   localeHead: HeadConfig[]
 }
 
+/**
+ * A language the visitor can switch to, with the link to its version of the current page.
+ * @category Site config
+ */
 export interface LocaleLink {
   localeIndex: string
   label: string
@@ -100,6 +124,10 @@ export interface LocaleLink {
   dir?: LocaleDirection
 }
 
+/**
+ * A heading of a page, with the headings nested below it.
+ * @category Pages
+ */
 export interface PageHeader {
   level: number
   title: string

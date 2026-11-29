@@ -9,7 +9,10 @@ import { listMarkdownPages, resolveMarkdownPageScope } from './pages'
 import { createPluginPageCollection } from './plugin-page-collection'
 import { describePageGroup, pluginPageModuleId } from './plugin-pages'
 
-/** One page of the site, whether it is a Markdown file or a plugin's page. */
+/**
+ * One page of the site, whether it is a Markdown file or a plugin's page.
+ * @category Pages
+ */
 export interface SitePage {
   origin: 'file' | 'plugin'
   /** Absolute path of the Markdown file. Only file pages have one. */
@@ -91,6 +94,7 @@ export function registerSitePages(site: ResolvedSiteConfig, registry: SitePageRe
  * route are an error that names both sources.
  *
  * `site` is the object `configResolved()` received.
+ * @category Pages
  */
 export async function listSitePages(site: ResolvedSiteConfig): Promise<SitePage[]> {
   const pages = await findRegistry(site).list()
@@ -103,6 +107,7 @@ export async function listSitePages(site: ResolvedSiteConfig): Promise<SitePage[
  * the pages it produces. Only the dev server reports changes. Returns the function that stops the notifications.
  *
  * `site` is the object `configResolved()` received.
+ * @category Pages
  */
 export function onSitePagesChange(site: ResolvedSiteConfig, listener: () => void): () => void {
   return findRegistry(site).subscribe(() => listener())

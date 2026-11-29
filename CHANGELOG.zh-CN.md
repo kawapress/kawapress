@@ -6,6 +6,11 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ## [Unreleased]
 
+### 新增
+
+- **`@kawapress/plugin-typedoc`**：构建时从导出和 JSDoc 生成 TypeScript API 参考。符号按 `@category` 分组，`@example` 用 Twoslash 编译，`<ApiSignature of="my-lib!myFunction" />` 在任何文章里显示签名，每个版本一份 API 快照（`kawapress-typedoc snapshot`）生成 API 变更页，同一份数据还能生成 Agent Skill（`kawapress-typedoc skill`）。
+- 文档站的 `/api/` 有了 `kawapress` 的 API 参考；`kawapress`、`kawapress/generator`、`kawapress/client` 的导出补上了 `@category` 与说明。
+
 ## [0.9.1] - 2026-11-28
 
 本次发布：`kawapress` 0.9.1、`create-kawapress` 0.9.1、`@kawapress/preset-nagi` 0.9.1。其余包没有发布新版本。

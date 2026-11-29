@@ -8,7 +8,7 @@ export function collectReferenceTargets(declaration: DeclarationReflection): Set
   const found = new Set<number>()
   const seen = new Set<unknown>()
 
-  const visitType = (type: SomeType | undefined): void => {
+  function visitType(type: SomeType | undefined): void {
     if (!type || seen.has(type)) {
       return
     }
@@ -68,7 +68,7 @@ export function collectReferenceTargets(declaration: DeclarationReflection): Set
     }
   }
 
-  const visitSignature = (signature: SignatureReflection): void => {
+  function visitSignature(signature: SignatureReflection): void {
     signature.typeParameters?.forEach((parameter) => {
       visitType(parameter.type)
       visitType(parameter.default)
@@ -77,7 +77,7 @@ export function collectReferenceTargets(declaration: DeclarationReflection): Set
     visitType(signature.type)
   }
 
-  const visitDeclaration = (current: DeclarationReflection): void => {
+  function visitDeclaration(current: DeclarationReflection): void {
     if (seen.has(current)) {
       return
     }
@@ -90,8 +90,12 @@ export function collectReferenceTargets(declaration: DeclarationReflection): Set
     current.extendedTypes?.forEach(visitType)
     current.implementedTypes?.forEach(visitType)
     current.signatures?.forEach(visitSignature)
-    current.getSignature && visitSignature(current.getSignature)
-    current.setSignature && visitSignature(current.setSignature)
+    if (current.getSignature) {
+      visitSignature(current.getSignature)
+    }
+    if (current.setSignature) {
+      visitSignature(current.setSignature)
+    }
     current.indexSignatures?.forEach(visitSignature)
     current.children?.forEach(visitDeclaration)
   }

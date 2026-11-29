@@ -1,8 +1,16 @@
+/**
+ * Names used in the error message of the JSON helpers.
+ * @category Utilities
+ */
 export interface JsonOperationOptions {
   label?: string
   path?: string
 }
 
+/**
+ * Throws when a value cannot be written as JSON, naming the path of the first value that cannot.
+ * @category Utilities
+ */
 export function assertJsonSerializable(
   value: unknown,
   options: JsonOperationOptions = {},
@@ -26,6 +34,10 @@ export function assertJsonSerializable(
   }
 }
 
+/**
+ * Checks that a value can be written as JSON and returns its JSON text.
+ * @category Utilities
+ */
 export function stringifyJson(
   value: unknown,
   options: JsonOperationOptions = {},
@@ -61,6 +73,10 @@ export function stringifyJsonForScript(
   return `JSON.parse(${JSON.stringify(stringifyJson(value, options))})`
 }
 
+/**
+ * Parses JSON text and names `label` in the error when the text is invalid.
+ * @category Utilities
+ */
 export function parseJson<T>(
   source: string,
   options: Pick<JsonOperationOptions, 'label'> = {},
