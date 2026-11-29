@@ -1,6 +1,6 @@
 import type { ApiLinks } from './render/routes'
 import type { ApiEntry, ApiModel, ApiSkillOptions, ApiSymbol } from './types'
-import { codeBlock } from './render/markdown'
+import { codeBlock, inlineText } from './render/markdown'
 import { resolveApiLinks } from './render/routes'
 
 /** Links in the Skill files stay as plain names: the files carry no pages to link to. */
@@ -31,7 +31,7 @@ function referencePath(entry: ApiEntry): string {
 
 function renderSkillIndex(model: ApiModel, skill: ApiSkillOptions): string {
   const modules = model.entries.map((entry) => {
-    const summary = entry.summary ? ` ${plain(entry.summary)}` : ''
+    const summary = entry.summary ? ` ${inlineText(plain(entry.summary))}` : ''
     return `- \`${entry.name}\`:${summary} Reference: [${referencePath(entry)}](${referencePath(entry)}).`
   })
   return `${[
@@ -82,7 +82,7 @@ function renderSymbol(symbol: ApiSymbol): string[] {
   }
   if (symbol.parameters.length > 0) {
     lines.push(symbol.parameters.map(parameter => (
-      `- \`${parameter.name}${parameter.optional ? '?' : ''}: ${parameter.type}\`${parameter.summary ? ` ${plain(parameter.summary)}` : ''}`
+      `- \`${parameter.name}${parameter.optional ? '?' : ''}: ${parameter.type}\`${parameter.summary ? ` ${inlineText(plain(parameter.summary))}` : ''}`
     )).join('\n'))
   }
   if (symbol.returns) {
@@ -90,7 +90,7 @@ function renderSymbol(symbol: ApiSymbol): string[] {
   }
   if (symbol.members.length > 0) {
     lines.push(symbol.members.map(member => (
-      `- \`${member.signature.split('\n')[0]}\`${member.summary ? ` ${plain(member.summary)}` : ''}`
+      `- \`${member.signature.split('\n')[0]}\`${member.summary ? ` ${inlineText(plain(member.summary))}` : ''}`
     )).join('\n'))
   }
   if (symbol.description) {

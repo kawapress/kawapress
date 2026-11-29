@@ -36,6 +36,11 @@ export function plainText(markdown: string): string {
     .trim()
 }
 
+/** Joins the lines of a short Markdown text so it fits in one list item. */
+export function inlineText(markdown: string): string {
+  return markdown.replaceAll(/\s*\n\s*/g, ' ').trim()
+}
+
 /** Opens a ts/tsx example block with `twoslash`, so the site type-checks it. Other blocks stay as written. */
 export function withTwoslash(example: string): string {
   const fenced = /^\s*`{3,}|^\s*~{3,}/m.test(example) ? example : codeBlock(example.trim())

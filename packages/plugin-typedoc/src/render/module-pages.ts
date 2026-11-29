@@ -2,7 +2,7 @@ import type { PluginPageContent } from 'kawapress'
 import type { ApiEntry, ApiModel } from '../types'
 import type { ApiLabels } from './labels'
 import type { ApiLinks } from './routes'
-import { codeBlock, plainText } from './markdown'
+import { codeBlock, inlineText, plainText } from './markdown'
 import { resolveApiLinks } from './routes'
 
 interface PageContext {
@@ -17,7 +17,7 @@ export function renderOverviewPage(
   { labels, links }: PageContext,
 ): PluginPageContent {
   const lines = model.entries.map((entry) => {
-    const summary = entry.summary ? ` - ${resolveApiLinks(entry.summary, links)}` : ''
+    const summary = entry.summary ? ` - ${inlineText(resolveApiLinks(entry.summary, links))}` : ''
     return `- [\`${entry.name}\`](${links.module(entry.name)})${summary}`
   })
   if (hasChanges) {
