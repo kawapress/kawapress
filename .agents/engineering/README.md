@@ -4,4 +4,5 @@
 - `002-official-plugins-batch-1/`（done）：第一批 5 个官方插件与插件市场页并行交付
 - `003-independent-versioning/`（done）：各包独立版本号，核心三包同号
 - `004-vue-component-docs/`（done）：Vue 组件演示与组件 API 插件
-- `005-plugin-pages/`：插件向站点添加页面（`api.pages()`），核心与 nagi、6 个插件同批适配
+- `005-plugin-pages/`（done）：插件向站点添加页面（`api.pages()`），核心与 nagi、6 个插件同批适配
+- `006-plugin-typedoc/`：TypeScript API 文档插件
