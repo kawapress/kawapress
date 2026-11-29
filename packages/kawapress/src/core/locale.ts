@@ -5,9 +5,19 @@ const EXTERNAL_URL_RE = /^(?:[a-z][a-z\d+.-]*:)?\/\//i
 const PATH_SUFFIX_RE = /([?#].*)$/
 
 /**
- * Locale key that a route path belongs to. `root` owns every path outside the
+ * Finds the locale key a route path belongs to. `root` owns every path outside the
  * other locale prefixes; the longest matching prefix wins.
+ * @param path - The route path, for example `/en/guide/start`.
+ * @param localeKeys - The keys of the site's `locales`.
+ * @returns The locale key, `root` when no prefix matches.
  * @category Routing
+ * @example
+ * ```ts
+ * import { resolveLocaleIndex } from 'kawapress'
+ *
+ * const key = resolveLocaleIndex('/en/guide', ['root', 'en'])
+ * //    ^?
+ * ```
  */
 export function resolveLocaleIndex(path: string, localeKeys: Iterable<string>): string {
   const pathname = path.replace(PATH_SUFFIX_RE, '')

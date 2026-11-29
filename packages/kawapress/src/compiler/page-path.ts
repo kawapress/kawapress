@@ -19,7 +19,18 @@ export function markdownFileToSourcePath(file: string, sourceRoot: string): stri
  * `/a/intro.md` for `packages/a/src/intro.md` and the rule
  * `'packages/:pkg/src/:page*': ':pkg/:page*'`. Without rewrites it is the
  * source path. The route of the page and its relative links both start here.
+ * @param file - Absolute path of the Markdown file.
+ * @param sourceRoot - Absolute source folder, the resolved `srcDir`.
+ * @param rewrites - The `rewrites` of the site config.
+ * @returns The page path, for example `/a/intro.md`.
  * @category Pages
+ * @example
+ * ```ts
+ * import { markdownFileToPagePath } from 'kawapress/generator'
+ *
+ * const path = markdownFileToPagePath('/site/a.md', '/site')
+ * //    ^?
+ * ```
  */
 export function markdownFileToPagePath(
   file: string,
@@ -31,7 +42,21 @@ export function markdownFileToPagePath(
 
 /**
  * Public route of a Markdown file, after `rewrites`.
+ * @param file - Absolute path of the Markdown file.
+ * @param sourceRoot - Absolute source folder, the resolved `srcDir`.
+ * @param rewrites - The `rewrites` of the site config.
+ * @returns The route path, for example `/a/intro`.
  * @category Pages
+ * @example
+ * ```ts
+ * import { markdownFileToRoutePath } from 'kawapress/generator'
+ *
+ * const route = markdownFileToRoutePath(
+ *   '/site/guide/a.md',
+ *   '/site',
+ * )
+ * //    ^?
+ * ```
  */
 export function markdownFileToRoutePath(
   file: string,

@@ -16,7 +16,16 @@ export interface MarkdownRendererOptions {
  * Creates a standalone Markdown renderer for build-time tools such as demo
  * source loaders. It has the same asynchronous rendering shape as the site
  * compiler, without creating a page or running site plugins.
+ * @param options - Whether to allow raw HTML, and how to highlight code.
+ * @returns The Markdown renderer.
  * @category Markdown
+ * @example
+ * ```ts
+ * import { createMarkdownRenderer } from 'kawapress'
+ *
+ * const markdown = await createMarkdownRenderer()
+ * const html = await markdown.renderAsync('# Hello')
+ * ```
  */
 export async function createMarkdownRenderer(
   options: MarkdownRendererOptions = {},

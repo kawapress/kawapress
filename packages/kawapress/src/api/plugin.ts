@@ -37,7 +37,9 @@ export interface PageBuildArtifact {
    * the page start here; it equals `sourcePath` when no rule moves the page.
    */
   pagePath: string
+  /** Route path of the page, for example `/guide/intro`. */
   routePath: string
+  /** The page data that is sent to the browser. */
   pageData: Readonly<PageData>
 }
 
@@ -46,11 +48,14 @@ export interface PageBuildArtifact {
  * @category Plugins
  */
 export interface BuildArtifactsContext {
+  /** Every built page. */
   pages: readonly PageBuildArtifact[]
+  /** Writes a file into the output folder; `path` is relative to it. */
   emitFile: (
     path: string,
     content: string | Uint8Array,
   ) => Promise<void>
+  /** Imports a module the build wrote, by its path in the output folder. */
   importModule: <T = unknown>(path: string) => Promise<T>
 }
 
@@ -65,6 +70,7 @@ export type PageOrigin = 'file' | 'plugin'
  * @category Plugins
  */
 export interface PageDataContext {
+  /** `file` for a Markdown file in srcDir, `plugin` for a page added by `pages()`. */
   origin: PageOrigin
   /** Absolute path of the Markdown source file. Missing for a plugin page. */
   file?: string
@@ -96,6 +102,7 @@ export interface GeneratorPluginAPI {
    * applied and values normalized. Runs before `markdown()` and `vite()`.
    */
   configResolved: (handler: GeneratorPluginHandler<ResolvedSiteConfig>) => void
+  /** Changes the Markdown renderer, for example to add a markdown-it plugin. */
   markdown: (handler: GeneratorPluginHandler<MarkdownExit>) => void
   /**
    * Adds a group of pages that do not come from a Markdown file: the route
@@ -105,11 +112,15 @@ export interface GeneratorPluginAPI {
    * each call is its own group.
    */
   pages: RegisterPluginPages
+  /** Changes the data of each page before it is sent to the browser. */
   pageData: (handler: PageDataHandler) => void
+  /** Reads each built page, for example to collect data for an index. */
   pageArtifact: (
     handler: GeneratorPluginHandler<Readonly<PageBuildArtifact>>,
   ) => void
+  /** Changes the Vite config of the site. */
   vite: (handler: GeneratorPluginHandler<UserConfig>) => void
+  /** Runs once after the build, with every page; can write extra files such as a sitemap. */
   buildArtifacts: (
     handler: GeneratorPluginHandler<BuildArtifactsContext>,
   ) => void
@@ -127,12 +138,16 @@ export type GeneratorPluginSetup
  * @category Plugins
  */
 export interface KawaPressPlugin {
+  /** Stable name of the plugin. A site plugin with a preset plugin's name replaces it. */
   name: string
+  /** Registers the hooks of the plugin. */
   setup: GeneratorPluginSetup
 }
 
 /**
- * Declares a Generator Plugin. It only adds types: `name` is the stable identity of the plugin and `setup(api)` registers its hooks.
+ * Declares a Generator Plugin that runs while the site is built and served. It only adds types.
+ * @param plugin - The plugin: a `name` and a `setup(api)` that registers hooks.
+ * @returns The same plugin.
  * @category Plugins
  * @example
  * ```ts
@@ -167,7 +182,9 @@ export interface RuntimePluginAPI {
   prependToOutlet: (outlet: OutletName, item: OutletItemInput) => void
   /** Places a component after the theme's own content of an outlet. */
   appendToOutlet: (outlet: OutletName, item: OutletItemInput) => void
+  /** Gets the Vue app, for example to install a Vue plugin. */
   vueApp: (handler: RuntimePluginHandler<App>) => void
+  /** Gets the router, for example to add a navigation hook. */
   router: (handler: RuntimePluginHandler<Router>) => void
 }
 
@@ -183,13 +200,30 @@ export type RuntimePluginSetup
  * @category Plugins
  */
 export interface RuntimePlugin {
+  /** Stable name of the plugin. */
   name: string
+  /** Registers the hooks of the plugin. */
   setup: RuntimePluginSetup
 }
 
 /**
  * Declares a Runtime Plugin, which runs in the browser and while pages are rendered on the server. It only adds types.
+ * @param plugin - The plugin: a `name` and a `setup(api)` that registers hooks.
+ * @returns The same plugin.
  * @category Plugins
+ * @example
+ * ```ts
+ * import { defineRuntimePlugin } from 'kawapress'
+ *
+ * export default defineRuntimePlugin({
+ *   name: 'my-runtime-plugin',
+ *   setup(api) {
+ *     api.router((router) => {
+ *       console.log(router.route.path)
+ *     })
+ *   },
+ * })
+ * ```
  */
 export function defineRuntimePlugin(plugin: RuntimePlugin): RuntimePlugin {
   return plugin

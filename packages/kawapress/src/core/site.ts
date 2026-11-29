@@ -13,14 +13,21 @@ export type LocaleDirection = 'ltr' | 'rtl'
  * @category Site config
  */
 export interface LocaleConfig {
+  /** Name of the language shown in the language switcher, for example `English`. */
   label: string
+  /** Language code for the `lang` attribute of the page, for example `en` or `zh-CN`. */
   lang?: string
+  /** Writing direction. Defaults to `ltr`. */
   dir?: LocaleDirection
+  /** Path prefix of the locale. Defaults to `/<key>/`; the `root` locale uses `/`. */
   link?: string
+  /** Site title in this locale. */
   title?: string
   /** Description of pages in this locale that set none in frontmatter. */
   description?: string
+  /** Tags added to the `<head>` of pages in this locale. */
   head?: HeadConfig[]
+  /** Theme settings for this locale. */
   themeConfig?: Partial<ThemeConfig>
 }
 
@@ -39,17 +46,25 @@ export type PageRewrites
  * @category Site config
  */
 export interface SiteConfig {
+  /** Site title. */
   title?: string
   /** Description of pages that set none in frontmatter or locale config. */
   description?: string
+  /** URL prefix the site is served under. */
   base?: string
+  /** Folder with the Markdown files, relative to the site root. */
   srcDir?: string
   /** Glob patterns, relative to `srcDir`, of Markdown files that are not pages. */
   srcExclude?: string[]
+  /** Moves pages to other routes without moving their files. */
   rewrites?: PageRewrites
+  /** Folder of static files, relative to the site root. */
   publicDir?: string
+  /** Tags added to the `<head>` of every page. */
   head?: HeadConfig[]
+  /** Theme settings. */
   themeConfig?: Partial<ThemeConfig>
+  /** The languages of the site, by key. */
   locales?: Record<string, LocaleConfig>
 }
 
@@ -62,17 +77,23 @@ export interface SiteConfig {
 export interface ResolvedSiteConfig {
   /** Absolute path of the site root, the folder of `kawapress.config.ts`. */
   readonly root: string
+  /** Site title. */
   readonly title: string
+  /** Description of pages that set none in frontmatter or locale config. */
   readonly description?: string
   /** Deploy path, always starting and ending with `/`. */
   readonly base: string
   /** Markdown source folder, relative to `root`. */
   readonly srcDir: string
+  /** Glob patterns, relative to `srcDir`, of Markdown files that are not pages. */
   readonly srcExclude: readonly string[]
+  /** The rules that move pages to other routes, if any. */
   readonly rewrites: PageRewrites | undefined
   /** Public folder, relative to `srcDir`. */
   readonly publicDir: string
+  /** Tags added to the `<head>` of every page. */
   readonly head: readonly HeadConfig[]
+  /** Theme settings. */
   readonly themeConfig: Readonly<Partial<ThemeConfig>>
   /** Every locale; a site without `locales` has an English `root` locale. */
   readonly locales: Readonly<Record<string, LocaleConfig>>
@@ -83,11 +104,17 @@ export interface ResolvedSiteConfig {
  * @category Site config
  */
 export interface SiteData {
+  /** Site title. */
   title: string
+  /** Description of pages that set none in frontmatter. */
   description?: string
+  /** URL prefix the site is served under; starts and ends with `/`. */
   base: string
+  /** Tags added to the `<head>` of every page. */
   head: HeadConfig[]
+  /** Theme settings. */
   themeConfig?: Partial<ThemeConfig>
+  /** The languages of the site, by key. */
   locales: Record<string, LocaleConfig>
 }
 
@@ -96,15 +123,23 @@ export interface SiteData {
  * @category Site config
  */
 export interface ResolvedSiteData {
+  /** Site title, in the current locale when it has its own. */
   title: string
   /** Description of the current locale, falling back to the site description. */
   description?: string
+  /** URL prefix the site is served under. */
   base: string
+  /** Theme settings, with the current locale's on top. */
   themeConfig: Partial<ThemeConfig>
+  /** Key of the current locale in `locales`. */
   localeIndex: string
+  /** Name of the current language. */
   label?: string
+  /** Language code of the current locale. */
   lang?: string
+  /** Writing direction of the current locale. */
   dir?: LocaleDirection
+  /** Path prefix of the current locale. */
   link: string
   /** `<head>` tags from the site config, shared by every page. */
   head: HeadConfig[]
@@ -117,10 +152,15 @@ export interface ResolvedSiteData {
  * @category Site config
  */
 export interface LocaleLink {
+  /** Key of the locale in `locales`. */
   localeIndex: string
+  /** Name of the language. */
   label: string
+  /** Link to this locale's version of the current page. */
   link: string
+  /** Language code of the locale. */
   lang?: string
+  /** Writing direction of the locale. */
   dir?: LocaleDirection
 }
 
@@ -129,10 +169,15 @@ export interface LocaleLink {
  * @category Pages
  */
 export interface PageHeader {
+  /** Heading level, from 1 for `h1` to 6 for `h6`. */
   level: number
+  /** Heading text. */
   title: string
+  /** Anchor id of the heading. */
   slug: string
+  /** Link to the heading, for example `#install`. */
   link: string
+  /** Headings nested below this one. */
   children: PageHeader[]
 }
 

@@ -76,7 +76,6 @@ export function toField(member: ApiMember): ApiField {
   return field
 }
 
-
 /**
  * The declarations whose members make up the fields of `type`: an inline
  * object type, an interface or an object type alias of the analysed sources,

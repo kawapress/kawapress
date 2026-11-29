@@ -46,10 +46,15 @@ export interface ThemeConfig {}
  * @category Pages
  */
 export interface PageFrontmatter {
+  /** Page title. Without it, the first level-1 heading is used. */
   title?: string
+  /** Page description, used for `<meta name="description">`. */
   description?: string
+  /** Template for `<title>`, where `%s` is the page title; `false` shows the page title alone. */
   titleTemplate?: string | false
+  /** Tags added to the `<head>` of this page only. */
   head?: HeadConfig[]
+  /** Any other key an author writes. */
   [key: string]: unknown
 }
 
@@ -58,12 +63,18 @@ export interface PageFrontmatter {
  * @category Pages
  */
 export interface PageData {
+  /** Route path of the page, without the site base. */
   path: string
+  /** Page title. */
   title: string
+  /** Page description. */
   description?: string
+  /** Template for `<title>`, where `%s` is the page title; `false` shows the page title alone. */
   titleTemplate?: string | false
   /** `<head>` tags from frontmatter, rendered after site and locale tags. */
   head?: HeadConfig[]
+  /** The frontmatter of the page. */
   frontmatter: PageFrontmatter
+  /** The headings of the page, nested by level. */
   headers: PageHeader[]
 }

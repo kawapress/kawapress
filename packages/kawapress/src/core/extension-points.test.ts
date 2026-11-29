@@ -9,14 +9,17 @@ import { describe, expect, it } from 'vitest'
  */
 declare module 'kawapress' {
   interface PageData {
+    /** @internal */
     extensionPointsProbe?: number
   }
 
   interface PageFrontmatter {
+    /** @internal */
     extensionPointsProbe?: boolean
   }
 
   interface ThemeConfig {
+    /** @internal */
     extensionPointsProbe?: string
   }
 }

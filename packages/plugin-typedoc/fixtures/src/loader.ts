@@ -71,4 +71,6 @@ export interface TrackedLoader {
  * @param loader - The loader.
  * @category Loading
  */
-export function track(loader: TrackedLoader): void {}
+export function track(loader: TrackedLoader): void {
+  void loader
+}

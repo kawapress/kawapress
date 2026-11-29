@@ -19,6 +19,7 @@ export type DataLoaderGlobOptions = Omit<
  * @category Data loading
  */
 export interface DataLoaderOptions {
+  /** Extra options for matching files. */
   globOptions?: DataLoaderGlobOptions
 }
 
@@ -45,8 +46,11 @@ export interface DataLoaderContext {
  * @category Data loading
  */
 export interface TrackedDataLoader<T = unknown> {
+  /** Not used in this form; it only tells the two forms apart. */
   watch?: undefined
+  /** Produces the data. Read files through `context`, so changes to them refresh the data. */
   load: (context: DataLoaderContext) => MaybePromise<T>
+  /** Extra options of the loader. */
   options?: DataLoaderOptions
 }
 
@@ -55,8 +59,11 @@ export interface TrackedDataLoader<T = unknown> {
  * @category Data loading
  */
 export interface WatchDataLoader<T = unknown> {
+  /** Glob pattern, or a list of them, for the files to watch. Relative patterns start from the loader file. */
   watch: string | string[]
+  /** Produces the data from the absolute paths of the files `watch` matches. */
   load: (watchedFiles: string[], context: DataLoaderContext) => MaybePromise<T>
+  /** Extra options of the loader. */
   options?: DataLoaderOptions
 }
 
@@ -86,10 +93,15 @@ export interface DataLoaderConfig {
  * @category Data loading
  */
 export interface ContentData {
+  /** Route path of the page. */
   url: string
+  /** The frontmatter of the page. */
   frontmatter: Record<string, unknown>
+  /** The Markdown source of the page. Only there when `includeSrc` is on. */
   src?: string
+  /** The page body rendered to HTML. Only there when `render` is on. */
   html?: string
+  /** The excerpt of the page. Only there when `excerpt` is on. */
   excerpt?: string
 }
 
@@ -98,8 +110,11 @@ export interface ContentData {
  * @category Data loading
  */
 export interface ContentExcerptFile {
+  /** The frontmatter of the file. */
   data: Record<string, unknown>
+  /** The Markdown after the frontmatter. */
   content: string
+  /** Set this to the excerpt you want to keep. */
   excerpt?: string
 }
 
@@ -117,10 +132,15 @@ export type ContentExcerpt
  * @category Data loading
  */
 export interface ContentLoaderOptions<T = ContentData[]> {
+  /** Keep the Markdown source of each page in `src`. */
   includeSrc?: boolean
+  /** Render each page to HTML and keep it in `html`. */
   render?: boolean
+  /** Keep an excerpt of each page in `excerpt`. */
   excerpt?: ContentExcerpt
+  /** Reshapes the result, for example to sort or filter pages. */
   transform?: (data: ContentData[]) => MaybePromise<T>
+  /** Extra options for matching files. */
   globOptions?: DataLoaderGlobOptions
 }
 
@@ -129,6 +149,7 @@ export interface ContentLoaderOptions<T = ContentData[]> {
  * @category Data loading
  */
 export interface ContentLoader<T = ContentData[]> extends WatchDataLoader<T> {
+  /** Produces the pages. Without arguments it reads the files `watch` matches. */
   load: (watchedFiles?: string[]) => Promise<T>
 }
 
@@ -143,8 +164,11 @@ export type ContentLoaderExecutor = (
 ) => Promise<unknown>
 
 /**
- * Declares a data loader. Export the result from a `.data.ts` file and import it from pages and layouts.
+ * Declares a data loader that reads local files; export it from a `.data.ts` file and import it from pages and layouts.
  * @usage Read local files
+ * @param loader - The loader: a `load()` function and, optionally, `options`.
+ * @returns The same loader, now typed.
+ * @remarks Files read through `context` are tracked, so changing one refreshes the data.
  * @category Data loading
  * @example
  * ```ts
@@ -152,7 +176,8 @@ export type ContentLoaderExecutor = (
  *
  * export default defineLoader({
  *   async load({ read }) {
- *     const manifest = JSON.parse(await read('./package.json')) as { version: string }
+ *     const file = await read('./package.json')
+ *     const manifest = JSON.parse(file) as { version: string }
  *     return manifest.version
  *   },
  * })
@@ -160,8 +185,10 @@ export type ContentLoaderExecutor = (
  */
 export function defineLoader<T>(loader: TrackedDataLoader<T>): TrackedDataLoader<T>
 /**
- * Declares a loader in the VitePress form: `watch` names the files, and `load()` receives them.
+ * Declares a data loader in the VitePress form: `watch` names the files, and `load()` receives them.
  * @usage VitePress-style watch
+ * @param loader - The loader: `watch` patterns and a `load()` function.
+ * @returns The same loader, now typed.
  * @category Data loading
  * @example
  * ```ts
@@ -179,8 +206,21 @@ export function defineLoader<T>(loader: DataLoader<T>): DataLoader<T> {
 }
 
 /**
- * Creates a data loader that reads the Markdown files matching `watch` and returns, for each, its URL and frontmatter, and optionally its source, rendered HTML and excerpt. Export the result from a `.data.ts` file.
+ * Creates a data loader that lists the Markdown pages matching a pattern, with their URL and frontmatter.
+ * @param watch - Glob pattern, or a list of them, for the Markdown files. Relative patterns start from the loader file.
+ * @param options - What to keep for each page, and how to reshape the result.
+ * @returns A loader to export from a `.data.ts` file.
+ * @remarks Use `transform` to sort or trim the list before it is sent to the browser.
  * @category Data loading
+ * @example
+ * ```ts
+ * import { createContentLoader } from 'kawapress'
+ *
+ * export default createContentLoader('./posts/*.md', {
+ *   excerpt: true,
+ *   transform: pages => pages.slice(0, 10),
+ * })
+ * ```
  */
 export function createContentLoader<T = ContentData[]>(
   watch: string | string[],

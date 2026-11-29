@@ -3,13 +3,23 @@
  * @category Utilities
  */
 export interface JsonOperationOptions {
+  /** What the value is, named in the error message, for example `page data`. */
   label?: string
+  /** Where the value sits, named in the error message, for example `pageData.headers`. */
   path?: string
 }
 
 /**
  * Throws when a value cannot be written as JSON, naming the path of the first value that cannot.
+ * @param value - The value to check.
+ * @param options - Names used in the error message.
  * @category Utilities
+ * @example
+ * ```ts
+ * import { assertJsonSerializable } from 'kawapress'
+ *
+ * assertJsonSerializable({ title: 'Hi' }, { label: 'page data' })
+ * ```
  */
 export function assertJsonSerializable(
   value: unknown,
@@ -36,7 +46,16 @@ export function assertJsonSerializable(
 
 /**
  * Checks that a value can be written as JSON and returns its JSON text.
+ * @param value - The value to write.
+ * @param options - Names used in the error message.
+ * @returns The JSON text, safe to place inside a `<script>` tag.
  * @category Utilities
+ * @example
+ * ```ts
+ * import { stringifyJson } from 'kawapress'
+ *
+ * const json = stringifyJson({ title: 'Hi' })
+ * ```
  */
 export function stringifyJson(
   value: unknown,
@@ -75,7 +94,16 @@ export function stringifyJsonForScript(
 
 /**
  * Parses JSON text and names `label` in the error when the text is invalid.
+ * @param source - The JSON text.
+ * @param options - `label` names the data in the error message.
+ * @returns The parsed value, typed as `T`.
  * @category Utilities
+ * @example
+ * ```ts
+ * import { parseJson } from 'kawapress'
+ *
+ * const data = parseJson<{ name: string }>('{"name":"a"}')
+ * ```
  */
 export function parseJson<T>(
   source: string,

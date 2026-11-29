@@ -28,7 +28,16 @@ interface SummaryEnv {
  * Reads route summaries without running the Markdown pipeline, so listing the
  * site never renders pages: no Shiki, no Twoslash, no MathJax and no plugin
  * `pageData()` handler runs here.
+ * @returns A reader that keeps the summaries it has read.
  * @category Markdown
+ * @example
+ * ```ts
+ * import { createPageSummaryReader } from 'kawapress/generator'
+ *
+ * const reader = createPageSummaryReader()
+ * const summary = reader.read('# Hello', '/site/a.md')
+ * //    ^?
+ * ```
  */
 export function createPageSummaryReader(): PageSummaryReader {
   const md = createSummaryMarkdown()

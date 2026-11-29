@@ -8,7 +8,15 @@ export const routerKey: InjectionKey<AppRouterInstance> = Symbol('kawapress:rout
 
 /**
  * Router of the current app: navigation, guards and the current route.
+ * @returns The router.
  * @category Routing
+ * @example
+ * ```ts
+ * import { useRouter } from 'kawapress/client'
+ *
+ * const router = useRouter()
+ * router.push('/guide/')
+ * ```
  */
 export function useRouter(): Router {
   return useAppRouter()
@@ -16,7 +24,15 @@ export function useRouter(): Router {
 
 /**
  * Current route of the app, updated by every navigation.
+ * @returns A read-only ref of the route.
  * @category Routing
+ * @example
+ * ```ts
+ * import { useRoute } from 'kawapress/client'
+ *
+ * const route = useRoute()
+ * console.log(route.value.path)
+ * ```
  */
 export function useRoute(): Readonly<ShallowRef<Route>> {
   return useAppRouter().currentRoute

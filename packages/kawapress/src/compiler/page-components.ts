@@ -33,6 +33,7 @@ export interface PageComponent {
 export interface PageComponentEnv {
   /** Public route of the page being rendered. Only used in error messages. */
   path?: string
+  /** The components the page has declared so far. KawaPress reads them after rendering. */
   pageComponents?: PageComponent[]
   /**
    * The Markdown env of markdown-it and markdown-exit carries every value a
@@ -53,7 +54,16 @@ const SCRIPT_OPEN_RE = /<\s*script[^>]*>/
  * Call it with the `env` of the rule that produced the tag. Declaring the same
  * name and module twice is harmless, because a page can render a component many
  * times; declaring the same name from two modules is an error.
+ * @param env - The Markdown `env` of the rule that produced the tag.
+ * @param component - The tag name and the module that provides it.
  * @category Plugins
+ * @example
+ * ```ts
+ * import { addPageComponent } from 'kawapress'
+ *
+ * const env = {}
+ * addPageComponent(env, { name: 'AcmeChart', from: 'acme/chart' })
+ * ```
  */
 export function addPageComponent(
   env: PageComponentEnv,

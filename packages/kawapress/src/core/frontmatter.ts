@@ -1,6 +1,14 @@
 /**
  * Rewrites a source whose frontmatter is a JSON object into the frontmatter form the Markdown pipeline reads. Any other source is returned unchanged.
+ * @param source - The Markdown source of a page.
+ * @returns The source with YAML-style `---` frontmatter.
  * @category Markdown
+ * @example
+ * ```ts
+ * import { normalizeFrontmatterSource } from 'kawapress'
+ *
+ * const md = normalizeFrontmatterSource('{"title":"Hi"}\n\n# Hi')
+ * ```
  */
 export function normalizeFrontmatterSource(source: string): string {
   const offset = source.startsWith('\uFEFF') ? 1 : 0

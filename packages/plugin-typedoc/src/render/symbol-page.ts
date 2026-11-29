@@ -2,11 +2,11 @@ import type { PluginPageContent } from 'kawapress'
 import type { ApiMember, ApiSymbol } from '../types'
 import type { ApiLabels } from './labels'
 import type { ApiLinks } from './routes'
+import { visibleMembers } from '../types'
 import { fillLabel } from './labels'
 import { codeBlock, foldedBlock, plainText, withTwoslash } from './markdown'
 import { resolveApiLinks } from './routes'
 import { renderUsages, usagesAreEmpty } from './usage'
-import { visibleMembers } from '../types'
 
 export interface SymbolPageContext {
   labels: ApiLabels

@@ -20,6 +20,7 @@ export interface DeadLink {
   source: string
   /** 1-based line number of the Markdown block that contains the link. */
   line: number
+  /** Why the link is dead. */
   reason: DeadLinkReason
 }
 
@@ -45,7 +46,9 @@ export interface DeadLinkConfig {
  * @category Dead links
  */
 export interface ResolvedDeadLinkConfig {
+  /** `error` fails the build, `warn` only prints the report. */
   level: 'error' | 'warn'
+  /** Links to skip. */
   ignore: DeadLinkIgnore[]
 }
 
@@ -94,7 +97,25 @@ const PAGE_EXTENSION_RE = /\.(?:md|html)$/i
 
 /**
  * Checks the links of every page against the routes, heading anchors and public files of the site, and returns the dead ones sorted by source and line.
+ * @param pages - The links and heading anchors of each page.
+ * @param site - The routes, heading anchors and public files the links can point to.
+ * @param ignore - Links to skip.
+ * @returns The dead links, sorted by source and line.
  * @category Dead links
+ * @example
+ * ```ts
+ * import { findDeadLinks } from 'kawapress'
+ *
+ * const dead = findDeadLinks(
+ *   [{
+ *     route: '/a',
+ *     source: '/a.md',
+ *     headings: [],
+ *     links: [{ href: '/b', target: '/b', line: 3 }],
+ *   }],
+ *   { routes: ['/a'], headings: new Map(), publicFiles: [] },
+ * )
+ * ```
  */
 export function findDeadLinks(
   pages: Iterable<PageLinks>,
@@ -108,7 +129,20 @@ export function findDeadLinks(
 
 /**
  * Checks the links of one page the way {@link findDeadLinks} does.
+ * @param page - The links and heading anchors of the page.
+ * @param site - The routes, heading anchors and public files the links can point to.
+ * @param ignore - Links to skip.
+ * @returns The dead links of the page.
  * @category Dead links
+ * @example
+ * ```ts
+ * import { findPageDeadLinks } from 'kawapress'
+ *
+ * const dead = findPageDeadLinks(
+ *   { route: '/a', source: '/a.md', headings: [], links: [] },
+ *   { routes: ['/a'], headings: new Map(), publicFiles: [] },
+ * )
+ * ```
  */
 export function findPageDeadLinks(
   page: PageLinks,
@@ -119,8 +153,22 @@ export function findPageDeadLinks(
 }
 
 /**
- * Format a link as `source:line  href  reason`, the report line used by build and dev.
+ * Formats a dead link as one report line, `source:line  href  reason`, the way build and dev print it.
+ * @param link - The dead link.
+ * @returns The report line.
  * @category Dead links
+ * @example
+ * ```ts
+ * import { formatDeadLink } from 'kawapress'
+ *
+ * const line = formatDeadLink({
+ *   href: './b.md',
+ *   target: '/b',
+ *   source: '/a.md',
+ *   line: 3,
+ *   reason: 'missing-page',
+ * })
+ * ```
  */
 export function formatDeadLink(link: DeadLink): string {
   return `${link.source}:${link.line}  ${link.href}  ${link.reason}`

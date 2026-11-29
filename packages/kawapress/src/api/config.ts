@@ -10,13 +10,16 @@ import type { KawaPressPlugin } from './plugin'
  * @category Site config
  */
 export interface KawapressConfig {
+  /** Site title, shown in the browser tab and used by themes. */
   title?: string
   /**
    * `<meta name="description">` of pages that set no `description` in
    * frontmatter. A locale's own `description` takes precedence.
    */
   description?: string
+  /** URL prefix the site is served under, for example `/docs/`. Defaults to `/`. */
   base?: string
+  /** Folder with the Markdown files, relative to the site root. Defaults to the site root. */
   srcDir?: string
   /**
    * Glob patterns, relative to `srcDir`, of Markdown files that are not pages,
@@ -28,10 +31,15 @@ export interface KawapressConfig {
    * `{ 'packages/:pkg/src/:page*': ':pkg/:page*' }`.
    */
   rewrites?: PageRewrites
+  /** Folder of static files copied as they are, relative to the site root. Defaults to `public`. */
   publicDir?: string
+  /** Tags added to the `<head>` of every page. */
   head?: HeadConfig[]
+  /** Settings for the theme. */
   themeConfig?: Partial<ThemeConfig>
+  /** The languages of the site, by key. The `root` key is the language served at `/`. */
   locales?: Record<string, LocaleConfig>
+  /** Plugins of the site, run in order. */
   plugins?: KawaPressPlugin[]
   /** Extra Vite configuration, merged before plugin `vite()` hooks run. */
   vite?: UserConfig
@@ -43,6 +51,8 @@ export interface KawapressConfig {
 
 /**
  * Declares the site config in `kawapress.config.ts`. It only adds types.
+ * @param config - The site config.
+ * @returns The same config.
  * @category Site config
  * @example
  * ```ts
@@ -65,8 +75,20 @@ export function defineConfig(config: KawapressConfig): KawapressConfig {
 export type KawapressPreset = (config?: KawapressConfig) => KawapressConfig
 
 /**
- * Creates a preset: a function that merges the preset's config with the config a site passes to it. A site plugin with the same `name` as a preset plugin replaces it.
+ * Creates a preset: a function that merges the preset's config with the config a site passes to it.
+ * @param presetConfig - The defaults the preset gives to every site.
+ * @returns A function that takes the site's own config and returns the merged one.
+ * @remarks A site plugin with the same `name` as a preset plugin replaces it.
  * @category Site config
+ * @example
+ * ```ts
+ * import { definePreset } from 'kawapress'
+ *
+ * export const myPreset = definePreset({
+ *   title: 'Docs',
+ *   head: [['meta', { name: 'author', content: 'Me' }]],
+ * })
+ * ```
  */
 export function definePreset(presetConfig: KawapressConfig): KawapressPreset {
   return (userConfig = {}) => ({

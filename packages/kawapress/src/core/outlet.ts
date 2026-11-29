@@ -31,7 +31,9 @@ export type OutletName = typeof OUTLET_NAMES[number]
  * @category Plugins
  */
 export interface OutletItemInput {
+  /** Id of the item, unique inside the plugin. */
   id: string
+  /** The Vue component to draw in the outlet. */
   component: Component
 }
 

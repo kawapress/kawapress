@@ -13,6 +13,9 @@ export function normalizeBase(base = '/'): string {
 
 /**
  * Prefixes a site path with the site `base`. External URLs and `#` anchors are returned as they are.
+ * @param path - The site path, for example `/guide/start`.
+ * @param base - The site `base`, for example `/docs/`.
+ * @returns The path under the base.
  * @category Routing
  * @example
  * ```ts
@@ -47,8 +50,18 @@ export function decodeUrlPathname(pathname: string): string {
 }
 
 /**
- * The path without the site `base`, or `undefined` when the path is not under it.
+ * Takes the site `base` off a path, or returns `undefined` when the path is not under it.
+ * @param path - The path, for example `/docs/guide/start`.
+ * @param base - The site `base`, for example `/docs/`.
+ * @returns The site path, for example `/guide/start`.
  * @category Routing
+ * @example
+ * ```ts
+ * import { withoutBase } from 'kawapress'
+ *
+ * const route = withoutBase('/docs/guide/start', '/docs/')
+ * //    ^?
+ * ```
  */
 export function withoutBase(path: string, base: string): string | undefined {
   const normalizedBase = normalizeBase(base)

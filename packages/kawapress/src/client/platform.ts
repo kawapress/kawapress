@@ -20,6 +20,12 @@ export const PLATFORM_DETECTION_SCRIPT = `(() => {
  * `:root[data-kawa-platform='apple']`. Calling this from several components
  * still emits a single tag.
  * @category Client
+ * @example
+ * ```ts
+ * import { usePlatformAttribute } from 'kawapress/client'
+ *
+ * usePlatformAttribute()
+ * ```
  */
 export function usePlatformAttribute(): void {
   useHead({

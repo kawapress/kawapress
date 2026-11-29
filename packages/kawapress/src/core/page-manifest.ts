@@ -14,6 +14,7 @@ export interface PageModule {
  * @category Markdown
  */
 export interface PageSummary {
+  /** Title of the page. */
   title: string
   /** `frontmatter.layout` when it is a string or `false`. */
   layout?: string | false
