@@ -73,7 +73,11 @@ describe('symbol page', () => {
     expect([...positions].sort((a, b) => a - b)).toEqual(positions)
     expect(markdown).toContain('```ts twoslash')
     expect(markdown).toContain('- [`Thing`](/api/fixture-lib/Thing)')
-    expect(frontmatter).toEqual({ title: 'createThing', description: 'Creates a thing from a name.' })
+    expect(frontmatter).toEqual({
+      title: 'createThing',
+      description: 'Creates a thing from a name.',
+      editLink: 'https://example.test/index.ts#L27',
+    })
   })
 
   it('gives every overload its own block', () => {

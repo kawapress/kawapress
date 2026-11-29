@@ -15,6 +15,7 @@ export function loadFixtureModel(warnings: string[] = []): Promise<ApiModel> {
     entries: [{ name: 'fixture-lib', file: FIXTURE_ENTRY }],
     tsconfig: FIXTURE_TSCONFIG,
     categoryOrder: ['Creating'],
+    sourceLinkTemplate: 'https://example.test/{path}#L{line}',
     warn: message => warnings.push(message),
   })
   return model

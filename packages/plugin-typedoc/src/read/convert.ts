@@ -18,6 +18,11 @@ export interface ReadOptions {
   /** Absolute path of the tsconfig; without it TypeDoc looks upward from the working directory. */
   tsconfig?: string
   categoryOrder?: readonly string[]
+  /**
+   * Fixed source link template (TypeDoc's `{path}`, `{line}` placeholders) used
+   * instead of the git remote and revision.
+   */
+  sourceLinkTemplate?: string
   warn: (message: string) => void
 }
 
@@ -54,6 +59,7 @@ export async function readApiModel(options: ReadOptions): Promise<ApiModel> {
     plugin: [],
     sort: ['source-order'],
     defaultCategory: UNCATEGORIZED,
+    ...(options.sourceLinkTemplate ? { disableGit: true, sourceLinkTemplate: options.sourceLinkTemplate } : {}),
   })
   const logger = new CollectingLogger()
   app.logger = logger
