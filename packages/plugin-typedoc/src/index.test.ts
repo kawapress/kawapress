@@ -1,0 +1,152 @@
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { listSitePages, setupGeneratorPlugins } from 'kawapress/generator'
+import { createMarkdownExit } from 'markdown-exit'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { runSkill, runSnapshot } from './commands'
+import { typedocPlugin } from './index'
+import { SIGNATURE_MODULE } from './signature/tag'
+
+const FIXTURES = fileURLToPath(new URL('../fixtures/', import.meta.url))
+const LOCALES = {
+  root: { label: '简体中文', lang: 'zh-CN' },
+  en: { label: 'English', lang: 'en' },
+}
+
+async function setup(options: Partial<Parameters<typeof typedocPlugin>[0]> = {}, snapshotDir?: string) {
+  const plugin = typedocPlugin({
+    entries: { 'fixture-lib': './src/index.ts' },
+    tsconfig: './tsconfig.json',
+    categoryOrder: ['Creating'],
+    ...(snapshotDir ? { snapshotDir } : { snapshotDir: 'no-snapshots' }),
+    ...options,
+  })
+  const host = await setupGeneratorPlugins({ locales: LOCALES, plugins: [plugin] }, { root: FIXTURES })
+  return { plugin, host }
+}
+
+async function sourceOf(host: Awaited<ReturnType<typeof setup>>['host'], routePath: string) {
+  const pages = await listSitePages(host.site)
+  const page = pages.find(item => item.routePath === routePath)
+  return page ? page.readSource() : undefined
+}
+
+describe('typedocPlugin pages', () => {
+  it('adds the overview, module and symbol pages of every locale', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const { host } = await setup()
+    const routes = (await listSitePages(host.site)).filter(page => page.origin === 'plugin').map(page => page.routePath)
+
+    expect(routes).toContain('/api')
+    expect(routes).toContain('/api/fixture-lib')
+    expect(routes).toContain('/api/fixture-lib/createThing')
+    expect(routes).toContain('/en/api')
+    expect(routes).toContain('/en/api/fixture-lib/Thing')
+    expect(routes).not.toContain('/api/changes')
+  })
+
+  it('writes the detail page with the signature first and a localized label', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const { host } = await setup()
+    const zh = await sourceOf(host, '/api/fixture-lib/createThing')
+    const en = await sourceOf(host, '/en/api/fixture-lib/createThing')
+
+    expect(zh).toContain('title: createThing')
+    expect(zh).toContain('## 参数')
+    expect(en).toContain('## Parameters')
+    expect(zh?.indexOf('function createThing(name: string')).toBeLessThan(zh?.indexOf('## 参数') ?? 0)
+    // Links go to the page of the current locale.
+    expect(zh).toContain('[`Options`](/api/fixture-lib/Options)')
+    expect(en).toContain('[`Options`](/en/api/fixture-lib/Options)')
+    // Examples are checked by Twoslash.
+    expect(zh).toContain('```ts twoslash')
+  })
+
+  it('groups the module page by category and links each symbol', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const { host } = await setup()
+    const module = await sourceOf(host, '/en/api/fixture-lib')
+
+    expect(module).toContain('## Creating')
+    expect(module).toContain('## Counting')
+    expect(module).toContain('## Types')
+    expect(module).toContain('### [createThing](/en/api/fixture-lib/createThing)')
+    expect(module?.indexOf('## Creating')).toBeLessThan(module?.indexOf('## Counting') ?? 0)
+  })
+
+  it('limits pages to the given locales', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const { host } = await setup({ locales: ['en'] })
+    const routes = (await listSitePages(host.site)).filter(page => page.origin === 'plugin').map(page => page.routePath)
+
+    expect(routes.every(route => route.startsWith('/en/'))).toBe(true)
+  })
+
+  it('rejects entries that do not exist', async () => {
+    await expect(setup({ entries: { lib: './src/nope.ts' } })).rejects.toThrow(/does not exist/)
+  })
+})
+
+describe('api signature tag', () => {
+  it('rewrites the tag and imports the signature module for the page', async () => {
+    const { host } = await setup()
+    const markdown = createMarkdownExit({ html: true })
+    await host.runMarkdown(markdown)
+    const env: { path: string, sourcePath: string, pageComponents?: { name: string, from: string }[] } = {
+      path: '/en/guide/start',
+      sourcePath: '/en/guide/start.md',
+    }
+    const html = markdown.render('Use:\n\n<ApiSignature of="fixture-lib!createThing" />\n', env)
+
+    expect(html).toMatch(/<KawaApiSignature_[0-9a-f]{8} \/>/)
+    expect(env.pageComponents).toHaveLength(1)
+    const [component] = env.pageComponents!
+    expect(component.from.startsWith(`${SIGNATURE_MODULE}?`)).toBe(true)
+    const query = new URLSearchParams(component.from.split('?')[1])
+    expect(query.get('of')).toBe('fixture-lib!createThing')
+    expect(query.get('prefix')).toBe('/en')
+    expect(query.get('page')).toBe('/en/guide/start.md')
+  })
+
+  it('needs `of`', async () => {
+    const { host } = await setup()
+    const markdown = createMarkdownExit({ html: true })
+    await host.runMarkdown(markdown)
+
+    expect(() => markdown.render('<ApiSignature />\n', { path: '/a', sourcePath: '/a.md' })).toThrow(/needs `of`/)
+  })
+})
+
+describe('commands', () => {
+  let directory: string | undefined
+
+  afterEach(async () => {
+    if (directory) {
+      await rm(directory, { recursive: true, force: true })
+      directory = undefined
+    }
+  })
+
+  it('writes the snapshot of the current version and keeps it the second time', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    directory = await mkdtemp(join(tmpdir(), 'kawa-typedoc-snap-'))
+    const { plugin } = await setup({}, directory)
+
+    const first = await runSnapshot(plugin.typedoc)
+    expect(first.written).toEqual([join(directory, 'fixture-lib', '1.2.0.json')])
+    expect((await runSnapshot(plugin.typedoc)).skipped).toEqual(first.written)
+    expect((await runSnapshot(plugin.typedoc, { force: true })).written).toEqual(first.written)
+  })
+
+  it('writes the Skill files only when the plugin has a skill', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    directory = await mkdtemp(join(tmpdir(), 'kawa-typedoc-skill-'))
+    const without = await setup()
+    await expect(runSkill(without.plugin.typedoc, directory)).rejects.toThrow(/no `skill` option/)
+
+    const { plugin } = await setup({ skill: { name: 'fixture-lib-api', description: 'Use when writing code against fixture-lib.' } })
+    expect((await runSkill(plugin.typedoc, directory)).sort()).toEqual(['SKILL.md', join('references', 'fixture-lib.md')])
+  })
+})

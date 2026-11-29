@@ -1,0 +1,76 @@
+{
+  "name": "@kawapress/plugin-typedoc",
+  "type": "module",
+  "version": "0.1.0",
+  "description": "TypeScript API reference pages for KawaPress, read from source with TypeDoc, with type-checked examples, API change pages and an Agent Skill",
+  "license": "MIT",
+  "homepage": "https://kawapress.dev/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kawapress/kawapress.git",
+    "directory": "packages/plugin-typedoc"
+  },
+  "bugs": {
+    "url": "https://github.com/kawapress/kawapress/issues"
+  },
+  "keywords": [
+    "kawapress",
+    "kawapress-plugin",
+    "typedoc",
+    "api-docs"
+  ],
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./runtime-plugin": {
+      "types": "./src/runtime-plugin.ts",
+      "import": "./src/runtime-plugin.ts",
+      "default": "./src/runtime-plugin.ts"
+    },
+    "./signature": {
+      "import": "./src/ApiSignature.vue",
+      "default": "./src/ApiSignature.vue"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "kawapress-typedoc": "./bin/kawapress-typedoc.mjs"
+  },
+  "files": [
+    "README-zh-CN.md",
+    "bin",
+    "src/**/!(*.test.*)"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "peerDependencies": {
+    "kawapress": "workspace:>=0.9.0 <0.10.0",
+    "markdown-exit": "catalog:markdown",
+    "typedoc": "^0.28.0",
+    "typescript": "^6.0.0",
+    "vite": "catalog:node",
+    "vue": "catalog:frontend"
+  },
+  "dependencies": {
+    "citty": "catalog:node",
+    "consola": "catalog:node",
+    "jiti": "catalog:node",
+    "tinyglobby": "catalog:node"
+  },
+  "devDependencies": {
+    "kawapress": "workspace:*",
+    "markdown-exit": "catalog:markdown",
+    "typedoc": "catalog:node",
+    "typescript": "catalog:dev",
+    "vite": "catalog:node",
+    "vue": "catalog:frontend"
+  }
+}
