@@ -74,6 +74,9 @@ export function buildApiModel(project: ProjectReflection, options: NormalizeOpti
 function collectSourceFiles(project: ProjectReflection): string[] {
   const files = new Set<string>()
   for (const reflection of Object.values(project.reflections)) {
+    if (!reflection.isDeclaration() && !reflection.isSignature()) {
+      continue
+    }
     for (const source of reflection.sources ?? []) {
       if (!source.fullFileName.includes('/node_modules/')) {
         files.add(source.fullFileName)
