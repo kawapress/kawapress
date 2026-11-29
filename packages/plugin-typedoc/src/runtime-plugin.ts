@@ -1,10 +1,10 @@
 import { defineRuntimePlugin } from 'kawapress'
-import './signature.css'
+import './components/components.css'
 
 /**
- * `<ApiSignature>` is a page component the Markdown plugin imports into pages
- * that use it, so this runtime plugin only contributes the styles that the
- * server-rendered card needs from the first paint.
+ * The components of the API pages are page components the Markdown plugin
+ * imports into the pages that use them, so this runtime plugin only
+ * contributes the styles they need from the first paint.
  */
 export default defineRuntimePlugin({
   name: '@kawapress/plugin-typedoc',

@@ -32,8 +32,8 @@ describe('readApiModel', () => {
 
   it('groups by @category in the given order, then by kind', () => {
     const titles = model.entries[0].categories.map(category => category.title)
-    expect(titles).toEqual(['Creating', 'Counting', 'Types', 'Variables'])
-    expect(model.entries[0].categories.map(category => Boolean(category.fallback))).toEqual([false, false, true, true])
+    expect(titles).toEqual(['Creating', 'Counting', 'Loading', 'Types', 'Variables'])
+    expect(model.entries[0].categories.map(category => Boolean(category.fallback))).toEqual([false, false, false, true, true])
   })
 
   it('skips @internal, @hidden and private members', () => {
@@ -50,17 +50,65 @@ describe('readApiModel', () => {
     ])
   })
 
-  it('reads summary, description, parameters, returns, examples and since', () => {
+  it('reads summary, description and since of the symbol, and parameters, returns and examples of each usage', () => {
     const createThing = symbol('createThing')
     expect(createThing.summary).toBe('Creates a thing from a name.')
     expect(createThing.description).toContain('Second paragraph')
-    expect(createThing.parameters).toEqual([
-      { name: 'name', type: 'string', optional: false, summary: 'Name of the thing.' },
-      { name: 'options', type: 'Options', optional: true, summary: 'How to create it.' },
-    ])
-    expect(createThing.returns).toBe('The new thing.')
-    expect(createThing.examples).toEqual(['```ts\nconst thing = createThing(\'a\')\n```'])
     expect(createThing.since).toBe('1.0.0')
+    expect(createThing.examples).toEqual([])
+
+    const [first, second] = createThing.usages
+    expect(first.parameters).toEqual([
+      { name: 'name', type: 'string', optional: false, summary: 'Name of the thing.' },
+      {
+        name: 'options',
+        type: 'Options',
+        optional: true,
+        summary: 'How to create it.',
+        fields: [{ name: 'verbose', type: 'boolean', optional: true, summary: 'Show more output.' }],
+      },
+    ])
+    expect(first.returns).toBe('The new thing.')
+    expect(first.returnType).toBe('Thing')
+    expect(first.examples).toEqual(['```ts\nconst thing = createThing(\'a\')\n```'])
+    expect(second.parameters).toEqual([{ name: 'id', type: 'number', optional: false, summary: '' }])
+    expect(second.examples).toEqual([])
+  })
+
+  it('titles a usage by its @usage tag, else by a short first sentence, else not at all', () => {
+    expect(symbol('defineLoader').usages.map(usage => usage.title)).toEqual(['Read local files', 'Watch a pattern'])
+    expect(symbol('createThing').usages.map(usage => usage.title)).toEqual(['Creates a thing from a name', 'Creates a thing from a number'])
+    // The second overload of createThing has a one-line summary that is its title, so it is not said twice.
+    expect(symbol('createThing').usages.map(usage => usage.summary)).toEqual(['', ''])
+    expect(symbol('defineLoader').usages[1].summary).toContain('reloads whenever a file')
+    expect(symbol('hasNoTitle').usages[0]).not.toHaveProperty('title')
+  })
+
+  it('spells out the fields of an object parameter, inherited ones included, and one level below', () => {
+    const [loader] = symbol('defineLoader').usages[0].parameters
+    expect(loader.fields?.map(field => field.name)).toEqual(['name', 'load', 'settings'])
+
+    const load = loader.fields![1]
+    expect(load).toMatchObject({ callSignature: 'load(context: LoaderContext): Promise<T>', fieldsParam: 'context', defaultValue: 'undefined' })
+    // `root` comes from LoaderBase.
+    expect(load.fields?.map(field => field.name)).toEqual(['root', 'read', 'parent'])
+    // An object type written in place is spelled out; the generic parameter stays as written.
+    expect(loader.fields![2].fields?.map(field => field.name)).toEqual(['retries'])
+    expect(loader.type).toBe('Loader<T>')
+  })
+
+  it('stops at two levels and does not follow a type back into itself', () => {
+    const [load] = symbol('defineLoader').usages[0].parameters[0].fields!.filter(field => field.name === 'load')
+    expect(load.fields!.every(field => field.fields === undefined)).toBe(true)
+
+    const [tree] = symbol('walk').usages[0].parameters
+    expect(tree.fields?.map(field => field.name)).toEqual(['label', 'visit'])
+    expect(tree.fields![1].fields).toBeUndefined()
+  })
+
+  it('reads the examples of a type or class from the symbol itself', () => {
+    expect(symbol('Thing').usages).toEqual([])
+    expect(symbol('Thing').examples).toEqual([])
   })
 
   it('turns {@link} into api: links and warns for the ones it cannot resolve', () => {
@@ -97,11 +145,7 @@ describe('readApiModel', () => {
     expect(symbol('Mode').members.map(member => member.signature)).toEqual(['Fast = \'fast\'', 'Slow = \'slow\''])
   })
 
-  it('lists the documented symbols a signature mentions', () => {
-    expect(symbol('createThing').references).toEqual(['fixture-lib!Options', 'fixture-lib!Thing'])
-  })
-
   it('records the source files of the analysis', () => {
-    expect(model.sourceFiles.map(file => file.split('/').pop())).toEqual(['counter.ts', 'index.ts', 'options.ts'])
+    expect(model.sourceFiles.map(file => file.split('/').pop())).toEqual(['counter.ts', 'index.ts', 'loader.ts', 'options.ts', 'tree.ts'])
   })
 })

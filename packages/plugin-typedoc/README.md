@@ -9,11 +9,12 @@ TypeScript API reference for KawaPress, read from source with TypeDoc.
 ## Features
 
 - API pages are generated at build time from your exports and JSDoc: an overview, one page per module, one page per symbol. No generated `.md` files to commit.
-- Signature first. Symbols are grouped by `@category`, so a reader finds "write a plugin" before "interface".
+- Reader order: a symbol page says what it does, gives an example to copy, spells out the fields you pass in place, and folds the full type signature away. Overloads are tabs titled with `@usage`. Symbols are grouped by `@category`, so a reader finds "write a plugin" before "interface".
 - `@example` blocks are compiled with Twoslash: a wrong example fails the build and names the symbol.
 - `<ApiSignature of="my-lib!myFunction" />` shows a signature inside any article and follows the source.
 - API snapshots per version give an "API changes" page: added, changed, deprecated, removed.
 - An Agent Skill (`SKILL.md` plus one reference per module) comes from the same data.
+- JSDoc translations live in `api-i18n/<lang>/`; `kawapress-typedoc translations` creates and updates the files.
 - Pages are ordinary Markdown pages, so the sidebar, search, sitemap and `llms.txt` have them. Fixed texts are Chinese or English by page language.
 
 ## Install

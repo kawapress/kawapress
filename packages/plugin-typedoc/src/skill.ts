@@ -1,5 +1,7 @@
 import type { ApiLinks } from './render/routes'
-import type { ApiEntry, ApiModel, ApiSkillOptions, ApiSymbol } from './types'
+import type { ApiEntry, ApiModel, ApiSkillOptions, ApiSymbol, ApiUsage } from './types'
+import { fieldsToMarkdown } from './components/fields-data'
+import { ENGLISH_API_LABELS } from './render/labels'
 import { codeBlock, inlineText } from './render/markdown'
 import { resolveApiLinks } from './render/routes'
 
@@ -76,27 +78,41 @@ function renderSymbol(symbol: ApiSymbol): string[] {
   if (symbol.deprecated !== undefined) {
     lines.push(`Deprecated.${symbol.deprecated ? ` ${plain(symbol.deprecated)}` : ''}`)
   }
-  lines.push(...symbol.signatures.map(signature => codeBlock(signature)))
   if (symbol.summary) {
     lines.push(plain(symbol.summary))
   }
-  if (symbol.parameters.length > 0) {
-    lines.push(symbol.parameters.map(parameter => (
-      `- \`${parameter.name}${parameter.optional ? '?' : ''}: ${parameter.type}\`${parameter.summary ? ` ${inlineText(plain(parameter.summary))}` : ''}`
-    )).join('\n'))
+  if (symbol.kind === 'function') {
+    lines.push(...symbol.usages.flatMap((usage, index) => renderUsage(symbol, usage, index)))
   }
-  if (symbol.returns) {
-    lines.push(`Returns: ${plain(symbol.returns)}`)
-  }
-  if (symbol.members.length > 0) {
-    lines.push(symbol.members.map(member => (
-      `- \`${member.signature.split('\n')[0]}\`${member.summary ? ` ${inlineText(plain(member.summary))}` : ''}`
-    )).join('\n'))
+  else {
+    lines.push(...symbol.signatures.map(signature => codeBlock(signature)))
+    lines.push(...symbol.examples.map(example => plain(example)))
+    if (symbol.members.length > 0) {
+      lines.push(fieldsToMarkdown(symbol.members, ENGLISH_API_LABELS, NO_LINKS))
+    }
   }
   if (symbol.description) {
     lines.push(plain(symbol.description))
   }
-  lines.push(...symbol.examples.map(example => plain(example)))
+  return lines
+}
+
+/** A usage in reader order: its title, the signature, the examples, then what goes in and what comes back. */
+function renderUsage(symbol: ApiSymbol, usage: ApiUsage, index: number): string[] {
+  const lines: string[] = []
+  if (symbol.usages.length > 1) {
+    lines.push(`**${plain(usage.title ?? `Form ${index + 1}`)}**`)
+  }
+  if (usage.summary) {
+    lines.push(plain(usage.summary))
+  }
+  lines.push(codeBlock(usage.signature), ...usage.examples.map(example => plain(example)))
+  if (usage.parameters.length > 0) {
+    lines.push(fieldsToMarkdown(usage.parameters, ENGLISH_API_LABELS, NO_LINKS))
+  }
+  if (usage.returns) {
+    lines.push(`Returns: ${plain(usage.returns)}`)
+  }
   return lines
 }
 

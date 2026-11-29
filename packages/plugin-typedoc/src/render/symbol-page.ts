@@ -3,8 +3,9 @@ import type { ApiMember, ApiSymbol } from '../types'
 import type { ApiLabels } from './labels'
 import type { ApiLinks } from './routes'
 import { fillLabel } from './labels'
-import { codeBlock, plainText, table, tableCode, tableText, withTwoslash } from './markdown'
-import { resolveApiLinks, splitSymbolId } from './routes'
+import { codeBlock, foldedBlock, plainText, withTwoslash } from './markdown'
+import { resolveApiLinks } from './routes'
+import { renderUsages, usagesAreEmpty } from './usage'
 
 export interface SymbolPageContext {
   labels: ApiLabels
@@ -13,7 +14,11 @@ export interface SymbolPageContext {
   since?: string
 }
 
-/** The detail page of one symbol: signature first, then the reference tables and examples. */
+/**
+ * The detail page of one symbol, in the order a reader asks: what it does,
+ * how to use it, what goes in and comes back, what to watch out for, and last
+ * the full declaration folded away.
+ */
 export function renderSymbolPage(symbol: ApiSymbol, context: SymbolPageContext): PluginPageContent {
   const { labels, links } = context
   const text = (markdown: string): string => resolveApiLinks(markdown, links)
@@ -30,30 +35,38 @@ export function renderSymbolPage(symbol: ApiSymbol, context: SymbolPageContext):
   if (symbol.summary) {
     sections.push(text(symbol.summary))
   }
-  sections.push(...renderSignatureBlocks(symbol))
-  sections.push(...renderParameters(symbol, labels, text))
-  if (symbol.returns) {
-    sections.push(`## ${labels.returns}`, text(symbol.returns))
+
+  const declaration = renderDeclaration(symbol)
+  // A declaration that is the whole content of the page (a type alias that is no object type) stays open.
+  const usageContext = { labels, text }
+  const hasUsage = symbol.kind === 'function' && !usagesAreEmpty(symbol, usageContext)
+  const declarationIsContent = symbol.kind === 'function' ? !hasUsage : symbol.members.length === 0
+  if (declarationIsContent) {
+    sections.push(declaration)
   }
-  if (symbol.members.length > 0) {
-    sections.push(`## ${labels.members}`, renderMembers(symbol.members, labels, text))
+
+  if (symbol.kind === 'function') {
+    if (hasUsage) {
+      sections.push(`## ${labels.usage}`, renderUsages(symbol, usageContext))
+    }
   }
-  if (symbol.description) {
-    sections.push(text(symbol.description))
+  else {
+    sections.push(...symbol.examples.map(example => withTwoslash(text(example))))
+    if (symbol.members.length > 0) {
+      const heading = symbol.kind === 'class' || symbol.kind === 'enum' ? labels.members : labels.fields
+      sections.push(`## ${heading}`, `<ApiFields of="${symbol.id}" scope="members" />`)
+    }
   }
-  if (symbol.examples.length > 0) {
-    sections.push(`## ${labels.examples}`, ...symbol.examples.map(example => withTwoslash(text(example))))
+
+  const notes = [
+    ...(symbol.description ? [text(symbol.description)] : []),
+    ...(symbol.see.length > 0 ? [`**${labels.see}**\n\n${symbol.see.map(item => `- ${text(item)}`).join('\n')}`] : []),
+  ]
+  if (notes.length > 0) {
+    sections.push(`## ${labels.notes}`, ...notes)
   }
-  const related = symbol.references
-    .map(id => ({ id, href: links.symbol(id) }))
-    .filter((item): item is { id: string, href: string } => item.href !== undefined)
-  if (related.length > 0) {
-    sections.push(`## ${labels.related}`, related.map(({ id, href }) => (
-      `- [\`${splitSymbolId(id)?.name ?? id}\`](${href})`
-    )).join('\n'))
-  }
-  if (symbol.see.length > 0) {
-    sections.push(`## ${labels.see}`, symbol.see.map(item => `- ${text(item)}`).join('\n'))
+  if (!declarationIsContent) {
+    sections.push(foldedBlock(labels.fullSignature, declaration))
   }
 
   return {
@@ -66,53 +79,26 @@ export function renderSymbolPage(symbol: ApiSymbol, context: SymbolPageContext):
   }
 }
 
-/** One `ts` block per overload; the same blocks appear in module overviews and `<ApiSignature>`. */
-export function renderSignatureBlocks(symbol: ApiSymbol): string[] {
-  return symbol.signatures.map(signature => codeBlock(signature))
+/**
+ * All declarations of a symbol in one block. An interface, class or enum
+ * lists its members inside braces; overloads that span lines get a blank line
+ * between them.
+ */
+function renderDeclaration(symbol: ApiSymbol): string {
+  const [head, ...rest] = symbol.signatures
+  const hasBody = symbol.members.length > 0 && (symbol.kind === 'interface' || symbol.kind === 'class' || symbol.kind === 'enum')
+  const separator = symbol.kind === 'enum' ? ',\n' : '\n'
+  const body = symbol.members
+    .map(member => memberDeclaration(member).split('\n').map(line => `  ${line}`).join('\n'))
+    .join(separator)
+  const declarations = hasBody ? [`${head} {\n${body}\n}`, ...rest] : symbol.signatures
+  const spansLines = declarations.some(declaration => declaration.includes('\n'))
+  return codeBlock(declarations.join(spansLines ? '\n\n' : '\n'))
 }
 
-function renderParameters(
-  symbol: ApiSymbol,
-  labels: ApiLabels,
-  text: (markdown: string) => string,
-): string[] {
-  if (symbol.parameters.length === 0) {
-    return []
-  }
-  const rows = symbol.parameters.map(parameter => [
-    tableCode(`${parameter.name}${parameter.optional ? '?' : ''}`),
-    tableCode(parameter.type),
-    tableText(text(parameter.summary)),
-  ])
-  return [`## ${labels.parameters}`, table([labels.name, labels.type, labels.description], rows)]
-}
-
-function renderMembers(
-  members: ApiMember[],
-  labels: ApiLabels,
-  text: (markdown: string) => string,
-): string {
-  const hasOptional = members.some(member => member.optional)
-  const header = [labels.name, labels.type, ...(hasOptional ? [labels.optional] : []), labels.description]
-  const rows = members.map((member) => {
-    const description = [
-      member.deprecated === undefined ? '' : `**${labels.deprecated}**${member.deprecated ? ` ${member.deprecated}` : ''}`,
-      member.summary,
-    ].filter(Boolean).join(' ')
-    return [
-      tableCode(member.name),
-      memberType(member),
-      ...(hasOptional ? [member.optional ? labels.yes : ''] : []),
-      tableText(text(description)),
-    ]
-  })
-  return table(header, rows)
-}
-
-/** Methods show their whole signature; the other members show their type. */
-function memberType(member: ApiMember): string {
-  if (member.kind === 'method' || member.kind === 'constructor') {
-    return member.signature.split('\n').map(tableCode).join('<br>')
-  }
-  return tableCode(member.type)
+/** A member as it is written inside the declaration; a constructor reads `constructor(...)`. */
+function memberDeclaration(member: ApiMember): string {
+  return member.kind === 'constructor'
+    ? member.signature.replace(/^new\s*(?:<[^(]*>)?(\([\s\S]*\)):[^)]*$/, 'constructor$1')
+    : member.signature
 }

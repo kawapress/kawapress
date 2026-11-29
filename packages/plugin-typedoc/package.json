@@ -31,8 +31,20 @@
       "default": "./src/runtime-plugin.ts"
     },
     "./signature": {
-      "import": "./src/ApiSignature.vue",
-      "default": "./src/ApiSignature.vue"
+      "import": "./src/components/ApiSignature.vue",
+      "default": "./src/components/ApiSignature.vue"
+    },
+    "./fields": {
+      "import": "./src/components/ApiFields.vue",
+      "default": "./src/components/ApiFields.vue"
+    },
+    "./usages": {
+      "import": "./src/components/ApiUsages.ts",
+      "default": "./src/components/ApiUsages.ts"
+    },
+    "./usage": {
+      "import": "./src/components/ApiUsage.ts",
+      "default": "./src/components/ApiUsage.ts"
     },
     "./package.json": "./package.json"
   },

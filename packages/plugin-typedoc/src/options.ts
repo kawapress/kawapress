@@ -5,8 +5,11 @@ import { normalizeRoute } from './render/routes'
 
 export const DEFAULT_ROUTE = 'api/'
 const DEFAULT_SNAPSHOT_DIR = 'api-snapshots'
+const DEFAULT_TRANSLATIONS_DIR = 'api-i18n'
 
 export interface ResolvedTypedocOptions {
+  /** Absolute site root. */
+  root: string
   /** Entries with absolute source files. */
   entries: { name: string, file: string }[]
   /** Absolute tsconfig path, when one was given or found. */
@@ -19,6 +22,8 @@ export interface ResolvedTypedocOptions {
   /** Absolute snapshot folder. */
   snapshotDir: string
   skill?: ApiSkillOptions
+  /** Absolute folder with the translations of the JSDoc text. */
+  translationsDir: string
 }
 
 /** Validates the plugin options and makes every path absolute against the site root. */
@@ -50,6 +55,7 @@ export function resolveTypedocOptions(options: TypedocPluginOptions, root: strin
   }
 
   return {
+    root,
     entries,
     ...(tsconfig ? { tsconfig } : {}),
     route: normalizeRoute(options.route ?? DEFAULT_ROUTE),
@@ -57,6 +63,7 @@ export function resolveTypedocOptions(options: TypedocPluginOptions, root: strin
     categoryOrder: options.categoryOrder ?? [],
     snapshotDir: resolve(root, options.snapshotDir ?? DEFAULT_SNAPSHOT_DIR),
     ...(options.skill ? { skill: options.skill } : {}),
+    translationsDir: resolve(root, options.translations ?? DEFAULT_TRANSLATIONS_DIR),
   }
 }
 

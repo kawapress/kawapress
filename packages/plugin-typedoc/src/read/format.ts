@@ -71,6 +71,12 @@ export function formatMethodSignature(name: string, signature: SignatureReflecti
   return `${name}${formatCallSignature(signature)}`
 }
 
+/** `name(a: A, b?: B): R` on a single line, however long. */
+export function formatOneLineSignature(name: string, signature: SignatureReflection): string {
+  const parameters = (signature.parameters ?? []).map(formatParameter).join(', ')
+  return `${name}${formatTypeParameters(signature.typeParameters)}(${parameters}): ${signature.type ? formatType(signature.type) : 'void'}`
+}
+
 /** `type Name<T> = ...` with object types and long unions spread over lines. */
 export function formatTypeAlias(
   name: string,

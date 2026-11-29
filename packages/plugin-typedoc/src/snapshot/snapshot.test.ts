@@ -43,13 +43,22 @@ describe('snapshot creation', () => {
     expect(created).toMatchObject({ package: 'fixture-lib', version: '1.2.0' })
     expect(created.symbols.map(symbol => symbol.id)).toEqual([
       'fixture-lib!Counter',
+      'fixture-lib!Loader',
+      'fixture-lib!LoaderBase',
+      'fixture-lib!LoaderContext',
       'fixture-lib!Mode',
       'fixture-lib!Options',
       'fixture-lib!Thing',
       'fixture-lib!ThingKind',
+      'fixture-lib!TreeNode',
       'fixture-lib!createThing',
+      'fixture-lib!defineLoader',
+      'fixture-lib!hasNoTitle',
       'fixture-lib!legacy',
+      'fixture-lib!walk',
     ])
+    // Fields spelled out for readers are not part of a snapshot; only declarations are.
+    expect(JSON.stringify(created)).not.toContain('fieldsParam')
     expect(created.symbols.find(symbol => symbol.id === 'fixture-lib!legacy')).toMatchObject({ deprecated: true })
     expect(JSON.stringify(created)).not.toContain('Creates a thing')
   })

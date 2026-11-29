@@ -2,7 +2,7 @@ import type { PluginPageContent } from 'kawapress'
 import type { ApiEntry, ApiModel } from '../types'
 import type { ApiLabels } from './labels'
 import type { ApiLinks } from './routes'
-import { codeBlock, inlineText, plainText } from './markdown'
+import { inlineText, plainText } from './markdown'
 import { resolveApiLinks } from './routes'
 
 interface PageContext {
@@ -17,7 +17,7 @@ export function renderOverviewPage(
   { labels, links }: PageContext,
 ): PluginPageContent {
   const lines = model.entries.map((entry) => {
-    const summary = entry.summary ? ` - ${inlineText(resolveApiLinks(entry.summary, links))}` : ''
+    const summary = entry.summary ? ` — ${inlineText(resolveApiLinks(entry.summary, links))}` : ''
     return `- [\`${entry.name}\`](${links.module(entry.name)})${summary}`
   })
   if (hasChanges) {
@@ -29,7 +29,7 @@ export function renderOverviewPage(
   }
 }
 
-/** The module page: the module's description, then each category with a signature and a sentence per symbol. */
+/** The module page: the module's description, then each category with one line per symbol. */
 export function renderModulePage(entry: ApiEntry, { labels, links }: PageContext): PluginPageContent {
   const text = (markdown: string): string => resolveApiLinks(markdown, links)
   const sections: string[] = [`# ${entry.name}`]
@@ -42,17 +42,11 @@ export function renderModulePage(entry: ApiEntry, { labels, links }: PageContext
 
   for (const category of entry.categories) {
     sections.push(`## ${category.fallback ? labels.kinds[category.title] ?? category.title : category.title}`)
-    for (const symbol of category.symbols) {
-      const href = links.symbol(symbol.id)
-      sections.push(`### [${symbol.name}](${href})`)
-      if (symbol.deprecated !== undefined) {
-        sections.push(`**${labels.deprecated}**`)
-      }
-      sections.push(codeBlock(symbol.signatures[0] ?? symbol.name))
-      if (symbol.summary) {
-        sections.push(text(symbol.summary))
-      }
-    }
+    sections.push(category.symbols.map((symbol) => {
+      const deprecated = symbol.deprecated === undefined ? '' : ` **${labels.deprecated}**`
+      const summary = symbol.summary ? ` — ${inlineText(text(symbol.summary))}` : ''
+      return `- [\`${symbol.name}\`](${links.symbol(symbol.id)})${summary}${deprecated}`
+    }).join('\n'))
   }
 
   return {

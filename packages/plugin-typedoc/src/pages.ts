@@ -7,6 +7,7 @@ import type { PackageHistory } from './snapshot/history'
 import type { ApiModel } from './types'
 import { existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { localizeForLanguage } from './i18n/load'
 import { renderChangesPage } from './render/changes-page'
 import { labelsForLanguage } from './render/labels'
 import { renderModulePage, renderOverviewPage } from './render/module-pages'
@@ -45,10 +46,12 @@ const SOURCE_PATTERN = '*.{ts,tsx,mts,cts}'
 export function registerApiPages(api: GeneratorPluginAPI, deps: ApiPagesDeps): void {
   const { service } = deps
   const reported = new WeakSet<ApiModel>()
+  const warned = new Set<string>()
 
   for (const key of localeKeys(deps)) {
     const prefix = localePrefix(key)
-    const labels = labelsForLanguage(deps.locales[key]?.lang)
+    const lang = deps.locales[key]?.lang
+    const labels = labelsForLanguage(lang)
     const base = `${prefix}${deps.route}`
 
     // The generator's route is a runtime string, so the route-derived parameter types do not apply.
@@ -56,10 +59,23 @@ export function registerApiPages(api: GeneratorPluginAPI, deps: ApiPagesDeps): v
       api.pages(route, generate as never)
     }
 
-    const prepare = async (context: PluginPagesContext): Promise<{ model: ApiModel, locale: LocaleContext }> => {
-      const model = await service.get(context.command)
-      await trackSources(context, model, deps.options())
-      return { model, locale: { labels, links: createApiLinks(model, prefix, deps.options().route) } }
+    const prepare = async (context: PluginPagesContext): Promise<{ model: ApiModel, analyzed: ApiModel, locale: LocaleContext }> => {
+      const analyzed = await service.get(context.command)
+      const options = deps.options()
+      await trackSources(context, analyzed, options)
+      const { model, warnings } = await localizeForLanguage(
+        analyzed,
+        lang,
+        { folder: options.translationsDir, root: options.root },
+        { list: (folder, language) => context.glob(join(folder, language, '*.json')), read: context.read },
+      )
+      for (const warning of warnings) {
+        if (!warned.has(warning)) {
+          warned.add(warning)
+          console.warn(`KawaPress TypeDoc: ${warning}`)
+        }
+      }
+      return { model, analyzed, locale: { labels, links: createApiLinks(model, prefix, options.route) } }
     }
 
     register(base, async (context) => {
@@ -91,9 +107,9 @@ export function registerApiPages(api: GeneratorPluginAPI, deps: ApiPagesDeps): v
       if (histories.length === 0) {
         return []
       }
-      const { model, locale } = await prepare(context)
-      if (!reported.has(model)) {
-        reported.add(model)
+      const { model, analyzed, locale } = await prepare(context)
+      if (!reported.has(analyzed)) {
+        reported.add(analyzed)
         for (const line of summarizeUnreleased(model, histories)) {
           console.warn(`KawaPress TypeDoc: ${line}`)
         }

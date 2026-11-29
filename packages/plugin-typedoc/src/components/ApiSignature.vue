@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { SignatureData } from './signature/data'
+import type { SignatureData } from './signature-data'
 
 defineProps<{
   data: SignatureData

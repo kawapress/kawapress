@@ -19,13 +19,23 @@ describe('renderSkillFiles', () => {
     expect(skill).toContain('- `fixture-lib`: Fixture library for the reader tests. Reference: [references/fixture-lib.md](references/fixture-lib.md).')
   })
 
+  it('follows the reader order of a usage: title, signature, example, then the fields', () => {
+    const reference = renderSkillFiles(model, { name: 'x', description: 'y' }).get('references/fixture-lib.md')!
+    const loader = reference.slice(reference.indexOf('### defineLoader'), reference.indexOf('### walk'))
+    const order = ['**Read local files**', 'function defineLoader<T>(loader: Loader<T>)', 'defineLoader({ load', '- `loader` (`Loader<T>`, required)', '    - `root`', 'Returns: The same loader.', '**Watch a pattern**']
+    const positions = order.map(text => loader.indexOf(text))
+    expect(positions.every(position => position >= 0)).toBe(true)
+    expect([...positions].sort((a, b) => a - b)).toEqual(positions)
+  })
+
   it('keeps references compact: signatures, summaries, parameters and examples, no page decoration', () => {
     const reference = renderSkillFiles(model, { name: 'x', description: 'y' }).get('references/fixture-lib.md')!
 
     expect(reference).toContain('## Creating')
     expect(reference).toContain('### createThing')
     expect(reference).toContain('function createThing(name: string, options?: Options): Thing')
-    expect(reference).toContain('- `options?: Options` How to create it.')
+    expect(reference).toContain('- `options` (`Options`, optional): How to create it.')
+    expect(reference).toContain('  - `verbose` (`boolean`, optional): Show more output.')
     expect(reference).toContain('Returns: The new thing.')
     expect(reference).toContain('const thing = createThing(\'a\')')
     // Links to pages become plain names, and nothing is Twoslash.

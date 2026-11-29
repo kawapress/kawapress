@@ -1,18 +1,17 @@
-import type { Comment, ContainerReflection, DeclarationReflection, ProjectReflection, Reflection, SignatureReflection } from 'typedoc'
-import type { ApiCategory, ApiEntry, ApiModel, ApiParameter, ApiSymbol, ApiSymbolId, ApiSymbolKind } from '../types'
+import type { Comment, ContainerReflection, DeclarationReflection, ProjectReflection, Reflection } from 'typedoc'
+import type { ApiCategory, ApiEntry, ApiModel, ApiSymbol, ApiSymbolId, ApiSymbolKind } from '../types'
 import type { CommentContext } from './comment'
 import { ReflectionKind } from 'typedoc'
 import { partsToMarkdown, splitSummary, tagMarkdown, tagsMarkdown } from './comment'
 import {
   formatFunctionSignature,
   formatHeritage,
-  formatType,
   formatTypeAlias,
   formatTypeParameters,
   formatVariable,
 } from './format'
 import { deprecatedText, readMembers } from './members'
-import { collectReferenceTargets } from './references'
+import { readUsages } from './usages'
 
 export interface EntryModule {
   /** Module name, for example `kawapress/generator`. */
@@ -54,7 +53,18 @@ const KIND_OF: Partial<Record<ReflectionKind, ApiSymbolKind>> = {
 }
 
 /** Turns the TypeDoc reflection tree into the plugin's own model. */
-export function buildApiModel(project: ProjectReflection, options: NormalizeOptions): ApiModel {
+export function buildApiModel(project: ProjectReflection, input: NormalizeOptions): ApiModel {
+  // A comment is read once for the page and once for its usage; each problem is reported once.
+  const reported = new Set<string>()
+  const options: NormalizeOptions = {
+    ...input,
+    warn(message) {
+      if (!reported.has(message)) {
+        reported.add(message)
+        input.warn(message)
+      }
+    },
+  }
   const owners = new Map<number, ApiSymbolId>()
   for (const entry of options.entries) {
     for (const child of exportsOf(entry.module)) {
@@ -171,13 +181,9 @@ function readSymbol(
   const comment = reflection.comment ?? signatures.find(signature => signature.comment)?.comment
   const text = splitSummary(partsToMarkdown(comment?.summary, context))
   const source = reflection.sources?.[0]
-  const first = signatures[0]
   const deprecated = deprecatedText(comment, context)
   const since = tagMarkdown(comment, '@since', context)
-  const returns = tagMarkdown(first?.comment, '@returns', context)
-  const referenced = [...collectReferenceTargets(reflection)]
-    .map(target => owners.get(target))
-    .filter((owner): owner is ApiSymbolId => owner !== undefined && owner !== id)
+  const remarks = tagMarkdown(comment, '@remarks', context)
 
   return {
     id,
@@ -185,15 +191,14 @@ function readSymbol(
     kind,
     signatures: declarationTexts(name, reflection, kind),
     summary: text.summary,
-    description: text.description,
-    parameters: first ? readParameters(first, context) : [],
-    ...(returns ? { returns } : {}),
+    description: [text.description, remarks].filter(Boolean).join('\n\n'),
+    usages: kind === 'function' ? readUsages(name, signatures, text.summary, context) : [],
     members: readMembers(membersOf(reflection), context),
-    examples: examplesOf([comment, ...signatures.map(signature => signature.comment)], context),
+    // The examples of a function belong to its usages.
+    examples: kind === 'function' ? [] : examplesOf(comment, context),
     ...(since ? { since } : {}),
     ...(deprecated === undefined ? {} : { deprecated }),
     see: tagsMarkdown(comment, '@see', context),
-    references: [...new Set(referenced)].sort(),
     ...(source?.url ? { sourceUrl: source.url } : {}),
     ...(source ? { source: { file: source.fullFileName, line: source.line } } : {}),
   }
@@ -226,18 +231,8 @@ function declarationTexts(name: string, reflection: DeclarationReflection, kind:
   }
 }
 
-function readParameters(signature: SignatureReflection, context: CommentContext): ApiParameter[] {
-  return (signature.parameters ?? []).map(parameter => ({
-    name: parameter.flags.isRest ? `...${parameter.name}` : parameter.name,
-    type: formatType(parameter.type),
-    optional: Boolean(parameter.flags.isOptional) || parameter.defaultValue !== undefined,
-    summary: splitSummary(partsToMarkdown(parameter.comment?.summary, context)).summary,
-  }))
-}
-
-function examplesOf(comments: readonly (Comment | undefined)[], context: CommentContext): string[] {
-  const examples = comments.flatMap(comment => tagsMarkdown(comment, '@example', context))
-  return [...new Set(examples)]
+function examplesOf(comment: Comment | undefined, context: CommentContext): string[] {
+  return [...new Set(tagsMarkdown(comment, '@example', context))]
 }
 
 /** `@category` value of each symbol name, as TypeDoc's category pass recorded it. */
@@ -301,8 +296,8 @@ function mergeSymbols(first: ApiSymbol, second: ApiSymbol): ApiSymbol {
     signatures: [...first.signatures, ...second.signatures],
     summary: first.summary || second.summary,
     description: first.description || second.description,
+    usages: [...first.usages, ...second.usages],
     members: [...first.members, ...second.members],
     examples: [...first.examples, ...second.examples],
-    references: [...new Set([...first.references, ...second.references])].sort(),
   }
 }

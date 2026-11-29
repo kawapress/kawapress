@@ -8,7 +8,11 @@
 import type { Options } from './options'
 
 export { Counter } from './counter'
+export { defineLoader } from './loader'
+export type { Loader, LoaderBase, LoaderContext } from './loader'
 export type { Options } from './options'
+export { walk } from './tree'
+export type { TreeNode } from './tree'
 
 /**
  * Creates a thing from a name.
@@ -79,4 +83,12 @@ export enum Mode {
   /** Fast. */
   Fast = 'fast',
   Slow = 'slow',
+}
+
+/**
+ * Looks up the value that belongs to a key and hands it back untouched, which is too long to work as a title.
+ * @category Creating
+ */
+export function hasNoTitle(key: string): string {
+  return key
 }

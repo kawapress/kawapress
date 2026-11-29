@@ -2,17 +2,23 @@
 export interface ApiLabels {
   /** Title of the overview page and the accessible name of signature blocks. */
   api: string
+  /** Heading of the usage section of a function. */
+  usage: string
+  /** `{n}` is the position of an overload that has no title. */
+  form: string
+  /** Lead-ins inside a usage. */
   parameters: string
   returns: string
+  /** Headings of the field list of interfaces and types, and of classes and enums. */
+  fields: string
   members: string
-  examples: string
-  related: string
+  notes: string
   see: string
-  name: string
-  type: string
-  description: string
+  /** Label of the folded declaration. */
+  fullSignature: string
   optional: string
-  yes: string
+  required: string
+  defaultValue: string
   deprecated: string
   /** `{version}` is replaced. */
   since: string
@@ -33,17 +39,18 @@ export interface ApiLabels {
 
 export const ENGLISH_API_LABELS: ApiLabels = {
   api: 'API',
+  usage: 'Usage',
+  form: 'Form {n}',
   parameters: 'Parameters',
   returns: 'Returns',
+  fields: 'Fields',
   members: 'Members',
-  examples: 'Examples',
-  related: 'Related types',
+  notes: 'Notes',
   see: 'See also',
-  name: 'Name',
-  type: 'Type',
-  description: 'Description',
-  optional: 'Optional',
-  yes: 'Yes',
+  fullSignature: 'Full type signature',
+  optional: 'optional',
+  required: 'required',
+  defaultValue: 'default',
   deprecated: 'Deprecated',
   since: 'Since {version}',
   viewDetails: 'Details',
@@ -66,17 +73,18 @@ export const ENGLISH_API_LABELS: ApiLabels = {
 
 export const CHINESE_API_LABELS: ApiLabels = {
   api: 'API',
+  usage: '用法',
+  form: '写法 {n}',
   parameters: '参数',
   returns: '返回值',
+  fields: '字段',
   members: '成员',
-  examples: '示例',
-  related: '相关类型',
+  notes: '注意',
   see: '另见',
-  name: '名称',
-  type: '类型',
-  description: '说明',
+  fullSignature: '完整类型签名',
   optional: '可选',
-  yes: '是',
+  required: '必填',
+  defaultValue: '默认值',
   deprecated: '已弃用',
   since: '自 {version}',
   viewDetails: '详情',

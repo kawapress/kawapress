@@ -3,8 +3,8 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { loadFixtureModel } from '../../fixtures/load-model'
 import { groupSnapshots } from '../snapshot/history'
 import { renderChangesPage } from './changes-page'
-import { ENGLISH_API_LABELS } from './labels'
-import { codeBlock, plainText, tableCode, withTwoslash } from './markdown'
+import { CHINESE_API_LABELS, ENGLISH_API_LABELS } from './labels'
+import { codeBlock, foldedBlock, inlineCode, plainText, withTwoslash } from './markdown'
 import { renderModulePage, renderOverviewPage } from './module-pages'
 import { createApiLinks, resolveApiLinks } from './routes'
 import { renderSymbolPage } from './symbol-page'
@@ -38,8 +38,13 @@ describe('markdown helpers', () => {
     expect(codeBlock('a ``` b')).toBe('````ts\na ``` b\n````')
   })
 
-  it('escapes pipes in table code', () => {
-    expect(tableCode('\'a\' | \'b\'')).toBe('`\'a\' \\| \'b\'`')
+  it('keeps inline code on one line with a fence longer than the backticks inside', () => {
+    expect(inlineCode('a\n  b')).toBe('`a b`')
+    expect(inlineCode('a ` b')).toBe('``a ` b``')
+  })
+
+  it('folds a block in a native details element', () => {
+    expect(foldedBlock('Full <type>', '```ts\nx\n```')).toBe('<details class="kawa-api-fold">\n<summary>Full &lt;type&gt;</summary>\n\n```ts\nx\n```\n\n</details>')
   })
 
   it('opens ts blocks with twoslash and leaves other blocks alone', () => {
@@ -56,32 +61,63 @@ describe('markdown helpers', () => {
 })
 
 describe('symbol page', () => {
-  function render(name: string, since?: string) {
-    const page = renderSymbolPage(symbol(name), {
-      labels: ENGLISH_API_LABELS,
+  function render(name: string, since?: string, labels = ENGLISH_API_LABELS) {
+    return renderSymbolPage(symbol(name), {
+      labels,
       links: createApiLinks(model, '', '/api/'),
       ...(since ? { since } : {}),
     })
-    return page
   }
 
-  it('orders sections: title, since, summary, signatures, parameters, returns, description, examples, related', () => {
+  it('answers in reading order: summary, usage with example, parameters, returns, notes, folded signature', () => {
     const { markdown, frontmatter } = render('createThing', '1.0.0')
-    const order = ['# createThing', '*Since 1.0.0*', 'Creates a thing from a name.', 'function createThing(name: string', '## Parameters', '## Returns', 'Second paragraph', '## Examples', '## Related types']
+    const order = ['# createThing', '*Since 1.0.0*', 'Creates a thing from a name.', '## Usage', '```ts twoslash', '**Parameters**', '<ApiFields of="fixture-lib!createThing" scope="usage.0" />', '**Returns** The new thing.', '## Notes', 'Second paragraph', '<details class="kawa-api-fold">', 'function createThing(name: string']
     const positions = order.map(text => markdown.indexOf(text))
     expect(positions.every(position => position >= 0)).toBe(true)
     expect([...positions].sort((a, b) => a - b)).toEqual(positions)
-    expect(markdown).toContain('```ts twoslash')
-    expect(markdown).toContain('- [`Thing`](/api/fixture-lib/Thing)')
-    expect(frontmatter).toEqual({
-      title: 'createThing',
-      description: 'Creates a thing from a name.',
-      editLink: 'https://example.test/index.ts#L27',
-    })
+    expect(markdown).not.toContain('Related types')
+    expect(markdown).not.toMatch(/^\|/m)
+    expect(frontmatter).toMatchObject({ title: 'createThing', description: 'Creates a thing from a name.' })
+    expect(frontmatter?.editLink).toMatch(/^https:\/\/example\.test\/index\.ts#L\d+$/)
   })
 
-  it('gives every overload its own block', () => {
-    expect(render('createThing').markdown.match(/^```ts$/gm)).toHaveLength(2)
+  it('puts every overload in the folded signature and none of them in the open page', () => {
+    const { markdown } = render('createThing')
+    const fold = markdown.slice(markdown.indexOf('<details'))
+    expect(fold).toContain('function createThing(name: string, options?: Options): Thing\nfunction createThing(id: number): Thing')
+    expect(markdown.slice(0, markdown.indexOf('<details'))).not.toContain('function createThing')
+  })
+
+  it('makes tabs of several usages, titled by the tag or the summary, numbered otherwise', () => {
+    const { markdown } = render('defineLoader')
+    expect(markdown).toContain('<KawaApiUsages>\n\n<KawaApiUsage title="Read local files">')
+    expect(markdown).toContain('<KawaApiUsage title="Watch a pattern">')
+    expect(markdown).toContain('scope="usage.1"')
+    expect(markdown.indexOf('title="Read local files"')).toBeLessThan(markdown.indexOf('```ts twoslash'))
+    expect(markdown.indexOf('```ts twoslash')).toBeLessThan(markdown.indexOf('title="Watch a pattern"'))
+    // The second usage has its own summary.
+    expect(markdown).toContain('Declares a loader that watches a pattern')
+
+    const numbered = renderSymbolPage({
+      ...symbol('createThing'),
+      usages: symbol('createThing').usages.map(({ title: _title, ...usage }) => usage),
+    }, { labels: CHINESE_API_LABELS, links: createApiLinks(model, '', '/api/') }).markdown
+    expect(numbered).toContain('title="写法 1"')
+    expect(numbered).toContain('title="写法 2"')
+  })
+
+  it('has no tabs and no headings inside a single usage', () => {
+    const { markdown } = render('walk')
+    expect(markdown).not.toContain('KawaApiUsages')
+    const usage = markdown.slice(markdown.indexOf('## Usage'), markdown.indexOf('<details'))
+    expect(usage).not.toMatch(/^#{1,6} (?!Usage)/m)
+    expect(usage).toContain('**Parameters**')
+  })
+
+  it('shows what is returned: the @returns text, else the return type, nothing for void', () => {
+    expect(render('createThing').markdown).toContain('**Returns** The new thing.')
+    expect(render('createThing').markdown).toContain('**Returns** `Thing`')
+    expect(render('walk').markdown).not.toContain('**Returns**')
   })
 
   it('warns about deprecation right after the title', () => {
@@ -90,12 +126,19 @@ describe('symbol page', () => {
     expect(markdown).toContain('**Deprecated**')
   })
 
-  it('lists members with an optional column only when needed', () => {
-    const thing = render('Thing').markdown
-    expect(thing).toContain('| Name | Type | Optional | Description |')
-    expect(thing).toContain('`size`')
-    expect(render('Options').markdown).toContain('| Name | Type | Optional | Description |')
-    expect(render('Mode').markdown).toContain('| Name | Type | Description |')
+  it('lists the members of an interface as fields, then folds the whole declaration', () => {
+    const { markdown } = render('Thing')
+    expect(markdown).toContain('## Fields\n\n<ApiFields of="fixture-lib!Thing" scope="members" />')
+    expect(markdown).toContain('interface Thing {\n  name: string')
+    expect(markdown.indexOf('## Fields')).toBeLessThan(markdown.indexOf('<details'))
+    expect(render('Counter').markdown).toContain('## Members')
+    expect(render('Counter').markdown).toContain('constructor(start: T)')
+    expect(render('Thing', undefined, CHINESE_API_LABELS).markdown).toContain('## 字段')
+  })
+
+  it('shows the declaration of a type that is no object open, right after the summary', () => {
+    const { markdown } = render('ThingKind')
+    expect(markdown).toBe('# ThingKind\n\nKinds of things.\n\n```ts\ntype ThingKind = \'plain\' | \'fancy\'\n```\n')
   })
 })
 
@@ -106,17 +149,17 @@ describe('module pages', () => {
     const links = createApiLinks(model, '', '/api/')
     expect(renderOverviewPage(model, false, { labels, links }).markdown).not.toContain('API changes')
     const page = renderOverviewPage(model, true, { labels, links })
-    expect(page.markdown).toContain('- [`fixture-lib`](/api/fixture-lib/) - Fixture library for the reader tests.')
+    expect(page.markdown).toContain('- [`fixture-lib`](/api/fixture-lib/) — Fixture library for the reader tests.')
     expect(page.markdown).toContain('[API changes](/api/changes)')
   })
 
-  it('groups symbols by category with their first signature', () => {
+  it('groups symbols by category with one line each', () => {
     const links = createApiLinks(model, '/en', '/api/')
     const { markdown, frontmatter } = renderModulePage(model.entries[0], { labels, links })
     expect(markdown).toContain('## Creating')
-    expect(markdown).toContain('### [createThing](/en/api/fixture-lib/createThing)')
-    expect(markdown).toContain('function createThing(name: string, options?: Options): Thing')
-    expect(markdown).not.toContain('function createThing(id: number)')
+    expect(markdown).toContain('- [`createThing`](/en/api/fixture-lib/createThing) — Creates a thing from a name.')
+    expect(markdown).toContain('- [`legacy`](/en/api/fixture-lib/legacy) — Old way to do it. **Deprecated**')
+    expect(markdown).not.toContain('```')
     expect(frontmatter).toMatchObject({ title: 'fixture-lib' })
   })
 })

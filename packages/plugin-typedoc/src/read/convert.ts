@@ -3,8 +3,9 @@ import type { ApiModel } from '../types'
 import type { EntryModule } from './normalize'
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
-import { Application, Logger, LogLevel } from 'typedoc'
+import { Application, Logger, LogLevel, OptionDefaults } from 'typedoc'
 import { buildApiModel, UNCATEGORIZED } from './normalize'
+import { USAGE_TAG } from './usages'
 
 export interface ReadEntry {
   /** Module name readers import, for example `kawapress/generator`. */
@@ -57,6 +58,7 @@ export async function readApiModel(options: ReadOptions): Promise<ApiModel> {
     excludeExternals: true,
     validation: false,
     plugin: [],
+    blockTags: [...OptionDefaults.blockTags, USAGE_TAG],
     sort: ['source-order'],
     defaultCategory: UNCATEGORIZED,
     ...(options.sourceLinkTemplate ? { disableGit: true, sourceLinkTemplate: options.sourceLinkTemplate } : {}),

@@ -5,26 +5,12 @@ export function codeBlock(code: string, language = 'ts', meta = ''): string {
   return `${fence}${language}${meta ? ` ${meta}` : ''}\n${code}\n${fence}`
 }
 
-/** Inline code safe inside a table cell. */
-export function tableCode(text: string): string {
+/** Inline code on one line, with a fence longer than any backtick run inside. */
+export function inlineCode(text: string): string {
   const flat = text.replaceAll('\n', ' ').replaceAll(/\s{2,}/g, ' ').trim()
   const longest = Math.max(0, ...(flat.match(/`+/g) ?? []).map(run => run.length))
   const fence = '`'.repeat(longest + 1)
-  return `${fence}${flat.replaceAll('|', '\\|')}${fence}`
-}
-
-/** Plain Markdown text safe inside a table cell. */
-export function tableText(markdown: string): string {
-  return markdown.trim().replaceAll('|', '\\|').replaceAll(/\s*\n\s*/g, ' ')
-}
-
-export function table(header: string[], rows: string[][]): string {
-  const lines = [
-    `| ${header.join(' | ')} |`,
-    `| ${header.map(() => '---').join(' | ')} |`,
-    ...rows.map(row => `| ${row.join(' | ')} |`),
-  ]
-  return lines.join('\n')
+  return `${fence}${flat}${fence}`
 }
 
 /** One line of plain text for a frontmatter description: links and code marks removed. */
@@ -50,4 +36,18 @@ export function withTwoslash(example: string): string {
       /\btwoslash\b/.test(rest) ? match : `${fence}${language}${rest} twoslash`
     ),
   )
+}
+
+/** A native `<details>` that is closed until opened; the body stays Markdown. */
+export function foldedBlock(summary: string, body: string): string {
+  return `<details class="kawa-api-fold">\n<summary>${escapeHtml(summary)}</summary>\n\n${body}\n\n</details>`
+}
+
+/** Text for an HTML attribute value or element content. */
+export function escapeHtml(text: string): string {
+  return text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
 }
