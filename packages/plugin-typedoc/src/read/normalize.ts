@@ -63,7 +63,24 @@ export function buildApiModel(project: ProjectReflection, options: NormalizeOpti
   }
 
   const entries = options.entries.map(entry => readEntry(entry, owners, options))
-  return { entries, sourceFiles: [] }
+  return { entries, sourceFiles: collectSourceFiles(project) }
+}
+
+/**
+ * The files the documented API is written in: every file a reflection comes
+ * from. The tsconfig may include far more (a whole monorepo), and those other
+ * files cannot change the API.
+ */
+function collectSourceFiles(project: ProjectReflection): string[] {
+  const files = new Set<string>()
+  for (const reflection of Object.values(project.reflections)) {
+    for (const source of reflection.sources ?? []) {
+      if (!source.fullFileName.includes('/node_modules/')) {
+        files.add(source.fullFileName)
+      }
+    }
+  }
+  return [...files].sort()
 }
 
 interface ExportedChild {

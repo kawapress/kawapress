@@ -3,7 +3,7 @@ import type { ApiModel } from '../types'
 import type { EntryModule } from './normalize'
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
-import { Application, Converter, Logger, LogLevel } from 'typedoc'
+import { Application, Logger, LogLevel } from 'typedoc'
 import { buildApiModel, UNCATEGORIZED } from './normalize'
 
 export interface ReadEntry {
@@ -58,17 +58,6 @@ export async function readApiModel(options: ReadOptions): Promise<ApiModel> {
   const logger = new CollectingLogger()
   app.logger = logger
 
-  const programFiles = new Set<string>()
-  app.converter.on(Converter.EVENT_BEGIN, (context) => {
-    for (const program of context.programs) {
-      for (const file of program.getSourceFiles()) {
-        if (!file.fileName.includes('/node_modules/')) {
-          programFiles.add(resolve(file.fileName))
-        }
-      }
-    }
-  })
-
   const project = await app.convert()
   const failure = logger.messages.find(message => message.level >= LogLevel.Error)
   if (!project || failure) {
@@ -79,12 +68,11 @@ export async function readApiModel(options: ReadOptions): Promise<ApiModel> {
   }
 
   const modules = findEntryModules(project, options.entries)
-  const model = buildApiModel(project, {
+  return buildApiModel(project, {
     entries: modules,
     categoryOrder: options.categoryOrder ?? [],
     warn: options.warn,
   })
-  return { ...model, sourceFiles: [...programFiles].sort() }
 }
 
 /** Pairs each entry with the module reflection TypeDoc made for its file. */

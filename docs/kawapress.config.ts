@@ -49,7 +49,12 @@ export default nagi({
       },
     }),
     vueComponentDemoPlugin(),
-    ogImagePlugin({ hostname: 'https://kawapress.dev', logo: '/kawapress-logo.png' }),
+    ogImagePlugin({
+      hostname: 'https://kawapress.dev',
+      logo: '/kawapress-logo.png',
+      // The several hundred API symbol pages get no card; the overview and module pages keep theirs.
+      exclude: ['@kawapress/plugin-typedoc/{,en/}api/*/*.md'],
+    }),
     lastUpdatedPlugin({
       editLink: {
         pattern: 'https://github.com/kawapress/kawapress/edit/main/:path',

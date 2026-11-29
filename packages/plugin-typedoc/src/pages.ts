@@ -34,7 +34,7 @@ interface LocaleContext {
 const SNAPSHOT_PATTERN = '**/*.json'
 /** The one page of the changes group: its parameter makes the group able to produce no page at all. */
 const CHANGES_PAGE = 'changes'
-const SOURCE_PATTERN = '**/*.{ts,tsx,mts,cts}'
+const SOURCE_PATTERN = '*.{ts,tsx,mts,cts}'
 
 /**
  * Registers the API pages of every locale: overview, one page per module, one
@@ -122,25 +122,26 @@ async function readHistories(
 }
 
 /**
- * Source patterns for dependency tracking: every TypeScript file of each
- * package the analysis read, plus the tsconfig and the package.json files.
+ * Source patterns for dependency tracking: the TypeScript files of every folder
+ * the analysis read from, so a new file next to them is noticed, plus the
+ * package.json of each package and the tsconfig. One pattern per folder keeps
+ * the match away from `node_modules` and the rest of a large package.
  */
 function watchPatterns(model: ApiModel, options: ResolvedTypedocOptions): string[] {
-  const roots = new Set<string>()
-  for (const file of model.sourceFiles) {
-    roots.add(packageRootOf(file))
-  }
+  const folders = new Set(model.sourceFiles.map(file => dirname(file)))
+  const roots = new Set([...folders].map(folder => packageRootOf(folder)))
   return [
-    ...[...roots].flatMap(root => [join(root, SOURCE_PATTERN), join(root, 'package.json')]),
+    ...[...folders].sort().map(folder => join(folder, SOURCE_PATTERN)),
+    ...[...roots].sort().map(root => join(root, 'package.json')),
     ...(options.tsconfig ? [options.tsconfig] : []),
   ]
 }
 
 const packageRoots = new Map<string, string>()
 
-/** The nearest folder above `file` with a package.json; the file's own folder when there is none. */
-function packageRootOf(file: string): string {
-  let directory = dirname(file)
+/** The nearest folder at or above `folder` with a package.json; `folder` itself when there is none. */
+function packageRootOf(folder: string): string {
+  let directory = folder
   const trail: string[] = []
   for (;;) {
     const known = packageRoots.get(directory)
@@ -155,7 +156,7 @@ function packageRootOf(file: string): string {
     }
     const parent = dirname(directory)
     if (parent === directory) {
-      return dirname(file)
+      return folder
     }
     directory = parent
   }
