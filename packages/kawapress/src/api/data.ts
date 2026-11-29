@@ -143,7 +143,8 @@ export type ContentLoaderExecutor = (
 ) => Promise<unknown>
 
 /**
- * Declares a data loader; both forms are overloads so `load()` gets the parameters its form has.
+ * Declares a data loader. Export the result from a `.data.ts` file and import it from pages and layouts.
+ * @usage Read local files
  * @category Data loading
  * @example
  * ```ts
@@ -158,6 +159,20 @@ export type ContentLoaderExecutor = (
  * ```
  */
 export function defineLoader<T>(loader: TrackedDataLoader<T>): TrackedDataLoader<T>
+/**
+ * Declares a loader in the VitePress form: `watch` names the files, and `load()` receives them.
+ * @usage VitePress-style watch
+ * @category Data loading
+ * @example
+ * ```ts
+ * import { defineLoader } from 'kawapress'
+ *
+ * export default defineLoader({
+ *   watch: ['./posts/*.md'],
+ *   load: files => files.length,
+ * })
+ * ```
+ */
 export function defineLoader<T>(loader: WatchDataLoader<T>): WatchDataLoader<T>
 export function defineLoader<T>(loader: DataLoader<T>): DataLoader<T> {
   return loader

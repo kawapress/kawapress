@@ -74,6 +74,8 @@ interface TypedocPluginOptions {
   snapshotDir?: string
   /** Agent Skill，默认不生成。 */
   skill?: { name: string, description: string }
+  /** JSDoc 译文目录，相对站点根目录，默认 `api-i18n`。文件是 `<目录>/<lang>/<入口 slug>.json`。 */
+  translations?: string
 }
 ```
 
@@ -118,35 +120,56 @@ interface ApiSymbol {
   signatures: string[]
   summary: string          // 注释第一段
   description: string      // 注释其余部分（Markdown）
-  parameters: ApiParameter[]
-  returns?: string
+  /** 函数每个重载一条用法；其他种类为空。 */
+  usages: ApiUsage[]
   /** 接口、类、枚举、对象类型的成员；成员不单独成页。 */
   members: ApiMember[]
-  examples: string[]       // `@example` 的代码（Markdown）
+  examples: string[]       // 符号自己的 `@example`（Markdown）；函数的示例在 usages 里
   since?: string           // JSDoc `@since`，没有时由快照推出
   deprecated?: string      // `@deprecated` 的说明，空字符串表示只标了弃用
   see: string[]
-  /** 签名里引用到的、本模型里有页面的其他符号，渲染成「相关类型」链接。 */
-  references: ApiSymbolId[]
   sourceUrl?: string       // 源码的远程链接（TypeDoc 的 gitRemote/gitRevision）
 }
 
-interface ApiMember {
+/** 一个重载：自己的标题、说明、参数、返回和示例。 */
+interface ApiUsage {
+  /** `@usage` 标签；没有时取重载注释第一句（≤ 40 字符）；都没有则页面编号（「写法 1」）。 */
+  title?: string
+  /** 重载注释的第一段；与页面 summary 或标题相同时为空。 */
+  summary: string
+  signature: string
+  parameters: ApiParameter[]
+  returns?: string         // `@returns`
+  returnType: string
+  examples: string[]
+}
+
+/** 对象类型的字段，也是调用的参数（`ApiParameter` 是它的别名）。 */
+interface ApiField {
   name: string
+  optional: boolean
+  type: string             // 单行类型
+  defaultValue?: string    // 参数的初始值或字段的 `@defaultValue`
+  summary: string
+  deprecated?: string
+  callSignature?: string   // 方法或函数类型字段的紧凑调用签名，每个重载一行
+  fieldsParam?: string     // 函数字段：被展开的第一个参数名
+  fields?: ApiField[]      // 嵌套字段，最多两层
+}
+
+interface ApiMember extends ApiField {
   kind: 'property' | 'method' | 'constructor' | 'accessor' | 'index' | 'enum-member'
   /** 成员的声明文本，例如 `size?: 'small' | 'large'`、`close(): void`。 */
   signature: string
-  type: string
-  optional: boolean
   readonly: boolean
-  summary: string
-  deprecated?: string
 }
 
 /** `模块名!符号名`，与 TypeDoc 声明引用写法一致，例如 `kawapress!defineConfig`。 */
 type ApiSymbolId = string
 ```
 
+- **字段展开**：参数（或成员）的类型是对象类型时，在原地列出字段：行内对象字面量、本模型源码里声明的接口或对象类型别名（TypeDoc 已把继承来的成员放进 children）、交叉类型的各部分；`T | undefined` 按 `T`。再展开一层：字段是方法或函数类型、且第一个参数是这样的对象时，列出该对象的字段；写在原地的行内对象类型字段也展开。最多两层，沿路径上出现过的声明不再展开（防环），泛型参数保持 `T` 原样。有名字的对象类型字段不再展开。
+- **用法标题**：TypeDoc 的 `blockTags` 里注册了 `@usage`（`src/read/convert.ts`）。
 - 带 `@internal`、`@hidden`、`@ignore` 的符号，以及类的 private、protected 成员不进模型。
 - 签名文本由 TypeDoc 的类型信息格式化而来（不是源码原文）：字符串字面量用单引号，过长的参数列表、联合类型与对象类型分行。
 - 模型里的 Markdown 文字（summary、description、示例等）把 `{@link X}` 写成 `[`X`](api:<符号 id>)`；各个渲染处按所在 locale 把它换成真正的页面链接。解析不到时显示成行内代码，并在构建时警告，指出符号、源文件与行号。
@@ -157,20 +180,29 @@ type ApiSymbolId = string
 
 页面都通过 `api.pages()` 的生成函数产生，内容是普通 Markdown，因此侧边栏、搜索、sitemap、llms 输出、页面 `.md` 都自动有，插件不单独适配。
 
-- **总览**（`<route>`）：每个入口一行：模块名链接 + summary。
-- **模块总览**（`<route><entry>/`）：入口的 description，然后按分类列出每个符号的第一条签名（代码块）和 summary，符号名链接到详情页。
-- **符号详情**（`<route><entry>/<symbol>`），顺序固定：
-  1. 标题（符号名）；弃用时紧跟一条 warning 提示；有 since 时显示版本标签。
-  2. summary。
-  3. 签名：每个重载一个 `ts` 代码块。
-  4. 参数表（名称、类型、说明）与返回值；接口、类显示成员表（名称、类型、可选、说明）。
-  5. description。
-  6. 示例。
-  7. 相关类型（`references` 的链接列表）、另见（`see`）。
+- **总览**（`<route>`）：每个入口一行：模块名链接 + 一句话 summary。
+- **模块总览**（`<route><entry>/`）：入口的 description，然后按分类（读者用语的二级标题）列出符号，每个符号一行 `名字 — summary`，符号名链接到详情页，弃用的在行尾标出。
+- **符号详情**（`<route><entry>/<symbol>`）按读者的问题排版：做什么 → 示例 → 传入 → 返回 → 注意 → 完整签名。
+  - 标题；弃用时紧跟 warning；有 since 时一行小字；summary。
+  - 函数：`## 用法`，每个重载一个「用法」：说明（可选）、示例（Twoslash 检查）、`**参数**` 加 `<ApiFields>`、`**返回值**`（`@returns`，没有就是简短的返回类型，void 不写）。用法内部没有标题。多个用法时是标签组件 `<KawaApiUsages>` 包 `<KawaApiUsage title="…">`，每个用法的内容是普通 Markdown（示例仍走 Markdown 管线）；一个用法时不出标签。
+  - 接口、类型、类、变量、枚举：summary → 示例 → `## 字段`（类、枚举是 `## 成员`，`<ApiFields scope="members">`）。不是对象类型的类型别名（没有成员）把声明直接展开放在 summary 之后，因为它就是内容。
+  - `## 注意`：description（含 `@remarks`）和 `@see`；为空则省略。
+  - 末尾：用原生 `<details class="kawa-api-fold">` 折叠的完整声明，标签「完整类型签名」。函数是所有重载；接口、类、枚举把成员写在花括号里。
+- **组件与数据**：`<ApiSignature of>`、`<ApiFields of scope>` 由生成侧改写成页面组件，数据来自虚拟模块 `virtual:kawapress-typedoc/<signature|fields>?…`（按页面 locale 取译文）；`<ApiFields>` 的 `scope` 是 `usage.<n>`（该重载的参数）或 `members`。字段列表是堆叠的块：第一行名字、`可选` 标记（必填不标）和类型，第二行说明；嵌套只加细左边线和小缩进，不嵌套网格。`KawaApiUsages` / `KawaApiUsage` 是 `./usages`、`./usage` 导出的普通页面组件：无障碍标签（tablist、方向键、Home/End），服务端和客户端都先打开第一个，所有面板都在页面里。每个组件在 `import.meta.env.SSG_MD` 下输出等价 Markdown：用法是 `### 标题` 小节，字段是嵌套列表。样式只用 nagi 公共 token，名字和类型用 `span`（主题把行内 `code` 画成色块）。
 - frontmatter：`title` 为符号名，`description` 为 summary，`editLink` 为 `sourceUrl`（没有就不给）。nagi 的自动侧边栏只按路径字母排序，不读取排序或分组信息，所以符号的分类分组由模块总览页呈现；站点想在侧边栏里导航，在 `themeConfig.sidebar` 里为 `<route>` 手写入口级别的链接（官方文档站就是这样做的）。
 - 页面组在 `config()` 钩子里按 locale 键声明（`pages()` 的页面注册表在 `configResolved()` 之前建立，之后再调用会被忽略），生成函数运行时才读取已解析的选项与站点根目录。变更页的路由用一个参数 `[changes]`，没有快照时生成函数返回空数组，所以页面只在有快照时存在。
-- 页面上的固定文字（「参数」「返回值」「相关类型」等）按所在 locale 显示，内置中英文，其他语言回退英文；JSDoc 内容只有一种语言，所有 locale 共用。
-- 签名代码块不做行内类型链接，类型之间的跳转统一放在「相关类型」，HTML 与 `.md` 内容一致。
+- 页面上的固定文字（「用法」「参数」「返回值」「字段」「注意」「完整类型签名」等）按所在 locale 显示，内置中英文，其他语言回退英文；JSDoc 内容只有一种语言，所有 locale 共用。
+- 页面不做「相关类型」列表，也不做行内类型链接：读者需要的字段都在原地展开。
+
+## JSDoc 翻译
+
+站点的 locale 语言不是英文时，可以用译文覆盖 JSDoc 文字。文件 `<translations>/<lang>/<入口 slug>.json`（`lang` 是 locale 的 `lang`），形状 `{ "<符号名>": { "<键>": { "original", "text", "previous"? } } }`，入口自己的文字在符号名 `$module` 下。
+
+键：`summary`、`description`、`deprecated`；`usage.<i>.title|summary|returns`、`usage.<i>.example.<j>`（整段示例 Markdown，代码保持不变，Twoslash 照常检查）、`usage.<i>.param.<参数>`、`usage.<i>.field.<参数>.<字段路径>`（路径逐级加字段名，函数字段下一级先加它第一个参数的名字，例如 `usage.0.field.loader.load.context.read`；字段弃用说明加 `:deprecated`）；`member.<名字>` 与嵌套字段同理；`example.<i>`、`see.<i>`；`$module` 下 `entry.summary`、`entry.description`、`category.<分类>`。值是带 `api:` 链接形式的 Markdown。
+
+状态：translated = `text` 非空且 `original` 等于当前英文且没有 `previous`；stale = 有条目但 `original` 过期或还留着 `previous`；missing = 没有条目或 `text` 为空。渲染只用 translated 的 `text`，其余用英文。构建时每个 locale、每个入口至多一行警告（`api-i18n/zh-CN/kawapress.json: 3 stale, 12 missing`），从不失败；该语言没有任何译文文件时不警告。译文文件用 `read()`/`glob()` 登记依赖，开发时修改即更新页面；签名与字段组件的虚拟模块也监听它们。
+
+命令 `kawapress-typedoc translations [--locale <lang|key>] [--list] [--check]`：缺的键以空 `text` 加入；英文变了的把 `original` 改成新英文，旧译文放进 `previous`（`text` 置空，已有 `previous` 且旧 `text` 为空时保留旧 `previous`）；已不存在的键和符号删除；符号按名字排序、`$module` 在最前，两空格缩进，末尾换行。`--check` 不写文件，有 missing 或 stale 就以非零退出（暂不接入 CI）；`--list` 打印具体的键。
 
 ## 示例类型检查
 
@@ -230,6 +262,7 @@ type ApiSymbolId = string
 
 ## 验收
 
+- 符号页按「做什么 → 示例 → 传入 → 返回 → 注意 → 折叠签名」排版；`defineLoader` 有两个标签，切换时示例与字段一起换。
 - 文档站为 `kawapress`、`kawapress/generator`、`kawapress/client` 生成 API 页面（中英文），出现在侧边栏、搜索与 llms 输出中，页面 `.md` 内容与 HTML 一致。
 - 核心源码里补上 `@category`，模块总览按用途分组。
 - 至少一个 `@example` 走 Twoslash：故意写错类型时构建失败并指出符号。

@@ -1,0 +1,1254 @@
+{
+  "$module": {
+    "entry.summary": {
+      "original": "The core of KawaPress: the site config, the plugin APIs, data loaders and the types they share. Import it in `kawapress.config.ts`, in plugins and in data loader files.",
+      "text": ""
+    },
+    "category.Site config": {
+      "original": "Site config",
+      "text": ""
+    },
+    "category.Plugins": {
+      "original": "Plugins",
+      "text": ""
+    },
+    "category.Data loading": {
+      "original": "Data loading",
+      "text": ""
+    },
+    "category.Markdown": {
+      "original": "Markdown",
+      "text": ""
+    },
+    "category.Pages": {
+      "original": "Pages",
+      "text": ""
+    },
+    "category.Routing": {
+      "original": "Routing",
+      "text": ""
+    },
+    "category.Dead links": {
+      "original": "Dead links",
+      "text": ""
+    },
+    "category.Theming": {
+      "original": "Theming",
+      "text": ""
+    },
+    "category.Utilities": {
+      "original": "Utilities",
+      "text": ""
+    }
+  },
+  "BuildArtifactsContext": {
+    "summary": {
+      "original": "What a `buildArtifacts()` handler receives: every built page, a way to write extra files into the output folder, and a way to import a module the build wrote.",
+      "text": ""
+    }
+  },
+  "ContentData": {
+    "summary": {
+      "original": "One page a content loader returns.",
+      "text": ""
+    }
+  },
+  "ContentExcerpt": {
+    "summary": {
+      "original": "How a content loader produces excerpts: `true` for the default, a separator string, or a function that fills `excerpt` of the parsed file.",
+      "text": ""
+    }
+  },
+  "ContentExcerptFile": {
+    "summary": {
+      "original": "A parsed Markdown file given to a custom `excerpt` function.",
+      "text": ""
+    }
+  },
+  "ContentLoader": {
+    "summary": {
+      "original": "The loader [`createContentLoader`](api:kawapress!createContentLoader) returns. It is a loader with `watch`, and its `load()` can also be called without arguments.",
+      "text": ""
+    }
+  },
+  "ContentLoaderOptions": {
+    "summary": {
+      "original": "Options of [`createContentLoader`](api:kawapress!createContentLoader).",
+      "text": ""
+    }
+  },
+  "DataLoader": {
+    "summary": {
+      "original": "A data loader in either form: tracked, or VitePress-compatible with `watch`.",
+      "text": ""
+    }
+  },
+  "DataLoaderConfig": {
+    "summary": {
+      "original": "Facts about the site that a loader can use: its root, source and public folders, and the site data.",
+      "text": ""
+    },
+    "member.root": {
+      "original": "Absolute site root.",
+      "text": ""
+    },
+    "member.srcDir": {
+      "original": "Absolute Markdown source root.",
+      "text": ""
+    },
+    "member.publicDir": {
+      "original": "Absolute public assets directory.",
+      "text": ""
+    },
+    "member.site": {
+      "original": "Serializable site data shared with the runtime.",
+      "text": ""
+    }
+  },
+  "DataLoaderContext": {
+    "summary": {
+      "original": "What `load()` can use to read local files; whatever it reads is tracked.",
+      "text": ""
+    },
+    "member.read": {
+      "original": "Reads a UTF-8 text file and records it as a dependency of this loader. A\nrelative path starts from the loader file.",
+      "text": ""
+    },
+    "member.glob": {
+      "original": "Finds files and returns their absolute paths, sorted. The pattern is\nrecorded as a dependency of this loader, so files that appear or go also\nrefresh it. A relative pattern starts from the loader file.",
+      "text": ""
+    }
+  },
+  "DataLoaderGlobOptions": {
+    "summary": {
+      "original": "Options for matching files, passed to tinyglobby; the working folder and path form are fixed.",
+      "text": ""
+    }
+  },
+  "DataLoaderOptions": {
+    "summary": {
+      "original": "Extra options of a data loader.",
+      "text": ""
+    }
+  },
+  "DeadLink": {
+    "summary": {
+      "original": "An internal link that points at nothing.",
+      "text": ""
+    },
+    "member.href": {
+      "original": "Original href from the Markdown source, for example `./intro.md#setup`.",
+      "text": ""
+    },
+    "member.target": {
+      "original": "Public route or public file path without the site base, including search and hash.",
+      "text": ""
+    },
+    "member.source": {
+      "original": "Source path relative to srcDir, for example `/guide/intro.md`.",
+      "text": ""
+    },
+    "member.line": {
+      "original": "1-based line number of the Markdown block that contains the link.",
+      "text": ""
+    }
+  },
+  "DeadLinkConfig": {
+    "summary": {
+      "original": "How the build treats dead internal links.",
+      "text": ""
+    },
+    "member.level": {
+      "original": "`error` fails the build, `warn` only prints the report. Defaults to `error`.",
+      "text": ""
+    },
+    "member.ignore": {
+      "original": "Links to skip. A function receives the whole [`DeadLink`](api:kawapress!DeadLink).",
+      "text": ""
+    }
+  },
+  "DeadLinkIgnore": {
+    "summary": {
+      "original": "A link is skipped when the value matches its `href` or `target`.",
+      "text": ""
+    }
+  },
+  "DeadLinkReason": {
+    "summary": {
+      "original": "Why KawaPress treats an internal link as dead.",
+      "text": ""
+    }
+  },
+  "DeadLinkSite": {
+    "summary": {
+      "original": "What the dead link check needs to know about the site: its routes, the heading anchors of each page and the public files.",
+      "text": ""
+    },
+    "member.routes": {
+      "original": "Public routes of every page in the site.",
+      "text": ""
+    },
+    "member.headings": {
+      "original": "Heading IDs of each page, keyed by route.",
+      "text": ""
+    },
+    "member.publicFiles": {
+      "original": "Files in the public directory, as paths relative to it, for example `/logo.png`.",
+      "text": ""
+    }
+  },
+  "GeneratorPluginAPI": {
+    "summary": {
+      "original": "What `setup(api)` of a Generator Plugin receives: one method per hook. A method adds a handler; the handlers of several plugins run in plugin order.",
+      "text": ""
+    },
+    "member.config": {
+      "original": "Changes the site config. Values are raw here: defaults are not applied yet.",
+      "text": ""
+    },
+    "member.configResolved": {
+      "original": "Reads the final site config once every `config()` hook ran, with defaults\napplied and values normalized. Runs before `markdown()` and `vite()`.",
+      "text": ""
+    },
+    "member.pages": {
+      "original": "Adds a group of pages that do not come from a Markdown file: the route\ntemplate first, then where the content comes from, a file template or a\ngenerator function. Groups are collected after every `configResolved()`,\nwhen the page list is first needed. A plugin can call it more than once;\neach call is its own group.",
+      "text": ""
+    }
+  },
+  "GeneratorPluginHandler": {
+    "summary": {
+      "original": "A hook handler. It receives the hook's value and may be asynchronous.",
+      "text": ""
+    }
+  },
+  "GeneratorPluginSetup": {
+    "summary": {
+      "original": "The `setup()` of a Generator Plugin. It registers hooks on `api`.",
+      "text": ""
+    }
+  },
+  "HeadAttrs": {
+    "summary": {
+      "original": "Attributes of a `<head>` tag.",
+      "text": ""
+    }
+  },
+  "HeadConfig": {
+    "summary": {
+      "original": "One `<head>` tag written as JSON data: the tag name, its attributes, and\noptional raw inner content.",
+      "text": ""
+    }
+  },
+  "HeadTag": {
+    "summary": {
+      "original": "Names of the tags a site may add to `<head>`.",
+      "text": ""
+    }
+  },
+  "JsonOperationOptions": {
+    "summary": {
+      "original": "Names used in the error message of the JSON helpers.",
+      "text": ""
+    }
+  },
+  "KAWA_DEFAULT_TOKENS": {
+    "summary": {
+      "original": "Neutral defaults emitted into every page. `light-dark()` follows the visitor's\ncolor scheme; `color-scheme: light dark` must live in the same layer for the\nfunction to resolve without a theme.",
+      "text": ""
+    }
+  },
+  "KAWA_LAYER_ORDER": {
+    "summary": {
+      "original": "Style layers, lowest priority first. Site CSS written without a layer wins\nover all three, so site authors override themes with plain CSS.",
+      "text": ""
+    }
+  },
+  "KAWA_TOKEN_NAMES": {
+    "summary": {
+      "original": "Style tokens every KawaPress site has, no matter which theme is installed.\nPlugins only read these names; themes override the values.",
+      "text": ""
+    }
+  },
+  "KawaPressPlugin": {
+    "summary": {
+      "original": "A Generator Plugin: a stable `name` and a `setup()` that registers hooks.",
+      "text": ""
+    }
+  },
+  "KawaTokenName": {
+    "summary": {
+      "original": "Name of a `--kawa-*` CSS variable that plugins can use.",
+      "text": ""
+    }
+  },
+  "KawapressConfig": {
+    "summary": {
+      "original": "The site config that `kawapress.config.ts` exports.",
+      "text": ""
+    },
+    "member.description": {
+      "original": "`<meta name=\"description\">` of pages that set no `description` in\nfrontmatter. A locale's own `description` takes precedence.",
+      "text": ""
+    },
+    "member.srcExclude": {
+      "original": "Glob patterns, relative to `srcDir`, of Markdown files that are not pages,\nfor example `snippets/**` for a folder of shared parts.",
+      "text": ""
+    },
+    "member.rewrites": {
+      "original": "Moves pages to other routes without moving their files, for example\n`{ 'packages/:pkg/src/:page*': ':pkg/:page*' }`.",
+      "text": ""
+    },
+    "member.vite": {
+      "original": "Extra Vite configuration, merged before plugin `vite()` hooks run.",
+      "text": ""
+    },
+    "member.runtimePlugin": {
+      "original": "A site-local Runtime Plugin module, relative to the site root.",
+      "text": ""
+    },
+    "member.deadLinks": {
+      "original": "Internal link checking. Defaults to `{ level: 'error' }`; `false` disables it.",
+      "text": ""
+    }
+  },
+  "KawapressPreset": {
+    "summary": {
+      "original": "A function that returns a site config with the preset's defaults merged in; made by [`definePreset`](api:kawapress!definePreset).",
+      "text": ""
+    }
+  },
+  "LinkRecord": {
+    "summary": {
+      "original": "One internal link written in a Markdown page.",
+      "text": ""
+    },
+    "member.href": {
+      "original": "Original href from the Markdown source.",
+      "text": ""
+    },
+    "member.target": {
+      "original": "Public route or public file path without the site base, including search and hash.",
+      "text": ""
+    },
+    "member.line": {
+      "original": "1-based line number in the source file.",
+      "text": ""
+    }
+  },
+  "LocaleConfig": {
+    "summary": {
+      "original": "One language of a multilingual site.",
+      "text": ""
+    },
+    "member.description": {
+      "original": "Description of pages in this locale that set none in frontmatter.",
+      "text": ""
+    }
+  },
+  "LocaleDirection": {
+    "summary": {
+      "original": "Writing direction of a language.",
+      "text": ""
+    }
+  },
+  "LocaleLink": {
+    "summary": {
+      "original": "A language the visitor can switch to, with the link to its version of the current page.",
+      "text": ""
+    }
+  },
+  "MarkdownItPluginHost": {
+    "summary": {
+      "original": "The parts of a markdown-it compatible instance that a plugin installer needs.",
+      "text": ""
+    }
+  },
+  "MarkdownRendererOptions": {
+    "summary": {
+      "original": "Options of [`createMarkdownRenderer`](api:kawapress!createMarkdownRenderer).",
+      "text": ""
+    },
+    "member.html": {
+      "original": "Whether raw HTML in Markdown is rendered. Defaults to `true`.",
+      "text": ""
+    },
+    "member.highlight": {
+      "original": "Optional code-fence highlighter, for example from `@kawapress/plugin-shiki`.",
+      "text": ""
+    }
+  },
+  "MaybePromise": {
+    "summary": {
+      "original": "A value, or a promise of it.",
+      "text": ""
+    }
+  },
+  "OUTLET_NAMES": {
+    "summary": {
+      "original": "Every outlet a theme can render. The list is the public contract between\nplugins (which contribute interface pieces) and themes (which draw the\ndefault content of each outlet).",
+      "text": ""
+    },
+    "description": {
+      "original": "A name is a scope plus a role: `layout` is the page frame, `doc` is the page\nbeing read. `start` and `end` follow the reading direction.",
+      "text": ""
+    }
+  },
+  "OutletItem": {
+    "summary": {
+      "original": "A collected outlet item. `id` and `owner` are filled in by KawaPress.",
+      "text": ""
+    },
+    "member.id": {
+      "original": "Full id, `<plugin name>:<plugin local id>`.",
+      "text": ""
+    },
+    "member.owner": {
+      "original": "Name of the plugin that registered the item.",
+      "text": ""
+    }
+  },
+  "OutletItemInput": {
+    "summary": {
+      "original": "What a plugin passes to `api.prependToOutlet()` or `api.appendToOutlet()`.",
+      "text": ""
+    }
+  },
+  "OutletName": {
+    "summary": {
+      "original": "Name of an outlet; one of [`OUTLET_NAMES`](api:kawapress!OUTLET_NAMES).",
+      "text": ""
+    }
+  },
+  "OutletRegistry": {
+    "summary": {
+      "original": "Outlet items grouped by outlet name. Each side is in plugin install order.",
+      "text": ""
+    }
+  },
+  "PageBuildArtifact": {
+    "summary": {
+      "original": "A built page as `pageArtifact()` and `buildArtifacts()` handlers see it.",
+      "text": ""
+    },
+    "member.source": {
+      "original": "Markdown source of the page, with `<!--@include-->` and `<<<` written out.",
+      "text": ""
+    },
+    "member.origin": {
+      "original": "`file` for a Markdown file in srcDir, `plugin` for a page added by `pages()`.",
+      "text": ""
+    },
+    "member.file": {
+      "original": "Absolute path of the Markdown file. Missing for a plugin page.",
+      "text": ""
+    },
+    "member.sourcePath": {
+      "original": "Path of the file relative to srcDir, for example `/packages/a/src/intro.md`.\nA plugin page uses the `sourcePath` the core generates, `<plugin name><page\npath>`, for example `@typedoc/core/define-plugin.md`.",
+      "text": ""
+    },
+    "member.pagePath": {
+      "original": "Source path after `rewrites`, for example `/a/intro.md`. Relative links of\nthe page start here; it equals `sourcePath` when no rule moves the page.",
+      "text": ""
+    }
+  },
+  "PageComponent": {
+    "summary": {
+      "original": "One component that the template of a page uses.",
+      "text": ""
+    },
+    "member.name": {
+      "original": "Name of the tag in the page template, for example `AcmeChart` in\n`<AcmeChart />`. It becomes the import binding of the page SFC, so it must\nbe a valid JavaScript identifier.",
+      "text": ""
+    },
+    "member.from": {
+      "original": "Module whose default export is the component: a bare package specifier or\nan absolute file path. Vite resolves it from the page that imports it.",
+      "text": ""
+    }
+  },
+  "PageComponentEnv": {
+    "summary": {
+      "original": "Part of the Markdown `env` that carries the page components.",
+      "text": ""
+    },
+    "member.path": {
+      "original": "Public route of the page being rendered. Only used in error messages.",
+      "text": ""
+    },
+    "member.[key: string]": {
+      "original": "The Markdown env of markdown-it and markdown-exit carries every value a\nplugin writes. Accepting that shape here lets a plugin pass the env it\nreceives straight to `addPageComponent()`.",
+      "text": ""
+    }
+  },
+  "PageData": {
+    "summary": {
+      "original": "The data of a page that reaches the browser: its route, title, headings and frontmatter.",
+      "text": ""
+    },
+    "member.head": {
+      "original": "`<head>` tags from frontmatter, rendered after site and locale tags.",
+      "text": ""
+    }
+  },
+  "PageDataContext": {
+    "summary": {
+      "original": "Where the page being processed comes from. Generator-only; never sent to the browser.",
+      "text": ""
+    },
+    "member.file": {
+      "original": "Absolute path of the Markdown source file. Missing for a plugin page.",
+      "text": ""
+    },
+    "member.sourcePath": {
+      "original": "Source path relative to srcDir, for example `/guide/intro.md`. A plugin\npage has the `<plugin name><page path>` the core generates.",
+      "text": ""
+    }
+  },
+  "PageDataHandler": {
+    "summary": {
+      "original": "A `pageData()` handler. It receives the page data to change and where the page comes from.",
+      "text": ""
+    }
+  },
+  "PageFrontmatter": {
+    "summary": {
+      "original": "Frontmatter of a page. KawaPress keeps the data open, so any key an author\nwrites is allowed and typed `unknown`. A plugin that reads a key declares it\nfrom its own package, which gives every reader the exact type:",
+      "text": ""
+    },
+    "description": {
+      "original": "```ts\ndeclare module 'kawapress' {\n  interface PageFrontmatter {\n    comments?: boolean\n  }\n}\n```\n\nThe keys are optional because the value comes from the author. Check it at\nruntime before trusting it.",
+      "text": ""
+    },
+    "member.comments": {
+      "original": "`false` hides the comment section of this page.",
+      "text": ""
+    },
+    "member.feed": {
+      "original": "`false` leaves this page out of the feeds.",
+      "text": ""
+    },
+    "member.date": {
+      "original": "Publication date as a quoted string, for example `\"2026-11-20\"`.",
+      "text": ""
+    },
+    "member.author": {
+      "original": "Author name, or an object with `name`, `email` and `link`.",
+      "text": ""
+    },
+    "member.image": {
+      "original": "Cover image: a site path such as `/images/cover.png`, or an absolute URL.",
+      "text": ""
+    },
+    "member.imageZoom": {
+      "original": "`false` turns image zoom off for every image of this page.",
+      "text": ""
+    },
+    "member.lastUpdated": {
+      "original": "`false` hides the last updated time of this page. A page a plugin adds\nhas no git history, so it shows a time only when this is a date string.",
+      "text": ""
+    },
+    "member.editLink": {
+      "original": "`false` hides the edit link of this page. A page a plugin adds has no\nsource file, so it shows an edit link only when this is an absolute URL.",
+      "text": ""
+    },
+    "member.llms": {
+      "original": "`false` leaves this page out of `.md`, `llms.txt` and `llms-full.txt`.",
+      "text": ""
+    },
+    "member.llmsTxt": {
+      "original": "Description used in `llms.txt` instead of the page description.",
+      "text": ""
+    },
+    "member.order": {
+      "original": "Position of this page in `llms.txt`; lower numbers come first.",
+      "text": ""
+    },
+    "member.ogImage": {
+      "original": "`false` skips the share image of this page.",
+      "text": ""
+    },
+    "member.search": {
+      "original": "`false` keeps this page out of the search index.",
+      "text": ""
+    },
+    "member.sitemap": {
+      "original": "`false` leaves this page out of `sitemap.xml`.",
+      "text": ""
+    },
+    "member.layout": {
+      "original": "`doc` (default), `home` for a landing page, `page` for a plain page, the\nname of a globally registered component, or `false` for the page alone.",
+      "text": ""
+    },
+    "member.navbar": {
+      "original": "`false` hides the navigation bar of this page.",
+      "text": ""
+    },
+    "member.sidebar": {
+      "original": "`false` hides the sidebar of this page.",
+      "text": ""
+    },
+    "member.aside": {
+      "original": "`false` hides the outline column on wide screens.",
+      "text": ""
+    },
+    "member.outline": {
+      "original": "`false` turns every outline off for this page.",
+      "text": ""
+    },
+    "member.footer": {
+      "original": "`false` hides the footer of `home` and `page` layouts.",
+      "text": ""
+    },
+    "member.pageClass": {
+      "original": "CSS class added to the page shell.",
+      "text": ""
+    },
+    "member.hero": {
+      "original": "Hero block of a `home` page.",
+      "text": ""
+    },
+    "member.features": {
+      "original": "Feature cards of a `home` page.",
+      "text": ""
+    }
+  },
+  "PageHeader": {
+    "summary": {
+      "original": "A heading of a page, with the headings nested below it.",
+      "text": ""
+    }
+  },
+  "PageLinks": {
+    "summary": {
+      "original": "Links and heading IDs of one page, as seen by the dead link checker.",
+      "text": ""
+    },
+    "member.route": {
+      "original": "Public route of the page, for example `/guide/intro`.",
+      "text": ""
+    },
+    "member.source": {
+      "original": "Source path relative to srcDir, for example `/guide/intro.md`.",
+      "text": ""
+    },
+    "member.headings": {
+      "original": "Anchor IDs of every heading on the page, from h1 to h6.",
+      "text": ""
+    },
+    "member.links": {
+      "original": "Internal links written in the page.",
+      "text": ""
+    }
+  },
+  "PageMetadata": {
+    "summary": {
+      "original": "Title, description and title template of a page.",
+      "text": ""
+    }
+  },
+  "PageOrigin": {
+    "summary": {
+      "original": "Where a page comes from: a Markdown file in srcDir, or a plugin's `pages()`.",
+      "text": ""
+    }
+  },
+  "PageRewrites": {
+    "summary": {
+      "original": "Moves pages to other routes: rules from a source path pattern to a page\npath, or a function from the source path to the page path. Paths are\nrelative to srcDir and keep their `.md` extension.",
+      "text": ""
+    }
+  },
+  "PluginPageContent": {
+    "summary": {
+      "original": "What a plugin gives for one page: its Markdown and extra frontmatter.",
+      "text": ""
+    },
+    "member.markdown": {
+      "original": "Markdown source. `<!--@include-->` is not supported.",
+      "text": ""
+    },
+    "member.frontmatter": {
+      "original": "Merged into the frontmatter of the page; a key given here replaces the\nsame key of the Markdown's own frontmatter. JSON values only.",
+      "text": ""
+    }
+  },
+  "PluginPagesContext": {
+    "summary": {
+      "original": "What a generator function of `pages()` receives.",
+      "text": ""
+    },
+    "member.command": {
+      "original": "`dev` while serving the site, `build` for `kawapress build`.",
+      "text": ""
+    },
+    "member.read": {
+      "original": "Reads a UTF-8 text file and records it as a dependency of this group of\npages. A relative path starts from the site root.",
+      "text": ""
+    },
+    "member.glob": {
+      "original": "Finds files and returns their absolute paths, sorted. The pattern is\nrecorded as a dependency of this group of pages. A relative pattern starts\nfrom the site root.",
+      "text": ""
+    }
+  },
+  "PluginPagesGenerator": {
+    "summary": {
+      "original": "Returns the pages of a route with parameters, one item per page that gives\nevery parameter. A route without parameters is a single page: a Markdown\nstring or a [`PluginPageContent`](api:kawapress!PluginPageContent).",
+      "text": ""
+    }
+  },
+  "PluginPagesSource": {
+    "summary": {
+      "original": "The second argument of `pages()`: a file template or a generator function.",
+      "text": ""
+    }
+  },
+  "ResolvedDeadLinkConfig": {
+    "summary": {
+      "original": "The dead link config with its defaults applied.",
+      "text": ""
+    }
+  },
+  "ResolvedSiteConfig": {
+    "summary": {
+      "original": "The site config with every default applied and every value checked, after\nall plugin `config()` hooks ran. Generator plugins read it in\n`configResolved()` instead of repeating KawaPress's defaults.",
+      "text": ""
+    },
+    "member.root": {
+      "original": "Absolute path of the site root, the folder of `kawapress.config.ts`.",
+      "text": ""
+    },
+    "member.base": {
+      "original": "Deploy path, always starting and ending with `/`.",
+      "text": ""
+    },
+    "member.srcDir": {
+      "original": "Markdown source folder, relative to `root`.",
+      "text": ""
+    },
+    "member.publicDir": {
+      "original": "Public folder, relative to `srcDir`.",
+      "text": ""
+    },
+    "member.locales": {
+      "original": "Every locale; a site without `locales` has an English `root` locale.",
+      "text": ""
+    }
+  },
+  "ResolvedSiteData": {
+    "summary": {
+      "original": "Site data resolved for the current route and locale.",
+      "text": ""
+    },
+    "member.description": {
+      "original": "Description of the current locale, falling back to the site description.",
+      "text": ""
+    },
+    "member.head": {
+      "original": "`<head>` tags from the site config, shared by every page.",
+      "text": ""
+    },
+    "member.localeHead": {
+      "original": "`<head>` tags of the current locale, rendered after the site tags.",
+      "text": ""
+    }
+  },
+  "Route": {
+    "summary": {
+      "original": "The route the app currently shows. A documentation site only needs a lookup\nfrom a path to a page, so the route is plain data: no matcher, no params, no\nnested records.",
+      "text": ""
+    },
+    "member.path": {
+      "original": "Public route path without the site base, for example `/guide/intro`.",
+      "text": ""
+    },
+    "member.fullPath": {
+      "original": "`path` plus query and hash, for example `/guide/intro?from=nav#top`.",
+      "text": ""
+    },
+    "member.query": {
+      "original": "Parsed query, `URLSearchParams` style: a repeated key becomes an array.",
+      "text": ""
+    },
+    "member.hash": {
+      "original": "Hash including the leading `#`, or an empty string.",
+      "text": ""
+    },
+    "member.found": {
+      "original": "Whether the page table has a page for `path`.",
+      "text": ""
+    }
+  },
+  "RouteGuard": {
+    "summary": {
+      "original": "Runs before a navigation commits. Returning `false` cancels it; returning\nnothing (or `true`) lets it through. There is no redirect: a guard that wants\nanother URL calls `router.push()` itself.",
+      "text": ""
+    }
+  },
+  "RouteHook": {
+    "summary": {
+      "original": "Runs after a navigation committed.",
+      "text": ""
+    }
+  },
+  "RouteParams": {
+    "summary": {
+      "original": "Parameters a route template declares, read from the literal the route is\nwritten as: `'/team/[id]'` gives `{ id: string }`. A route without\nparameters, or a route that is not a literal, has none.",
+      "text": ""
+    }
+  },
+  "Router": {
+    "summary": {
+      "original": "Navigation API of a KawaPress site, a small subset of Vue Router's.",
+      "text": ""
+    },
+    "member.currentRoute": {
+      "original": "Route the app currently shows. Read it through `useRoute()` in components.",
+      "text": ""
+    },
+    "member.push": {
+      "original": "Navigates to `to` and adds a history entry.",
+      "text": ""
+    },
+    "member.replace": {
+      "original": "Navigates to `to` and replaces the current history entry.",
+      "text": ""
+    },
+    "member.beforeEach": {
+      "original": "Registers a guard; returns a function that removes it again.",
+      "text": ""
+    },
+    "member.afterEach": {
+      "original": "Registers a post-navigation hook; returns a function that removes it.",
+      "text": ""
+    }
+  },
+  "RuntimePlugin": {
+    "summary": {
+      "original": "A Runtime Plugin: a stable `name` and a `setup()` that registers hooks.",
+      "text": ""
+    }
+  },
+  "RuntimePluginAPI": {
+    "summary": {
+      "original": "What `setup(api)` of a Runtime Plugin receives: methods to place components in outlets and to reach the Vue app and the router.",
+      "text": ""
+    },
+    "member.prependToOutlet": {
+      "original": "Places a component before the theme's own content of an outlet.",
+      "text": ""
+    },
+    "member.appendToOutlet": {
+      "original": "Places a component after the theme's own content of an outlet.",
+      "text": ""
+    }
+  },
+  "RuntimePluginHandler": {
+    "summary": {
+      "original": "A Runtime Plugin hook handler. It receives the hook's value and may be asynchronous.",
+      "text": ""
+    }
+  },
+  "RuntimePluginSetup": {
+    "summary": {
+      "original": "The `setup()` of a Runtime Plugin. It registers hooks on `api`.",
+      "text": ""
+    }
+  },
+  "SiteConfig": {
+    "summary": {
+      "original": "The site config as `config()` handlers of plugins see it: raw values, before defaults are applied.",
+      "text": ""
+    },
+    "member.description": {
+      "original": "Description of pages that set none in frontmatter or locale config.",
+      "text": ""
+    },
+    "member.srcExclude": {
+      "original": "Glob patterns, relative to `srcDir`, of Markdown files that are not pages.",
+      "text": ""
+    }
+  },
+  "SiteData": {
+    "summary": {
+      "original": "Raw site data exposed to the client via virtual module.",
+      "text": ""
+    }
+  },
+  "SitePage": {
+    "summary": {
+      "original": "One page of the site, whether it is a Markdown file or a plugin's page.",
+      "text": ""
+    },
+    "member.file": {
+      "original": "Absolute path of the Markdown file. Only file pages have one.",
+      "text": ""
+    },
+    "member.sourcePath": {
+      "original": "Identifier of the source: `/guide/intro.md` for a file, below srcDir;\n`<plugin name><pagePath>`, for example `@plugin/intro.md`, for a plugin page.",
+      "text": ""
+    },
+    "member.pagePath": {
+      "original": "Path the route comes from, for example `/guide/index.md`. File pages apply `rewrites`.",
+      "text": ""
+    },
+    "member.routePath": {
+      "original": "Public route path of the page, for example `/guide`.",
+      "text": ""
+    },
+    "member.readSource": {
+      "original": "The Markdown the page is compiled from, as it is now: a file page is read\nfrom disk with `<!--@include-->` and `<<<` written out, a plugin page is\nthe Markdown its plugin gave, with the frontmatter it asked for merged in.",
+      "text": ""
+    }
+  },
+  "ThemeConfig": {
+    "summary": {
+      "original": "Theme configuration of a site. The interface is empty on purpose: a theme or\na plugin adds the fields it understands from its own package, and every\npackage that is imported contributes to the same type.",
+      "text": ""
+    },
+    "description": {
+      "original": "```ts\ndeclare module 'kawapress' {\n  interface ThemeConfig {\n    socialLinks?: { icon: string, link: string }[]\n  }\n}\n```\n\nA field only exists in the type while the package that declares it is part of\nthe program, so give every field an optional type: the site may not use it.",
+      "text": ""
+    }
+  },
+  "TrackedDataLoader": {
+    "summary": {
+      "original": "Recommended form: no `watch`, `load()` receives the context.",
+      "text": ""
+    },
+    "member.load.context.read": {
+      "original": "Reads a UTF-8 text file and records it as a dependency of this loader. A\nrelative path starts from the loader file.",
+      "text": ""
+    },
+    "member.load.context.glob": {
+      "original": "Finds files and returns their absolute paths, sorted. The pattern is\nrecorded as a dependency of this loader, so files that appear or go also\nrefresh it. A relative pattern starts from the loader file.",
+      "text": ""
+    }
+  },
+  "WatchDataLoader": {
+    "summary": {
+      "original": "VitePress-compatible form: `load()` receives the files `watch` matches, then the context.",
+      "text": ""
+    }
+  },
+  "addPageComponent": {
+    "summary": {
+      "original": "Declares that the page being rendered uses `component`.",
+      "text": ""
+    },
+    "description": {
+      "original": "Call it with the `env` of the rule that produced the tag. Declaring the same\nname and module twice is harmless, because a page can render a component many\ntimes; declaring the same name from two modules is an error.",
+      "text": ""
+    },
+    "usage.0.field.env.path": {
+      "original": "Public route of the page being rendered. Only used in error messages.",
+      "text": ""
+    },
+    "usage.0.field.env.[key: string]": {
+      "original": "The Markdown env of markdown-it and markdown-exit carries every value a\nplugin writes. Accepting that shape here lets a plugin pass the env it\nreceives straight to `addPageComponent()`.",
+      "text": ""
+    },
+    "usage.0.field.component.name": {
+      "original": "Name of the tag in the page template, for example `AcmeChart` in\n`<AcmeChart />`. It becomes the import binding of the page SFC, so it must\nbe a valid JavaScript identifier.",
+      "text": ""
+    },
+    "usage.0.field.component.from": {
+      "original": "Module whose default export is the component: a bare package specifier or\nan absolute file path. Vite resolves it from the page that imports it.",
+      "text": ""
+    }
+  },
+  "assertJsonSerializable": {
+    "summary": {
+      "original": "Throws when a value cannot be written as JSON, naming the path of the first value that cannot.",
+      "text": ""
+    }
+  },
+  "createContentLoader": {
+    "summary": {
+      "original": "Creates a data loader that reads the Markdown files matching `watch` and returns, for each, its URL and frontmatter, and optionally its source, rendered HTML and excerpt. Export the result from a `.data.ts` file.",
+      "text": ""
+    }
+  },
+  "createMarkdownRenderer": {
+    "summary": {
+      "original": "Creates a standalone Markdown renderer for build-time tools such as demo\nsource loaders. It has the same asynchronous rendering shape as the site\ncompiler, without creating a page or running site plugins.",
+      "text": ""
+    },
+    "usage.0.field.options.html": {
+      "original": "Whether raw HTML in Markdown is rendered. Defaults to `true`.",
+      "text": ""
+    },
+    "usage.0.field.options.highlight": {
+      "original": "Optional code-fence highlighter, for example from `@kawapress/plugin-shiki`.",
+      "text": ""
+    }
+  },
+  "defineConfig": {
+    "summary": {
+      "original": "Declares the site config in `kawapress.config.ts`. It only adds types.",
+      "text": ""
+    },
+    "usage.0.field.config.description": {
+      "original": "`<meta name=\"description\">` of pages that set no `description` in\nfrontmatter. A locale's own `description` takes precedence.",
+      "text": ""
+    },
+    "usage.0.field.config.srcExclude": {
+      "original": "Glob patterns, relative to `srcDir`, of Markdown files that are not pages,\nfor example `snippets/**` for a folder of shared parts.",
+      "text": ""
+    },
+    "usage.0.field.config.rewrites": {
+      "original": "Moves pages to other routes without moving their files, for example\n`{ 'packages/:pkg/src/:page*': ':pkg/:page*' }`.",
+      "text": ""
+    },
+    "usage.0.field.config.vite": {
+      "original": "Extra Vite configuration, merged before plugin `vite()` hooks run.",
+      "text": ""
+    },
+    "usage.0.field.config.runtimePlugin": {
+      "original": "A site-local Runtime Plugin module, relative to the site root.",
+      "text": ""
+    },
+    "usage.0.field.config.deadLinks": {
+      "original": "Internal link checking. Defaults to `{ level: 'error' }`; `false` disables it.",
+      "text": ""
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport { defineConfig } from 'kawapress'\n\nexport default defineConfig({\n  title: 'My Site',\n  locales: { root: { label: 'English', lang: 'en' } },\n})\n```",
+      "text": ""
+    }
+  },
+  "defineLoader": {
+    "summary": {
+      "original": "Declares a data loader. Export the result from a `.data.ts` file and import it from pages and layouts.",
+      "text": ""
+    },
+    "usage.0.title": {
+      "original": "Read local files",
+      "text": ""
+    },
+    "usage.0.field.loader.load.context.read": {
+      "original": "Reads a UTF-8 text file and records it as a dependency of this loader. A\nrelative path starts from the loader file.",
+      "text": ""
+    },
+    "usage.0.field.loader.load.context.glob": {
+      "original": "Finds files and returns their absolute paths, sorted. The pattern is\nrecorded as a dependency of this loader, so files that appear or go also\nrefresh it. A relative pattern starts from the loader file.",
+      "text": ""
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport { defineLoader } from 'kawapress'\n\nexport default defineLoader({\n  async load({ read }) {\n    const manifest = JSON.parse(await read('./package.json')) as { version: string }\n    return manifest.version\n  },\n})\n```",
+      "text": ""
+    },
+    "usage.1.title": {
+      "original": "VitePress-style watch",
+      "text": ""
+    },
+    "usage.1.summary": {
+      "original": "Declares a loader in the VitePress form: `watch` names the files, and `load()` receives them.",
+      "text": ""
+    },
+    "usage.1.example.0": {
+      "original": "```ts\nimport { defineLoader } from 'kawapress'\n\nexport default defineLoader({\n  watch: ['./posts/*.md'],\n  load: files => files.length,\n})\n```",
+      "text": ""
+    }
+  },
+  "definePlugin": {
+    "summary": {
+      "original": "Declares a Generator Plugin. It only adds types: `name` is the stable identity of the plugin and `setup(api)` registers its hooks.",
+      "text": ""
+    },
+    "usage.0.title": {
+      "original": "Declares a Generator Plugin",
+      "text": ""
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport { definePlugin } from 'kawapress'\n\nexport default definePlugin({\n  name: 'my-plugin',\n  setup(api) {\n    api.configResolved((site) => {\n      console.log(`Building ${site.title}`)\n    })\n  },\n})\n```",
+      "text": ""
+    }
+  },
+  "definePreset": {
+    "summary": {
+      "original": "Creates a preset: a function that merges the preset's config with the config a site passes to it. A site plugin with the same `name` as a preset plugin replaces it.",
+      "text": ""
+    },
+    "usage.0.field.presetConfig.description": {
+      "original": "`<meta name=\"description\">` of pages that set no `description` in\nfrontmatter. A locale's own `description` takes precedence.",
+      "text": ""
+    },
+    "usage.0.field.presetConfig.srcExclude": {
+      "original": "Glob patterns, relative to `srcDir`, of Markdown files that are not pages,\nfor example `snippets/**` for a folder of shared parts.",
+      "text": ""
+    },
+    "usage.0.field.presetConfig.rewrites": {
+      "original": "Moves pages to other routes without moving their files, for example\n`{ 'packages/:pkg/src/:page*': ':pkg/:page*' }`.",
+      "text": ""
+    },
+    "usage.0.field.presetConfig.vite": {
+      "original": "Extra Vite configuration, merged before plugin `vite()` hooks run.",
+      "text": ""
+    },
+    "usage.0.field.presetConfig.runtimePlugin": {
+      "original": "A site-local Runtime Plugin module, relative to the site root.",
+      "text": ""
+    },
+    "usage.0.field.presetConfig.deadLinks": {
+      "original": "Internal link checking. Defaults to `{ level: 'error' }`; `false` disables it.",
+      "text": ""
+    }
+  },
+  "defineRuntimePlugin": {
+    "summary": {
+      "original": "Declares a Runtime Plugin, which runs in the browser and while pages are rendered on the server. It only adds types.",
+      "text": ""
+    }
+  },
+  "findDeadLinks": {
+    "summary": {
+      "original": "Checks the links of every page against the routes, heading anchors and public files of the site, and returns the dead ones sorted by source and line.",
+      "text": ""
+    },
+    "usage.0.field.site.routes": {
+      "original": "Public routes of every page in the site.",
+      "text": ""
+    },
+    "usage.0.field.site.headings": {
+      "original": "Heading IDs of each page, keyed by route.",
+      "text": ""
+    },
+    "usage.0.field.site.publicFiles": {
+      "original": "Files in the public directory, as paths relative to it, for example `/logo.png`.",
+      "text": ""
+    }
+  },
+  "findPageDeadLinks": {
+    "summary": {
+      "original": "Checks the links of one page the way [`findDeadLinks`](api:kawapress!findDeadLinks) does.",
+      "text": ""
+    },
+    "usage.0.field.page.route": {
+      "original": "Public route of the page, for example `/guide/intro`.",
+      "text": ""
+    },
+    "usage.0.field.page.source": {
+      "original": "Source path relative to srcDir, for example `/guide/intro.md`.",
+      "text": ""
+    },
+    "usage.0.field.page.headings": {
+      "original": "Anchor IDs of every heading on the page, from h1 to h6.",
+      "text": ""
+    },
+    "usage.0.field.page.links": {
+      "original": "Internal links written in the page.",
+      "text": ""
+    },
+    "usage.0.field.site.routes": {
+      "original": "Public routes of every page in the site.",
+      "text": ""
+    },
+    "usage.0.field.site.headings": {
+      "original": "Heading IDs of each page, keyed by route.",
+      "text": ""
+    },
+    "usage.0.field.site.publicFiles": {
+      "original": "Files in the public directory, as paths relative to it, for example `/logo.png`.",
+      "text": ""
+    }
+  },
+  "formatDeadLink": {
+    "summary": {
+      "original": "Format a link as `source:line  href  reason`, the report line used by build and dev.",
+      "text": ""
+    },
+    "usage.0.field.link.href": {
+      "original": "Original href from the Markdown source, for example `./intro.md#setup`.",
+      "text": ""
+    },
+    "usage.0.field.link.target": {
+      "original": "Public route or public file path without the site base, including search and hash.",
+      "text": ""
+    },
+    "usage.0.field.link.source": {
+      "original": "Source path relative to srcDir, for example `/guide/intro.md`.",
+      "text": ""
+    },
+    "usage.0.field.link.line": {
+      "original": "1-based line number of the Markdown block that contains the link.",
+      "text": ""
+    }
+  },
+  "markdownPagePathToRoutePath": {
+    "summary": {
+      "original": "Convert a source-relative Markdown page path to its public route path.",
+      "text": ""
+    }
+  },
+  "normalizeFrontmatterSource": {
+    "summary": {
+      "original": "Rewrites a source whose frontmatter is a JSON object into the frontmatter form the Markdown pipeline reads. Any other source is returned unchanged.",
+      "text": ""
+    }
+  },
+  "parseJson": {
+    "summary": {
+      "original": "Parses JSON text and names `label` in the error when the text is invalid.",
+      "text": ""
+    }
+  },
+  "resolveDocumentTitle": {
+    "summary": {
+      "original": "The text of `<title>` for a page: its `titleTemplate` applied to the page title, or `Page title | Site title`.",
+      "text": ""
+    }
+  },
+  "resolveHeadingTitle": {
+    "summary": {
+      "original": "The plain-text title of a heading: the text its author wrote on the heading\nline, without the Markdown formatting markup and without HTML tags.",
+      "text": ""
+    },
+    "description": {
+      "original": "Formatting markup and HTML tags disappear while the text between them stays,\nso `<kbd>Ctrl</kbd>` reads `Ctrl` and `<Badge text=\"beta\" />` reads nothing.\nInline code keeps its content without the backticks, and any other syntax\nkeeps the markup it was written with, so inline math stays `$E=mc^2$` and an\nemoji shortcode stays `:smile:`. A token\ntype this function has never seen keeps its `content` too, so a Markdown\nplugin can never make heading text disappear, and the title of a page never\ndepends on which plugins a site installed.",
+      "text": ""
+    }
+  },
+  "resolveLocaleIndex": {
+    "summary": {
+      "original": "Locale key that a route path belongs to. `root` owns every path outside the\nother locale prefixes; the longest matching prefix wins.",
+      "text": ""
+    },
+    "usage.0.title": {
+      "original": "Locale key that a route path belongs to",
+      "text": ""
+    }
+  },
+  "resolvePageMetadata": {
+    "summary": {
+      "original": "Reads `title`, `description` and `titleTemplate` from frontmatter. Without a `title`, the first level-1 heading is the title.",
+      "text": ""
+    }
+  },
+  "stringifyJson": {
+    "summary": {
+      "original": "Checks that a value can be written as JSON and returns its JSON text.",
+      "text": ""
+    }
+  },
+  "useMarkdownItPlugin": {
+    "summary": {
+      "original": "Install a markdown-it plugin on MarkdownExit through one audited\ncompatibility boundary while preserving the plugin parameter types.",
+      "text": ""
+    }
+  },
+  "withBase": {
+    "summary": {
+      "original": "Prefixes a site path with the site `base`. External URLs and `#` anchors are returned as they are.",
+      "text": ""
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport { withBase } from 'kawapress'\n\nconst href = withBase('/guide/start', '/docs/')\n//    ^?\n```",
+      "text": ""
+    }
+  },
+  "withoutBase": {
+    "summary": {
+      "original": "The path without the site `base`, or `undefined` when the path is not under it.",
+      "text": ""
+    }
+  }
+}

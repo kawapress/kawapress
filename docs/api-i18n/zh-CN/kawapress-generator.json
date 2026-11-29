@@ -1,0 +1,418 @@
+{
+  "$module": {
+    "entry.summary": {
+      "original": "Node.js helpers for Generator Plugins. They run only on the generator side;\nnever import this entry from a Runtime Plugin.",
+      "text": ""
+    },
+    "category.Plugins": {
+      "original": "Plugins",
+      "text": ""
+    },
+    "category.Markdown": {
+      "original": "Markdown",
+      "text": ""
+    },
+    "category.Pages": {
+      "original": "Pages",
+      "text": ""
+    }
+  },
+  "ExpandedMarkdownSource": {
+    "summary": {
+      "original": "A page source with includes and snippets written out, and where each line came from.",
+      "text": ""
+    },
+    "member.source": {
+      "original": "The page source with every include and snippet written out.",
+      "text": ""
+    },
+    "member.dependencies": {
+      "original": "Absolute paths of every file the expanded source was read from, the page excluded.",
+      "text": ""
+    },
+    "member.lineOrigins": {
+      "original": "For each line of `source`, the 1-based line of the page file it comes\nfrom. Lines written by an include or a snippet point at that directive.",
+      "text": ""
+    }
+  },
+  "GeneratorPluginHost": {
+    "summary": {
+      "original": "Plugins set up on a resolved site, ready to run their remaining hooks.",
+      "text": ""
+    },
+    "member.getPageRegistrations": {
+      "original": "Every `pages()` call, in plugin order and then call order.",
+      "text": ""
+    }
+  },
+  "MarkdownPage": {
+    "summary": {
+      "original": "One Markdown page on disk.",
+      "text": ""
+    },
+    "member.file": {
+      "original": "Absolute path of the Markdown file.",
+      "text": ""
+    },
+    "member.sourcePath": {
+      "original": "Path relative to the source root, for example `/guide/intro.md`.",
+      "text": ""
+    },
+    "member.pagePath": {
+      "original": "Source path after `rewrites`, for example `/intro.md`; the same as\n`sourcePath` when no rule moves the page.",
+      "text": ""
+    },
+    "member.routePath": {
+      "original": "Public route path of the page, for example `/guide/intro`.",
+      "text": ""
+    }
+  },
+  "MarkdownPageScope": {
+    "summary": {
+      "original": "Where the pages of a site are.",
+      "text": ""
+    },
+    "member.sourceRoot": {
+      "original": "Absolute directory holding the Markdown sources, that is the resolved `srcDir`.",
+      "text": ""
+    },
+    "member.publicDir": {
+      "original": "Absolute directory of files that are copied as they are, that is the\nresolved `publicDir`. Markdown inside it is not a page. Leave it out when\nthe site has no public directory.",
+      "text": ""
+    },
+    "member.exclude": {
+      "original": "Glob patterns, relative to `sourceRoot`, of Markdown files that are not\npages, that is the resolved `srcExclude`. Leave it out to keep every file.",
+      "text": ""
+    },
+    "member.rewrites": {
+      "original": "`rewrites` of the site config, which moves pages to other routes.",
+      "text": ""
+    }
+  },
+  "MarkdownSourceLocation": {
+    "summary": {
+      "original": "Where the Markdown being expanded comes from.",
+      "text": ""
+    },
+    "member.file": {
+      "original": "Absolute path of the Markdown file.",
+      "text": ""
+    },
+    "member.sourceRoot": {
+      "original": "Absolute source directory, which `@/` paths start from.",
+      "text": ""
+    }
+  },
+  "PageSummary": {
+    "summary": {
+      "original": "What a page says about itself without being rendered: the title its author\nwrote and the layout its frontmatter asks for. Reading it needs no Markdown\npipeline, so listing a site never renders a page.",
+      "text": ""
+    },
+    "member.layout": {
+      "original": "`frontmatter.layout` when it is a string or `false`.",
+      "text": ""
+    }
+  },
+  "PageSummaryReader": {
+    "summary": {
+      "original": "Reads the summary of a page from its source and keeps it until the source changes.",
+      "text": ""
+    },
+    "member.read": {
+      "original": "Reads the summary of `source`. `file` is only the cache key, so a file that\nkeeps its content keeps its summary between dev requests.",
+      "text": ""
+    }
+  },
+  "ReadGitLastUpdatedOptions": {
+    "summary": {
+      "original": "Names the caller, so a warning about missing git history says who skipped what.",
+      "text": ""
+    },
+    "member.label": {
+      "original": "Prefix of the warning, naming the caller, e.g. `KawaPress Sitemap`.",
+      "text": ""
+    },
+    "member.skipped": {
+      "original": "What the caller skips when git history is unavailable, e.g. `lastmod`.",
+      "text": ""
+    }
+  },
+  "SitePage": {
+    "summary": {
+      "original": "One page of the site, whether it is a Markdown file or a plugin's page.",
+      "text": ""
+    },
+    "member.file": {
+      "original": "Absolute path of the Markdown file. Only file pages have one.",
+      "text": ""
+    },
+    "member.sourcePath": {
+      "original": "Identifier of the source: `/guide/intro.md` for a file, below srcDir;\n`<plugin name><pagePath>`, for example `@plugin/intro.md`, for a plugin page.",
+      "text": ""
+    },
+    "member.pagePath": {
+      "original": "Path the route comes from, for example `/guide/index.md`. File pages apply `rewrites`.",
+      "text": ""
+    },
+    "member.routePath": {
+      "original": "Public route path of the page, for example `/guide`.",
+      "text": ""
+    },
+    "member.readSource": {
+      "original": "The Markdown the page is compiled from, as it is now: a file page is read\nfrom disk with `<!--@include-->` and `<<<` written out, a plugin page is\nthe Markdown its plugin gave, with the frontmatter it asked for merged in.",
+      "text": ""
+    }
+  },
+  "createPageSummaryReader": {
+    "summary": {
+      "original": "Reads route summaries without running the Markdown pipeline, so listing the\nsite never renders pages: no Shiki, no Twoslash, no MathJax and no plugin\n`pageData()` handler runs here.",
+      "text": ""
+    }
+  },
+  "expandMarkdownSource": {
+    "summary": {
+      "original": "Writes out `<!--@include: ...-->` and `<<< ...` in a page source, so every\nreader of the page, from the compiler to the search index, sees the same\nMarkdown. Directives inside fenced code blocks stay as they are written,\nwhich lets a page show the syntax itself.",
+      "text": ""
+    },
+    "usage.0.field.location.file": {
+      "original": "Absolute path of the Markdown file.",
+      "text": ""
+    },
+    "usage.0.field.location.sourceRoot": {
+      "original": "Absolute source directory, which `@/` paths start from.",
+      "text": ""
+    }
+  },
+  "isMarkdownPage": {
+    "summary": {
+      "original": "Whether `file` is a page of this scope, without reading any directory.",
+      "text": ""
+    },
+    "usage.0.field.scope.sourceRoot": {
+      "original": "Absolute directory holding the Markdown sources, that is the resolved `srcDir`.",
+      "text": ""
+    },
+    "usage.0.field.scope.publicDir": {
+      "original": "Absolute directory of files that are copied as they are, that is the\nresolved `publicDir`. Markdown inside it is not a page. Leave it out when\nthe site has no public directory.",
+      "text": ""
+    },
+    "usage.0.field.scope.exclude": {
+      "original": "Glob patterns, relative to `sourceRoot`, of Markdown files that are not\npages, that is the resolved `srcExclude`. Leave it out to keep every file.",
+      "text": ""
+    },
+    "usage.0.field.scope.rewrites": {
+      "original": "`rewrites` of the site config, which moves pages to other routes.",
+      "text": ""
+    }
+  },
+  "listMarkdownPages": {
+    "summary": {
+      "original": "Every Markdown page below `scope.sourceRoot`, in the order the site itself\nreads them: directories before their content, both sorted by name, files\noutside the public directory only.",
+      "text": ""
+    },
+    "usage.0.field.scope.sourceRoot": {
+      "original": "Absolute directory holding the Markdown sources, that is the resolved `srcDir`.",
+      "text": ""
+    },
+    "usage.0.field.scope.publicDir": {
+      "original": "Absolute directory of files that are copied as they are, that is the\nresolved `publicDir`. Markdown inside it is not a page. Leave it out when\nthe site has no public directory.",
+      "text": ""
+    },
+    "usage.0.field.scope.exclude": {
+      "original": "Glob patterns, relative to `sourceRoot`, of Markdown files that are not\npages, that is the resolved `srcExclude`. Leave it out to keep every file.",
+      "text": ""
+    },
+    "usage.0.field.scope.rewrites": {
+      "original": "`rewrites` of the site config, which moves pages to other routes.",
+      "text": ""
+    }
+  },
+  "listSitePages": {
+    "summary": {
+      "original": "Every page of a site: its Markdown files in the order `listMarkdownPages()`\nreads them, then the pages plugins add, in plugin order. Two pages on one\nroute are an error that names both sources.",
+      "text": ""
+    },
+    "description": {
+      "original": "`site` is the object `configResolved()` received.",
+      "text": ""
+    },
+    "usage.0.field.site.root": {
+      "original": "Absolute path of the site root, the folder of `kawapress.config.ts`.",
+      "text": ""
+    },
+    "usage.0.field.site.base": {
+      "original": "Deploy path, always starting and ending with `/`.",
+      "text": ""
+    },
+    "usage.0.field.site.srcDir": {
+      "original": "Markdown source folder, relative to `root`.",
+      "text": ""
+    },
+    "usage.0.field.site.publicDir": {
+      "original": "Public folder, relative to `srcDir`.",
+      "text": ""
+    },
+    "usage.0.field.site.locales": {
+      "original": "Every locale; a site without `locales` has an English `root` locale.",
+      "text": ""
+    }
+  },
+  "markdownFileToPagePath": {
+    "summary": {
+      "original": "Page path of a Markdown file: its source path after `rewrites`, for example\n`/a/intro.md` for `packages/a/src/intro.md` and the rule\n`'packages/:pkg/src/:page*': ':pkg/:page*'`. Without rewrites it is the\nsource path. The route of the page and its relative links both start here.",
+      "text": ""
+    }
+  },
+  "markdownFileToRoutePath": {
+    "summary": {
+      "original": "Public route of a Markdown file, after `rewrites`.",
+      "text": ""
+    }
+  },
+  "onSitePagesChange": {
+    "summary": {
+      "original": "Calls `listener` when the pages of a site changed: a Markdown file was\nadded or removed, or a file a plugin's `pages()` group depends on changed\nthe pages it produces. Only the dev server reports changes. Returns the function that stops the notifications.",
+      "text": ""
+    },
+    "description": {
+      "original": "`site` is the object `configResolved()` received.",
+      "text": ""
+    },
+    "usage.0.field.site.root": {
+      "original": "Absolute path of the site root, the folder of `kawapress.config.ts`.",
+      "text": ""
+    },
+    "usage.0.field.site.base": {
+      "original": "Deploy path, always starting and ending with `/`.",
+      "text": ""
+    },
+    "usage.0.field.site.srcDir": {
+      "original": "Markdown source folder, relative to `root`.",
+      "text": ""
+    },
+    "usage.0.field.site.publicDir": {
+      "original": "Public folder, relative to `srcDir`.",
+      "text": ""
+    },
+    "usage.0.field.site.locales": {
+      "original": "Every locale; a site without `locales` has an English `root` locale.",
+      "text": ""
+    }
+  },
+  "parseGitLog": {
+    "summary": {
+      "original": "Turns the output of the `git log` call of [`readGitLastUpdated`](api:kawapress/generator!readGitLastUpdated) into last commit times, keyed by absolute path.",
+      "text": ""
+    }
+  },
+  "pluginPageSourcePath": {
+    "summary": {
+      "original": "Source path of a plugin page, read from either form of its id: the request\nid or the resolved id below the site root. `undefined` for any other id.",
+      "text": ""
+    }
+  },
+  "readGitLastUpdated": {
+    "summary": {
+      "original": "Reads the last commit time (milliseconds) of every file under the site root\nin one `git log` call, keyed by absolute path. Returns `undefined` with a\nwarning outside a git repository or in a shallow clone, where the dates\nwould be wrong.",
+      "text": ""
+    },
+    "usage.0.field.__namedParameters.label": {
+      "original": "Prefix of the warning, naming the caller, e.g. `KawaPress Sitemap`.",
+      "text": ""
+    },
+    "usage.0.field.__namedParameters.skipped": {
+      "original": "What the caller skips when git history is unavailable, e.g. `lastmod`.",
+      "text": ""
+    }
+  },
+  "readMarkdownSource": {
+    "summary": {
+      "original": "Reads a Markdown page and expands its includes and snippets.",
+      "text": ""
+    },
+    "usage.0.field.location.file": {
+      "original": "Absolute path of the Markdown file.",
+      "text": ""
+    },
+    "usage.0.field.location.sourceRoot": {
+      "original": "Absolute source directory, which `@/` paths start from.",
+      "text": ""
+    }
+  },
+  "resolveHeadingTitle": {
+    "summary": {
+      "original": "The plain-text title of a heading: the text its author wrote on the heading\nline, without the Markdown formatting markup and without HTML tags.",
+      "text": ""
+    },
+    "description": {
+      "original": "Formatting markup and HTML tags disappear while the text between them stays,\nso `<kbd>Ctrl</kbd>` reads `Ctrl` and `<Badge text=\"beta\" />` reads nothing.\nInline code keeps its content without the backticks, and any other syntax\nkeeps the markup it was written with, so inline math stays `$E=mc^2$` and an\nemoji shortcode stays `:smile:`. A token\ntype this function has never seen keeps its `content` too, so a Markdown\nplugin can never make heading text disappear, and the title of a page never\ndepends on which plugins a site installed.",
+      "text": ""
+    }
+  },
+  "resolveMarkdownPageScope": {
+    "summary": {
+      "original": "The pages of a resolved site config: the scope KawaPress itself uses to list\npages, with absolute source and public folders.",
+      "text": ""
+    },
+    "usage.0.field.site.root": {
+      "original": "Absolute path of the site root, the folder of `kawapress.config.ts`.",
+      "text": ""
+    },
+    "usage.0.field.site.base": {
+      "original": "Deploy path, always starting and ending with `/`.",
+      "text": ""
+    },
+    "usage.0.field.site.srcDir": {
+      "original": "Markdown source folder, relative to `root`.",
+      "text": ""
+    },
+    "usage.0.field.site.publicDir": {
+      "original": "Public folder, relative to `srcDir`.",
+      "text": ""
+    },
+    "usage.0.field.site.locales": {
+      "original": "Every locale; a site without `locales` has an English `root` locale.",
+      "text": ""
+    }
+  },
+  "setupGeneratorPlugins": {
+    "summary": {
+      "original": "Sets up the plugins of a site config the way `kawapress build` does: runs\neach plugin's `setup()`, `config()` and `configResolved()` with KawaPress's\nown defaults and checks. Plugin tests and tools drive the other hooks\nthrough the returned host instead of imitating the plugin API.",
+      "text": ""
+    },
+    "usage.0.field.config.description": {
+      "original": "`<meta name=\"description\">` of pages that set no `description` in\nfrontmatter. A locale's own `description` takes precedence.",
+      "text": ""
+    },
+    "usage.0.field.config.srcExclude": {
+      "original": "Glob patterns, relative to `srcDir`, of Markdown files that are not pages,\nfor example `snippets/**` for a folder of shared parts.",
+      "text": ""
+    },
+    "usage.0.field.config.rewrites": {
+      "original": "Moves pages to other routes without moving their files, for example\n`{ 'packages/:pkg/src/:page*': ':pkg/:page*' }`.",
+      "text": ""
+    },
+    "usage.0.field.config.vite": {
+      "original": "Extra Vite configuration, merged before plugin `vite()` hooks run.",
+      "text": ""
+    },
+    "usage.0.field.config.runtimePlugin": {
+      "original": "A site-local Runtime Plugin module, relative to the site root.",
+      "text": ""
+    },
+    "usage.0.field.config.deadLinks": {
+      "original": "Internal link checking. Defaults to `{ level: 'error' }`; `false` disables it.",
+      "text": ""
+    }
+  },
+  "useRuntimeDependencies": {
+    "summary": {
+      "original": "Declares the packages that a plugin imports from its runtime code, so both\nmodule graphs resolve them from the plugin's own installation instead of from\nthe site root.",
+      "text": ""
+    },
+    "description": {
+      "original": "Sites usually install a preset or `kawapress`, not every package a plugin\nuses, so a nested dependency cannot be imported by name from the site root.\nThe declaration therefore names the package that owns the dependency and the\nhelper derives the packages that lead from the site to it. Vite's optimizer\nexpects that path as an `owner > dependency` chain.\n\nCall it from the `vite()` handler: the client dependency optimizer then\npre-bundles these packages before the first request instead of discovering\nthem after it and reloading the page, and the SSR build bundles them so Node\nnever loads a second copy of Vue from `node_modules`.\n\n```ts\nimport { useRuntimeDependencies } from 'kawapress/generator'\n\napi.vite((config) => {\n  useRuntimeDependencies(config, '@your-scope/plugin-name', ['some-browser-lib'])\n})\n```",
+      "text": ""
+    }
+  }
+}

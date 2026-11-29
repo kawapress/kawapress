@@ -44,13 +44,13 @@ The keys of `entries` are the module names readers write in `import`, the values
 
 ```text
 /api/                    Overview: one line per entry
-/api/my-lib/             Module page: signatures and one-line summaries grouped by task
+/api/my-lib/             Module page: grouped by task, one line of name and summary per symbol
 /api/my-lib/myFunction   Symbol details
 /api/my-lib-node/        A `/` in the entry name becomes `-`
 /api/changes             API changes (only when snapshots exist)
 ```
 
-Every locale gets its own copy, for example `/en/api/`. The fixed texts of the pages ("Parameters", "Returns" and so on) follow the locale: Chinese and English are built in and other languages fall back to English. The JSDoc itself has one language that all locales share.
+Every locale gets its own copy, for example `/en/api/`. The fixed texts of the pages ("Usage", "Parameters", "Returns" and so on) follow the locale: Chinese and English are built in and other languages fall back to English. The JSDoc itself has one language; write [translations](#translations) when a locale needs another.
 
 These are ordinary Markdown pages, so the sidebar, search, sitemap, `llms.txt` and the per-page `.md` have them without extra work. The automatic sidebar sorts by path and does not know groups. To navigate by group, write module-level links for `/api/` in `themeConfig.sidebar`, as this site does; the module pages show the groups of symbols.
 
@@ -63,6 +63,7 @@ The first paragraph of a comment is the summary, shown on the module page and at
  * Creates a site.
  *
  * The second paragraph says more and can link to another symbol with {@link SiteOptions}.
+ * @usage Create by name
  * @param name - Name of the site.
  * @returns The new site.
  * @category Sites
@@ -80,16 +81,46 @@ export function createSite(name: string): Site
 | Tag | Effect |
 | --- | --- |
 | `@category Name` | Puts the symbol in a group on the module page. Symbols without one are grouped by kind (functions, types, classes, variables) and come last. `categoryOrder` sets the order of groups. |
+| `@usage Title` | Names an overload; the title of its [usage tab](#page). |
 | `@example` | An example, [type-checked at build time](#examples). |
 | `@since version` | The version that introduced it. Without it, the version of the earliest [snapshot](#changes) that has the symbol. |
 | `@deprecated note` | A warning on the details page, a mark on the module page, and a line under "Deprecated" on the changes page. |
-| `@param`, `@returns`, `@see` | The parameter table, the return value and "See also". |
+| `@param`, `@returns` | What a parameter is and what comes back, written on each overload. |
+| `@remarks`, `@see` | The "Notes" section of the page. |
+| `@defaultValue` | The default of an object field. |
 | `{@link Symbol}` | A link to the details page of the symbol. When it cannot be resolved, it renders as inline code and the build warns with the source file and line. |
 | `@internal`, `@hidden`, `@ignore` | Keeps the symbol out of the docs. |
 
 A comment with `@packageDocumentation` at the top of an entry file describes the module: its first paragraph appears on the overview and the whole text on the module page.
 
-Members of interfaces, classes and object types are listed in the member table of the details page and have no pages of their own.
+## How a symbol page reads {#page}
+
+Readers arrive asking "how do I use this?", so a symbol page answers from top to bottom: what it does (one sentence), how to use it (an example to copy), what you pass in, what you get back, what to watch out for, and only then the full type signature.
+
+The "Usage" section of a function has one group per overload: a title, its examples, its parameters and its return value. Parameters are explained right on the page. When a parameter is an object type (an inline object, or an interface or object type alias declared in the analysed sources, inherited members included), its fields are listed in place: name, whether it is optional, type, description and default, with no jump to another page. When a field is a method whose first parameter is such an object, that object's fields are expanded one level further, two levels at most.
+
+With several overloads, each is a tab, and switching tabs swaps the example and the fields together. The title of a tab is its `@usage` text; without one it is the first sentence of the overload's comment when that is 40 characters or fewer, and a number ("Form 1") otherwise.
+
+```ts
+/**
+ * Reads local files.
+ * @usage Read local files
+ * @example
+ * ```ts
+ * defineLoader({ load: ({ read }) => read('./a.txt') })
+ * ```
+ */
+export function defineLoader<T>(loader: Loader<T>): Loader<T>
+/**
+ * Watches a set of files.
+ * @usage Watch files
+ */
+export function defineLoader<T>(pattern: string, load: (files: string[]) => T): Loader<T>
+```
+
+Interfaces, types, classes and variables read the same way: summary, examples, "Fields" ("Members" for classes and enums), "Notes". A method shows a compact call signature and its description. The full declaration is folded at the end of the page; a type alias that is not an object type shows it open, because it is the content.
+
+The field lists, the tabs and the folded signature are equivalent Markdown in the page `.md` and in `llms-full.txt`: one `###` section per usage and nested lists for the fields.
 
 ## Type-checked examples {#examples}
 
@@ -170,6 +201,57 @@ npx kawapress-typedoc skill --out skills/my-lib-api
 
 An Agent reads from shallow to deep: the site's `llms.txt`, the module page, one symbol. Every layer is short.
 
+## Translating JSDoc {#translations}
+
+When the site has a locale such as Chinese, the fixed texts of the pages follow it, but JSDoc lives in the source and has one language. Translations live in the site, apart from the source:
+
+```text
+api-i18n/zh-CN/my-lib.json          one file per entry
+api-i18n/zh-CN/my-lib-node.json     the file name is the path segment of the entry
+```
+
+Change the folder with the `translations` option; the sub folder is the `lang` of the locale. A file records the English original and the translation of each text, by symbol and then by position:
+
+```json
+{
+  "createSite": {
+    "summary": { "original": "Creates a site.", "text": "创建一个站点。" },
+    "usage.0.title": { "original": "Create by name", "text": "按名字创建" },
+    "usage.0.param.name": { "original": "Name of the site.", "text": "站点名。" },
+    "usage.0.example.0": { "original": "```ts\ncreateSite('docs')\n```", "text": "```ts\n// 创建站点\ncreateSite('docs')\n```" }
+  }
+}
+```
+
+`original` is the English at the time and `text` the translation. Both are Markdown, and a `{@link}` written as `[`Name`](api:my-lib!Name)` keeps resolving to a page link. Translated examples are type-checked like any other, so keep the code unchanged.
+
+| Position | Text |
+| --- | --- |
+| `summary`, `description`, `deprecated` | The description and deprecation note of the symbol. |
+| `usage.<n>.title`, `.summary`, `.returns` | Title, description and return text of usage n. |
+| `usage.<n>.example.<m>` | Example m of usage n, as a whole Markdown text. |
+| `usage.<n>.param.<param>` | The description of a parameter. |
+| `usage.<n>.field.<param>.<field>` | A field of a parameter; add the field name for each level below, and for a function field add the name of its first parameter first, for example `usage.0.field.loader.load.context.read`. |
+| `member.<name>` | A member of an interface, class or enum; nested fields add names the same way. |
+| `example.<n>`, `see.<n>` | Examples and "see also" of symbols that are not functions. |
+| `entry.summary`, `entry.description`, `category.<category>` under `$module` | The description of the entry and the titles of its categories. |
+
+A translation is used only when `text` is not empty, `original` matches the English in the source exactly, and there is no `previous`; otherwise that text shows in English. The build never fails for it and prints one line per entry and language:
+
+```text
+api-i18n/zh-CN/my-lib.json: 3 stale, 12 missing
+```
+
+"Missing" has no translation yet; "stale" means the English changed and the translation has not caught up. A language without a folder prints nothing.
+
+Create and update the files with the command:
+
+```sh
+npx kawapress-typedoc translations
+```
+
+New texts are added with an empty `text`. When the English changed, `original` becomes the new English and the old translation moves to `previous`, so the translator can compare; the text counts as stale until `text` is updated and `previous` is removed. Keys that no longer exist are dropped. Files are written as two-space JSON in a stable order. `--locale zh-CN` handles one language, `--list` prints the keys that are missing or stale, and `--check` writes nothing and exits with an error when something is missing or stale, which fits CI later.
+
 ## Options {#options}
 
 | Option | Description |
@@ -181,6 +263,7 @@ An Agent reads from shallow to deep: the site's `llms.txt`, the module page, one
 | `categoryOrder` | Order of `@category` groups; unlisted groups follow alphabetically and uncategorized symbols come last. |
 | `snapshotDir` | Snapshot folder relative to the site root, default `api-snapshots`. |
 | `skill` | `{ name, description }` to produce the Agent Skill. Off by default. |
+| `translations` | Folder of the [JSDoc translations](#translations), relative to the site root. Default `api-i18n`. |
 
 ## While developing {#dev}
 

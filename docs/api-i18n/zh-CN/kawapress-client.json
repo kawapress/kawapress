@@ -1,0 +1,240 @@
+{
+  "$module": {
+    "entry.summary": {
+      "original": "Composables and components for code that runs in the browser and while pages are rendered on the server: themes, Runtime Plugins and Vue components used in Markdown.",
+      "text": ""
+    },
+    "category.Routing": {
+      "original": "Routing",
+      "text": ""
+    },
+    "category.Client": {
+      "original": "Client",
+      "text": ""
+    }
+  },
+  "Appearance": {
+    "summary": {
+      "original": "The appearance of the current page.",
+      "text": ""
+    },
+    "member.isDark": {
+      "original": "Whether the current page uses the dark appearance.",
+      "text": ""
+    }
+  },
+  "ClientOnly": {
+    "summary": {
+      "original": "Renders its default slot only after the browser has mounted the app.\nServer rendering and the first client render both produce an empty node,\nwhich keeps browser-only components from causing a hydration mismatch.",
+      "text": ""
+    }
+  },
+  "KawaOutlet": {
+    "summary": {
+      "original": "Renders an outlet: the theme's own content with the items plugins placed before and after it.",
+      "text": ""
+    }
+  },
+  "LocaleContext": {
+    "summary": {
+      "original": "The language of the current page and the other languages the visitor can switch to.",
+      "text": ""
+    }
+  },
+  "OUTLET_NAMES": {
+    "summary": {
+      "original": "Every outlet a theme can render. The list is the public contract between\nplugins (which contribute interface pieces) and themes (which draw the\ndefault content of each outlet).",
+      "text": ""
+    },
+    "description": {
+      "original": "A name is a scope plus a role: `layout` is the page frame, `doc` is the page\nbeing read. `start` and `end` follow the reading direction.",
+      "text": ""
+    }
+  },
+  "OutletItem": {
+    "summary": {
+      "original": "A collected outlet item. `id` and `owner` are filled in by KawaPress.",
+      "text": ""
+    },
+    "member.id": {
+      "original": "Full id, `<plugin name>:<plugin local id>`.",
+      "text": ""
+    },
+    "member.owner": {
+      "original": "Name of the plugin that registered the item.",
+      "text": ""
+    }
+  },
+  "OutletName": {
+    "summary": {
+      "original": "Name of an outlet; one of [`OUTLET_NAMES`](api:kawapress!OUTLET_NAMES).",
+      "text": ""
+    }
+  },
+  "OutletRegistry": {
+    "summary": {
+      "original": "Outlet items grouped by outlet name. Each side is in plugin install order.",
+      "text": ""
+    }
+  },
+  "PLATFORM_DETECTION_SCRIPT": {
+    "summary": {
+      "original": "Inline script that marks `<html data-kawa-platform>` as `apple` or `control`\nbefore the first paint. Its content never changes, so every page can carry\nthe same tag.",
+      "text": ""
+    }
+  },
+  "Route": {
+    "summary": {
+      "original": "The route the app currently shows. A documentation site only needs a lookup\nfrom a path to a page, so the route is plain data: no matcher, no params, no\nnested records.",
+      "text": ""
+    },
+    "member.path": {
+      "original": "Public route path without the site base, for example `/guide/intro`.",
+      "text": ""
+    },
+    "member.fullPath": {
+      "original": "`path` plus query and hash, for example `/guide/intro?from=nav#top`.",
+      "text": ""
+    },
+    "member.query": {
+      "original": "Parsed query, `URLSearchParams` style: a repeated key becomes an array.",
+      "text": ""
+    },
+    "member.hash": {
+      "original": "Hash including the leading `#`, or an empty string.",
+      "text": ""
+    },
+    "member.found": {
+      "original": "Whether the page table has a page for `path`.",
+      "text": ""
+    }
+  },
+  "RouteGuard": {
+    "summary": {
+      "original": "Runs before a navigation commits. Returning `false` cancels it; returning\nnothing (or `true`) lets it through. There is no redirect: a guard that wants\nanother URL calls `router.push()` itself.",
+      "text": ""
+    }
+  },
+  "RouteHook": {
+    "summary": {
+      "original": "Runs after a navigation committed.",
+      "text": ""
+    }
+  },
+  "Router": {
+    "summary": {
+      "original": "Navigation API of a KawaPress site, a small subset of Vue Router's.",
+      "text": ""
+    },
+    "member.currentRoute": {
+      "original": "Route the app currently shows. Read it through `useRoute()` in components.",
+      "text": ""
+    },
+    "member.push": {
+      "original": "Navigates to `to` and adds a history entry.",
+      "text": ""
+    },
+    "member.replace": {
+      "original": "Navigates to `to` and replaces the current history entry.",
+      "text": ""
+    },
+    "member.beforeEach": {
+      "original": "Registers a guard; returns a function that removes it again.",
+      "text": ""
+    },
+    "member.afterEach": {
+      "original": "Registers a post-navigation hook; returns a function that removes it.",
+      "text": ""
+    }
+  },
+  "RouterLink": {
+    "summary": {
+      "original": "A link to another page of the site, rendered as a plain `<a>` with the site\nbase applied. Clicks are handled by the global link interceptor, so a page\nwith a thousand sidebar links does no per-link work: the only thing this\ncomponent computes is whether it is the current page.",
+      "text": ""
+    }
+  },
+  "RouterView": {
+    "summary": {
+      "original": "Renders the current page, or the not-found page for a route the page table\ndoes not know. Nothing is rendered while the first page is still loading; the\napp mounts only after that, so a reader never sees an empty frame.",
+      "text": ""
+    }
+  },
+  "resolveLocaleIndex": {
+    "summary": {
+      "original": "Locale key that a route path belongs to. `root` owns every path outside the\nother locale prefixes; the longest matching prefix wins.",
+      "text": ""
+    },
+    "usage.0.title": {
+      "original": "Locale key that a route path belongs to",
+      "text": ""
+    }
+  },
+  "useAppearance": {
+    "summary": {
+      "original": "Follows the `dark`/`light` class on `<html>`, falling back to the operating\nsystem preference when neither class is present. Themes only need to toggle\nthat class; components do not depend on a particular theme implementation.",
+      "text": ""
+    }
+  },
+  "useLocale": {
+    "summary": {
+      "original": "The locale of the current route, and the links to the same page in every locale.",
+      "text": ""
+    }
+  },
+  "usePageData": {
+    "summary": {
+      "original": "The data of the current page, or `undefined` for a route without a page.",
+      "text": ""
+    }
+  },
+  "usePlatformAttribute": {
+    "summary": {
+      "original": "Puts the platform detection script into the page head, so CSS can show `⌘`\nor `Ctrl` from the first frame: static HTML cannot know the visitor's\nplatform, and swapping the text after hydration makes the layout jump.",
+      "text": ""
+    },
+    "description": {
+      "original": "Components render both labels and hide one with\n`:root[data-kawa-platform='apple']`. Calling this from several components\nstill emits a single tag.",
+      "text": ""
+    }
+  },
+  "useRoute": {
+    "summary": {
+      "original": "Current route of the app, updated by every navigation.",
+      "text": ""
+    }
+  },
+  "useRouter": {
+    "summary": {
+      "original": "Router of the current app: navigation, guards and the current route.",
+      "text": ""
+    }
+  },
+  "useSite": {
+    "summary": {
+      "original": "The site data of the current route: title, base and theme config with the current locale applied.",
+      "text": ""
+    }
+  },
+  "useThemeConfig": {
+    "summary": {
+      "original": "The theme config of the current route, with the locale's values over the site's.",
+      "text": ""
+    }
+  },
+  "withBase": {
+    "summary": {
+      "original": "Prefixes a site path with the site `base`. External URLs and `#` anchors are returned as they are.",
+      "text": ""
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport { withBase } from 'kawapress'\n\nconst href = withBase('/guide/start', '/docs/')\n//    ^?\n```",
+      "text": ""
+    }
+  },
+  "withoutBase": {
+    "summary": {
+      "original": "The path without the site `base`, or `undefined` when the path is not under it.",
+      "text": ""
+    }
+  }
+}
