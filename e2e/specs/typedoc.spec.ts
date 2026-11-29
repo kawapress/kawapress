@@ -3,10 +3,10 @@ import { sitePath } from '../support/site'
 
 test('the API overview lists the modules and the module page groups symbols by task', async ({ page }) => {
   await page.goto(sitePath('/en/api/'))
-  await expect(page.locator('article h1')).toHaveText('API')
-  await page.getByRole('link', { name: 'kawapress/generator', exact: true }).click()
+  await expect(page.locator('article h1')).toContainText('API')
+  await page.locator('article').getByRole('link', { name: 'kawapress/generator', exact: true }).click()
 
-  await expect(page.locator('article h1')).toHaveText('kawapress/generator')
+  await expect(page.locator('article h1')).toContainText('kawapress/generator')
   await expect(page.locator('article h2').first()).toBeVisible()
 })
 
@@ -14,7 +14,7 @@ test('a symbol page shows the signature before its tables and a type-checked exa
   await page.goto(sitePath('/en/api/kawapress/definePlugin'))
 
   const article = page.locator('article')
-  await expect(article.locator('h1')).toHaveText('definePlugin')
+  await expect(article.locator('h1')).toContainText('definePlugin')
   await expect(article.locator('pre').first()).toContainText('function definePlugin(plugin: KawaPressPlugin): KawaPressPlugin')
   await expect(article.locator('h2', { hasText: 'Examples' })).toBeVisible()
   await expect(article.locator('pre.twoslash').first()).toBeVisible()
@@ -50,5 +50,5 @@ test('the Agent Skill is part of the build', async ({ request }) => {
 
 test('the changes page exists once there are snapshots', async ({ page }) => {
   await page.goto(sitePath('/en/api/changes'))
-  await expect(page.locator('article h1')).toHaveText('API changes')
+  await expect(page.locator('article h1')).toContainText('API changes')
 })

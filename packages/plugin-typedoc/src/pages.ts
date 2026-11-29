@@ -58,7 +58,7 @@ export function registerApiPages(api: GeneratorPluginAPI, deps: ApiPagesDeps): v
 
     const prepare = async (context: PluginPagesContext): Promise<{ model: ApiModel, locale: LocaleContext }> => {
       const model = await service.get(context.command)
-      await context.glob(watchPatterns(model, deps.options()))
+      await trackSources(context, model, deps.options())
       return { model, locale: { labels, links: createApiLinks(model, prefix, deps.options().route) } }
     }
 
@@ -122,19 +122,26 @@ async function readHistories(
 }
 
 /**
- * Source patterns for dependency tracking: the TypeScript files of every folder
- * the analysis read from, so a new file next to them is noticed, plus the
- * package.json of each package and the tsconfig. One pattern per folder keeps
- * the match away from `node_modules` and the rest of a large package.
+ * Records what the pages depend on: every source file the analysis read, as a
+ * file (an edit regenerates the pages), the TypeScript files of those folders
+ * as a pattern (a file that appears or goes does too), and the package.json
+ * files and the tsconfig. One pattern per folder keeps the match away from
+ * `node_modules` and the rest of a large package.
  */
-function watchPatterns(model: ApiModel, options: ResolvedTypedocOptions): string[] {
+async function trackSources(
+  context: PluginPagesContext,
+  model: ApiModel,
+  options: ResolvedTypedocOptions,
+): Promise<void> {
   const folders = new Set(model.sourceFiles.map(file => dirname(file)))
   const roots = new Set([...folders].map(folder => packageRootOf(folder)))
-  return [
-    ...[...folders].sort().map(folder => join(folder, SOURCE_PATTERN)),
-    ...[...roots].sort().map(root => join(root, 'package.json')),
+  const files = [
+    ...model.sourceFiles,
+    ...[...roots].map(root => join(root, 'package.json')).filter(file => existsSync(file)),
     ...(options.tsconfig ? [options.tsconfig] : []),
   ]
+  await context.glob([...folders].sort().map(folder => join(folder, SOURCE_PATTERN)))
+  await Promise.all(files.map(file => context.read(file)))
 }
 
 const packageRoots = new Map<string, string>()

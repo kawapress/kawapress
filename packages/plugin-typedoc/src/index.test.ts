@@ -8,6 +8,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { runSkill, runSnapshot } from './commands'
 import { typedocPlugin } from './index'
 import { SIGNATURE_MODULE } from './signature/tag'
+import { createSnapshots } from './snapshot/snapshot'
+import { writeSnapshots } from './snapshot/store'
 
 const FIXTURES = fileURLToPath(new URL('../fixtures/', import.meta.url))
 const LOCALES = {
@@ -148,5 +150,53 @@ describe('commands', () => {
 
     const { plugin } = await setup({ skill: { name: 'fixture-lib-api', description: 'Use when writing code against fixture-lib.' } })
     expect((await runSkill(plugin.typedoc, directory)).sort()).toEqual(['SKILL.md', join('references', 'fixture-lib.md')])
+  })
+})
+
+describe('changes page and since', () => {
+  let directory: string | undefined
+
+  afterEach(async () => {
+    if (directory) {
+      await rm(directory, { recursive: true, force: true })
+      directory = undefined
+    }
+  })
+
+  it('lists what changed between snapshots and shows the inferred version on new symbols', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    directory = await mkdtemp(join(tmpdir(), 'kawa-typedoc-changes-'))
+    const { plugin, host } = await setup({}, directory)
+    const current = createSnapshots(await plugin.typedoc.service.get('build'))[0]
+    const older = {
+      ...current,
+      version: '1.0.0',
+      symbols: [
+        ...current.symbols.filter(symbol => symbol.id !== 'fixture-lib!Mode').map(symbol => (
+          symbol.id === 'fixture-lib!ThingKind' ? { ...symbol, signatures: ['type ThingKind = \'plain\''] } : symbol
+        )),
+        { id: 'fixture-lib!oldFunction', kind: 'function' as const, signatures: ['function oldFunction(): void'] },
+      ],
+    }
+    await writeSnapshots(directory, [older, current])
+
+    const changes = await sourceOf(host, '/api/changes')
+    expect(changes).toContain('### 1.2.0')
+    expect(changes).toContain('#### 新增\n\n- [`Mode`](/api/fixture-lib/Mode)')
+    expect(changes).toContain('#### 改动')
+    expect(changes).toContain('- type ThingKind = \'plain\'\n+ type ThingKind = \'plain\' | \'fancy\'')
+    expect(changes).toContain('#### 删除\n\n- `oldFunction`')
+
+    expect(await sourceOf(host, '/api/fixture-lib/Mode')).toContain('*自 1.2.0*')
+    expect(await sourceOf(host, '/en/api/fixture-lib/Mode')).toContain('*Since 1.2.0*')
+    // A symbol that was already in the oldest snapshot has no inferred version.
+    expect(await sourceOf(host, '/en/api/fixture-lib/Thing')).not.toContain('Since')
+    expect(await sourceOf(host, '/api')).toContain('API 变更')
+  })
+
+  it('has no changes page without snapshots', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const { host } = await setup()
+    expect(await sourceOf(host, '/api/changes')).toBeUndefined()
   })
 })
