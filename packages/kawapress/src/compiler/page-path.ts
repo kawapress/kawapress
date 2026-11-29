@@ -55,7 +55,6 @@ export function markdownFileToPagePath(
  *   '/site/guide/a.md',
  *   '/site',
  * )
- * //    ^?
  * ```
  */
 export function markdownFileToRoutePath(

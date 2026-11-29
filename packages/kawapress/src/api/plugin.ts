@@ -219,7 +219,7 @@ export interface RuntimePlugin {
  *   name: 'my-runtime-plugin',
  *   setup(api) {
  *     api.router((router) => {
- *       console.log(router.route.path)
+ *       console.log(router.currentRoute.value.path)
  *     })
  *   },
  * })
