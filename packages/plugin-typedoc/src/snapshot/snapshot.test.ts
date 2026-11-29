@@ -50,11 +50,13 @@ describe('snapshot creation', () => {
       'fixture-lib!Options',
       'fixture-lib!Thing',
       'fixture-lib!ThingKind',
+      'fixture-lib!TrackedLoader',
       'fixture-lib!TreeNode',
       'fixture-lib!createThing',
       'fixture-lib!defineLoader',
       'fixture-lib!hasNoTitle',
       'fixture-lib!legacy',
+      'fixture-lib!track',
       'fixture-lib!walk',
     ])
     // Fields spelled out for readers are not part of a snapshot; only declarations are.

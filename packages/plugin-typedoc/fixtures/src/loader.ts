@@ -53,3 +53,22 @@ export function defineLoader<T>(pattern: string, loader: (files: string[]) => Pr
 export function defineLoader(...args: unknown[]): unknown {
   return args[args.length - 1]
 }
+
+/** Settings of a tracked loader. */
+export interface TrackedLoader {
+  /** Name shown in logs. */
+  name: string
+  /** Only there to tell overloads apart. */
+  watch?: undefined
+  /** Never set. */
+  legacy?: never
+  /** Options with a hidden field inside. */
+  options?: { /** Visible. */ shown: boolean, hidden?: undefined }
+}
+
+/**
+ * Starts a tracked loader.
+ * @param loader - The loader.
+ * @category Loading
+ */
+export function track(loader: TrackedLoader): void {}

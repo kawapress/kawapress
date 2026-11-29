@@ -8,8 +8,8 @@
 import type { Options } from './options'
 
 export { Counter } from './counter'
-export { defineLoader } from './loader'
-export type { Loader, LoaderBase, LoaderContext } from './loader'
+export { defineLoader, track } from './loader'
+export type { Loader, LoaderBase, LoaderContext, TrackedLoader } from './loader'
 export type { Options } from './options'
 export { walk } from './tree'
 export type { TreeNode } from './tree'

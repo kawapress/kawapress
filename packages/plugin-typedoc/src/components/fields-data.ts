@@ -4,6 +4,7 @@ import type { ApiLinks } from '../render/routes'
 import type { ApiField, ApiSymbol } from '../types'
 import { inlineCode, inlineText } from '../render/markdown'
 import { resolveApiLinks } from '../render/routes'
+import { visibleMembers } from '../types'
 
 /** One field as `<ApiFields>` shows it. */
 export interface FieldItem {
@@ -30,7 +31,7 @@ export interface FieldsData {
 /** Where the fields of a symbol come from: `usage.<i>` for the parameters of an overload, `members` for the members. */
 export function selectFields(symbol: ApiSymbol, scope: string): ApiField[] | undefined {
   if (scope === 'members') {
-    return symbol.members
+    return visibleMembers(symbol.members)
   }
   const index = /^usage\.(\d+)$/.exec(scope)?.[1]
   return index === undefined ? undefined : symbol.usages[Number(index)]?.parameters

@@ -169,6 +169,7 @@ type ApiSymbolId = string
 ```
 
 - **字段展开**：参数（或成员）的类型是对象类型时，在原地列出字段：行内对象字面量、本模型源码里声明的接口或对象类型别名（TypeDoc 已把继承来的成员放进 children）、交叉类型的各部分；`T | undefined` 按 `T`。再展开一层：字段是方法或函数类型、且第一个参数是这样的对象时，列出该对象的字段；写在原地的行内对象类型字段也展开。最多两层，沿路径上出现过的声明不再展开（防环），泛型参数保持 `T` 原样。有名字的对象类型字段不再展开。
+- **隐藏的字段**：可选且类型恰好是 `undefined` 或 `never` 的属性（例如只用来区分重载的 `watch?: undefined`）不在字段列表、SSG-MD、Skill 与译文键里出现；`ApiMember.hidden` 标记它们，完整签名与快照仍保留。
 - **用法标题**：TypeDoc 的 `blockTags` 里注册了 `@usage`（`src/read/convert.ts`）。
 - 带 `@internal`、`@hidden`、`@ignore` 的符号，以及类的 private、protected 成员不进模型。
 - 签名文本由 TypeDoc 的类型信息格式化而来（不是源码原文）：字符串字面量用单引号，过长的参数列表、联合类型与对象类型分行。

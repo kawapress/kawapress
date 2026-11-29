@@ -6,6 +6,7 @@ import { fillLabel } from './labels'
 import { codeBlock, foldedBlock, plainText, withTwoslash } from './markdown'
 import { resolveApiLinks } from './routes'
 import { renderUsages, usagesAreEmpty } from './usage'
+import { visibleMembers } from '../types'
 
 export interface SymbolPageContext {
   labels: ApiLabels
@@ -40,7 +41,7 @@ export function renderSymbolPage(symbol: ApiSymbol, context: SymbolPageContext):
   // A declaration that is the whole content of the page (a type alias that is no object type) stays open.
   const usageContext = { labels, text }
   const hasUsage = symbol.kind === 'function' && !usagesAreEmpty(symbol, usageContext)
-  const declarationIsContent = symbol.kind === 'function' ? !hasUsage : symbol.members.length === 0
+  const declarationIsContent = symbol.kind === 'function' ? !hasUsage : visibleMembers(symbol.members).length === 0
   if (declarationIsContent) {
     sections.push(declaration)
   }
@@ -52,7 +53,7 @@ export function renderSymbolPage(symbol: ApiSymbol, context: SymbolPageContext):
   }
   else {
     sections.push(...symbol.examples.map(example => withTwoslash(text(example))))
-    if (symbol.members.length > 0) {
+    if (visibleMembers(symbol.members).length > 0) {
       const heading = symbol.kind === 'class' || symbol.kind === 'enum' ? labels.members : labels.fields
       sections.push(`## ${heading}`, `<ApiFields of="${symbol.id}" scope="members" />`)
     }

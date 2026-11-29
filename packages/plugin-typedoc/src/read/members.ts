@@ -2,6 +2,7 @@ import type { Comment, DeclarationReflection, SignatureReflection, SomeType } fr
 import type { ApiField, ApiMember } from '../types'
 import type { CommentContext } from './comment'
 import { ReflectionKind } from 'typedoc'
+import { visibleMembers } from '../types'
 import { partsToMarkdown, splitSummary, tagMarkdown } from './comment'
 import { formatMethodSignature, formatOneLineSignature, formatType } from './format'
 
@@ -40,7 +41,8 @@ export function readMembers(
     }
     const kind = MEMBER_KINDS[child.kind]
     if (kind) {
-      members.push(readMember(child, kind, context, inner))
+      const member = readMember(child, kind, context, inner)
+      members.push(isDiscriminant(child) ? { ...member, hidden: true } : member)
     }
   }
   for (const index of declaration.indexSignatures ?? []) {
@@ -59,11 +61,21 @@ export function readMembers(
   return members
 }
 
+/** An optional property typed `undefined` or `never` only tells overloads apart; readers never pass it. */
+function isDiscriminant(child: DeclarationReflection): boolean {
+  const { type } = child
+  return child.kind === ReflectionKind.Property
+    && Boolean(child.flags.isOptional)
+    && type?.type === 'intrinsic'
+    && (type.name === 'undefined' || type.name === 'never')
+}
+
 /** The part of a member a field list shows. */
 export function toField(member: ApiMember): ApiField {
-  const { kind: _kind, signature: _signature, readonly: _readonly, ...field } = member
+  const { kind: _kind, signature: _signature, readonly: _readonly, hidden: _hidden, ...field } = member
   return field
 }
+
 
 /**
  * The declarations whose members make up the fields of `type`: an inline
@@ -109,7 +121,7 @@ export function readFieldsOfType(
   const declarations = objectDeclarations(type).filter(declaration => !state.trail.has(declaration.id))
   const fields = new Map<string, ApiField>()
   for (const declaration of declarations) {
-    for (const member of readMembers(declaration, context, state)) {
+    for (const member of visibleMembers(readMembers(declaration, context, state))) {
       if (!fields.has(member.name)) {
         fields.set(member.name, toField(member))
       }

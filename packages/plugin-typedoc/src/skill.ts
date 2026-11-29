@@ -4,6 +4,7 @@ import { fieldsToMarkdown } from './components/fields-data'
 import { ENGLISH_API_LABELS } from './render/labels'
 import { codeBlock, inlineText } from './render/markdown'
 import { resolveApiLinks } from './render/routes'
+import { visibleMembers } from './types'
 
 /** Links in the Skill files stay as plain names: the files carry no pages to link to. */
 const NO_LINKS: ApiLinks = {
@@ -87,8 +88,9 @@ function renderSymbol(symbol: ApiSymbol): string[] {
   else {
     lines.push(...symbol.signatures.map(signature => codeBlock(signature)))
     lines.push(...symbol.examples.map(example => plain(example)))
-    if (symbol.members.length > 0) {
-      lines.push(fieldsToMarkdown(symbol.members, ENGLISH_API_LABELS, NO_LINKS))
+    const members = visibleMembers(symbol.members)
+    if (members.length > 0) {
+      lines.push(fieldsToMarkdown(members, ENGLISH_API_LABELS, NO_LINKS))
     }
   }
   if (symbol.description) {

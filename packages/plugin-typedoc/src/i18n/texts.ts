@@ -1,4 +1,4 @@
-import type { ApiCategory, ApiEntry, ApiField, ApiSymbol, ApiUsage } from '../types'
+import type { ApiCategory, ApiEntry, ApiField, ApiMember, ApiSymbol, ApiUsage } from '../types'
 
 /** Receives the key and the English text of one piece of JSDoc text, returns the text to use. */
 export type TextMapper = (key: string, original: string) => string
@@ -32,10 +32,7 @@ export function mapSymbolTexts(symbol: ApiSymbol, map: TextMapper): ApiSymbol {
     description: text('description', symbol.description),
     ...(symbol.deprecated ? { deprecated: text('deprecated', symbol.deprecated) } : {}),
     usages: symbol.usages.map((usage, index) => mapUsage(usage, index, text)),
-    members: symbol.members.map(member => ({
-      ...mapField(member, `member.${member.name}`, text),
-      ...(member.fields ? { fields: mapFields(member.fields, nestedPath(`member.${member.name}`, member), text) } : {}),
-    })),
+    members: symbol.members.map(member => (member.hidden ? member : mapMember(member, text))),
     examples: symbol.examples.map((example, index) => text(`example.${index}`, example)),
     see: symbol.see.map((item, index) => text(`see.${index}`, item)),
   }
@@ -70,6 +67,14 @@ export function collectTexts(entry: ApiEntry): CollectedTexts {
 }
 
 type Text = (key: string, value: string) => string
+
+function mapMember(member: ApiMember, text: Text): ApiMember {
+  const path = `member.${member.name}`
+  return {
+    ...mapField(member, path, text),
+    ...(member.fields ? { fields: mapFields(member.fields, nestedPath(path, member), text) } : {}),
+  }
+}
 
 function mapUsage(usage: ApiUsage, index: number, text: Text): ApiUsage {
   const base = `usage.${index}`

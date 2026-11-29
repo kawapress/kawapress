@@ -138,6 +138,13 @@ export interface ApiMember extends ApiField {
   /** Declaration text of the member, for example `size?: 'small' | 'large'` or `close(): void`. */
   signature: string
   readonly: boolean
+  /** Optional and typed `undefined` or `never`: only there to tell overloads apart, so field lists and translations leave it out. The declaration and snapshots keep it. */
+  hidden?: boolean
+}
+
+/** The members a field list shows: the ones that are not hidden. */
+export function visibleMembers(members: readonly ApiMember[]): ApiMember[] {
+  return members.filter(member => !member.hidden)
 }
 
 /** `<module>!<symbol>`, for example `kawapress!defineConfig`. */

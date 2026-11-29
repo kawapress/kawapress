@@ -149,3 +149,18 @@ describe('readApiModel', () => {
     expect(model.sourceFiles.map(file => file.split('/').pop())).toEqual(['counter.ts', 'index.ts', 'loader.ts', 'options.ts', 'tree.ts'])
   })
 })
+
+describe('hidden fields', () => {
+  it('hides optional properties typed undefined or never from parameter and nested fields', () => {
+    const [loader] = symbol('track').usages[0].parameters
+    expect(loader.fields!.map(field => field.name)).toEqual(['name', 'options'])
+    expect(loader.fields![1].fields!.map(field => field.name)).toEqual(['shown'])
+  })
+
+  it('keeps them in members but marks them hidden, so the declaration and snapshots stay whole', () => {
+    const { members, signatures } = symbol('TrackedLoader')
+    expect(members.filter(member => member.hidden).map(member => member.name)).toEqual(['watch', 'legacy'])
+    expect(members.map(member => member.signature)).toContain('watch?: undefined')
+    expect(signatures).toHaveLength(1)
+  })
+})
