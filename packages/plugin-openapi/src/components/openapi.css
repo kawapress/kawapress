@@ -1,0 +1,550 @@
+@layer kawa.plugin {
+  /* ---------------------------------------------------------- shared bits */
+  .kawa-openapi-method {
+    display: inline-block;
+    flex: none;
+    min-width: 3.25rem;
+    padding: 0.1875rem 0.375rem;
+    border-radius: 0.3125rem;
+    font: 700 0.6875rem/1.2 var(--kawa-font-mono);
+    letter-spacing: 0.02em;
+    text-align: center;
+    color: var(--kawa-openapi-method, var(--kawa-c-text-2));
+    background: color-mix(in oklch, var(--kawa-openapi-method, var(--kawa-c-text-2)) 14%, transparent);
+  }
+
+  .kawa-openapi-method--get { --kawa-openapi-method: var(--kawa-c-success); }
+  .kawa-openapi-method--post { --kawa-openapi-method: var(--kawa-c-brand); }
+  .kawa-openapi-method--put,
+  .kawa-openapi-method--patch { --kawa-openapi-method: var(--kawa-c-warning); }
+  .kawa-openapi-method--delete { --kawa-openapi-method: var(--kawa-c-danger); }
+  .kawa-openapi-method--hook { --kawa-openapi-method: var(--kawa-c-info); }
+
+  .kawa-openapi-status { font-family: var(--kawa-font-mono); font-weight: 700; }
+  .kawa-openapi-status--ok { color: var(--kawa-c-success); }
+  .kawa-openapi-status--error { color: var(--kawa-c-danger); }
+
+  .kawa-openapi-badge {
+    display: inline-block;
+    margin-inline-start: 0.375rem;
+    padding: 0.0625rem 0.4375rem;
+    border: 1px solid var(--kawa-c-border);
+    border-radius: 999px;
+    font: 0.75rem/1.4 var(--kawa-font-sans);
+    white-space: nowrap;
+    color: var(--kawa-c-text-2);
+  }
+
+  .kawa-openapi-badge--new {
+    color: var(--kawa-c-success);
+    border-color: color-mix(in oklch, var(--kawa-c-success) 45%, transparent);
+  }
+
+  .kawa-openapi-badge--deprecated {
+    color: var(--kawa-c-warning);
+    border-color: color-mix(in oklch, var(--kawa-c-warning) 45%, transparent);
+  }
+
+  .kawa-openapi-button {
+    padding: 0.3125rem 0.75rem;
+    border: 1px solid var(--kawa-c-border);
+    border-radius: 0.4375rem;
+    font: inherit;
+    font-size: 0.875rem;
+    color: var(--kawa-c-text-1);
+    background: var(--kawa-c-bg);
+    cursor: pointer;
+  }
+
+  .kawa-openapi-button:hover { border-color: var(--kawa-c-brand); }
+  .kawa-openapi-button:disabled { opacity: 0.6; cursor: default; }
+
+  .kawa-openapi-button--primary {
+    border-color: var(--kawa-c-brand);
+    color: var(--kawa-c-bg);
+    background: var(--kawa-c-brand);
+  }
+
+  .kawa-openapi-segmented {
+    display: inline-flex;
+    overflow: hidden;
+    border: 1px solid var(--kawa-c-border);
+    border-radius: 0.4375rem;
+    font-size: 0.8125rem;
+  }
+
+  .kawa-openapi-segmented button {
+    padding: 0.25rem 0.625rem;
+    border: 0;
+    border-inline-end: 1px solid var(--kawa-c-border);
+    font: inherit;
+    color: var(--kawa-c-text-2);
+    background: var(--kawa-c-bg);
+    cursor: pointer;
+  }
+
+  .kawa-openapi-segmented button:last-child { border-inline-end: 0; }
+
+  .kawa-openapi-segmented button[aria-pressed='true'] {
+    font-weight: 600;
+    color: var(--kawa-c-text-1);
+    background: var(--kawa-c-bg-soft);
+  }
+
+  .kawa-openapi-endpoint :focus-visible,
+  .kawa-openapi-body :focus-visible,
+  .kawa-openapi-tabs :focus-visible,
+  .kawa-openapi-journey :focus-visible {
+    outline: 2px solid var(--kawa-c-brand);
+    outline-offset: 1px;
+  }
+
+  /* Values that flow between journey steps: the same colour is the same value. */
+  .kawa-openapi-mark { border-radius: 0.25rem; padding: 0 0.1875rem; }
+  .kawa-openapi-mark--0 { background: color-mix(in oklch, var(--kawa-c-success) 24%, transparent); }
+  .kawa-openapi-mark--1 { background: color-mix(in oklch, var(--kawa-c-brand) 24%, transparent); }
+  .kawa-openapi-mark--2 { background: color-mix(in oklch, var(--kawa-c-warning) 28%, transparent); }
+  .kawa-openapi-mark--3 { background: color-mix(in oklch, var(--kawa-c-info) 24%, transparent); }
+  .kawa-openapi-mark--4 { background: color-mix(in oklch, var(--kawa-c-danger) 20%, transparent); }
+  .kawa-openapi-mark--input { outline: 1px dashed var(--kawa-c-border); }
+
+  /* ------------------------------------------------------------- endpoint */
+  .kawa-openapi-endpoint { margin: 0.75rem 0 1.25rem; }
+
+  .kawa-openapi-endpoint__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.5rem 0.625rem;
+    border: 1px solid var(--kawa-c-divider);
+    border-radius: var(--kawa-radius);
+    background: var(--kawa-c-bg-soft);
+  }
+
+  .kawa-openapi-endpoint__path {
+    min-width: 0;
+    font-size: 0.9375rem;
+    overflow-wrap: anywhere;
+    background: none;
+    padding: 0;
+  }
+
+  .kawa-openapi-endpoint__spacer { flex: 1; }
+
+  .kawa-openapi-endpoint__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--kawa-c-text-2);
+  }
+
+  .kawa-openapi-endpoint__meta .kawa-openapi-badge { margin: 0; }
+  .kawa-openapi-endpoint__meta code + code { margin-inline-start: 0.25rem; }
+
+  .kawa-openapi-try {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+    padding: 0.875rem;
+    border: 1px solid var(--kawa-c-brand);
+    border-radius: var(--kawa-radius);
+    background: var(--kawa-c-bg-elv);
+  }
+
+  .kawa-openapi-try__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .kawa-openapi-try__note { margin: 0; font-size: 0.8125rem; color: var(--kawa-c-text-2); }
+
+  .kawa-openapi-try__inputs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: 0.5rem;
+  }
+
+  .kawa-openapi-try label { display: grid; gap: 0.25rem; font-size: 0.8125rem; color: var(--kawa-c-text-2); }
+
+  .kawa-openapi-try input,
+  .kawa-openapi-try textarea {
+    width: 100%;
+    padding: 0.375rem 0.5rem;
+    border: 1px solid var(--kawa-c-border);
+    border-radius: 0.375rem;
+    font: 0.8125rem/1.6 var(--kawa-font-mono);
+    color: var(--kawa-c-text-1);
+    background: var(--kawa-c-bg);
+  }
+
+  .kawa-openapi-try textarea { resize: vertical; }
+  .kawa-openapi-try__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+  .kawa-openapi-try__target { font-size: 0.8125rem; color: var(--kawa-c-text-2); background: none; overflow-wrap: anywhere; }
+
+  .kawa-openapi-try__output {
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.375rem;
+    background: var(--kawa-c-bg-soft);
+    font-size: 0.8125rem;
+  }
+
+  .kawa-openapi-try__output pre { margin: 0.375rem 0 0; overflow-x: auto; font: 0.8125rem/1.6 var(--kawa-font-mono); background: none; padding: 0; }
+  .kawa-openapi-try__status { font: 700 0.8125rem var(--kawa-font-mono); color: var(--kawa-c-success); }
+  .kawa-openapi-try__output.is-error .kawa-openapi-try__status { color: var(--kawa-c-danger); }
+  .kawa-openapi-try__empty { color: var(--kawa-c-text-3); }
+
+  /* -------------------------------------------------------------- payload */
+  .kawa-openapi-payload {
+    overflow-x: auto;
+    padding: 0.5rem 0;
+    border: 1px solid var(--kawa-c-divider);
+    border-radius: var(--kawa-radius);
+    background: var(--kawa-c-bg-soft);
+    font: 0.8125rem/1.75 var(--kawa-font-mono);
+  }
+
+  .kawa-openapi-payload__line {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0 0.875rem;
+    white-space: pre;
+  }
+
+  .kawa-openapi-payload__line.is-interactive { cursor: pointer; }
+  .kawa-openapi-payload__line.is-interactive:hover { background: color-mix(in oklch, var(--kawa-c-text-1) 5%, transparent); }
+  .kawa-openapi-payload__line.is-open { background: color-mix(in oklch, var(--kawa-c-brand) 9%, transparent); }
+
+  .kawa-openapi-payload__line.is-deprecated .kawa-openapi-payload__code {
+    text-decoration: line-through;
+    text-decoration-color: var(--kawa-c-warning);
+  }
+
+  .kawa-openapi-payload__code { flex: none; }
+  .kawa-openapi-payload__key { color: var(--kawa-c-text-1); }
+  .kawa-openapi-payload__punct { color: var(--kawa-c-text-3); }
+  .kawa-openapi-payload__string { color: var(--kawa-c-success); }
+  .kawa-openapi-payload__number,
+  .kawa-openapi-payload__boolean { color: var(--kawa-c-brand); }
+  .kawa-openapi-payload__null { color: var(--kawa-c-text-3); }
+  .kawa-openapi-payload__more { color: var(--kawa-c-text-3); font-style: italic; }
+
+  .kawa-openapi-payload__hint {
+    margin-inline-start: auto;
+    padding-inline-start: 1rem;
+    font-size: 0.75rem;
+    color: var(--kawa-c-text-3);
+    white-space: nowrap;
+  }
+
+  .kawa-openapi-payload__required { color: var(--kawa-c-danger); }
+  .kawa-openapi-payload__hint .kawa-openapi-badge { padding: 0 0.375rem; font-size: 0.6875rem; }
+
+  .kawa-openapi-payload__doc {
+    margin: 0.125rem 0.875rem 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-inline-start: 2px solid var(--kawa-c-brand);
+    border-radius: 0 0.5rem 0.5rem 0;
+    font: 0.875rem/1.6 var(--kawa-font-sans);
+    white-space: normal;
+    color: var(--kawa-c-text-1);
+    background: var(--kawa-c-bg);
+  }
+
+  .kawa-openapi-payload__path { font: 0.75rem var(--kawa-font-mono); color: var(--kawa-c-text-2); }
+  .kawa-openapi-payload__description :where(p) { margin: 0.25rem 0 0; }
+  .kawa-openapi-payload__notes { margin: 0.25rem 0 0; padding-inline-start: 1.125rem; font-size: 0.8125rem; color: var(--kawa-c-text-2); }
+
+  /* ----------------------------------------------------------------- body */
+  .kawa-openapi-body { margin: 0.75rem 0 1.25rem; }
+
+  .kawa-openapi-body__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--kawa-c-text-2);
+  }
+
+  .kawa-openapi-body__type { font-family: var(--kawa-font-mono); }
+  .kawa-openapi-body__generated { color: var(--kawa-c-text-3); }
+  .kawa-openapi-body__spacer { flex: 1; }
+  .kawa-openapi-body__description { margin-bottom: 0.5rem; color: var(--kawa-c-text-2); }
+  .kawa-openapi-body__description :where(p) { margin: 0; }
+  .kawa-openapi-body__ts :where(pre) { margin: 0; }
+
+  /* --------------------------------------------------------------- fields */
+  .kawa-openapi-fields { display: grid; }
+
+  .kawa-openapi-fields__row {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--kawa-c-divider);
+  }
+
+  .kawa-openapi-fields__row.is-nested { padding-inline-start: 0.75rem; border-inline-start: 1px solid var(--kawa-c-divider); }
+  .kawa-openapi-fields__row.is-deprecated .kawa-openapi-fields__name { text-decoration: line-through; text-decoration-color: var(--kawa-c-warning); }
+
+  .kawa-openapi-fields__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.625rem; }
+  .kawa-openapi-fields__name { font: 600 0.875rem var(--kawa-font-mono); overflow-wrap: anywhere; }
+  .kawa-openapi-fields__type { font: 0.8125rem var(--kawa-font-mono); color: var(--kawa-c-brand); text-decoration: none; }
+  a.kawa-openapi-fields__type:hover { text-decoration: underline; }
+  .kawa-openapi-fields__required { font-size: 0.75rem; color: var(--kawa-c-danger); }
+  .kawa-openapi-fields__constraint { font: 0.75rem var(--kawa-font-mono); color: var(--kawa-c-text-2); }
+  .kawa-openapi-fields__head .kawa-openapi-badge { margin: 0; }
+  .kawa-openapi-fields__description { margin-top: 0.25rem; font-size: 0.875rem; color: var(--kawa-c-text-2); }
+  .kawa-openapi-fields__description :where(p) { margin: 0; }
+
+  .kawa-openapi-parameters__group + .kawa-openapi-parameters__group { margin-top: 1rem; }
+  .kawa-openapi-parameters__title { font-size: 0.8125rem; font-weight: 600; color: var(--kawa-c-text-2); }
+
+  /* ----------------------------------------------------------------- tabs */
+  .kawa-openapi-tabs { margin: 0.75rem 0 1.25rem; }
+
+  .kawa-openapi-tabs__list {
+    display: flex;
+    gap: 1.25rem;
+    overflow-x: auto;
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid var(--kawa-c-divider);
+    scrollbar-width: none;
+  }
+
+  .kawa-openapi-tabs__tab {
+    flex: none;
+    position: relative;
+    padding: 0.375rem 0.125rem 0.5rem;
+    border: 0;
+    font: inherit;
+    font-size: 0.875rem;
+    color: var(--kawa-c-text-2);
+    background: none;
+    cursor: pointer;
+  }
+
+  .kawa-openapi-tabs__tab.kawa-openapi-status { font-family: var(--kawa-font-mono); }
+  .kawa-openapi-tabs__tab[aria-selected='true'] { color: var(--kawa-c-text-1); font-weight: 600; }
+  .kawa-openapi-tabs__tab.kawa-openapi-status--ok[aria-selected='true'] { color: var(--kawa-c-success); }
+  .kawa-openapi-tabs__tab.kawa-openapi-status--error[aria-selected='true'] { color: var(--kawa-c-danger); }
+
+  .kawa-openapi-tabs__tab[aria-selected='true']::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 2px;
+    background: currentColor;
+  }
+
+  .kawa-openapi-responses__description { margin-bottom: 0.5rem; color: var(--kawa-c-text-2); }
+  .kawa-openapi-responses__description :where(p) { margin: 0; }
+  .kawa-openapi-responses__empty { margin: 0; color: var(--kawa-c-text-3); }
+
+  .kawa-openapi-samples__code { position: relative; }
+  .kawa-openapi-samples__code :where(pre) { margin: 0; }
+
+  .kawa-openapi-samples__copy {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    z-index: 1;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--kawa-c-border);
+    border-radius: 0.375rem;
+    color: var(--kawa-c-text-2);
+    background: var(--kawa-c-bg);
+    cursor: pointer;
+  }
+
+  /* ------------------------------------------------------------------ map */
+  .kawa-openapi-map { overflow-x: auto; margin: 0.75rem 0 1.5rem; }
+  .kawa-openapi-map table { display: table; width: 100%; margin: 0; border-collapse: collapse; }
+
+  .kawa-openapi-map th,
+  .kawa-openapi-map td {
+    padding: 0.5rem 0.625rem;
+    border: 0;
+    border-bottom: 1px solid var(--kawa-c-divider);
+    text-align: start;
+    vertical-align: top;
+    background: none;
+  }
+
+  .kawa-openapi-map thead th { font-size: 0.8125rem; font-weight: 600; color: var(--kawa-c-text-2); white-space: nowrap; }
+  .kawa-openapi-map tbody th { min-width: 8rem; font-weight: 600; }
+  .kawa-openapi-map tbody th a { color: var(--kawa-c-text-1); text-decoration: none; }
+  .kawa-openapi-map__summary { display: block; margin-top: 0.125rem; font-size: 0.8125rem; font-weight: 400; color: var(--kawa-c-text-2); }
+
+  .kawa-openapi-map__cell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+    min-width: 5.5rem;
+    color: var(--kawa-c-text-1);
+    text-decoration: none;
+  }
+
+  .kawa-openapi-map__cell + .kawa-openapi-map__cell { margin-top: 0.625rem; }
+  .kawa-openapi-map__cell .kawa-openapi-badge { margin: 0; }
+  .kawa-openapi-map__path { font: 0.75rem var(--kawa-font-mono); overflow-wrap: anywhere; }
+  .kawa-openapi-map__cell:hover .kawa-openapi-map__path { color: var(--kawa-c-brand); }
+  .kawa-openapi-map__cell.is-deprecated .kawa-openapi-map__path { text-decoration: line-through; }
+  .kawa-openapi-map__gap { color: var(--kawa-c-text-3); }
+
+  /* -------------------------------------------------------------- journey */
+  .kawa-openapi-journey { margin: 0.75rem 0 1.5rem; }
+  .kawa-openapi-journey__toolbar { display: flex; justify-content: flex-end; margin-bottom: 0.75rem; }
+
+  .kawa-openapi-journey__steps {
+    position: relative;
+    display: grid;
+    gap: 0.875rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .kawa-openapi-journey__steps::before {
+    content: '';
+    position: absolute;
+    inset: 1rem auto 1rem 0.9375rem;
+    width: 2px;
+    background: var(--kawa-c-divider);
+  }
+
+  .kawa-openapi-journey__step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    gap: 0.75rem;
+    margin: 0;
+  }
+
+  .kawa-openapi-journey__dot {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 2px solid var(--kawa-c-border);
+    border-radius: 50%;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--kawa-c-text-2);
+    background: var(--kawa-c-bg);
+    transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+  }
+
+  .kawa-openapi-journey__step.is-running .kawa-openapi-journey__dot { border-color: var(--kawa-c-brand); color: var(--kawa-c-brand); }
+  .kawa-openapi-journey__step.is-done .kawa-openapi-journey__dot { border-color: var(--kawa-c-success); color: var(--kawa-c-bg); background: var(--kawa-c-success); }
+
+  .kawa-openapi-journey__card {
+    min-width: 0;
+    padding: 0.75rem 0.875rem;
+    border: 1px solid var(--kawa-c-divider);
+    border-radius: var(--kawa-radius);
+    background: var(--kawa-c-bg-elv);
+  }
+
+  .kawa-openapi-journey__head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  .kawa-openapi-journey__head code { background: none; padding: 0; overflow-wrap: anywhere; }
+  .kawa-openapi-journey__title { font-weight: 600; text-decoration: none; }
+  .kawa-openapi-journey__spacer { flex: 1; }
+  .kawa-openapi-journey__state { font: 0.75rem var(--kawa-font-mono); color: var(--kawa-c-text-3); }
+  .kawa-openapi-journey__step.is-done .kawa-openapi-journey__state { color: var(--kawa-c-success); }
+  .kawa-openapi-journey__description { margin-top: 0.375rem; font-size: 0.875rem; color: var(--kawa-c-text-2); }
+  .kawa-openapi-journey__description :where(p) { margin: 0; }
+  .kawa-openapi-journey__flows { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; font-size: 0.8125rem; }
+  .kawa-openapi-journey__params { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem; margin-top: 0.5rem; font-size: 0.8125rem; }
+  .kawa-openapi-journey__label { font-size: 0.75rem; color: var(--kawa-c-text-2); margin-bottom: 0.25rem; }
+
+  .kawa-openapi-journey__io {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 0.75rem;
+    margin-top: 0.625rem;
+  }
+
+  .kawa-openapi-journey__io .kawa-openapi-payload { font-size: 0.75rem; }
+
+  /* ------------------------------------------------------- card and ref */
+  .kawa-openapi-card {
+    margin: 1rem 0;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--kawa-c-divider);
+    border-radius: var(--kawa-radius);
+    background: var(--kawa-c-bg-elv);
+    font-size: 0.875rem;
+  }
+
+  .kawa-openapi-card__head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.375rem; }
+  .kawa-openapi-card__head code { background: none; padding: 0; }
+  .kawa-openapi-card__title { font-weight: 600; text-decoration: none; }
+  .kawa-openapi-card__summary { color: var(--kawa-c-text-2); margin-bottom: 0.375rem; }
+  .kawa-openapi-card__summary :where(p) { margin: 0; }
+
+  .kawa-openapi-card__row {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.375rem 0;
+    border-top: 1px solid var(--kawa-c-divider);
+  }
+
+  .kawa-openapi-card__name { font-family: var(--kawa-font-mono); }
+  .kawa-openapi-card__note { color: var(--kawa-c-text-2); text-align: end; }
+  .kawa-openapi-card__more { display: inline-block; margin-top: 0.375rem; font-size: 0.8125rem; }
+
+  .kawa-openapi-ref {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.25rem;
+    padding: 0 0.375rem 0 0.125rem;
+    border: 1px solid var(--kawa-c-border);
+    border-radius: 0.375rem;
+    font: 0.8125rem var(--kawa-font-mono);
+    color: var(--kawa-c-text-1);
+    background: var(--kawa-c-bg-elv);
+    text-decoration: none;
+    vertical-align: 0.0625rem;
+  }
+
+  .kawa-openapi-ref:not(:has(.kawa-openapi-method)) { padding-inline-start: 0.375rem; }
+  .kawa-openapi-ref .kawa-openapi-method { min-width: 0; padding: 0.0625rem 0.25rem; font-size: 0.625rem; }
+  .kawa-openapi-ref:hover { border-color: var(--kawa-c-brand); }
+
+  .kawa-openapi-ref__card {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 0.375rem);
+    z-index: 20;
+    display: none;
+    width: max-content;
+    max-width: min(20rem, 80vw);
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--kawa-c-border);
+    border-radius: var(--kawa-radius);
+    font: 0.8125rem/1.5 var(--kawa-font-sans);
+    white-space: normal;
+    color: var(--kawa-c-text-1);
+    background: var(--kawa-c-bg-elv);
+    box-shadow: var(--kawa-shadow-overlay);
+  }
+
+  .kawa-openapi-ref:hover .kawa-openapi-ref__card,
+  .kawa-openapi-ref:focus-visible .kawa-openapi-ref__card { display: grid; gap: 0.125rem; }
+  .kawa-openapi-ref__title { font-weight: 600; }
+  .kawa-openapi-ref__summary { color: var(--kawa-c-text-2); }
+
+  @media (max-width: 640px) {
+    .kawa-openapi-payload__hint { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .kawa-openapi-journey__dot { transition: none; }
+  }
+}

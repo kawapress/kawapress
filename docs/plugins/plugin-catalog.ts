@@ -232,6 +232,14 @@ export const pluginCatalog: Record<string, PluginCatalogEntry> = {
       en: 'API reference generated from TypeScript source: grouped by task, type-checked examples, automatic API change pages and an Agent Skill.',
     },
   },
+  '@kawapress/plugin-openapi': {
+    category: 'code',
+    docs: '/plugins/openapi',
+    description: {
+      zhCN: '从 OpenAPI 3.x 规格生成 HTTP API 参考：示例报文即文档、资源地图、Arazzo 旅程、Mock 试一试与版本变更页。',
+      en: 'HTTP API reference from OpenAPI 3.x: example-first payloads, a resource map, Arazzo journeys, mock try-it and API change pages.',
+    },
+  },
   '@kawapress/plugin-unocss': {
     category: 'page',
     description: {

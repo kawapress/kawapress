@@ -1,0 +1,70 @@
+{
+  "name": "@kawapress/plugin-openapi",
+  "type": "module",
+  "version": "0.1.0",
+  "description": "HTTP API reference pages for KawaPress from OpenAPI 3.x: example-first payload views, a resource map, Arazzo journeys, mock try-it and API change pages",
+  "license": "MIT",
+  "homepage": "https://kawapress.dev/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kawapress/kawapress.git",
+    "directory": "packages/plugin-openapi"
+  },
+  "bugs": {
+    "url": "https://github.com/kawapress/kawapress/issues"
+  },
+  "keywords": [
+    "kawapress",
+    "kawapress-plugin",
+    "openapi",
+    "arazzo",
+    "api-docs"
+  ],
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./runtime-plugin": {
+      "types": "./src/runtime-plugin.ts",
+      "import": "./src/runtime-plugin.ts",
+      "default": "./src/runtime-plugin.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "kawapress-openapi": "./bin/kawapress-openapi.mjs"
+  },
+  "files": [
+    "README-zh-CN.md",
+    "bin",
+    "src/**/!(*.test.*)"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "peerDependencies": {
+    "kawapress": "workspace:>=0.9.0 <0.10.0",
+    "markdown-exit": "catalog:markdown",
+    "vite": "catalog:node",
+    "vue": "catalog:frontend"
+  },
+  "dependencies": {
+    "citty": "catalog:node",
+    "consola": "catalog:node",
+    "jiti": "catalog:node",
+    "tinyglobby": "catalog:node",
+    "yaml": "catalog:node"
+  },
+  "devDependencies": {
+    "kawapress": "workspace:*",
+    "markdown-exit": "catalog:markdown",
+    "vite": "catalog:node",
+    "vue": "catalog:frontend"
+  }
+}

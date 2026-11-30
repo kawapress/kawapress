@@ -96,6 +96,7 @@ catalogs:
     unocss: ^66.8.1
     vite: ^8.2.2
     vue-component-meta: ^3.3.14
+    yaml: ^2.8.1
   test:
     '@playwright/test': ^1.63.0
     playwright: ^1.63.0

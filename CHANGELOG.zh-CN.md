@@ -6,6 +6,10 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ## [Unreleased]
 
+### 新增
+
+- **plugin-openapi**：构建时从 OpenAPI 3.0 / 3.1 规格生成 HTTP API 参考。总览是「资源 × 动作」地图；接口页把请求体和响应展示为带注释的示例 JSON（另有字段表与 TypeScript 视图），Mock「试一试」在浏览器里按 schema 校验请求，Arazzo 工作流生成标出值在步骤间流向的旅程页，任意文章里可用 `:api{op=...}` 和 `<OpenApiOperation>` 引用接口，每个版本的快照（`kawapress-openapi snapshot`）生成版本变更页。
+
 ## [2026-11-30] - plugin-typedoc 0.1.0、plugin-shiki 0.8.5
 
 本次发布：`@kawapress/plugin-typedoc` 0.1.0、`@kawapress/plugin-shiki` 0.8.5。其余包没有发布新版本。

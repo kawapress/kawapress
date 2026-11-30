@@ -263,6 +263,13 @@ export const pluginSidebars = defineLocalizedSidebars({
           },
           link: '/plugins/typedoc',
         },
+        {
+          text: {
+            zhCN: 'OpenAPI 集成',
+            en: 'OpenAPI',
+          },
+          link: '/plugins/openapi',
+        },
       ],
     },
   ],
