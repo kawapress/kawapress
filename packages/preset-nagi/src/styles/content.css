@@ -111,7 +111,8 @@
   margin-top: 0.5rem;
 }
 
-.nagi-doc a {
+/* Prose links only; a plugin card that is a link draws its own look. */
+.nagi-doc a:not(.kawa-api-signature a) {
   margin-inline: 0.25rem;
   color: var(--nagi-c-brand-1);
   font-weight: 500;
@@ -120,7 +121,7 @@
   transition: color 0.25s;
 }
 
-.nagi-doc a:hover {
+.nagi-doc a:not(.kawa-api-signature a):hover {
   color: var(--nagi-c-brand-2);
 }
 
@@ -272,10 +273,11 @@
 }
 
 /*
- * Standalone Shiki blocks. Inside `.kawa-code-block` the plugin draws the frame
- * and its own padding, so this theme rule stays out of that context.
+ * Standalone Shiki blocks. Inside `.kawa-code-block` and `.kawa-api-signature`
+ * the plugin draws the frame and its own padding, so this theme rule stays out
+ * of those contexts.
  */
-.nagi-doc pre.shiki:not(.kawa-code-block pre) {
+.nagi-doc pre.shiki:not(.kawa-code-block pre, .kawa-api-signature pre) {
   width: 100%;
   margin: 1rem 0;
   padding: var(--nagi-code-block-padding);
