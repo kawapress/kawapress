@@ -9,6 +9,7 @@
   },
   "devDependencies": {
     "@fontsource/figtree": "catalog:node",
+    "@fontsource/fira-code": "catalog:node",
     "@kawapress/plugin-comments": "workspace:*",
     "@kawapress/plugin-file-tree": "workspace:*",
     "@kawapress/plugin-image-zoom": "workspace:*",

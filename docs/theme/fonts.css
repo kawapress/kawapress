@@ -5,6 +5,10 @@
 @import '@fontsource/figtree/600.css';
 @import '@fontsource/figtree/700.css';
 @import '@fontsource/figtree/800.css';
+/* Code: 400 for blocks, 500 and 600 for the names that plugins set in mono. */
+@import '@fontsource/fira-code/400.css';
+@import '@fontsource/fira-code/500.css';
+@import '@fontsource/fira-code/600.css';
 
 /* Figtree only covers Latin, so CJK text falls through to the system Chinese fonts. */
 :root {
@@ -12,4 +16,7 @@
     Figtree, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
     "Noto Sans CJK SC", "Source Han Sans SC", system-ui, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+  --nagi-font-family-mono:
+    "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
 }
