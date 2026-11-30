@@ -1,6 +1,6 @@
 ---
 title: TypeDoc Integration
-description: Integrates TypeDoc: reads exports and JSDoc from TypeScript source at build time to generate an API reference grouped by task, checks the examples, records API changes between versions and produces an Agent Skill.
+description: Integrates TypeDoc to read exports and JSDoc from TypeScript source at build time to generate an API reference grouped by task, checks the examples, records API changes between versions and produces an Agent Skill.
 ---
 
 # TypeDoc Integration
