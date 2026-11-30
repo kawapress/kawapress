@@ -37,7 +37,7 @@ test('the usages of an overloaded function are tabs that swap the example and th
   await expect(tabs).toHaveText(['Read local files', 'VitePress-style watch'])
   await expect(tabs.nth(0)).toHaveAttribute('aria-selected', 'true')
 
-  const panels = article.getByRole('tabpanel')
+  const panels = article.locator('.kawa-api-usages__panel')
   await expect(panels.nth(0)).toBeVisible()
   await expect(panels.nth(0).locator('.kawa-api-fields').first()).toBeVisible()
   await expect(panels.nth(1)).toBeHidden()
@@ -82,7 +82,8 @@ test('the page Markdown has one section per usage with the fields as nested list
   const text = await response.text()
   expect(text).toContain('### Read local files')
   expect(text).toContain('### VitePress-style watch')
-  expect(text).toMatch(/^- `loader` \(`TrackedDataLoader<T>`, required\)\n {2}- `watch`/m)
+  expect(text).toMatch(/^- `loader` \(`TrackedDataLoader<T>`, required\)\n {2}- `load`/m)
+  expect(text).not.toContain('`watch` (`undefined`')
   expect(text.indexOf('### Read local files')).toBeLessThan(text.indexOf('```ts twoslash'))
 })
 
