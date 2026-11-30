@@ -1,13 +1,13 @@
 ---
-title: API 文档
-description: 构建时从 TypeScript 源码读出导出与 JSDoc，生成按用途分组的 API 参考，检查示例代码，记录版本之间的 API 变更，并生成给 Agent 用的 Skill。
+title: TypeDoc 集成
+description: 集成 TypeDoc，构建时从 TypeScript 源码读出导出与 JSDoc，生成按用途分组的 TypeScript API 参考，检查示例代码，记录版本之间的 API 变更，并生成给 Agent 用的 Skill。
 ---
 
-# API 文档
+# TypeDoc 集成
 
-库的 API 文档最容易出两种问题：文档和源码对不上，示例代码写错了也没人发现。
+TypeScript 库的参考文档最容易出两种问题：文档和源码对不上，示例代码写错了也没人发现。
 
-`@kawapress/plugin-typedoc` 在构建时读 TypeScript 源码里的导出和 JSDoc，直接生成 API 参考页面，不用先生成一堆 `.md` 文件再提交。同一份数据还用来：
+`@kawapress/plugin-typedoc` 是 KawaPress 的 TypeDoc 集成：构建时用 TypeDoc 读 TypeScript 源码里的导出和 JSDoc，直接生成 API 参考页面，不用先生成一堆 `.md` 文件再提交。同一份数据还用来：
 
 - 在普通文章里引用某个函数的签名；
 - 检查 `@example` 里的代码，写错了构建就失败；

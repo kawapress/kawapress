@@ -1,13 +1,13 @@
 ---
-title: API Reference
-description: Reads exports and JSDoc from TypeScript source at build time to generate an API reference grouped by task, checks the examples, records API changes between versions and produces an Agent Skill.
+title: TypeDoc Integration
+description: Integrates TypeDoc to read exports and JSDoc from TypeScript source at build time to generate an API reference grouped by task, checks the examples, records API changes between versions and produces an Agent Skill.
 ---
 
-# API Reference
+# TypeDoc Integration
 
-API docs for a library usually go wrong in two ways: the docs drift from the source, and a broken example goes unnoticed.
+Reference docs for a TypeScript library usually go wrong in two ways: the docs drift from the source, and a broken example goes unnoticed.
 
-`@kawapress/plugin-typedoc` reads the exports and JSDoc of your TypeScript source at build time and generates the reference pages directly, with no folder of generated `.md` files to commit. The same data also:
+`@kawapress/plugin-typedoc` is the TypeDoc integration of KawaPress: at build time it uses TypeDoc to read the exports and JSDoc of your TypeScript source and generates the reference pages directly, with no folder of generated `.md` files to commit. The same data also:
 
 - shows the signature of a function inside any article;
 - checks the code in `@example` tags, so a wrong example fails the build;

@@ -1,6 +1,6 @@
-# TypeScript API 文档插件
+# TypeDoc 集成插件
 
-包名 `@kawapress/plugin-typedoc`。构建时读 TypeScript 源码里的导出与 JSDoc，生成 API 参考页面；同一份数据还用于普通文章里的签名引用、版本之间的 API 变更页，以及给 Agent 用的 Skill。
+包名 `@kawapress/plugin-typedoc`。定位是 KawaPress 的 TypeDoc 集成，面向用户的名称一律叫「TypeDoc 集成」/「TypeDoc Integration」，不叫「API 文档」：之后还有 OpenAPI 等其他 API 展示集成，泛称「API 文档」会和它们冲突。构建时读 TypeScript 源码里的导出与 JSDoc，生成 API 参考页面；同一份数据还用于普通文章里的签名引用、版本之间的 API 变更页，以及给 Agent 用的 Skill。
 
 状态：已实施，待发布。
 

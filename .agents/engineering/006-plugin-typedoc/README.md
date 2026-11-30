@@ -1,4 +1,4 @@
-# 006 TypeScript API 文档插件
+# 006 TypeDoc 集成插件
 
 - 状态：已完成，待发布
 - 关联 issue：#105

@@ -1,6 +1,6 @@
 # @kawapress/plugin-typedoc
 
-TypeScript API reference for KawaPress, read from source with TypeDoc.
+TypeDoc integration for KawaPress: TypeScript API reference pages read from source.
 
 [![npm version](https://img.shields.io/npm/v/@kawapress/plugin-typedoc?label=npm&color=42b883)](https://www.npmjs.com/package/@kawapress/plugin-typedoc) · [简体中文](https://github.com/kawapress/kawapress/blob/main/packages/plugin-typedoc/README-zh-CN.md)
 
