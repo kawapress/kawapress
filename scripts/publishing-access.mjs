@@ -3,8 +3,9 @@
 
 /**
  * Requires two-factor authentication and disallows tokens for publishing every
- * public package. Prints the commands by default; pass `--apply` to change npm
- * for real (needs `npm login`).
+ * public package. Packages recorded in `scripts/release/locked-packages.json` are
+ * skipped, so only new packages trigger npm's two-factor prompt. Prints what it would
+ * do by default; pass `--apply` to change npm for real (needs `npm login`).
  */
 
 import process from 'node:process'
@@ -16,8 +17,11 @@ function printUsage() {
   console.log(`Lock down npm publishing access
 
 Usage:
-  pnpm release:lock            # print the commands, no changes
-  pnpm release:lock --apply    # require 2FA and disallow tokens for every package
+  pnpm release:lock                  # show which packages still need locking, no changes
+  pnpm release:lock --apply          # lock only the packages not recorded as locked yet
+  pnpm release:lock --apply --all    # lock every package again, recorded or not
+  pnpm release:lock --record         # record the published packages as locked, without calling npm
+                                     # (only for packages you know are locked already)
 `)
 }
 
@@ -28,13 +32,20 @@ async function main() {
     return
   }
 
-  const unknown = argv.filter(argument => argument !== '--apply')
+  const known = new Set(['--all', '--apply', '--record'])
+  const unknown = argv.filter(argument => !known.has(argument))
   if (unknown.length > 0)
     throw new Error(`Unknown argument: ${unknown.join(', ')}`)
+  if (argv.includes('--record') && (argv.includes('--apply') || argv.includes('--all')))
+    throw new Error('--record cannot be combined with --apply or --all.')
 
   const packages = await discoverPackages()
   const names = packages.map(packageInfo => packageInfo.manifest.name)
-  await runPublishingAccessCommands(names, { apply: argv.includes('--apply') })
+  await runPublishingAccessCommands(names, {
+    all: argv.includes('--all'),
+    apply: argv.includes('--apply'),
+    recordOnly: argv.includes('--record'),
+  })
 }
 
 main().catch((error) => {
