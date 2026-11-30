@@ -6,15 +6,17 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [2026-11-30] - plugin-typedoc 0.1.0, plugin-shiki 0.8.5
+
+Published: `@kawapress/plugin-typedoc` 0.1.0, `@kawapress/plugin-shiki` 0.8.5. The other packages are unchanged.
+
 ### Added
 
-- **`@kawapress/plugin-typedoc`**: TypeScript API reference generated at build time from your exports and JSDoc. Symbols are grouped by `@category`, `@example` blocks are compiled with Twoslash, `<ApiSignature of="my-lib!myFunction" />` shows a signature in any article, per-version API snapshots (`kawapress-typedoc snapshot`) produce an API changes page, and an Agent Skill (`kawapress-typedoc skill`) comes from the same data.
-- **`@kawapress/plugin-typedoc`** API pages read in the order a reader asks: what it does, an example, the fields you pass (spelled out in place, with overloads as tabs titled by the new `@usage` tag), notes, and the full type signature folded. JSDoc can be translated per language with the `translations` option and `kawapress-typedoc translations`.
-- The `kawapress` API reference at `/api/` of the docs site, with `@category` and summaries added to the exports of `kawapress`, `kawapress/generator` and `kawapress/client`.
+- **plugin-typedoc**: a TypeScript API reference generated at build time from your exports and JSDoc. Each symbol page reads in the order a reader asks: what it does, an example, the fields you pass (spelled out in place, with overloads as tabs titled by the `@usage` tag), notes, and the full type signature folded. Symbols are grouped by `@category`, `@example` blocks are compiled with Twoslash, `<ApiSignature of="my-lib!myFunction" />` shows a signature in any article, per-version API snapshots (`kawapress-typedoc snapshot`) produce an API changes page, JSDoc can be translated per language with the `translations` option and `kawapress-typedoc translations`, and an Agent Skill (`kawapress-typedoc skill`) comes from the same data.
 
 ### Fixed
 
-- **`@kawapress/plugin-shiki`**: Twoslash hover popups stay inside the viewport. They open above the code when there is more room there, scroll when the content is taller than the space, and leave out documentation-generator tags such as `@example` and `@category`, so they show the type, its summary, `@param`, `@returns` and similar.
+- **plugin-shiki**: Twoslash hover popups stay inside the viewport. They open above the code when there is more room there, scroll when the content is taller than the space, and leave out documentation-generator tags such as `@example` and `@category`.
 
 ## [0.9.1] - 2026-11-28
 
@@ -372,7 +374,8 @@ What changes for each kind of user:
 - The CSS target is a browser that supports `light-dark()`, so theme override tokens no longer lose their colors in production builds.
 - A release no longer fails when a version is already on npm.
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.9.1...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-11-30-typedoc...HEAD
+[2026-11-30]: https://github.com/kawapress/kawapress/compare/v0.9.1...v2026-11-30-typedoc
 [0.9.1]: https://github.com/kawapress/kawapress/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/kawapress/kawapress/compare/v0.8.4...v0.9.0
 [0.8.4]: https://github.com/kawapress/kawapress/compare/v2026-11-20-plugins...v0.8.4

@@ -6,15 +6,17 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ## [Unreleased]
 
+## [2026-11-30] - plugin-typedoc 0.1.0、plugin-shiki 0.8.5
+
+本次发布：`@kawapress/plugin-typedoc` 0.1.0、`@kawapress/plugin-shiki` 0.8.5。其余包没有发布新版本。
+
 ### 新增
 
-- **`@kawapress/plugin-typedoc`**：构建时从导出和 JSDoc 生成 TypeScript API 参考。符号按 `@category` 分组，`@example` 用 Twoslash 编译，`<ApiSignature of="my-lib!myFunction" />` 在任何文章里显示签名，每个版本一份 API 快照（`kawapress-typedoc snapshot`）生成 API 变更页，同一份数据还能生成 Agent Skill（`kawapress-typedoc skill`）。
-- **`@kawapress/plugin-typedoc`** 的 API 页面按读者提问的顺序排：它做什么、一个例子、要传的字段（直接在本页展开，多种写法用新的 `@usage` 标签命名成标签页）、注意事项，最后是折叠起来的完整类型签名。JSDoc 可以用 `translations` 选项和 `kawapress-typedoc translations` 按语言翻译。
-- 文档站的 `/api/` 有了 `kawapress` 的 API 参考；`kawapress`、`kawapress/generator`、`kawapress/client` 的导出补上了 `@category` 与说明。
+- **plugin-typedoc**：构建时从导出和 JSDoc 生成 TypeScript API 参考。每个符号页按读者提问的顺序排：它做什么、一个例子、要传的字段（直接在本页展开，多种写法用 `@usage` 标签命名成标签页）、注意事项，最后是折叠起来的完整类型签名。符号按 `@category` 分组，`@example` 用 Twoslash 编译，`<ApiSignature of="my-lib!myFunction" />` 在任何文章里显示签名，每个版本一份 API 快照（`kawapress-typedoc snapshot`）生成 API 变更页，JSDoc 可以用 `translations` 选项和 `kawapress-typedoc translations` 按语言翻译，同一份数据还能生成 Agent Skill（`kawapress-typedoc skill`）。
 
 ### 修复
 
-- **`@kawapress/plugin-shiki`**：Twoslash 悬停弹框不再超出屏幕。下方空间不够时改往上弹，内容比空间高时可以滚动，并且不再显示 `@example`、`@category` 这类给文档生成器用的标签，只留类型、说明、`@param`、`@returns` 等。
+- **plugin-shiki**：Twoslash 悬停弹框不再超出屏幕。下方空间不够时改往上弹，内容比空间高时可以滚动，并且不再显示 `@example`、`@category` 这类给文档生成器用的标签。
 
 ## [0.9.1] - 2026-11-28
 
@@ -372,7 +374,8 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 - CSS 目标浏览器改为原生支持 `light-dark()` 的版本，主题覆盖 Token 不再在生产构建中丢失颜色。
 - 发布时某个版本已经在 npm 上，不再让整次发布失败。
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.9.1...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-11-30-typedoc...HEAD
+[2026-11-30]: https://github.com/kawapress/kawapress/compare/v0.9.1...v2026-11-30-typedoc
 [0.9.1]: https://github.com/kawapress/kawapress/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/kawapress/kawapress/compare/v0.8.4...v0.9.0
 [0.8.4]: https://github.com/kawapress/kawapress/compare/v2026-11-20-plugins...v0.8.4
