@@ -211,6 +211,9 @@ catalogs:
     vue-component-meta:
       specifier: ^3.3.14
       version: 3.3.14
+    zod:
+      specifier: ^4.6.0
+      version: 4.6.7
   test:
     '@playwright/test':
       specifier: ^1.63.0
@@ -331,6 +334,9 @@ importers:
       vue:
         specifier: catalog:frontend
         version: 3.5.41(typescript@6.0.3)
+      zod:
+        specifier: catalog:node
+        version: 4.6.7
 
   e2e:
     devDependencies:
@@ -487,6 +493,9 @@ importers:
       vue:
         specifier: catalog:frontend
         version: 3.5.41(typescript@6.0.3)
+      zod:
+        specifier: catalog:node
+        version: 4.6.7
 
   packages/plugin-algolia-search:
     dependencies:
@@ -562,6 +571,10 @@ importers:
         version: 3.5.41(typescript@6.0.3)
 
   packages/plugin-comments:
+    dependencies:
+      zod:
+        specifier: catalog:node
+        version: 4.6.7
     devDependencies:
       happy-dom:
         specifier: catalog:dev
@@ -619,6 +632,9 @@ importers:
       picomatch:
         specifier: catalog:node
         version: 4.0.7
+      zod:
+        specifier: catalog:node
+        version: 4.6.7
     devDependencies:
       fast-xml-parser:
         specifier: catalog:dev
@@ -664,6 +680,9 @@ importers:
       kawapress:
         specifier: workspace:>=0.8.3 <0.10.0
         version: link:../kawapress
+      zod:
+        specifier: catalog:node
+        version: 4.6.7
     devDependencies:
       happy-dom:
         specifier: catalog:dev
@@ -680,6 +699,9 @@ importers:
       consola:
         specifier: catalog:node
         version: 3.4.2
+      zod:
+        specifier: catalog:node
+        version: 4.6.7
     devDependencies:
       happy-dom:
         specifier: catalog:dev
@@ -708,6 +730,9 @@ importers:
       node-html-parser:
         specifier: catalog:markdown
         version: 6.1.13
+      zod:
+        specifier: catalog:node
+        version: 4.6.7
     devDependencies:
       happy-dom:
         specifier: catalog:dev
@@ -785,6 +810,9 @@ importers:
       undici:
         specifier: catalog:node
         version: 7.30.2
+      zod:
+        specifier: catalog:node
+        version: 4.6.7
     devDependencies:
       kawapress:
         specifier: workspace:*
@@ -825,6 +853,9 @@ importers:
       minisearch:
         specifier: catalog:frontend
         version: 7.2.0
+      zod:
+        specifier: catalog:node
+        version: 4.6.7
     devDependencies:
       kawapress:
         specifier: workspace:*
@@ -887,6 +918,9 @@ importers:
       sitemap:
         specifier: catalog:node
         version: 9.0.1
+      zod:
+        specifier: catalog:node
+        version: 4.6.7
     devDependencies:
       kawapress:
         specifier: workspace:*
@@ -1077,6 +1111,9 @@ importers:
       overlayscrollbars:
         specifier: catalog:frontend
         version: 2.16.0
+      zod:
+        specifier: catalog:node
+        version: 4.6.7
     devDependencies:
       happy-dom:
         specifier: catalog:dev
@@ -5433,6 +5470,9 @@ packages:
 
   zod@3.25.76:
     resolution: {integrity: sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==}
+
+  zod@4.6.7:
+    resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
   zwitch@2.0.4:
     resolution: {integrity: sha512-bXE4cR/kVZhKZX/RjPEflHaKVhUVl85noU3v6b8apfQEc1x4A+zBxjZ4lN8LqGd6WZ3dl98pY4o717VFmoPp+A==}
@@ -10085,5 +10125,7 @@ snapshots:
   yocto-queue@0.1.0: {}
 
   zod@3.25.76: {}
+
+  zod@4.6.7: {}
 
   zwitch@2.0.4: {}

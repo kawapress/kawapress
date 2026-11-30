@@ -5,6 +5,7 @@ import type { FeedAuthor, FeedFormat, FeedPluginOptions } from './types'
 import { consola } from 'consola'
 import { definePlugin, resolveLocaleIndex } from 'kawapress'
 import { listSitePages } from 'kawapress/generator'
+import { feedFrontmatterSchema } from './frontmatter-schema'
 import { resolveFeedHostname } from './hostname'
 import { createFeedItems, createPageMatcher, sortAndLimit } from './items'
 import { FEED_FILES, FEED_MIME_TYPES, renderFeed } from './render'
@@ -65,6 +66,7 @@ export function feedPlugin(options: FeedPluginOptions) {
   return definePlugin({
     name: '@kawapress/plugin-feed',
     setup(api) {
+      api.frontmatter(feedFrontmatterSchema)
       api.configResolved((resolved) => {
         site = resolved
         hostname = resolveFeedHostname(options.hostname, resolved.base)

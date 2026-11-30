@@ -41,7 +41,8 @@
   },
   "dependencies": {
     "consola": "catalog:node",
-    "sitemap": "catalog:node"
+    "sitemap": "catalog:node",
+    "zod": "catalog:node"
   },
   "devDependencies": {
     "kawapress": "workspace:*",

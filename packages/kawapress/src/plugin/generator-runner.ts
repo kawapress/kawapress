@@ -8,6 +8,7 @@ import type {
   PageDataContext,
 } from '../api/plugin'
 import type { PageData } from '../core/extension-points'
+import type { FrontmatterSchemaEntry } from '../core/frontmatter-schema'
 import type { ResolvedSiteConfig, SiteConfig } from '../core/site'
 import type { PageRegistration } from '../generator/page-group'
 import { assertPageDataSerializable } from '../core/site'
@@ -23,6 +24,8 @@ export interface GeneratorPluginRunner {
   runMarkdown: (markdown: MarkdownExit) => Promise<void>
   /** Every `pages()` call, in plugin order and then call order. */
   getPageRegistrations: () => readonly PageRegistration[]
+  /** Every `frontmatter()` call, in plugin order. */
+  getFrontmatterSchemas: () => readonly FrontmatterSchemaEntry[]
   /** Runs the `pageData()` handlers on the data of one page. */
   runPageData: (
     pageData: PageData,
@@ -49,6 +52,7 @@ export async function createGeneratorPluginRunner(
   const configResolvedHandlers = createPluginHandlerRegistry<ResolvedSiteConfig>('generator', 'configResolved')
   const markdownHandlers = createPluginHandlerRegistry<MarkdownExit>('generator', 'markdown')
   const pageRegistrations: PageRegistration[] = []
+  const frontmatterSchemas: FrontmatterSchemaEntry[] = []
   const pageDataHandlers = createPluginHandlerRegistry<PageData, Readonly<PageDataContext>>('generator', 'pageData', {
     afterEachHandle: assertPageDataSerializable,
   })
@@ -78,6 +82,9 @@ export async function createGeneratorPluginRunner(
       pages: (route, source) => {
         pageRegistrations.push({ pluginName: plugin.name, route, source })
       },
+      frontmatter: (schema) => {
+        frontmatterSchemas.push({ owner: plugin.name, schema })
+      },
       pageData: handler => pageDataHandlers.add(plugin.name, handler),
       pageArtifact: handler => pageArtifactHandlers.add(plugin.name, handler),
       vite: handler => viteHandlers.add(plugin.name, handler),
@@ -96,6 +103,7 @@ export async function createGeneratorPluginRunner(
     runConfigResolved: configResolvedHandlers.run,
     runMarkdown: markdownHandlers.run,
     getPageRegistrations: () => pageRegistrations,
+    getFrontmatterSchemas: () => frontmatterSchemas,
     runPageData: pageDataHandlers.run,
     async runPageArtifact(artifact) {
       pageArtifacts.set(artifact.sourcePath, artifact)

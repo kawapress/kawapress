@@ -61,7 +61,8 @@
     "@kawapress/plugin-toc": "workspace:^",
     "@kawapress/plugin-unocss": "workspace:^",
     "@unhead/vue": "catalog:frontend",
-    "overlayscrollbars": "catalog:frontend"
+    "overlayscrollbars": "catalog:frontend",
+    "zod": "catalog:node"
   },
   "devDependencies": {
     "happy-dom": "catalog:dev",

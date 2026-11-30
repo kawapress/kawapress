@@ -50,7 +50,8 @@
     "picomatch": "catalog:node",
     "satori": "catalog:node",
     "satori-html": "catalog:node",
-    "undici": "catalog:node"
+    "undici": "catalog:node",
+    "zod": "catalog:node"
   },
   "devDependencies": {
     "kawapress": "workspace:*",

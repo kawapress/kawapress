@@ -5,7 +5,9 @@ import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 import process from 'node:process'
 import vue from '@vitejs/plugin-vue'
+import { consola } from 'consola'
 import { mergeConfig } from 'vite'
+import { createFrontmatterChecker, formatFrontmatterReport } from '../../compiler/frontmatter-check'
 import { createMarkdownPageLoader } from '../../compiler/page-loader'
 import { createDataLoaderContext } from '../data/context'
 import { resolveMarkdownPageScope } from '../pages'
@@ -130,6 +132,23 @@ export function createSitePageLoader(
     srcExclude: siteConfig.srcExclude,
     rewrites: siteConfig.rewrites,
     pluginRunner: siteConfig.pluginRunner,
+    ...(siteConfig.frontmatterLevel === false
+      ? {}
+      : {
+          frontmatter: {
+            checker: createFrontmatterChecker(siteConfig.frontmatterRules),
+            // The build reports every page at once when it ends; while editing,
+            // each page is reported as soon as it is compiled.
+            onReport: siteConfig.command === 'dev'
+              ? (report) => {
+                  const { issues, typos } = formatFrontmatterReport(report)
+                  for (const line of [...issues, ...typos]) {
+                    consola.warn(`KawaPress: ${line}`)
+                  }
+                }
+              : undefined,
+          },
+        }),
   })
 }
 

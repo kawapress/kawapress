@@ -23,6 +23,7 @@
     "kawapress": "workspace:*",
     "typedoc": "catalog:node",
     "typescript": "catalog:dev",
-    "vue": "catalog:frontend"
+    "vue": "catalog:frontend",
+    "zod": "catalog:node"
   }
 }

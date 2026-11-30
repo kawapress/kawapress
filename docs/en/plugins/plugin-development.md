@@ -18,6 +18,7 @@ Before writing an extension, ask where the work happens:
 | Change site configuration | Generator Plugin `config()` |
 | Read the final site configuration | Generator Plugin `configResolved()` |
 | Extend Markdown syntax | Generator Plugin `markdown()` |
+| Check the frontmatter fields your plugin reads | Generator Plugin `frontmatter()` |
 | Change data for each page | Generator Plugin `pageData()` |
 | Observe the build result of each page | Generator Plugin `pageArtifact()` |
 | Add or adjust Vite behavior | Generator Plugin `vite()` |
@@ -126,13 +127,14 @@ The factory function validates and normalizes options, while `setup(api)` only w
 
 ### Generator API Overview {#generator-api}
 
-There are eight generator registration methods, all called inside `setup(api)` of `definePlugin()`. A plugin can register one or multiple methods as needed; plugins execute sequentially in the order listed in `plugins`.
+There are nine generator registration methods, all called inside `setup(api)` of `definePlugin()`. A plugin can register one or multiple methods as needed; plugins execute sequentially in the order listed in `plugins`.
 
 A typical generator plugin skeleton looks like:
 
 ```ts
 // src/index.ts
 import { definePlugin } from 'kawapress'
+import { z } from 'zod'
 
 export default function myGeneratorPlugin() {
   return definePlugin({
@@ -150,16 +152,19 @@ export default function myGeneratorPlugin() {
       // 4. Add pages that do not come from a Markdown file
       api.pages('/notes/[...slug]', '../notes/[...slug].md')
 
-      // 5. Enhance page metadata
+      // 5. Declare rules for the frontmatter fields the plugin reads
+      api.frontmatter(z.object({ notes: z.boolean().optional() }))
+
+      // 6. Enhance page metadata
       api.pageData((pageData, { origin, file, sourcePath }) => { /* ... */ })
 
-      // 6. Observe page build artifacts
+      // 7. Observe page build artifacts
       api.pageArtifact((pageArtifact) => { /* ... */ })
 
-      // 7. Inject Vite plugins or options
+      // 8. Inject Vite plugins or options
       api.vite((vite) => { /* ... */ })
 
-      // 8. Emit static files after full build
+      // 9. Emit static files after full build
       api.buildArtifacts(async (context) => { /* ... */ })
     },
   })
@@ -417,8 +422,54 @@ The fields that several plugins add merge into one type. A plugin that is not in
 Keep three things in mind:
 
 - **Make every field optional.** A site may not have installed your plugin, and frontmatter is written by hand, so the value may be missing.
-- **The types are a compile-time help.** The type in `PageFrontmatter` describes how an author *should* write the value. It does not guarantee the runtime value, so keep checking when you read it, for example `comments !== false`.
+- **The types are a compile-time help.** The type in `PageFrontmatter` describes how an author *should* write the value. It does not guarantee the runtime value. Pass rules to `frontmatter()` below and the build checks them; a site can turn the check off, so keep checking when you read the value, for example `comments !== false`.
 - **Use only JSON-compatible values.** The reason is the same as for `pageData()` above.
+
+### `api.frontmatter()` {#frontmatter}
+
+Pass [Zod](https://zod.dev) rules for the frontmatter fields your plugin reads to `frontmatter()`. KawaPress checks every page, including the pages plugins add, against the rules of every plugin, the theme, and the site. When an author writes a wrong value, the build names the file, the line, and the plugin the rule comes from. The same rules go into the JSON Schema for editors.
+
+```ts
+import { definePlugin } from 'kawapress'
+import { z } from 'zod'
+
+declare module 'kawapress' {
+  interface PageFrontmatter {
+    /** Write `false` to hide the notes of this page. */
+    notes?: boolean
+  }
+}
+
+export const notesFrontmatterSchema = z.object({
+  notes: z.boolean().optional().describe('Write `false` to hide the notes of this page.'),
+})
+
+export default function notesPlugin() {
+  return definePlugin({
+    name: '@acme/kawapress-plugin-notes',
+    setup(api) {
+      api.frontmatter(notesFrontmatterSchema)
+    },
+  })
+}
+```
+
+- **Describe only the fields you read, make each one `.optional()`, and use `z.object()` rather than `z.strictObject()`.** Each plugin's rules check the whole frontmatter, so the fields of other plugins and of the author must stay allowed.
+- **Give every field a `.describe()`.** Editors show it as a hint.
+- **Keep the type and the rules equal.** The type in `declare module` carries JSDoc that readers see on hover; the Zod rules check values at build time. Compare the two in a test, so a field changed in one place only fails to compile:
+
+```ts
+import type { PageFrontmatter } from 'kawapress'
+import type { z } from 'zod'
+import { expectTypeOf, it } from 'vitest'
+import { notesFrontmatterSchema } from '../src'
+
+it('describes the declared fields', () => {
+  expectTypeOf<z.input<typeof notesFrontmatterSchema>>().toEqualTypeOf<Pick<PageFrontmatter, 'notes'>>()
+})
+```
+
+- **Other Standard Schema libraries work too.** `frontmatter()` takes any object that follows [Standard Schema](https://standardschema.dev); the official plugins all use Zod. A site can turn the check off, so keep reading values with checks such as `!== false`.
 
 ### `api.pageArtifact()` {#page-artifact}
 
@@ -773,7 +824,7 @@ it('renders a localized note title', async () => {
 })
 ```
 
-`host` also provides `runPageData()`, `runVite()` and the other hooks, so tests keep working when the plugin API gains a hook.
+`host` also provides `runPageData()`, `runVite()` and the other hooks, so tests keep working when the plugin API gains a hook. `host.checkFrontmatter(frontmatter)` checks one frontmatter object the way the build does and returns the `issues` and likely `typos`, so you can test the rules your plugin passes.
 
 ## Publishing Checklist {#publish-checklist}
 

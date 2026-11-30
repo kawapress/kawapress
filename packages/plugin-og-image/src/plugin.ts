@@ -22,6 +22,7 @@ import {
   OG_IMAGE_PLUGIN_NAME,
 } from './constants'
 import { loadFonts } from './fonts'
+import { ogImageFrontmatterSchema } from './frontmatter-schema'
 import { createOgImageHead, hasOgImage, imageUrl, resolveHostname, routeToImagePath } from './head'
 import { createRemoteFontLoader } from './remote-fonts'
 import { createCardCache } from './render'
@@ -97,6 +98,7 @@ export function ogImagePlugin(options: OgImagePluginOptions): KawaPressPlugin {
   return definePlugin({
     name: OG_IMAGE_PLUGIN_NAME,
     setup(api) {
+      api.frontmatter(ogImageFrontmatterSchema)
       api.configResolved((config) => {
         site = config
         hostname = resolveHostname(options.hostname, config.base)

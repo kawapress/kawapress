@@ -46,6 +46,9 @@
     "vite": "catalog:node",
     "vue": "catalog:frontend"
   },
+  "dependencies": {
+    "zod": "catalog:node"
+  },
   "devDependencies": {
     "happy-dom": "catalog:dev",
     "kawapress": "workspace:*",

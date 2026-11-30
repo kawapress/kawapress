@@ -84,6 +84,7 @@
     "sirv": "catalog:node",
     "tinyglobby": "catalog:node",
     "vite": "catalog:node",
-    "vue": "catalog:frontend"
+    "vue": "catalog:frontend",
+    "zod": "catalog:node"
   }
 }

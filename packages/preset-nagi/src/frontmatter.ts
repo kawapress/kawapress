@@ -12,8 +12,10 @@ export type NagiPageLayout = NagiBuiltInLayout | (string & {}) | false
 
 /**
  * Frontmatter keys nagi reads. Every reader of `PageFrontmatter` sees them
- * while nagi is imported. A value of another type is not an error: nagi falls
- * back to its default, so these types describe what authors should write.
+ * while nagi is imported. The build checks them against
+ * `nagiFrontmatterSchema` in `frontmatter-schema.ts`, which stays out of the
+ * browser bundle; with the check turned off, nagi falls back to its default
+ * for a value of another type.
  */
 declare module 'kawapress' {
   interface PageFrontmatter {

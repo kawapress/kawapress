@@ -64,6 +64,16 @@ export type {
 } from './core/dead-links'
 export * from './core/extension-points'
 export { normalizeFrontmatterSource } from './core/frontmatter'
+export type {
+  FrontmatterConfig,
+  FrontmatterIssue,
+  FrontmatterSchema,
+  FrontmatterTypo,
+  StandardSchemaIssue,
+  StandardSchemaProps,
+  StandardSchemaResult,
+  StandardSchemaV1,
+} from './core/frontmatter-schema'
 export type { HeadAttrs, HeadConfig, HeadTag } from './core/head'
 export { resolveHeadingTitle } from './core/heading-title'
 export { assertJsonSerializable, parseJson, stringifyJson } from './core/json'
