@@ -2,1253 +2,2213 @@
   "$module": {
     "entry.summary": {
       "original": "The core of KawaPress: the site config, the plugin APIs, data loaders and the types they share. Import it in `kawapress.config.ts`, in plugins and in data loader files.",
-      "text": ""
+      "text": "KawaPress 的核心：站点配置、插件 API、数据加载器，以及它们共用的类型。在 `kawapress.config.ts`、插件和数据加载器文件里引入它。"
     },
     "category.Site config": {
       "original": "Site config",
-      "text": ""
+      "text": "站点配置"
     },
     "category.Plugins": {
       "original": "Plugins",
-      "text": ""
+      "text": "插件"
     },
     "category.Data loading": {
       "original": "Data loading",
-      "text": ""
+      "text": "数据加载"
     },
     "category.Markdown": {
       "original": "Markdown",
-      "text": ""
+      "text": "Markdown"
     },
     "category.Pages": {
       "original": "Pages",
-      "text": ""
+      "text": "页面"
     },
     "category.Routing": {
       "original": "Routing",
-      "text": ""
+      "text": "路由"
     },
     "category.Dead links": {
       "original": "Dead links",
-      "text": ""
+      "text": "死链"
     },
     "category.Theming": {
       "original": "Theming",
-      "text": ""
+      "text": "主题"
     },
     "category.Utilities": {
       "original": "Utilities",
-      "text": ""
+      "text": "工具函数"
     }
   },
   "BuildArtifactsContext": {
     "summary": {
       "original": "What a `buildArtifacts()` handler receives: every built page, a way to write extra files into the output folder, and a way to import a module the build wrote.",
-      "text": ""
+      "text": "`buildArtifacts()` 处理函数收到的东西：所有构建好的页面、往输出目录写额外文件的方法，以及引入构建产出的模块的方法。"
+    },
+    "member.pages": {
+      "original": "Every built page.",
+      "text": "所有构建好的页面。"
+    },
+    "member.emitFile": {
+      "original": "Writes a file into the output folder; `path` is relative to it.",
+      "text": "往输出目录写一个文件；`path` 相对输出目录。"
+    },
+    "member.importModule": {
+      "original": "Imports a module the build wrote, by its path in the output folder.",
+      "text": "按在输出目录里的路径，引入构建产出的一个模块。"
     }
   },
   "ContentData": {
     "summary": {
       "original": "One page a content loader returns.",
-      "text": ""
+      "text": "内容加载器返回的一个页面。"
+    },
+    "member.url": {
+      "original": "Route path of the page.",
+      "text": "页面的路由路径。"
+    },
+    "member.frontmatter": {
+      "original": "The frontmatter of the page.",
+      "text": "页面的 frontmatter。"
+    },
+    "member.src": {
+      "original": "The Markdown source of the page. Only there when `includeSrc` is on.",
+      "text": "页面的 Markdown 源码。只有开了 `includeSrc` 才有。"
+    },
+    "member.html": {
+      "original": "The page body rendered to HTML. Only there when `render` is on.",
+      "text": "渲染成 HTML 的页面正文。只有开了 `render` 才有。"
+    },
+    "member.excerpt": {
+      "original": "The excerpt of the page. Only there when `excerpt` is on.",
+      "text": "页面的摘录。只有开了 `excerpt` 才有。"
     }
   },
   "ContentExcerpt": {
     "summary": {
       "original": "How a content loader produces excerpts: `true` for the default, a separator string, or a function that fills `excerpt` of the parsed file.",
-      "text": ""
+      "text": "内容加载器怎么生成摘录：`true` 用默认方式，也可以是一个分隔符字符串，或者一个往解析后的文件里填 `excerpt` 的函数。"
     }
   },
   "ContentExcerptFile": {
     "summary": {
       "original": "A parsed Markdown file given to a custom `excerpt` function.",
-      "text": ""
+      "text": "交给自定义 `excerpt` 函数的、解析后的 Markdown 文件。"
+    },
+    "member.data": {
+      "original": "The frontmatter of the file.",
+      "text": "文件的 frontmatter。"
+    },
+    "member.content": {
+      "original": "The Markdown after the frontmatter.",
+      "text": "frontmatter 之后的 Markdown。"
+    },
+    "member.excerpt": {
+      "original": "Set this to the excerpt you want to keep.",
+      "text": "把想保留的摘录赋给它。"
     }
   },
   "ContentLoader": {
     "summary": {
       "original": "The loader [`createContentLoader`](api:kawapress!createContentLoader) returns. It is a loader with `watch`, and its `load()` can also be called without arguments.",
-      "text": ""
+      "text": "[`createContentLoader`](api:kawapress!createContentLoader) 返回的加载器。它是带 `watch` 的加载器，它的 `load()` 也可以不带参数调用。"
+    },
+    "member.watch": {
+      "original": "Glob pattern, or a list of them, for the files to watch. Relative patterns start from the loader file.",
+      "text": "要监听的文件的 glob 模式，或一组模式。相对路径从加载器文件所在的位置算起。"
+    },
+    "member.options": {
+      "original": "Extra options of the loader.",
+      "text": "加载器的额外选项。"
+    },
+    "member.load": {
+      "original": "Produces the pages. Without arguments it reads the files `watch` matches.",
+      "text": "生成页面列表。不带参数时，读取 `watch` 匹配到的文件。"
     }
   },
   "ContentLoaderOptions": {
     "summary": {
       "original": "Options of [`createContentLoader`](api:kawapress!createContentLoader).",
-      "text": ""
+      "text": "[`createContentLoader`](api:kawapress!createContentLoader) 的选项。"
+    },
+    "member.includeSrc": {
+      "original": "Keep the Markdown source of each page in `src`.",
+      "text": "把每个页面的 Markdown 源码保存在 `src` 里。"
+    },
+    "member.render": {
+      "original": "Render each page to HTML and keep it in `html`.",
+      "text": "把每个页面渲染成 HTML，保存在 `html` 里。"
+    },
+    "member.excerpt": {
+      "original": "Keep an excerpt of each page in `excerpt`.",
+      "text": "给每个页面保存一段摘录，放在 `excerpt` 里。"
+    },
+    "member.transform": {
+      "original": "Reshapes the result, for example to sort or filter pages.",
+      "text": "调整结果的形状，例如给页面排序或过滤。"
+    },
+    "member.globOptions": {
+      "original": "Extra options for matching files.",
+      "text": "匹配文件的额外选项。"
     }
   },
   "DataLoader": {
     "summary": {
       "original": "A data loader in either form: tracked, or VitePress-compatible with `watch`.",
-      "text": ""
+      "text": "两种写法之一的数据加载器：带跟踪的写法，或者带 `watch`、兼容 VitePress 的写法。"
     }
   },
   "DataLoaderConfig": {
     "summary": {
       "original": "Facts about the site that a loader can use: its root, source and public folders, and the site data.",
-      "text": ""
+      "text": "加载器能用到的站点信息：根目录、源码目录和 public 目录，以及站点数据。"
     },
     "member.root": {
       "original": "Absolute site root.",
-      "text": ""
+      "text": "站点根目录的绝对路径。"
     },
     "member.srcDir": {
       "original": "Absolute Markdown source root.",
-      "text": ""
+      "text": "Markdown 源码根目录的绝对路径。"
     },
     "member.publicDir": {
       "original": "Absolute public assets directory.",
-      "text": ""
+      "text": "public 静态资源目录的绝对路径。"
     },
     "member.site": {
       "original": "Serializable site data shared with the runtime.",
-      "text": ""
+      "text": "和运行时共享的、可序列化的站点数据。"
     }
   },
   "DataLoaderContext": {
     "summary": {
       "original": "What `load()` can use to read local files; whatever it reads is tracked.",
-      "text": ""
+      "text": "`load()` 用来读本地文件的工具；读过的文件都会被跟踪。"
     },
     "member.read": {
       "original": "Reads a UTF-8 text file and records it as a dependency of this loader. A\nrelative path starts from the loader file.",
-      "text": ""
+      "text": "读取一个 UTF-8 文本文件，并把它记为这个加载器的依赖。相对路径从加载器文件所在的位置算起。"
     },
     "member.glob": {
       "original": "Finds files and returns their absolute paths, sorted. The pattern is\nrecorded as a dependency of this loader, so files that appear or go also\nrefresh it. A relative pattern starts from the loader file.",
-      "text": ""
+      "text": "查找文件，返回排好序的绝对路径。这个模式会被记为这个加载器的依赖，所以文件新增或消失也会刷新它。相对模式从加载器文件所在的位置算起。"
     }
   },
   "DataLoaderGlobOptions": {
     "summary": {
       "original": "Options for matching files, passed to tinyglobby; the working folder and path form are fixed.",
-      "text": ""
+      "text": "匹配文件的选项，会传给 tinyglobby；工作目录和路径形式是固定的。"
     }
   },
   "DataLoaderOptions": {
     "summary": {
       "original": "Extra options of a data loader.",
-      "text": ""
+      "text": "数据加载器的额外选项。"
+    },
+    "member.globOptions": {
+      "original": "Extra options for matching files.",
+      "text": "匹配文件的额外选项。"
     }
   },
   "DeadLink": {
     "summary": {
       "original": "An internal link that points at nothing.",
-      "text": ""
+      "text": "一个什么也指不到的站内链接。"
     },
     "member.href": {
       "original": "Original href from the Markdown source, for example `./intro.md#setup`.",
-      "text": ""
+      "text": "Markdown 源码里原来的 href，例如 `./intro.md#setup`。"
     },
     "member.target": {
       "original": "Public route or public file path without the site base, including search and hash.",
-      "text": ""
+      "text": "不带站点 base 的公开路由或公开文件路径，包含查询和哈希。"
     },
     "member.source": {
       "original": "Source path relative to srcDir, for example `/guide/intro.md`.",
-      "text": ""
+      "text": "相对 srcDir 的源路径，例如 `/guide/intro.md`。"
     },
     "member.line": {
       "original": "1-based line number of the Markdown block that contains the link.",
-      "text": ""
+      "text": "包含这个链接的 Markdown 块所在的行号，从 1 开始。"
+    },
+    "member.reason": {
+      "original": "Why the link is dead.",
+      "text": "这个链接为什么是死链。"
     }
   },
   "DeadLinkConfig": {
     "summary": {
       "original": "How the build treats dead internal links.",
-      "text": ""
+      "text": "构建时怎么处理站内的死链。"
     },
     "member.level": {
       "original": "`error` fails the build, `warn` only prints the report. Defaults to `error`.",
-      "text": ""
+      "text": "`error` 会让构建失败，`warn` 只打印报告。默认是 `error`。"
     },
     "member.ignore": {
       "original": "Links to skip. A function receives the whole [`DeadLink`](api:kawapress!DeadLink).",
-      "text": ""
+      "text": "要跳过的链接。函数会收到完整的 [`DeadLink`](api:kawapress!DeadLink)。"
     }
   },
   "DeadLinkIgnore": {
     "summary": {
       "original": "A link is skipped when the value matches its `href` or `target`.",
-      "text": ""
+      "text": "值和链接的 `href` 或 `target` 匹配时，这个链接会被跳过。"
     }
   },
   "DeadLinkReason": {
     "summary": {
       "original": "Why KawaPress treats an internal link as dead.",
-      "text": ""
+      "text": "KawaPress 为什么把一个站内链接当成死链。"
     }
   },
   "DeadLinkSite": {
     "summary": {
       "original": "What the dead link check needs to know about the site: its routes, the heading anchors of each page and the public files.",
-      "text": ""
+      "text": "死链检查需要知道的站点信息：它的路由、每个页面的标题锚点，以及 public 文件。"
     },
     "member.routes": {
       "original": "Public routes of every page in the site.",
-      "text": ""
+      "text": "站点里每个页面的公开路由。"
     },
     "member.headings": {
       "original": "Heading IDs of each page, keyed by route.",
-      "text": ""
+      "text": "每个页面的标题 ID，按路由索引。"
     },
     "member.publicFiles": {
       "original": "Files in the public directory, as paths relative to it, for example `/logo.png`.",
-      "text": ""
+      "text": "public 目录里的文件，写成相对它的路径，例如 `/logo.png`。"
     }
   },
   "GeneratorPluginAPI": {
     "summary": {
       "original": "What `setup(api)` of a Generator Plugin receives: one method per hook. A method adds a handler; the handlers of several plugins run in plugin order.",
-      "text": ""
+      "text": "Generator Plugin 的 `setup(api)` 收到的东西：每个钩子一个方法。调用方法就是加一个处理函数；多个插件的处理函数按插件顺序运行。"
     },
     "member.config": {
       "original": "Changes the site config. Values are raw here: defaults are not applied yet.",
-      "text": ""
+      "text": "修改站点配置。这里的值是原始的：默认值还没有套用。"
     },
     "member.configResolved": {
       "original": "Reads the final site config once every `config()` hook ran, with defaults\napplied and values normalized. Runs before `markdown()` and `vite()`.",
-      "text": ""
+      "text": "所有 `config()` 钩子都运行完之后，读取最终的站点配置：默认值已经套用，值也已规范化。在 `markdown()` 和 `vite()` 之前运行。"
+    },
+    "member.markdown": {
+      "original": "Changes the Markdown renderer, for example to add a markdown-it plugin.",
+      "text": "修改 Markdown 渲染器，例如添加一个 markdown-it 插件。"
     },
     "member.pages": {
       "original": "Adds a group of pages that do not come from a Markdown file: the route\ntemplate first, then where the content comes from, a file template or a\ngenerator function. Groups are collected after every `configResolved()`,\nwhen the page list is first needed. A plugin can call it more than once;\neach call is its own group.",
-      "text": ""
+      "text": "添加一组不来自 Markdown 文件的页面：先写路由模板，再写内容从哪里来，是文件模板或生成函数。分组在所有 `configResolved()` 之后、第一次需要页面列表时收集。一个插件可以调用多次，每次调用都是独立的一组。"
+    },
+    "member.pageData": {
+      "original": "Changes the data of each page before it is sent to the browser.",
+      "text": "在页面数据发送到浏览器之前修改它。"
+    },
+    "member.pageArtifact": {
+      "original": "Reads each built page, for example to collect data for an index.",
+      "text": "读取每个构建好的页面，例如用来收集索引需要的数据。"
+    },
+    "member.vite": {
+      "original": "Changes the Vite config of the site.",
+      "text": "修改站点的 Vite 配置。"
+    },
+    "member.buildArtifacts": {
+      "original": "Runs once after the build, with every page; can write extra files such as a sitemap.",
+      "text": "构建结束后带着所有页面运行一次；可以写额外的文件，例如 sitemap。"
     }
   },
   "GeneratorPluginHandler": {
     "summary": {
       "original": "A hook handler. It receives the hook's value and may be asynchronous.",
-      "text": ""
+      "text": "钩子的处理函数。它收到钩子的值，可以是异步的。"
     }
   },
   "GeneratorPluginSetup": {
     "summary": {
       "original": "The `setup()` of a Generator Plugin. It registers hooks on `api`.",
-      "text": ""
+      "text": "Generator Plugin 的 `setup()`。它在 `api` 上注册钩子。"
     }
   },
   "HeadAttrs": {
     "summary": {
       "original": "Attributes of a `<head>` tag.",
-      "text": ""
+      "text": "`<head>` 标签的属性。"
     }
   },
   "HeadConfig": {
     "summary": {
       "original": "One `<head>` tag written as JSON data: the tag name, its attributes, and\noptional raw inner content.",
-      "text": ""
+      "text": "一个写成 JSON 数据的 `<head>` 标签：标签名、属性，以及可选的原始内部内容。"
     }
   },
   "HeadTag": {
     "summary": {
       "original": "Names of the tags a site may add to `<head>`.",
-      "text": ""
+      "text": "站点可以加到 `<head>` 里的标签的名字。"
     }
   },
   "JsonOperationOptions": {
     "summary": {
       "original": "Names used in the error message of the JSON helpers.",
-      "text": ""
+      "text": "JSON 工具函数的错误信息里用到的名字。"
+    },
+    "member.label": {
+      "original": "What the value is, named in the error message, for example `page data`.",
+      "text": "这个值是什么，写在错误信息里，例如 `page data`。"
+    },
+    "member.path": {
+      "original": "Where the value sits, named in the error message, for example `pageData.headers`.",
+      "text": "这个值在哪里，写在错误信息里，例如 `pageData.headers`。"
     }
   },
   "KAWA_DEFAULT_TOKENS": {
     "summary": {
       "original": "Neutral defaults emitted into every page. `light-dark()` follows the visitor's\ncolor scheme; `color-scheme: light dark` must live in the same layer for the\nfunction to resolve without a theme.",
-      "text": ""
+      "text": "输出到每个页面里的中性默认值。`light-dark()` 跟随访客的配色方案；`color-scheme: light dark` 必须放在同一个层里，没有主题时这个函数才能求值。"
     }
   },
   "KAWA_LAYER_ORDER": {
     "summary": {
       "original": "Style layers, lowest priority first. Site CSS written without a layer wins\nover all three, so site authors override themes with plain CSS.",
-      "text": ""
+      "text": "样式层，优先级从低到高。没写层的站点 CSS 比这三层都高，所以站点作者用普通 CSS 就能覆盖主题。"
     }
   },
   "KAWA_TOKEN_NAMES": {
     "summary": {
       "original": "Style tokens every KawaPress site has, no matter which theme is installed.\nPlugins only read these names; themes override the values.",
-      "text": ""
+      "text": "不管装了哪个主题，每个 KawaPress 站点都有的样式 token。插件只读这些名字，主题负责覆盖它们的值。"
     }
   },
   "KawaPressPlugin": {
     "summary": {
       "original": "A Generator Plugin: a stable `name` and a `setup()` that registers hooks.",
-      "text": ""
+      "text": "一个 Generator Plugin：一个稳定的 `name`，加一个注册钩子的 `setup()`。"
+    },
+    "member.name": {
+      "original": "Stable name of the plugin. A site plugin with a preset plugin's name replaces it.",
+      "text": "插件的稳定名字。站点里与预设插件同名的插件会替换预设里的那个。"
+    },
+    "member.setup": {
+      "original": "Registers the hooks of the plugin.",
+      "text": "注册插件的钩子。"
     }
   },
   "KawaTokenName": {
     "summary": {
       "original": "Name of a `--kawa-*` CSS variable that plugins can use.",
-      "text": ""
+      "text": "插件可以使用的 `--kawa-*` CSS 变量的名字。"
     }
   },
   "KawapressConfig": {
     "summary": {
       "original": "The site config that `kawapress.config.ts` exports.",
-      "text": ""
+      "text": "`kawapress.config.ts` 导出的站点配置。"
+    },
+    "member.title": {
+      "original": "Site title, shown in the browser tab and used by themes.",
+      "text": "站点标题，显示在浏览器标签页上，主题也会用到。"
     },
     "member.description": {
       "original": "`<meta name=\"description\">` of pages that set no `description` in\nfrontmatter. A locale's own `description` takes precedence.",
-      "text": ""
+      "text": "frontmatter 里没写 `description` 的页面所用的 `<meta name=\"description\">`。语言自己的 `description` 优先。"
+    },
+    "member.base": {
+      "original": "URL prefix the site is served under, for example `/docs/`. Defaults to `/`.",
+      "text": "站点所在的 URL 前缀，例如 `/docs/`。默认是 `/`。"
+    },
+    "member.srcDir": {
+      "original": "Folder with the Markdown files, relative to the site root. Defaults to the site root.",
+      "text": "存放 Markdown 文件的文件夹，相对站点根目录。默认是站点根目录。"
     },
     "member.srcExclude": {
       "original": "Glob patterns, relative to `srcDir`, of Markdown files that are not pages,\nfor example `snippets/**` for a folder of shared parts.",
-      "text": ""
+      "text": "相对 `srcDir` 的 glob 模式，匹配的 Markdown 文件不算页面，例如用 `snippets/**` 排除一个放共用片段的文件夹。"
     },
     "member.rewrites": {
       "original": "Moves pages to other routes without moving their files, for example\n`{ 'packages/:pkg/src/:page*': ':pkg/:page*' }`.",
-      "text": ""
+      "text": "不用移动文件，就能把页面移到别的路由，例如 `{ 'packages/:pkg/src/:page*': ':pkg/:page*' }`。"
+    },
+    "member.publicDir": {
+      "original": "Folder of static files copied as they are, relative to the site root. Defaults to `public`.",
+      "text": "静态文件夹，里面的文件原样复制，相对站点根目录。默认是 `public`。"
+    },
+    "member.head": {
+      "original": "Tags added to the `<head>` of every page.",
+      "text": "加到每个页面 `<head>` 里的标签。"
+    },
+    "member.themeConfig": {
+      "original": "Settings for the theme.",
+      "text": "主题的设置。"
+    },
+    "member.locales": {
+      "original": "The languages of the site, by key. The `root` key is the language served at `/`.",
+      "text": "站点的各个语言，按键索引。键为 `root` 的是挂在 `/` 下的语言。"
+    },
+    "member.plugins": {
+      "original": "Plugins of the site, run in order.",
+      "text": "站点的插件，按顺序运行。"
     },
     "member.vite": {
       "original": "Extra Vite configuration, merged before plugin `vite()` hooks run.",
-      "text": ""
+      "text": "额外的 Vite 配置，在插件的 `vite()` 钩子运行之前合并。"
     },
     "member.runtimePlugin": {
       "original": "A site-local Runtime Plugin module, relative to the site root.",
-      "text": ""
+      "text": "站点自己的 Runtime Plugin 模块，相对站点根目录。"
     },
     "member.deadLinks": {
       "original": "Internal link checking. Defaults to `{ level: 'error' }`; `false` disables it.",
-      "text": ""
+      "text": "站内链接检查。默认是 `{ level: 'error' }`；设为 `false` 就关闭。"
     }
   },
   "KawapressPreset": {
     "summary": {
       "original": "A function that returns a site config with the preset's defaults merged in; made by [`definePreset`](api:kawapress!definePreset).",
-      "text": ""
+      "text": "一个返回站点配置的函数，已把预设的默认值合并进去；由 [`definePreset`](api:kawapress!definePreset) 生成。"
     }
   },
   "LinkRecord": {
     "summary": {
       "original": "One internal link written in a Markdown page.",
-      "text": ""
+      "text": "写在 Markdown 页面里的一个站内链接。"
     },
     "member.href": {
       "original": "Original href from the Markdown source.",
-      "text": ""
+      "text": "Markdown 源码里原来的 href。"
     },
     "member.target": {
       "original": "Public route or public file path without the site base, including search and hash.",
-      "text": ""
+      "text": "不带站点 base 的公开路由或公开文件路径，包含查询和哈希。"
     },
     "member.line": {
       "original": "1-based line number in the source file.",
-      "text": ""
+      "text": "源文件里的行号，从 1 开始。"
     }
   },
   "LocaleConfig": {
     "summary": {
       "original": "One language of a multilingual site.",
-      "text": ""
+      "text": "多语言站点里的一种语言。"
+    },
+    "member.label": {
+      "original": "Name of the language shown in the language switcher, for example `English`.",
+      "text": "语言切换器里显示的语言名字，例如 `English`。"
+    },
+    "member.lang": {
+      "original": "Language code for the `lang` attribute of the page, for example `en` or `zh-CN`.",
+      "text": "页面 `lang` 属性用的语言代码，例如 `en` 或 `zh-CN`。"
+    },
+    "member.dir": {
+      "original": "Writing direction. Defaults to `ltr`.",
+      "text": "书写方向。默认是 `ltr`。"
+    },
+    "member.link": {
+      "original": "Path prefix of the locale. Defaults to `/<key>/`; the `root` locale uses `/`.",
+      "text": "这个语言的路径前缀。默认是 `/<key>/`；`root` 语言用 `/`。"
+    },
+    "member.title": {
+      "original": "Site title in this locale.",
+      "text": "这个语言下的站点标题。"
     },
     "member.description": {
       "original": "Description of pages in this locale that set none in frontmatter.",
-      "text": ""
+      "text": "这个语言里、frontmatter 没写描述的页面所用的描述。"
+    },
+    "member.head": {
+      "original": "Tags added to the `<head>` of pages in this locale.",
+      "text": "加到这个语言下所有页面 `<head>` 里的标签。"
+    },
+    "member.themeConfig": {
+      "original": "Theme settings for this locale.",
+      "text": "这个语言的主题设置。"
     }
   },
   "LocaleDirection": {
     "summary": {
       "original": "Writing direction of a language.",
-      "text": ""
+      "text": "一种语言的书写方向。"
     }
   },
   "LocaleLink": {
     "summary": {
       "original": "A language the visitor can switch to, with the link to its version of the current page.",
-      "text": ""
+      "text": "访客可以切换到的一种语言，带着指向当前页面在该语言下的链接。"
+    },
+    "member.localeIndex": {
+      "original": "Key of the locale in `locales`.",
+      "text": "这个语言在 `locales` 里的键。"
+    },
+    "member.label": {
+      "original": "Name of the language.",
+      "text": "语言的名字。"
+    },
+    "member.link": {
+      "original": "Link to this locale's version of the current page.",
+      "text": "指向当前页面在这个语言下的版本的链接。"
+    },
+    "member.lang": {
+      "original": "Language code of the locale.",
+      "text": "这个语言的语言代码。"
+    },
+    "member.dir": {
+      "original": "Writing direction of the locale.",
+      "text": "这个语言的书写方向。"
     }
   },
   "MarkdownItPluginHost": {
     "summary": {
       "original": "The parts of a markdown-it compatible instance that a plugin installer needs.",
-      "text": ""
+      "text": "与 markdown-it 兼容的实例里，插件安装器需要的那部分。"
+    },
+    "member.core": {
+      "original": "The core rule chain of the instance.",
+      "text": "实例的核心规则链。"
+    },
+    "member.block": {
+      "original": "The block rule chain of the instance.",
+      "text": "实例的块级规则链。"
+    },
+    "member.inline": {
+      "original": "The inline rule chain of the instance.",
+      "text": "实例的行内规则链。"
+    },
+    "member.renderer": {
+      "original": "The renderer of the instance.",
+      "text": "实例的渲染器。"
     }
   },
   "MarkdownRendererOptions": {
     "summary": {
       "original": "Options of [`createMarkdownRenderer`](api:kawapress!createMarkdownRenderer).",
-      "text": ""
+      "text": "[`createMarkdownRenderer`](api:kawapress!createMarkdownRenderer) 的选项。"
     },
     "member.html": {
       "original": "Whether raw HTML in Markdown is rendered. Defaults to `true`.",
-      "text": ""
+      "text": "是否渲染 Markdown 里的原始 HTML。默认是 `true`。"
     },
     "member.highlight": {
       "original": "Optional code-fence highlighter, for example from `@kawapress/plugin-shiki`.",
-      "text": ""
+      "text": "可选的代码围栏高亮函数，例如来自 `@kawapress/plugin-shiki`。"
     }
   },
   "MaybePromise": {
     "summary": {
       "original": "A value, or a promise of it.",
-      "text": ""
+      "text": "一个值，或者这个值的 Promise。"
     }
   },
   "OUTLET_NAMES": {
     "summary": {
       "original": "Every outlet a theme can render. The list is the public contract between\nplugins (which contribute interface pieces) and themes (which draw the\ndefault content of each outlet).",
-      "text": ""
+      "text": "主题可以渲染的所有 Outlet。这份清单是插件（提供界面片段）和主题（画出每个 Outlet 的默认内容）之间公开的约定。"
     },
     "description": {
       "original": "A name is a scope plus a role: `layout` is the page frame, `doc` is the page\nbeing read. `start` and `end` follow the reading direction.",
-      "text": ""
+      "text": "名字由范围加角色组成：`layout` 是页面外框，`doc` 是正在阅读的文档页。`start` 和 `end` 跟着阅读方向走。"
     }
   },
   "OutletItem": {
     "summary": {
       "original": "A collected outlet item. `id` and `owner` are filled in by KawaPress.",
-      "text": ""
+      "text": "收集好的 Outlet 条目。`id` 和 `owner` 由 KawaPress 填写。"
+    },
+    "member.component": {
+      "original": "The Vue component to draw in the outlet.",
+      "text": "要画在 Outlet 里的 Vue 组件。"
     },
     "member.id": {
       "original": "Full id, `<plugin name>:<plugin local id>`.",
-      "text": ""
+      "text": "完整的 id，写作 `<plugin name>:<plugin local id>`。"
     },
     "member.owner": {
       "original": "Name of the plugin that registered the item.",
-      "text": ""
+      "text": "注册这个条目的插件的名字。"
     }
   },
   "OutletItemInput": {
     "summary": {
       "original": "What a plugin passes to `api.prependToOutlet()` or `api.appendToOutlet()`.",
-      "text": ""
+      "text": "插件传给 `api.prependToOutlet()` 或 `api.appendToOutlet()` 的东西。"
+    },
+    "member.id": {
+      "original": "Id of the item, unique inside the plugin.",
+      "text": "条目的 id，在插件内部唯一。"
+    },
+    "member.component": {
+      "original": "The Vue component to draw in the outlet.",
+      "text": "要画在 Outlet 里的 Vue 组件。"
     }
   },
   "OutletName": {
     "summary": {
       "original": "Name of an outlet; one of [`OUTLET_NAMES`](api:kawapress!OUTLET_NAMES).",
-      "text": ""
+      "text": "Outlet 的名字，取值为 [`OUTLET_NAMES`](api:kawapress!OUTLET_NAMES) 之一。"
     }
   },
   "OutletRegistry": {
     "summary": {
       "original": "Outlet items grouped by outlet name. Each side is in plugin install order.",
-      "text": ""
+      "text": "按 Outlet 名字分组的条目。每一侧都按插件安装的顺序排列。"
     }
   },
   "PageBuildArtifact": {
     "summary": {
       "original": "A built page as `pageArtifact()` and `buildArtifacts()` handlers see it.",
-      "text": ""
+      "text": "`pageArtifact()` 和 `buildArtifacts()` 处理函数看到的、构建好的页面。"
     },
     "member.source": {
       "original": "Markdown source of the page, with `<!--@include-->` and `<<<` written out.",
-      "text": ""
+      "text": "页面的 Markdown 源码，其中 `<!--@include-->` 和 `<<<` 已经展开。"
     },
     "member.origin": {
       "original": "`file` for a Markdown file in srcDir, `plugin` for a page added by `pages()`.",
-      "text": ""
+      "text": "srcDir 里的 Markdown 文件是 `file`，`pages()` 添加的页面是 `plugin`。"
     },
     "member.file": {
       "original": "Absolute path of the Markdown file. Missing for a plugin page.",
-      "text": ""
+      "text": "Markdown 文件的绝对路径。插件页面没有。"
     },
     "member.sourcePath": {
       "original": "Path of the file relative to srcDir, for example `/packages/a/src/intro.md`.\nA plugin page uses the `sourcePath` the core generates, `<plugin name><page\npath>`, for example `@typedoc/core/define-plugin.md`.",
-      "text": ""
+      "text": "文件相对 srcDir 的路径，例如 `/packages/a/src/intro.md`。插件页面用核心生成的 `sourcePath`，写作 `<plugin name><page path>`，例如 `@typedoc/core/define-plugin.md`。"
     },
     "member.pagePath": {
       "original": "Source path after `rewrites`, for example `/a/intro.md`. Relative links of\nthe page start here; it equals `sourcePath` when no rule moves the page.",
-      "text": ""
+      "text": "应用 `rewrites` 之后的源路径，例如 `/a/intro.md`。页面的相对链接从这里算起；没有规则移动页面时，它和 `sourcePath` 一样。"
+    },
+    "member.routePath": {
+      "original": "Route path of the page, for example `/guide/intro`.",
+      "text": "页面的路由路径，例如 `/guide/intro`。"
+    },
+    "member.pageData": {
+      "original": "The page data that is sent to the browser.",
+      "text": "发送到浏览器的页面数据。"
     }
   },
   "PageComponent": {
     "summary": {
       "original": "One component that the template of a page uses.",
-      "text": ""
+      "text": "页面模板用到的一个组件。"
     },
     "member.name": {
       "original": "Name of the tag in the page template, for example `AcmeChart` in\n`<AcmeChart />`. It becomes the import binding of the page SFC, so it must\nbe a valid JavaScript identifier.",
-      "text": ""
+      "text": "组件在页面模板里的标签名，例如 `<AcmeChart />` 里的 `AcmeChart`。它会成为页面 SFC 的 import 绑定名，所以必须是合法的 JavaScript 标识符。"
     },
     "member.from": {
       "original": "Module whose default export is the component: a bare package specifier or\nan absolute file path. Vite resolves it from the page that imports it.",
-      "text": ""
+      "text": "默认导出为该组件的模块：裸的包名，或绝对文件路径。Vite 从引入它的页面出发来解析。"
     }
   },
   "PageComponentEnv": {
     "summary": {
       "original": "Part of the Markdown `env` that carries the page components.",
-      "text": ""
+      "text": "Markdown 的 `env` 里，装着页面组件的那一部分。"
     },
     "member.path": {
       "original": "Public route of the page being rendered. Only used in error messages.",
-      "text": ""
+      "text": "正在渲染的页面的公开路由。只用在错误信息里。"
+    },
+    "member.pageComponents": {
+      "original": "The components the page has declared so far. KawaPress reads them after rendering.",
+      "text": "页面到目前为止声明过的组件。KawaPress 在渲染之后读取它们。"
     },
     "member.[key: string]": {
       "original": "The Markdown env of markdown-it and markdown-exit carries every value a\nplugin writes. Accepting that shape here lets a plugin pass the env it\nreceives straight to `addPageComponent()`.",
-      "text": ""
+      "text": "markdown-it 和 markdown-exit 的 Markdown env 装着插件写入的所有值。这里接受这种形状，插件就能把收到的 env 直接传给 `addPageComponent()`。"
     }
   },
   "PageData": {
     "summary": {
       "original": "The data of a page that reaches the browser: its route, title, headings and frontmatter.",
-      "text": ""
+      "text": "会到达浏览器的页面数据：它的路由、标题、各级标题和 frontmatter。"
+    },
+    "member.path": {
+      "original": "Route path of the page, without the site base.",
+      "text": "页面的路由路径，不带站点 base。"
+    },
+    "member.title": {
+      "original": "Page title.",
+      "text": "页面标题。"
+    },
+    "member.description": {
+      "original": "Page description.",
+      "text": "页面描述。"
+    },
+    "member.titleTemplate": {
+      "original": "Template for `<title>`, where `%s` is the page title; `false` shows the page title alone.",
+      "text": "`<title>` 的模板，其中 `%s` 是页面标题；`false` 表示只显示页面标题。"
     },
     "member.head": {
       "original": "`<head>` tags from frontmatter, rendered after site and locale tags.",
-      "text": ""
+      "text": "来自 frontmatter 的 `<head>` 标签，渲染在站点标签和语言标签之后。"
+    },
+    "member.frontmatter": {
+      "original": "The frontmatter of the page.",
+      "text": "页面的 frontmatter。"
+    },
+    "member.headers": {
+      "original": "The headings of the page, nested by level.",
+      "text": "页面的各级标题，按级别嵌套。"
     }
   },
   "PageDataContext": {
     "summary": {
       "original": "Where the page being processed comes from. Generator-only; never sent to the browser.",
-      "text": ""
+      "text": "正在处理的页面来自哪里。只在生成端使用，永远不会发送到浏览器。"
+    },
+    "member.origin": {
+      "original": "`file` for a Markdown file in srcDir, `plugin` for a page added by `pages()`.",
+      "text": "srcDir 里的 Markdown 文件是 `file`，`pages()` 添加的页面是 `plugin`。"
     },
     "member.file": {
       "original": "Absolute path of the Markdown source file. Missing for a plugin page.",
-      "text": ""
+      "text": "Markdown 源文件的绝对路径。插件页面没有。"
     },
     "member.sourcePath": {
       "original": "Source path relative to srcDir, for example `/guide/intro.md`. A plugin\npage has the `<plugin name><page path>` the core generates.",
-      "text": ""
+      "text": "相对 srcDir 的源路径，例如 `/guide/intro.md`。插件页面用核心生成的 `<plugin name><page path>`。"
     }
   },
   "PageDataHandler": {
     "summary": {
       "original": "A `pageData()` handler. It receives the page data to change and where the page comes from.",
-      "text": ""
+      "text": "`pageData()` 的处理函数。它收到要修改的页面数据，以及页面来自哪里。"
     }
   },
   "PageFrontmatter": {
     "summary": {
       "original": "Frontmatter of a page. KawaPress keeps the data open, so any key an author\nwrites is allowed and typed `unknown`. A plugin that reads a key declares it\nfrom its own package, which gives every reader the exact type:",
-      "text": ""
+      "text": "页面的 frontmatter。KawaPress 让这份数据保持开放，作者写的任何键都允许，类型是 `unknown`。读取某个键的插件，在自己的包里声明它，这样每个读者都能拿到准确的类型："
     },
     "description": {
       "original": "```ts\ndeclare module 'kawapress' {\n  interface PageFrontmatter {\n    comments?: boolean\n  }\n}\n```\n\nThe keys are optional because the value comes from the author. Check it at\nruntime before trusting it.",
-      "text": ""
+      "text": "```ts\ndeclare module 'kawapress' {\n  interface PageFrontmatter {\n    comments?: boolean\n  }\n}\n```\n\n这些键都是可选的，因为值来自作者。信任它之前，请先在运行时检查。"
     },
     "member.comments": {
       "original": "`false` hides the comment section of this page.",
-      "text": ""
+      "text": "`false` 会隐藏这个页面的评论区。"
     },
     "member.feed": {
       "original": "`false` leaves this page out of the feeds.",
-      "text": ""
+      "text": "`false` 会让这个页面不出现在订阅源里。"
     },
     "member.date": {
       "original": "Publication date as a quoted string, for example `\"2026-11-20\"`.",
-      "text": ""
+      "text": "发布日期，写成带引号的字符串，例如 `\"2026-11-20\"`。"
     },
     "member.author": {
       "original": "Author name, or an object with `name`, `email` and `link`.",
-      "text": ""
+      "text": "作者名字，或者带 `name`、`email`、`link` 的对象。"
     },
     "member.image": {
       "original": "Cover image: a site path such as `/images/cover.png`, or an absolute URL.",
-      "text": ""
+      "text": "封面图：站点路径（如 `/images/cover.png`），或绝对 URL。"
     },
     "member.imageZoom": {
       "original": "`false` turns image zoom off for every image of this page.",
-      "text": ""
+      "text": "`false` 会关闭这个页面所有图片的放大功能。"
     },
     "member.lastUpdated": {
       "original": "`false` hides the last updated time of this page. A page a plugin adds\nhas no git history, so it shows a time only when this is a date string.",
-      "text": ""
+      "text": "`false` 会隐藏这个页面的最后更新时间。插件添加的页面没有 git 历史，所以只有当它是日期字符串时才会显示时间。"
     },
     "member.editLink": {
       "original": "`false` hides the edit link of this page. A page a plugin adds has no\nsource file, so it shows an edit link only when this is an absolute URL.",
-      "text": ""
+      "text": "`false` 会隐藏这个页面的编辑链接。插件添加的页面没有源文件，所以只有当它是绝对 URL 时才会显示编辑链接。"
     },
     "member.llms": {
       "original": "`false` leaves this page out of `.md`, `llms.txt` and `llms-full.txt`.",
-      "text": ""
+      "text": "`false` 会让这个页面不出现在 `.md`、`llms.txt` 和 `llms-full.txt` 里。"
     },
     "member.llmsTxt": {
       "original": "Description used in `llms.txt` instead of the page description.",
-      "text": ""
+      "text": "在 `llms.txt` 里使用的描述，代替页面描述。"
     },
     "member.order": {
       "original": "Position of this page in `llms.txt`; lower numbers come first.",
-      "text": ""
+      "text": "这个页面在 `llms.txt` 里的位置；数字越小越靠前。"
     },
     "member.ogImage": {
       "original": "`false` skips the share image of this page.",
-      "text": ""
+      "text": "`false` 会跳过这个页面的分享图。"
     },
     "member.search": {
       "original": "`false` keeps this page out of the search index.",
-      "text": ""
+      "text": "`false` 会让这个页面不进搜索索引。"
     },
     "member.sitemap": {
       "original": "`false` leaves this page out of `sitemap.xml`.",
-      "text": ""
+      "text": "`false` 会让这个页面不出现在 `sitemap.xml` 里。"
     },
     "member.layout": {
       "original": "`doc` (default), `home` for a landing page, `page` for a plain page, the\nname of a globally registered component, or `false` for the page alone.",
-      "text": ""
+      "text": "`doc`（默认）、落地页用的 `home`、普通页面用的 `page`、某个全局注册的组件的名字，或者 `false`（只显示页面本身）。"
     },
     "member.navbar": {
       "original": "`false` hides the navigation bar of this page.",
-      "text": ""
+      "text": "`false` 会隐藏这个页面的导航栏。"
     },
     "member.sidebar": {
       "original": "`false` hides the sidebar of this page.",
-      "text": ""
+      "text": "`false` 会隐藏这个页面的侧边栏。"
     },
     "member.aside": {
       "original": "`false` hides the outline column on wide screens.",
-      "text": ""
+      "text": "`false` 会在宽屏上隐藏大纲栏。"
     },
     "member.outline": {
       "original": "`false` turns every outline off for this page.",
-      "text": ""
+      "text": "`false` 会关闭这个页面的所有大纲。"
     },
     "member.footer": {
       "original": "`false` hides the footer of `home` and `page` layouts.",
-      "text": ""
+      "text": "`false` 会隐藏 `home` 和 `page` 布局的页脚。"
     },
     "member.pageClass": {
       "original": "CSS class added to the page shell.",
-      "text": ""
+      "text": "加到页面外壳上的 CSS 类。"
     },
     "member.hero": {
       "original": "Hero block of a `home` page.",
-      "text": ""
+      "text": "`home` 页面的 Hero 区块。"
     },
     "member.features": {
       "original": "Feature cards of a `home` page.",
-      "text": ""
+      "text": "`home` 页面的特性卡片。"
+    },
+    "member.title": {
+      "original": "Page title. Without it, the first level-1 heading is used.",
+      "text": "页面标题。不写的话，用第一个一级标题。"
+    },
+    "member.description": {
+      "original": "Page description, used for `<meta name=\"description\">`.",
+      "text": "页面描述，用于 `<meta name=\"description\">`。"
+    },
+    "member.titleTemplate": {
+      "original": "Template for `<title>`, where `%s` is the page title; `false` shows the page title alone.",
+      "text": "`<title>` 的模板，其中 `%s` 是页面标题；`false` 表示只显示页面标题。"
+    },
+    "member.head": {
+      "original": "Tags added to the `<head>` of this page only.",
+      "text": "只加到这个页面 `<head>` 里的标签。"
+    },
+    "member.[key: string]": {
+      "original": "Any other key an author writes.",
+      "text": "作者写的其他任何键。"
     }
   },
   "PageHeader": {
     "summary": {
       "original": "A heading of a page, with the headings nested below it.",
-      "text": ""
+      "text": "页面的一个标题，以及嵌套在它下面的标题。"
+    },
+    "member.level": {
+      "original": "Heading level, from 1 for `h1` to 6 for `h6`.",
+      "text": "标题级别，`h1` 是 1，`h6` 是 6。"
+    },
+    "member.title": {
+      "original": "Heading text.",
+      "text": "标题文字。"
+    },
+    "member.slug": {
+      "original": "Anchor id of the heading.",
+      "text": "标题的锚点 id。"
+    },
+    "member.link": {
+      "original": "Link to the heading, for example `#install`.",
+      "text": "指向这个标题的链接，例如 `#install`。"
+    },
+    "member.children": {
+      "original": "Headings nested below this one.",
+      "text": "嵌套在这个标题之下的标题。"
     }
   },
   "PageLinks": {
     "summary": {
       "original": "Links and heading IDs of one page, as seen by the dead link checker.",
-      "text": ""
+      "text": "死链检查器看到的一个页面的链接和标题 ID。"
     },
     "member.route": {
       "original": "Public route of the page, for example `/guide/intro`.",
-      "text": ""
+      "text": "页面的公开路由，例如 `/guide/intro`。"
     },
     "member.source": {
       "original": "Source path relative to srcDir, for example `/guide/intro.md`.",
-      "text": ""
+      "text": "相对 srcDir 的源路径，例如 `/guide/intro.md`。"
     },
     "member.headings": {
       "original": "Anchor IDs of every heading on the page, from h1 to h6.",
-      "text": ""
+      "text": "页面上每个标题的锚点 ID，从 h1 到 h6。"
     },
     "member.links": {
       "original": "Internal links written in the page.",
-      "text": ""
+      "text": "页面里写的站内链接。"
     }
   },
   "PageMetadata": {
     "summary": {
       "original": "Title, description and title template of a page.",
-      "text": ""
+      "text": "一个页面的标题、描述和标题模板。"
+    },
+    "member.title": {
+      "original": "Page title. Empty when the page has none.",
+      "text": "页面标题。页面没有标题时为空。"
+    },
+    "member.description": {
+      "original": "Page description.",
+      "text": "页面描述。"
+    },
+    "member.titleTemplate": {
+      "original": "Template for `<title>`, where `%s` is the page title; `false` shows the page title alone.",
+      "text": "`<title>` 的模板，其中 `%s` 是页面标题；`false` 表示只显示页面标题。"
     }
   },
   "PageOrigin": {
     "summary": {
       "original": "Where a page comes from: a Markdown file in srcDir, or a plugin's `pages()`.",
-      "text": ""
+      "text": "页面来自哪里：srcDir 里的 Markdown 文件，或者插件的 `pages()`。"
     }
   },
   "PageRewrites": {
     "summary": {
       "original": "Moves pages to other routes: rules from a source path pattern to a page\npath, or a function from the source path to the page path. Paths are\nrelative to srcDir and keep their `.md` extension.",
-      "text": ""
+      "text": "把页面移到别的路由：规则是从源路径模式到页面路径的映射，也可以是一个把源路径变成页面路径的函数。路径相对 srcDir，保留 `.md` 扩展名。"
     }
   },
   "PluginPageContent": {
     "summary": {
       "original": "What a plugin gives for one page: its Markdown and extra frontmatter.",
-      "text": ""
+      "text": "插件为一个页面给出的东西：它的 Markdown 和额外的 frontmatter。"
     },
     "member.markdown": {
       "original": "Markdown source. `<!--@include-->` is not supported.",
-      "text": ""
+      "text": "Markdown 源码。不支持 `<!--@include-->`。"
     },
     "member.frontmatter": {
       "original": "Merged into the frontmatter of the page; a key given here replaces the\nsame key of the Markdown's own frontmatter. JSON values only.",
-      "text": ""
+      "text": "合并进页面的 frontmatter；这里给出的键会替换 Markdown 自己 frontmatter 里的同名键。只能是 JSON 值。"
     }
   },
   "PluginPagesContext": {
     "summary": {
       "original": "What a generator function of `pages()` receives.",
-      "text": ""
+      "text": "`pages()` 的生成函数收到的东西。"
     },
     "member.command": {
       "original": "`dev` while serving the site, `build` for `kawapress build`.",
-      "text": ""
+      "text": "开发服务器运行时是 `dev`，执行 `kawapress build` 时是 `build`。"
     },
     "member.read": {
       "original": "Reads a UTF-8 text file and records it as a dependency of this group of\npages. A relative path starts from the site root.",
-      "text": ""
+      "text": "读取一个 UTF-8 文本文件，并把它记为这组页面的依赖。相对路径从站点根目录算起。"
     },
     "member.glob": {
       "original": "Finds files and returns their absolute paths, sorted. The pattern is\nrecorded as a dependency of this group of pages. A relative pattern starts\nfrom the site root.",
-      "text": ""
+      "text": "查找文件，返回排好序的绝对路径。这个模式会被记为这组页面的依赖。相对模式从站点根目录算起。"
     }
   },
   "PluginPagesGenerator": {
     "summary": {
       "original": "Returns the pages of a route with parameters, one item per page that gives\nevery parameter. A route without parameters is a single page: a Markdown\nstring or a [`PluginPageContent`](api:kawapress!PluginPageContent).",
-      "text": ""
+      "text": "返回带参数的路由对应的页面：每个给出了全部参数的条目就是一个页面。没有参数的路由就是单个页面：一个 Markdown 字符串，或一个 [`PluginPageContent`](api:kawapress!PluginPageContent)。"
     }
   },
   "PluginPagesSource": {
     "summary": {
       "original": "The second argument of `pages()`: a file template or a generator function.",
-      "text": ""
+      "text": "`pages()` 的第二个参数：文件模板，或者生成函数。"
     }
   },
   "ResolvedDeadLinkConfig": {
     "summary": {
       "original": "The dead link config with its defaults applied.",
-      "text": ""
+      "text": "套用了默认值的死链配置。"
+    },
+    "member.level": {
+      "original": "`error` fails the build, `warn` only prints the report.",
+      "text": "`error` 会让构建失败，`warn` 只打印报告。"
+    },
+    "member.ignore": {
+      "original": "Links to skip.",
+      "text": "要跳过的链接。"
     }
   },
   "ResolvedSiteConfig": {
     "summary": {
       "original": "The site config with every default applied and every value checked, after\nall plugin `config()` hooks ran. Generator plugins read it in\n`configResolved()` instead of repeating KawaPress's defaults.",
-      "text": ""
+      "text": "套用了所有默认值、检查过所有值的站点配置，在所有插件的 `config()` 钩子运行之后得到。Generator Plugin 在 `configResolved()` 里读取它，就不用重复 KawaPress 的默认值。"
     },
     "member.root": {
       "original": "Absolute path of the site root, the folder of `kawapress.config.ts`.",
-      "text": ""
+      "text": "站点根目录的绝对路径，也就是 `kawapress.config.ts` 所在的文件夹。"
+    },
+    "member.title": {
+      "original": "Site title.",
+      "text": "站点标题。"
+    },
+    "member.description": {
+      "original": "Description of pages that set none in frontmatter or locale config.",
+      "text": "frontmatter 和语言配置里都没写描述的页面所用的描述。"
     },
     "member.base": {
       "original": "Deploy path, always starting and ending with `/`.",
-      "text": ""
+      "text": "部署路径，总是以 `/` 开头、以 `/` 结尾。"
     },
     "member.srcDir": {
       "original": "Markdown source folder, relative to `root`.",
-      "text": ""
+      "text": "Markdown 源码目录，相对 `root`。"
+    },
+    "member.srcExclude": {
+      "original": "Glob patterns, relative to `srcDir`, of Markdown files that are not pages.",
+      "text": "相对 `srcDir` 的 glob 模式，匹配的 Markdown 文件不算页面。"
+    },
+    "member.rewrites": {
+      "original": "The rules that move pages to other routes, if any.",
+      "text": "把页面移到别的路由的规则（如果有的话）。"
     },
     "member.publicDir": {
       "original": "Public folder, relative to `srcDir`.",
-      "text": ""
+      "text": "public 目录，相对 `srcDir`。"
+    },
+    "member.head": {
+      "original": "Tags added to the `<head>` of every page.",
+      "text": "加到每个页面 `<head>` 里的标签。"
+    },
+    "member.themeConfig": {
+      "original": "Theme settings.",
+      "text": "主题设置。"
     },
     "member.locales": {
       "original": "Every locale; a site without `locales` has an English `root` locale.",
-      "text": ""
+      "text": "所有语言；没有写 `locales` 的站点有一个英文的 `root` 语言。"
     }
   },
   "ResolvedSiteData": {
     "summary": {
       "original": "Site data resolved for the current route and locale.",
-      "text": ""
+      "text": "针对当前路由和语言解析好的站点数据。"
+    },
+    "member.title": {
+      "original": "Site title, in the current locale when it has its own.",
+      "text": "站点标题；当前语言有自己的标题时，用它的。"
     },
     "member.description": {
       "original": "Description of the current locale, falling back to the site description.",
-      "text": ""
+      "text": "当前语言的描述，没有时退回到站点描述。"
+    },
+    "member.base": {
+      "original": "URL prefix the site is served under.",
+      "text": "站点所在的 URL 前缀。"
+    },
+    "member.themeConfig": {
+      "original": "Theme settings, with the current locale's on top.",
+      "text": "主题设置，当前语言的设置盖在上面。"
+    },
+    "member.localeIndex": {
+      "original": "Key of the current locale in `locales`.",
+      "text": "当前语言在 `locales` 里的键。"
+    },
+    "member.label": {
+      "original": "Name of the current language.",
+      "text": "当前语言的名字。"
+    },
+    "member.lang": {
+      "original": "Language code of the current locale.",
+      "text": "当前语言的语言代码。"
+    },
+    "member.dir": {
+      "original": "Writing direction of the current locale.",
+      "text": "当前语言的书写方向。"
+    },
+    "member.link": {
+      "original": "Path prefix of the current locale.",
+      "text": "当前语言的路径前缀。"
     },
     "member.head": {
       "original": "`<head>` tags from the site config, shared by every page.",
-      "text": ""
+      "text": "来自站点配置的 `<head>` 标签，所有页面共用。"
     },
     "member.localeHead": {
       "original": "`<head>` tags of the current locale, rendered after the site tags.",
-      "text": ""
+      "text": "当前语言的 `<head>` 标签，渲染在站点标签之后。"
     }
   },
   "Route": {
     "summary": {
       "original": "The route the app currently shows. A documentation site only needs a lookup\nfrom a path to a page, so the route is plain data: no matcher, no params, no\nnested records.",
-      "text": ""
+      "text": "应用当前显示的路由。文档站只需要从路径查到页面，所以路由就是一份普通数据：没有匹配器、没有参数、也没有嵌套记录。"
     },
     "member.path": {
       "original": "Public route path without the site base, for example `/guide/intro`.",
-      "text": ""
+      "text": "不带站点 base 的公开路由路径，例如 `/guide/intro`。"
     },
     "member.fullPath": {
       "original": "`path` plus query and hash, for example `/guide/intro?from=nav#top`.",
-      "text": ""
+      "text": "`path` 加上查询和哈希，例如 `/guide/intro?from=nav#top`。"
     },
     "member.query": {
       "original": "Parsed query, `URLSearchParams` style: a repeated key becomes an array.",
-      "text": ""
+      "text": "解析后的查询参数，写法同 `URLSearchParams`：重复的键会变成数组。"
     },
     "member.hash": {
       "original": "Hash including the leading `#`, or an empty string.",
-      "text": ""
+      "text": "哈希，包含开头的 `#`；没有时是空字符串。"
     },
     "member.found": {
       "original": "Whether the page table has a page for `path`.",
-      "text": ""
+      "text": "页面表里有没有 `path` 对应的页面。"
     }
   },
   "RouteGuard": {
     "summary": {
       "original": "Runs before a navigation commits. Returning `false` cancels it; returning\nnothing (or `true`) lets it through. There is no redirect: a guard that wants\nanother URL calls `router.push()` itself.",
-      "text": ""
+      "text": "在导航生效之前运行。返回 `false` 会取消导航；什么都不返回（或返回 `true`）就放行。没有重定向：守卫想去别的地址，自己调用 `router.push()`。"
     }
   },
   "RouteHook": {
     "summary": {
       "original": "Runs after a navigation committed.",
-      "text": ""
+      "text": "在导航生效之后运行。"
     }
   },
   "RouteParams": {
     "summary": {
       "original": "Parameters a route template declares, read from the literal the route is\nwritten as: `'/team/[id]'` gives `{ id: string }`. A route without\nparameters, or a route that is not a literal, has none.",
-      "text": ""
+      "text": "路由模板声明的参数，从路由写成的字面量里读出：`'/team/[id]'` 得到 `{ id: string }`。没有参数的路由，或者不是字面量的路由，没有参数。"
     }
   },
   "Router": {
     "summary": {
       "original": "Navigation API of a KawaPress site, a small subset of Vue Router's.",
-      "text": ""
+      "text": "KawaPress 站点的导航 API，是 Vue Router 的一个小子集。"
     },
     "member.currentRoute": {
       "original": "Route the app currently shows. Read it through `useRoute()` in components.",
-      "text": ""
+      "text": "应用当前显示的路由。在组件里用 `useRoute()` 读取。"
     },
     "member.push": {
       "original": "Navigates to `to` and adds a history entry.",
-      "text": ""
+      "text": "跳转到 `to`，并新增一条历史记录。"
     },
     "member.replace": {
       "original": "Navigates to `to` and replaces the current history entry.",
-      "text": ""
+      "text": "跳转到 `to`，并替换当前这条历史记录。"
     },
     "member.beforeEach": {
       "original": "Registers a guard; returns a function that removes it again.",
-      "text": ""
+      "text": "注册一个守卫；返回一个函数，调用它就能把守卫再移除。"
     },
     "member.afterEach": {
       "original": "Registers a post-navigation hook; returns a function that removes it.",
-      "text": ""
+      "text": "注册一个导航之后的钩子；返回一个函数，调用它就能移除。"
     }
   },
   "RuntimePlugin": {
     "summary": {
       "original": "A Runtime Plugin: a stable `name` and a `setup()` that registers hooks.",
-      "text": ""
+      "text": "一个 Runtime Plugin：一个稳定的 `name`，加一个注册钩子的 `setup()`。"
+    },
+    "member.name": {
+      "original": "Stable name of the plugin.",
+      "text": "插件的稳定名字。"
+    },
+    "member.setup": {
+      "original": "Registers the hooks of the plugin.",
+      "text": "注册插件的钩子。"
     }
   },
   "RuntimePluginAPI": {
     "summary": {
       "original": "What `setup(api)` of a Runtime Plugin receives: methods to place components in outlets and to reach the Vue app and the router.",
-      "text": ""
+      "text": "Runtime Plugin 的 `setup(api)` 收到的东西：把组件放进 Outlet 的方法，以及拿到 Vue 应用和路由器的方法。"
     },
     "member.prependToOutlet": {
       "original": "Places a component before the theme's own content of an outlet.",
-      "text": ""
+      "text": "把一个组件放在 Outlet 里主题自己的内容之前。"
     },
     "member.appendToOutlet": {
       "original": "Places a component after the theme's own content of an outlet.",
-      "text": ""
+      "text": "把一个组件放在 Outlet 里主题自己的内容之后。"
+    },
+    "member.vueApp": {
+      "original": "Gets the Vue app, for example to install a Vue plugin.",
+      "text": "拿到 Vue 应用，例如用来安装一个 Vue 插件。"
+    },
+    "member.router": {
+      "original": "Gets the router, for example to add a navigation hook.",
+      "text": "拿到路由器，例如用来加一个导航钩子。"
     }
   },
   "RuntimePluginHandler": {
     "summary": {
       "original": "A Runtime Plugin hook handler. It receives the hook's value and may be asynchronous.",
-      "text": ""
+      "text": "Runtime Plugin 的钩子处理函数。它收到钩子的值，可以是异步的。"
     }
   },
   "RuntimePluginSetup": {
     "summary": {
       "original": "The `setup()` of a Runtime Plugin. It registers hooks on `api`.",
-      "text": ""
+      "text": "Runtime Plugin 的 `setup()`。它在 `api` 上注册钩子。"
     }
   },
   "SiteConfig": {
     "summary": {
       "original": "The site config as `config()` handlers of plugins see it: raw values, before defaults are applied.",
-      "text": ""
+      "text": "插件的 `config()` 处理函数看到的站点配置：原始的值，还没有套用默认值。"
+    },
+    "member.title": {
+      "original": "Site title.",
+      "text": "站点标题。"
     },
     "member.description": {
       "original": "Description of pages that set none in frontmatter or locale config.",
-      "text": ""
+      "text": "frontmatter 和语言配置里都没写描述的页面所用的描述。"
+    },
+    "member.base": {
+      "original": "URL prefix the site is served under.",
+      "text": "站点所在的 URL 前缀。"
+    },
+    "member.srcDir": {
+      "original": "Folder with the Markdown files, relative to the site root.",
+      "text": "存放 Markdown 文件的文件夹，相对站点根目录。"
     },
     "member.srcExclude": {
       "original": "Glob patterns, relative to `srcDir`, of Markdown files that are not pages.",
-      "text": ""
+      "text": "相对 `srcDir` 的 glob 模式，匹配的 Markdown 文件不算页面。"
+    },
+    "member.rewrites": {
+      "original": "Moves pages to other routes without moving their files.",
+      "text": "不用移动文件，就能把页面移到别的路由。"
+    },
+    "member.publicDir": {
+      "original": "Folder of static files, relative to the site root.",
+      "text": "静态文件夹，相对站点根目录。"
+    },
+    "member.head": {
+      "original": "Tags added to the `<head>` of every page.",
+      "text": "加到每个页面 `<head>` 里的标签。"
+    },
+    "member.themeConfig": {
+      "original": "Theme settings.",
+      "text": "主题设置。"
+    },
+    "member.locales": {
+      "original": "The languages of the site, by key.",
+      "text": "站点的各个语言，按键索引。"
     }
   },
   "SiteData": {
     "summary": {
       "original": "Raw site data exposed to the client via virtual module.",
-      "text": ""
+      "text": "通过虚拟模块暴露给客户端的原始站点数据。"
+    },
+    "member.title": {
+      "original": "Site title.",
+      "text": "站点标题。"
+    },
+    "member.description": {
+      "original": "Description of pages that set none in frontmatter.",
+      "text": "frontmatter 里没写描述的页面所用的描述。"
+    },
+    "member.base": {
+      "original": "URL prefix the site is served under; starts and ends with `/`.",
+      "text": "站点所在的 URL 前缀；以 `/` 开头、以 `/` 结尾。"
+    },
+    "member.head": {
+      "original": "Tags added to the `<head>` of every page.",
+      "text": "加到每个页面 `<head>` 里的标签。"
+    },
+    "member.themeConfig": {
+      "original": "Theme settings.",
+      "text": "主题设置。"
+    },
+    "member.locales": {
+      "original": "The languages of the site, by key.",
+      "text": "站点的各个语言，按键索引。"
     }
   },
   "SitePage": {
     "summary": {
       "original": "One page of the site, whether it is a Markdown file or a plugin's page.",
-      "text": ""
+      "text": "站点里的一个页面，不管它是 Markdown 文件，还是插件添加的页面。"
+    },
+    "member.origin": {
+      "original": "`file` for a Markdown file, `plugin` for a page a plugin added.",
+      "text": "Markdown 文件是 `file`，插件添加的页面是 `plugin`。"
     },
     "member.file": {
       "original": "Absolute path of the Markdown file. Only file pages have one.",
-      "text": ""
+      "text": "Markdown 文件的绝对路径。只有文件页面才有。"
     },
     "member.sourcePath": {
       "original": "Identifier of the source: `/guide/intro.md` for a file, below srcDir;\n`<plugin name><pagePath>`, for example `@plugin/intro.md`, for a plugin page.",
-      "text": ""
+      "text": "源的标识：文件页面是 srcDir 之下的 `/guide/intro.md`；插件页面是 `<plugin name><pagePath>`，例如 `@plugin/intro.md`。"
     },
     "member.pagePath": {
       "original": "Path the route comes from, for example `/guide/index.md`. File pages apply `rewrites`.",
-      "text": ""
+      "text": "路由由哪条路径得来，例如 `/guide/index.md`。文件页面会应用 `rewrites`。"
     },
     "member.routePath": {
       "original": "Public route path of the page, for example `/guide`.",
-      "text": ""
+      "text": "页面的公开路由路径，例如 `/guide`。"
     },
     "member.readSource": {
       "original": "The Markdown the page is compiled from, as it is now: a file page is read\nfrom disk with `<!--@include-->` and `<<<` written out, a plugin page is\nthe Markdown its plugin gave, with the frontmatter it asked for merged in.",
-      "text": ""
+      "text": "页面编译时用的 Markdown，取当前的内容：文件页面从磁盘读取，并把 `<!--@include-->` 和 `<<<` 展开；插件页面是插件给出的 Markdown，再合并它要求的 frontmatter。"
     }
   },
   "ThemeConfig": {
     "summary": {
       "original": "Theme configuration of a site. The interface is empty on purpose: a theme or\na plugin adds the fields it understands from its own package, and every\npackage that is imported contributes to the same type.",
-      "text": ""
+      "text": "站点的主题配置。这个接口故意留空：主题或插件在自己的包里补上它们认识的字段，每个被引入的包都会给同一个类型添加内容。"
     },
     "description": {
       "original": "```ts\ndeclare module 'kawapress' {\n  interface ThemeConfig {\n    socialLinks?: { icon: string, link: string }[]\n  }\n}\n```\n\nA field only exists in the type while the package that declares it is part of\nthe program, so give every field an optional type: the site may not use it.",
-      "text": ""
+      "text": "```ts\ndeclare module 'kawapress' {\n  interface ThemeConfig {\n    socialLinks?: { icon: string, link: string }[]\n  }\n}\n```\n\n只有声明这个字段的包参与了程序，字段才会出现在类型里，所以每个字段都要写成可选类型：站点可能没用到它。"
     }
   },
   "TrackedDataLoader": {
     "summary": {
       "original": "Recommended form: no `watch`, `load()` receives the context.",
-      "text": ""
+      "text": "推荐的写法：不写 `watch`，`load()` 收到上下文。"
+    },
+    "member.load": {
+      "original": "Produces the data. Read files through `context`, so changes to them refresh the data.",
+      "text": "生成数据。通过 `context` 读文件，这样文件变化时数据会跟着刷新。"
     },
     "member.load.context.read": {
       "original": "Reads a UTF-8 text file and records it as a dependency of this loader. A\nrelative path starts from the loader file.",
-      "text": ""
+      "text": "读取一个 UTF-8 文本文件，并把它记为这个加载器的依赖。相对路径从加载器文件所在的位置算起。"
     },
     "member.load.context.glob": {
       "original": "Finds files and returns their absolute paths, sorted. The pattern is\nrecorded as a dependency of this loader, so files that appear or go also\nrefresh it. A relative pattern starts from the loader file.",
-      "text": ""
+      "text": "查找文件，返回排好序的绝对路径。这个模式会被记为这个加载器的依赖，所以文件新增或消失也会刷新它。相对模式从加载器文件所在的位置算起。"
+    },
+    "member.options": {
+      "original": "Extra options of the loader.",
+      "text": "加载器的额外选项。"
     }
   },
   "WatchDataLoader": {
     "summary": {
       "original": "VitePress-compatible form: `load()` receives the files `watch` matches, then the context.",
-      "text": ""
+      "text": "兼容 VitePress 的写法：`load()` 先收到 `watch` 匹配到的文件，再收到上下文。"
+    },
+    "member.watch": {
+      "original": "Glob pattern, or a list of them, for the files to watch. Relative patterns start from the loader file.",
+      "text": "要监听的文件的 glob 模式，或一组模式。相对路径从加载器文件所在的位置算起。"
+    },
+    "member.load": {
+      "original": "Produces the data from the absolute paths of the files `watch` matches.",
+      "text": "根据 `watch` 匹配到的文件的绝对路径生成数据。"
+    },
+    "member.options": {
+      "original": "Extra options of the loader.",
+      "text": "加载器的额外选项。"
     }
   },
   "addPageComponent": {
     "summary": {
       "original": "Declares that the page being rendered uses `component`.",
-      "text": ""
+      "text": "声明正在渲染的页面用到了 `component`。"
     },
     "description": {
       "original": "Call it with the `env` of the rule that produced the tag. Declaring the same\nname and module twice is harmless, because a page can render a component many\ntimes; declaring the same name from two modules is an error.",
-      "text": ""
+      "text": "用产生这个标签的规则的 `env` 来调用它。同一个名字和模块声明两次没有问题，因为一个页面可以渲染同一个组件很多次；同一个名字来自两个模块则会报错。"
+    },
+    "usage.0.param.env": {
+      "original": "The Markdown `env` of the rule that produced the tag.",
+      "text": "产生这个标签的规则所拿到的 Markdown `env`。"
     },
     "usage.0.field.env.path": {
       "original": "Public route of the page being rendered. Only used in error messages.",
-      "text": ""
+      "text": "正在渲染的页面的公开路由。只用在错误信息里。"
+    },
+    "usage.0.field.env.pageComponents": {
+      "original": "The components the page has declared so far. KawaPress reads them after rendering.",
+      "text": "页面到目前为止声明过的组件。KawaPress 在渲染之后读取它们。"
     },
     "usage.0.field.env.[key: string]": {
       "original": "The Markdown env of markdown-it and markdown-exit carries every value a\nplugin writes. Accepting that shape here lets a plugin pass the env it\nreceives straight to `addPageComponent()`.",
-      "text": ""
+      "text": "markdown-it 和 markdown-exit 的 Markdown env 装着插件写入的所有值。这里接受这种形状，插件就能把收到的 env 直接传给 `addPageComponent()`。"
+    },
+    "usage.0.param.component": {
+      "original": "The tag name and the module that provides it.",
+      "text": "标签名，以及提供它的模块。"
     },
     "usage.0.field.component.name": {
       "original": "Name of the tag in the page template, for example `AcmeChart` in\n`<AcmeChart />`. It becomes the import binding of the page SFC, so it must\nbe a valid JavaScript identifier.",
-      "text": ""
+      "text": "组件在页面模板里的标签名，例如 `<AcmeChart />` 里的 `AcmeChart`。它会成为页面 SFC 的 import 绑定名，所以必须是合法的 JavaScript 标识符。"
     },
     "usage.0.field.component.from": {
       "original": "Module whose default export is the component: a bare package specifier or\nan absolute file path. Vite resolves it from the page that imports it.",
-      "text": ""
+      "text": "默认导出为该组件的模块：裸的包名，或绝对文件路径。Vite 从引入它的页面出发来解析。"
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport { addPageComponent } from 'kawapress'\n\nconst env = {}\naddPageComponent(env, { name: 'AcmeChart', from: 'acme/chart' })\n```",
+      "text": "```ts\nimport { addPageComponent } from 'kawapress'\n\nconst env = {}\naddPageComponent(env, { name: 'AcmeChart', from: 'acme/chart' })\n```"
     }
   },
   "assertJsonSerializable": {
     "summary": {
       "original": "Throws when a value cannot be written as JSON, naming the path of the first value that cannot.",
-      "text": ""
+      "text": "值不能写成 JSON 时抛出错误，并指出第一个不能写成 JSON 的值所在的路径。"
+    },
+    "usage.0.param.value": {
+      "original": "The value to check.",
+      "text": "要检查的值。"
+    },
+    "usage.0.param.options": {
+      "original": "Names used in the error message.",
+      "text": "错误信息里用到的名字。"
+    },
+    "usage.0.field.options.label": {
+      "original": "What the value is, named in the error message, for example `page data`.",
+      "text": "这个值是什么，写在错误信息里，例如 `page data`。"
+    },
+    "usage.0.field.options.path": {
+      "original": "Where the value sits, named in the error message, for example `pageData.headers`.",
+      "text": "这个值在哪里，写在错误信息里，例如 `pageData.headers`。"
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport { assertJsonSerializable } from 'kawapress'\n\nassertJsonSerializable({ title: 'Hi' }, { label: 'page data' })\n```",
+      "text": "```ts\nimport { assertJsonSerializable } from 'kawapress'\n\nassertJsonSerializable({ title: 'Hi' }, { label: 'page data' })\n```"
     }
   },
   "createContentLoader": {
     "summary": {
-      "original": "Creates a data loader that reads the Markdown files matching `watch` and returns, for each, its URL and frontmatter, and optionally its source, rendered HTML and excerpt. Export the result from a `.data.ts` file.",
-      "text": ""
+      "original": "Creates a data loader that lists the Markdown pages matching a pattern, with their URL and frontmatter.",
+      "text": "创建一个数据加载器，列出匹配某个模式的 Markdown 页面，带着它们的 URL 和 frontmatter。"
+    },
+    "description": {
+      "original": "Use `transform` to sort or trim the list before it is sent to the browser.",
+      "text": "用 `transform` 在列表发送到浏览器之前，对它排序或裁剪。"
+    },
+    "usage.0.returns": {
+      "original": "A loader to export from a `.data.ts` file.",
+      "text": "一个加载器，从 `.data.ts` 文件里导出它。"
+    },
+    "usage.0.param.watch": {
+      "original": "Glob pattern, or a list of them, for the Markdown files. Relative patterns start from the loader file.",
+      "text": "Markdown 文件的 glob 模式，或一组模式。相对路径从加载器文件所在的位置算起。"
+    },
+    "usage.0.param.options": {
+      "original": "What to keep for each page, and how to reshape the result.",
+      "text": "每个页面保留什么，以及怎么调整结果的形状。"
+    },
+    "usage.0.field.options.includeSrc": {
+      "original": "Keep the Markdown source of each page in `src`.",
+      "text": "把每个页面的 Markdown 源码保存在 `src` 里。"
+    },
+    "usage.0.field.options.render": {
+      "original": "Render each page to HTML and keep it in `html`.",
+      "text": "把每个页面渲染成 HTML，保存在 `html` 里。"
+    },
+    "usage.0.field.options.excerpt": {
+      "original": "Keep an excerpt of each page in `excerpt`.",
+      "text": "给每个页面保存一段摘录，放在 `excerpt` 里。"
+    },
+    "usage.0.field.options.transform": {
+      "original": "Reshapes the result, for example to sort or filter pages.",
+      "text": "调整结果的形状，例如给页面排序或过滤。"
+    },
+    "usage.0.field.options.globOptions": {
+      "original": "Extra options for matching files.",
+      "text": "匹配文件的额外选项。"
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport { createContentLoader } from 'kawapress'\n\nexport default createContentLoader('./posts/*.md', {\n  excerpt: true,\n  transform: pages => pages.slice(0, 10),\n})\n```",
+      "text": "```ts\nimport { createContentLoader } from 'kawapress'\n\nexport default createContentLoader('./posts/*.md', {\n  excerpt: true,\n  transform: pages => pages.slice(0, 10),\n})\n```"
     }
   },
   "createMarkdownRenderer": {
     "summary": {
       "original": "Creates a standalone Markdown renderer for build-time tools such as demo\nsource loaders. It has the same asynchronous rendering shape as the site\ncompiler, without creating a page or running site plugins.",
-      "text": ""
+      "text": "创建一个独立的 Markdown 渲染器，给演示源码加载器这类构建期工具用。它的异步渲染方式和站点编译器一样，但不会创建页面，也不会运行站点插件。"
+    },
+    "usage.0.returns": {
+      "original": "The Markdown renderer.",
+      "text": "Markdown 渲染器。"
+    },
+    "usage.0.param.options": {
+      "original": "Whether to allow raw HTML, and how to highlight code.",
+      "text": "是否允许原始 HTML，以及怎么高亮代码。"
     },
     "usage.0.field.options.html": {
       "original": "Whether raw HTML in Markdown is rendered. Defaults to `true`.",
-      "text": ""
+      "text": "是否渲染 Markdown 里的原始 HTML。默认是 `true`。"
     },
     "usage.0.field.options.highlight": {
       "original": "Optional code-fence highlighter, for example from `@kawapress/plugin-shiki`.",
-      "text": ""
+      "text": "可选的代码围栏高亮函数，例如来自 `@kawapress/plugin-shiki`。"
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport { createMarkdownRenderer } from 'kawapress'\n\nconst markdown = await createMarkdownRenderer()\nconst html = await markdown.renderAsync('# Hello')\n```",
+      "text": "```ts\nimport { createMarkdownRenderer } from 'kawapress'\n\nconst markdown = await createMarkdownRenderer()\nconst html = await markdown.renderAsync('# Hello')\n```"
     }
   },
   "defineConfig": {
     "summary": {
       "original": "Declares the site config in `kawapress.config.ts`. It only adds types.",
-      "text": ""
+      "text": "在 `kawapress.config.ts` 里声明站点配置。它只负责加上类型。"
+    },
+    "usage.0.returns": {
+      "original": "The same config.",
+      "text": "同一份配置。"
+    },
+    "usage.0.param.config": {
+      "original": "The site config.",
+      "text": "站点配置。"
+    },
+    "usage.0.field.config.title": {
+      "original": "Site title, shown in the browser tab and used by themes.",
+      "text": "站点标题，显示在浏览器标签页上，主题也会用到。"
     },
     "usage.0.field.config.description": {
       "original": "`<meta name=\"description\">` of pages that set no `description` in\nfrontmatter. A locale's own `description` takes precedence.",
-      "text": ""
+      "text": "frontmatter 里没写 `description` 的页面所用的 `<meta name=\"description\">`。语言自己的 `description` 优先。"
+    },
+    "usage.0.field.config.base": {
+      "original": "URL prefix the site is served under, for example `/docs/`. Defaults to `/`.",
+      "text": "站点所在的 URL 前缀，例如 `/docs/`。默认是 `/`。"
+    },
+    "usage.0.field.config.srcDir": {
+      "original": "Folder with the Markdown files, relative to the site root. Defaults to the site root.",
+      "text": "存放 Markdown 文件的文件夹，相对站点根目录。默认是站点根目录。"
     },
     "usage.0.field.config.srcExclude": {
       "original": "Glob patterns, relative to `srcDir`, of Markdown files that are not pages,\nfor example `snippets/**` for a folder of shared parts.",
-      "text": ""
+      "text": "相对 `srcDir` 的 glob 模式，匹配的 Markdown 文件不算页面，例如用 `snippets/**` 排除一个放共用片段的文件夹。"
     },
     "usage.0.field.config.rewrites": {
       "original": "Moves pages to other routes without moving their files, for example\n`{ 'packages/:pkg/src/:page*': ':pkg/:page*' }`.",
-      "text": ""
+      "text": "不用移动文件，就能把页面移到别的路由，例如 `{ 'packages/:pkg/src/:page*': ':pkg/:page*' }`。"
+    },
+    "usage.0.field.config.publicDir": {
+      "original": "Folder of static files copied as they are, relative to the site root. Defaults to `public`.",
+      "text": "静态文件夹，里面的文件原样复制，相对站点根目录。默认是 `public`。"
+    },
+    "usage.0.field.config.head": {
+      "original": "Tags added to the `<head>` of every page.",
+      "text": "加到每个页面 `<head>` 里的标签。"
+    },
+    "usage.0.field.config.themeConfig": {
+      "original": "Settings for the theme.",
+      "text": "主题的设置。"
+    },
+    "usage.0.field.config.locales": {
+      "original": "The languages of the site, by key. The `root` key is the language served at `/`.",
+      "text": "站点的各个语言，按键索引。键为 `root` 的是挂在 `/` 下的语言。"
+    },
+    "usage.0.field.config.plugins": {
+      "original": "Plugins of the site, run in order.",
+      "text": "站点的插件，按顺序运行。"
     },
     "usage.0.field.config.vite": {
       "original": "Extra Vite configuration, merged before plugin `vite()` hooks run.",
-      "text": ""
+      "text": "额外的 Vite 配置，在插件的 `vite()` 钩子运行之前合并。"
     },
     "usage.0.field.config.runtimePlugin": {
       "original": "A site-local Runtime Plugin module, relative to the site root.",
-      "text": ""
+      "text": "站点自己的 Runtime Plugin 模块，相对站点根目录。"
     },
     "usage.0.field.config.deadLinks": {
       "original": "Internal link checking. Defaults to `{ level: 'error' }`; `false` disables it.",
-      "text": ""
+      "text": "站内链接检查。默认是 `{ level: 'error' }`；设为 `false` 就关闭。"
     },
     "usage.0.example.0": {
       "original": "```ts\nimport { defineConfig } from 'kawapress'\n\nexport default defineConfig({\n  title: 'My Site',\n  locales: { root: { label: 'English', lang: 'en' } },\n})\n```",
-      "text": ""
+      "text": "```ts\nimport { defineConfig } from 'kawapress'\n\nexport default defineConfig({\n  title: 'My Site',\n  locales: { root: { label: 'English', lang: 'en' } },\n})\n```"
     }
   },
   "defineLoader": {
     "summary": {
-      "original": "Declares a data loader. Export the result from a `.data.ts` file and import it from pages and layouts.",
-      "text": ""
+      "original": "Declares a data loader that reads local files; export it from a `.data.ts` file and import it from pages and layouts.",
+      "text": "声明一个读取本地文件的数据加载器；从 `.data.ts` 文件里导出它，再在页面和布局里引入。"
+    },
+    "description": {
+      "original": "Files read through `context` are tracked, so changing one refreshes the data.",
+      "text": "通过 `context` 读过的文件都会被跟踪，所以其中一个变了，数据就会刷新。"
     },
     "usage.0.title": {
       "original": "Read local files",
-      "text": ""
+      "text": "读取本地文件"
+    },
+    "usage.0.returns": {
+      "original": "The same loader, now typed.",
+      "text": "同一个加载器，现在有了类型。"
+    },
+    "usage.0.param.loader": {
+      "original": "The loader: a `load()` function and, optionally, `options`.",
+      "text": "加载器：一个 `load()` 函数，以及可选的 `options`。"
+    },
+    "usage.0.field.loader.load": {
+      "original": "Produces the data. Read files through `context`, so changes to them refresh the data.",
+      "text": "生成数据。通过 `context` 读文件，这样文件变化时数据会跟着刷新。"
     },
     "usage.0.field.loader.load.context.read": {
       "original": "Reads a UTF-8 text file and records it as a dependency of this loader. A\nrelative path starts from the loader file.",
-      "text": ""
+      "text": "读取一个 UTF-8 文本文件，并把它记为这个加载器的依赖。相对路径从加载器文件所在的位置算起。"
     },
     "usage.0.field.loader.load.context.glob": {
       "original": "Finds files and returns their absolute paths, sorted. The pattern is\nrecorded as a dependency of this loader, so files that appear or go also\nrefresh it. A relative pattern starts from the loader file.",
-      "text": ""
+      "text": "查找文件，返回排好序的绝对路径。这个模式会被记为这个加载器的依赖，所以文件新增或消失也会刷新它。相对模式从加载器文件所在的位置算起。"
+    },
+    "usage.0.field.loader.options": {
+      "original": "Extra options of the loader.",
+      "text": "加载器的额外选项。"
     },
     "usage.0.example.0": {
-      "original": "```ts\nimport { defineLoader } from 'kawapress'\n\nexport default defineLoader({\n  async load({ read }) {\n    const manifest = JSON.parse(await read('./package.json')) as { version: string }\n    return manifest.version\n  },\n})\n```",
-      "text": ""
+      "original": "```ts\nimport { defineLoader } from 'kawapress'\n\nexport default defineLoader({\n  async load({ read }) {\n    const file = await read('./package.json')\n    const manifest = JSON.parse(file) as { version: string }\n    return manifest.version\n  },\n})\n```",
+      "text": "```ts\nimport { defineLoader } from 'kawapress'\n\nexport default defineLoader({\n  async load({ read }) {\n    const file = await read('./package.json')\n    const manifest = JSON.parse(file) as { version: string }\n    return manifest.version\n  },\n})\n```"
     },
     "usage.1.title": {
       "original": "VitePress-style watch",
-      "text": ""
+      "text": "VitePress 风格的 watch"
     },
     "usage.1.summary": {
-      "original": "Declares a loader in the VitePress form: `watch` names the files, and `load()` receives them.",
-      "text": ""
+      "original": "Declares a data loader in the VitePress form: `watch` names the files, and `load()` receives them.",
+      "text": "用 VitePress 的写法声明一个数据加载器：`watch` 写文件，`load()` 收到这些文件。"
+    },
+    "usage.1.returns": {
+      "original": "The same loader, now typed.",
+      "text": "同一个加载器，现在有了类型。"
+    },
+    "usage.1.param.loader": {
+      "original": "The loader: `watch` patterns and a `load()` function.",
+      "text": "加载器：`watch` 模式，加一个 `load()` 函数。"
+    },
+    "usage.1.field.loader.watch": {
+      "original": "Glob pattern, or a list of them, for the files to watch. Relative patterns start from the loader file.",
+      "text": "要监听的文件的 glob 模式，或一组模式。相对路径从加载器文件所在的位置算起。"
+    },
+    "usage.1.field.loader.load": {
+      "original": "Produces the data from the absolute paths of the files `watch` matches.",
+      "text": "根据 `watch` 匹配到的文件的绝对路径生成数据。"
+    },
+    "usage.1.field.loader.options": {
+      "original": "Extra options of the loader.",
+      "text": "加载器的额外选项。"
     },
     "usage.1.example.0": {
       "original": "```ts\nimport { defineLoader } from 'kawapress'\n\nexport default defineLoader({\n  watch: ['./posts/*.md'],\n  load: files => files.length,\n})\n```",
-      "text": ""
+      "text": "```ts\nimport { defineLoader } from 'kawapress'\n\nexport default defineLoader({\n  watch: ['./posts/*.md'],\n  load: files => files.length,\n})\n```"
     }
   },
   "definePlugin": {
     "summary": {
-      "original": "Declares a Generator Plugin. It only adds types: `name` is the stable identity of the plugin and `setup(api)` registers its hooks.",
-      "text": ""
+      "original": "Declares a Generator Plugin that runs while the site is built and served. It only adds types.",
+      "text": "声明一个 Generator Plugin，它在站点构建和开发服务时运行。它只负责加上类型。"
     },
-    "usage.0.title": {
-      "original": "Declares a Generator Plugin",
-      "text": ""
+    "usage.0.returns": {
+      "original": "The same plugin.",
+      "text": "同一个插件。"
+    },
+    "usage.0.param.plugin": {
+      "original": "The plugin: a `name` and a `setup(api)` that registers hooks.",
+      "text": "插件：一个 `name`，加一个注册钩子的 `setup(api)`。"
+    },
+    "usage.0.field.plugin.name": {
+      "original": "Stable name of the plugin. A site plugin with a preset plugin's name replaces it.",
+      "text": "插件的稳定名字。站点里与预设插件同名的插件会替换预设里的那个。"
+    },
+    "usage.0.field.plugin.setup": {
+      "original": "Registers the hooks of the plugin.",
+      "text": "注册插件的钩子。"
     },
     "usage.0.example.0": {
       "original": "```ts\nimport { definePlugin } from 'kawapress'\n\nexport default definePlugin({\n  name: 'my-plugin',\n  setup(api) {\n    api.configResolved((site) => {\n      console.log(`Building ${site.title}`)\n    })\n  },\n})\n```",
-      "text": ""
+      "text": "```ts\nimport { definePlugin } from 'kawapress'\n\nexport default definePlugin({\n  name: 'my-plugin',\n  setup(api) {\n    api.configResolved((site) => {\n      console.log(`Building ${site.title}`)\n    })\n  },\n})\n```"
     }
   },
   "definePreset": {
     "summary": {
-      "original": "Creates a preset: a function that merges the preset's config with the config a site passes to it. A site plugin with the same `name` as a preset plugin replaces it.",
-      "text": ""
+      "original": "Creates a preset: a function that merges the preset's config with the config a site passes to it.",
+      "text": "创建一个预设：一个把预设自己的配置和站点传入的配置合并起来的函数。"
+    },
+    "description": {
+      "original": "A site plugin with the same `name` as a preset plugin replaces it.",
+      "text": "站点里与预设插件同名（`name` 相同）的插件会替换预设里的那个。"
+    },
+    "usage.0.returns": {
+      "original": "A function that takes the site's own config and returns the merged one.",
+      "text": "一个函数，接收站点自己的配置，返回合并后的配置。"
+    },
+    "usage.0.param.presetConfig": {
+      "original": "The defaults the preset gives to every site.",
+      "text": "预设给每个站点的默认值。"
+    },
+    "usage.0.field.presetConfig.title": {
+      "original": "Site title, shown in the browser tab and used by themes.",
+      "text": "站点标题，显示在浏览器标签页上，主题也会用到。"
     },
     "usage.0.field.presetConfig.description": {
       "original": "`<meta name=\"description\">` of pages that set no `description` in\nfrontmatter. A locale's own `description` takes precedence.",
-      "text": ""
+      "text": "frontmatter 里没写 `description` 的页面所用的 `<meta name=\"description\">`。语言自己的 `description` 优先。"
+    },
+    "usage.0.field.presetConfig.base": {
+      "original": "URL prefix the site is served under, for example `/docs/`. Defaults to `/`.",
+      "text": "站点所在的 URL 前缀，例如 `/docs/`。默认是 `/`。"
+    },
+    "usage.0.field.presetConfig.srcDir": {
+      "original": "Folder with the Markdown files, relative to the site root. Defaults to the site root.",
+      "text": "存放 Markdown 文件的文件夹，相对站点根目录。默认是站点根目录。"
     },
     "usage.0.field.presetConfig.srcExclude": {
       "original": "Glob patterns, relative to `srcDir`, of Markdown files that are not pages,\nfor example `snippets/**` for a folder of shared parts.",
-      "text": ""
+      "text": "相对 `srcDir` 的 glob 模式，匹配的 Markdown 文件不算页面，例如用 `snippets/**` 排除一个放共用片段的文件夹。"
     },
     "usage.0.field.presetConfig.rewrites": {
       "original": "Moves pages to other routes without moving their files, for example\n`{ 'packages/:pkg/src/:page*': ':pkg/:page*' }`.",
-      "text": ""
+      "text": "不用移动文件，就能把页面移到别的路由，例如 `{ 'packages/:pkg/src/:page*': ':pkg/:page*' }`。"
+    },
+    "usage.0.field.presetConfig.publicDir": {
+      "original": "Folder of static files copied as they are, relative to the site root. Defaults to `public`.",
+      "text": "静态文件夹，里面的文件原样复制，相对站点根目录。默认是 `public`。"
+    },
+    "usage.0.field.presetConfig.head": {
+      "original": "Tags added to the `<head>` of every page.",
+      "text": "加到每个页面 `<head>` 里的标签。"
+    },
+    "usage.0.field.presetConfig.themeConfig": {
+      "original": "Settings for the theme.",
+      "text": "主题的设置。"
+    },
+    "usage.0.field.presetConfig.locales": {
+      "original": "The languages of the site, by key. The `root` key is the language served at `/`.",
+      "text": "站点的各个语言，按键索引。键为 `root` 的是挂在 `/` 下的语言。"
+    },
+    "usage.0.field.presetConfig.plugins": {
+      "original": "Plugins of the site, run in order.",
+      "text": "站点的插件，按顺序运行。"
     },
     "usage.0.field.presetConfig.vite": {
       "original": "Extra Vite configuration, merged before plugin `vite()` hooks run.",
-      "text": ""
+      "text": "额外的 Vite 配置，在插件的 `vite()` 钩子运行之前合并。"
     },
     "usage.0.field.presetConfig.runtimePlugin": {
       "original": "A site-local Runtime Plugin module, relative to the site root.",
-      "text": ""
+      "text": "站点自己的 Runtime Plugin 模块，相对站点根目录。"
     },
     "usage.0.field.presetConfig.deadLinks": {
       "original": "Internal link checking. Defaults to `{ level: 'error' }`; `false` disables it.",
-      "text": ""
+      "text": "站内链接检查。默认是 `{ level: 'error' }`；设为 `false` 就关闭。"
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport { definePreset } from 'kawapress'\n\nexport const myPreset = definePreset({\n  title: 'Docs',\n  head: [['meta', { name: 'author', content: 'Me' }]],\n})\n```",
+      "text": "```ts\nimport { definePreset } from 'kawapress'\n\nexport const myPreset = definePreset({\n  title: 'Docs',\n  head: [['meta', { name: 'author', content: 'Me' }]],\n})\n```"
     }
   },
   "defineRuntimePlugin": {
     "summary": {
       "original": "Declares a Runtime Plugin, which runs in the browser and while pages are rendered on the server. It only adds types.",
-      "text": ""
+      "text": "声明一个 Runtime Plugin，它在浏览器里运行，在服务端渲染页面时也会运行。它只负责加上类型。"
+    },
+    "usage.0.returns": {
+      "original": "The same plugin.",
+      "text": "同一个插件。"
+    },
+    "usage.0.param.plugin": {
+      "original": "The plugin: a `name` and a `setup(api)` that registers hooks.",
+      "text": "插件：一个 `name`，加一个注册钩子的 `setup(api)`。"
+    },
+    "usage.0.field.plugin.name": {
+      "original": "Stable name of the plugin.",
+      "text": "插件的稳定名字。"
+    },
+    "usage.0.field.plugin.setup": {
+      "original": "Registers the hooks of the plugin.",
+      "text": "注册插件的钩子。"
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport { defineRuntimePlugin } from 'kawapress'\n\nexport default defineRuntimePlugin({\n  name: 'my-runtime-plugin',\n  setup(api) {\n    api.router((router) => {\n      console.log(router.currentRoute.value.path)\n    })\n  },\n})\n```",
+      "text": "```ts\nimport { defineRuntimePlugin } from 'kawapress'\n\nexport default defineRuntimePlugin({\n  name: 'my-runtime-plugin',\n  setup(api) {\n    api.router((router) => {\n      console.log(router.currentRoute.value.path)\n    })\n  },\n})\n```"
     }
   },
   "findDeadLinks": {
     "summary": {
       "original": "Checks the links of every page against the routes, heading anchors and public files of the site, and returns the dead ones sorted by source and line.",
-      "text": ""
+      "text": "对照站点的路由、标题锚点和 public 文件，检查每个页面的链接，返回死链，按来源和行号排好序。"
+    },
+    "usage.0.returns": {
+      "original": "The dead links, sorted by source and line.",
+      "text": "死链，按来源和行号排序。"
+    },
+    "usage.0.param.pages": {
+      "original": "The links and heading anchors of each page.",
+      "text": "每个页面的链接和标题锚点。"
+    },
+    "usage.0.param.site": {
+      "original": "The routes, heading anchors and public files the links can point to.",
+      "text": "链接可以指向的路由、标题锚点和 public 文件。"
     },
     "usage.0.field.site.routes": {
       "original": "Public routes of every page in the site.",
-      "text": ""
+      "text": "站点里每个页面的公开路由。"
     },
     "usage.0.field.site.headings": {
       "original": "Heading IDs of each page, keyed by route.",
-      "text": ""
+      "text": "每个页面的标题 ID，按路由索引。"
     },
     "usage.0.field.site.publicFiles": {
       "original": "Files in the public directory, as paths relative to it, for example `/logo.png`.",
-      "text": ""
+      "text": "public 目录里的文件，写成相对它的路径，例如 `/logo.png`。"
+    },
+    "usage.0.param.ignore": {
+      "original": "Links to skip.",
+      "text": "要跳过的链接。"
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport { findDeadLinks } from 'kawapress'\n\nconst dead = findDeadLinks(\n  [{\n    route: '/a',\n    source: '/a.md',\n    headings: [],\n    links: [{ href: '/b', target: '/b', line: 3 }],\n  }],\n  { routes: ['/a'], headings: new Map(), publicFiles: [] },\n)\n```",
+      "text": "```ts\nimport { findDeadLinks } from 'kawapress'\n\nconst dead = findDeadLinks(\n  [{\n    route: '/a',\n    source: '/a.md',\n    headings: [],\n    links: [{ href: '/b', target: '/b', line: 3 }],\n  }],\n  { routes: ['/a'], headings: new Map(), publicFiles: [] },\n)\n```"
     }
   },
   "findPageDeadLinks": {
     "summary": {
       "original": "Checks the links of one page the way [`findDeadLinks`](api:kawapress!findDeadLinks) does.",
-      "text": ""
+      "text": "按 [`findDeadLinks`](api:kawapress!findDeadLinks) 的方式检查一个页面的链接。"
+    },
+    "usage.0.returns": {
+      "original": "The dead links of the page.",
+      "text": "这个页面的死链。"
+    },
+    "usage.0.param.page": {
+      "original": "The links and heading anchors of the page.",
+      "text": "这个页面的链接和标题锚点。"
     },
     "usage.0.field.page.route": {
       "original": "Public route of the page, for example `/guide/intro`.",
-      "text": ""
+      "text": "页面的公开路由，例如 `/guide/intro`。"
     },
     "usage.0.field.page.source": {
       "original": "Source path relative to srcDir, for example `/guide/intro.md`.",
-      "text": ""
+      "text": "相对 srcDir 的源路径，例如 `/guide/intro.md`。"
     },
     "usage.0.field.page.headings": {
       "original": "Anchor IDs of every heading on the page, from h1 to h6.",
-      "text": ""
+      "text": "页面上每个标题的锚点 ID，从 h1 到 h6。"
     },
     "usage.0.field.page.links": {
       "original": "Internal links written in the page.",
-      "text": ""
+      "text": "页面里写的站内链接。"
+    },
+    "usage.0.param.site": {
+      "original": "The routes, heading anchors and public files the links can point to.",
+      "text": "链接可以指向的路由、标题锚点和 public 文件。"
     },
     "usage.0.field.site.routes": {
       "original": "Public routes of every page in the site.",
-      "text": ""
+      "text": "站点里每个页面的公开路由。"
     },
     "usage.0.field.site.headings": {
       "original": "Heading IDs of each page, keyed by route.",
-      "text": ""
+      "text": "每个页面的标题 ID，按路由索引。"
     },
     "usage.0.field.site.publicFiles": {
       "original": "Files in the public directory, as paths relative to it, for example `/logo.png`.",
-      "text": ""
+      "text": "public 目录里的文件，写成相对它的路径，例如 `/logo.png`。"
+    },
+    "usage.0.param.ignore": {
+      "original": "Links to skip.",
+      "text": "要跳过的链接。"
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport { findPageDeadLinks } from 'kawapress'\n\nconst dead = findPageDeadLinks(\n  { route: '/a', source: '/a.md', headings: [], links: [] },\n  { routes: ['/a'], headings: new Map(), publicFiles: [] },\n)\n```",
+      "text": "```ts\nimport { findPageDeadLinks } from 'kawapress'\n\nconst dead = findPageDeadLinks(\n  { route: '/a', source: '/a.md', headings: [], links: [] },\n  { routes: ['/a'], headings: new Map(), publicFiles: [] },\n)\n```"
     }
   },
   "formatDeadLink": {
     "summary": {
-      "original": "Format a link as `source:line  href  reason`, the report line used by build and dev.",
-      "text": ""
+      "original": "Formats a dead link as one report line, `source:line  href  reason`, the way build and dev print it.",
+      "text": "把一个死链格式化成一行报告，写作 `source:line  href  reason`，和构建、开发时打印的一样。"
+    },
+    "usage.0.returns": {
+      "original": "The report line.",
+      "text": "报告的那一行。"
+    },
+    "usage.0.param.link": {
+      "original": "The dead link.",
+      "text": "死链。"
     },
     "usage.0.field.link.href": {
       "original": "Original href from the Markdown source, for example `./intro.md#setup`.",
-      "text": ""
+      "text": "Markdown 源码里原来的 href，例如 `./intro.md#setup`。"
     },
     "usage.0.field.link.target": {
       "original": "Public route or public file path without the site base, including search and hash.",
-      "text": ""
+      "text": "不带站点 base 的公开路由或公开文件路径，包含查询和哈希。"
     },
     "usage.0.field.link.source": {
       "original": "Source path relative to srcDir, for example `/guide/intro.md`.",
-      "text": ""
+      "text": "相对 srcDir 的源路径，例如 `/guide/intro.md`。"
     },
     "usage.0.field.link.line": {
       "original": "1-based line number of the Markdown block that contains the link.",
-      "text": ""
+      "text": "包含这个链接的 Markdown 块所在的行号，从 1 开始。"
+    },
+    "usage.0.field.link.reason": {
+      "original": "Why the link is dead.",
+      "text": "这个链接为什么是死链。"
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport { formatDeadLink } from 'kawapress'\n\nconst line = formatDeadLink({\n  href: './b.md',\n  target: '/b',\n  source: '/a.md',\n  line: 3,\n  reason: 'missing-page',\n})\n```",
+      "text": "```ts\nimport { formatDeadLink } from 'kawapress'\n\nconst line = formatDeadLink({\n  href: './b.md',\n  target: '/b',\n  source: '/a.md',\n  line: 3,\n  reason: 'missing-page',\n})\n```"
     }
   },
   "markdownPagePathToRoutePath": {
     "summary": {
-      "original": "Convert a source-relative Markdown page path to its public route path.",
-      "text": ""
+      "original": "Converts a source-relative Markdown page path to its public route path.",
+      "text": "把相对源码目录的 Markdown 页面路径，转成它的公开路由路径。"
+    },
+    "usage.0.returns": {
+      "original": "The route path, for example `/guide/intro`.",
+      "text": "路由路径，例如 `/guide/intro`。"
+    },
+    "usage.0.param.pagePath": {
+      "original": "Path of the page relative to the source folder, for example `guide/intro.md`.",
+      "text": "页面相对源码目录的路径，例如 `guide/intro.md`。"
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport { markdownPagePathToRoutePath } from 'kawapress'\n\nconst route = markdownPagePathToRoutePath('guide/index.md')\n//    ^?\n```",
+      "text": "```ts\nimport { markdownPagePathToRoutePath } from 'kawapress'\n\nconst route = markdownPagePathToRoutePath('guide/index.md')\n//    ^?\n```"
     }
   },
   "normalizeFrontmatterSource": {
     "summary": {
       "original": "Rewrites a source whose frontmatter is a JSON object into the frontmatter form the Markdown pipeline reads. Any other source is returned unchanged.",
-      "text": ""
+      "text": "如果源码的 frontmatter 是一个 JSON 对象，就把它改写成 Markdown 流水线能读的 frontmatter 形式。其他源码原样返回。"
+    },
+    "usage.0.returns": {
+      "original": "The source with YAML-style `---` frontmatter.",
+      "text": "带有 YAML 风格 `---` frontmatter 的源码。"
+    },
+    "usage.0.param.source": {
+      "original": "The Markdown source of a page.",
+      "text": "页面的 Markdown 源码。"
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport { normalizeFrontmatterSource } from 'kawapress'\n\nconst md = normalizeFrontmatterSource('{\"title\":\"Hi\"}\\n\\n# Hi')\n```",
+      "text": "```ts\nimport { normalizeFrontmatterSource } from 'kawapress'\n\nconst md = normalizeFrontmatterSource('{\"title\":\"Hi\"}\\n\\n# Hi')\n```"
     }
   },
   "parseJson": {
     "summary": {
       "original": "Parses JSON text and names `label` in the error when the text is invalid.",
-      "text": ""
+      "text": "解析 JSON 文本；文本无效时，在错误里写出 `label`。"
+    },
+    "usage.0.returns": {
+      "original": "The parsed value, typed as `T`.",
+      "text": "解析出来的值，类型是 `T`。"
+    },
+    "usage.0.param.source": {
+      "original": "The JSON text.",
+      "text": "JSON 文本。"
+    },
+    "usage.0.param.options": {
+      "original": "`label` names the data in the error message.",
+      "text": "`label` 在错误信息里说明这是什么数据。"
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport { parseJson } from 'kawapress'\n\nconst data = parseJson<{ name: string }>('{\"name\":\"a\"}')\n```",
+      "text": "```ts\nimport { parseJson } from 'kawapress'\n\nconst data = parseJson<{ name: string }>('{\"name\":\"a\"}')\n```"
     }
   },
   "resolveDocumentTitle": {
     "summary": {
-      "original": "The text of `<title>` for a page: its `titleTemplate` applied to the page title, or `Page title | Site title`.",
-      "text": ""
+      "original": "Works out the text of `<title>` for a page: its `titleTemplate` applied to the page title, or `Page title | Site title`.",
+      "text": "算出页面 `<title>` 的文字：把它的 `titleTemplate` 套用到页面标题上，没有模板时是 `Page title | Site title`。"
+    },
+    "usage.0.returns": {
+      "original": "The text for `<title>`.",
+      "text": "`<title>` 的文字。"
+    },
+    "usage.0.param.metadata": {
+      "original": "The title, description and title template of the page.",
+      "text": "页面的标题、描述和标题模板。"
+    },
+    "usage.0.field.metadata.title": {
+      "original": "Page title. Empty when the page has none.",
+      "text": "页面标题。页面没有标题时为空。"
+    },
+    "usage.0.field.metadata.description": {
+      "original": "Page description.",
+      "text": "页面描述。"
+    },
+    "usage.0.field.metadata.titleTemplate": {
+      "original": "Template for `<title>`, where `%s` is the page title; `false` shows the page title alone.",
+      "text": "`<title>` 的模板，其中 `%s` 是页面标题；`false` 表示只显示页面标题。"
+    },
+    "usage.0.param.siteTitle": {
+      "original": "The site title.",
+      "text": "站点标题。"
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport { resolveDocumentTitle } from 'kawapress'\n\nconst title = resolveDocumentTitle({ title: 'Intro' }, 'Docs')\n//    ^?\n```",
+      "text": "```ts\nimport { resolveDocumentTitle } from 'kawapress'\n\nconst title = resolveDocumentTitle({ title: 'Intro' }, 'Docs')\n//    ^?\n```"
     }
   },
   "resolveHeadingTitle": {
     "summary": {
       "original": "The plain-text title of a heading: the text its author wrote on the heading\nline, without the Markdown formatting markup and without HTML tags.",
-      "text": ""
+      "text": "标题的纯文本：作者在标题行上写的文字，不含 Markdown 格式标记，也不含 HTML 标签。"
     },
     "description": {
       "original": "Formatting markup and HTML tags disappear while the text between them stays,\nso `<kbd>Ctrl</kbd>` reads `Ctrl` and `<Badge text=\"beta\" />` reads nothing.\nInline code keeps its content without the backticks, and any other syntax\nkeeps the markup it was written with, so inline math stays `$E=mc^2$` and an\nemoji shortcode stays `:smile:`. A token\ntype this function has never seen keeps its `content` too, so a Markdown\nplugin can never make heading text disappear, and the title of a page never\ndepends on which plugins a site installed.",
-      "text": ""
+      "text": "格式标记和 HTML 标签会消失，它们中间的文字会保留，所以 `<kbd>Ctrl</kbd>` 读作 `Ctrl`，`<Badge text=\"beta\" />` 什么都读不出来。行内代码保留内容但去掉反引号，其他语法保留它原来的写法，所以行内公式还是 `$E=mc^2$`，表情短码还是 `:smile:`。遇到这个函数没见过的 token 类型，也会保留它的 `content`，所以 Markdown 插件永远不会让标题文字消失，页面的标题也不会因为站点装了哪些插件而不同。"
+    },
+    "usage.0.returns": {
+      "original": "The plain text of the heading.",
+      "text": "标题的纯文本。"
+    },
+    "usage.0.param.inline": {
+      "original": "The `inline` token of the heading.",
+      "text": "标题的 `inline` token。"
     }
   },
   "resolveLocaleIndex": {
     "summary": {
-      "original": "Locale key that a route path belongs to. `root` owns every path outside the\nother locale prefixes; the longest matching prefix wins.",
-      "text": ""
+      "original": "Finds the locale key a route path belongs to. `root` owns every path outside the\nother locale prefixes; the longest matching prefix wins.",
+      "text": "找出一个路由路径属于哪个语言的键。`root` 拥有其他语言前缀之外的所有路径；有多个前缀匹配时，取最长的。"
     },
-    "usage.0.title": {
-      "original": "Locale key that a route path belongs to",
-      "text": ""
+    "usage.0.returns": {
+      "original": "The locale key, `root` when no prefix matches.",
+      "text": "语言的键；没有前缀匹配时是 `root`。"
+    },
+    "usage.0.param.path": {
+      "original": "The route path, for example `/en/guide/start`.",
+      "text": "路由路径，例如 `/en/guide/start`。"
+    },
+    "usage.0.param.localeKeys": {
+      "original": "The keys of the site's `locales`.",
+      "text": "站点 `locales` 的键。"
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport { resolveLocaleIndex } from 'kawapress'\n\nconst key = resolveLocaleIndex('/en/guide', ['root', 'en'])\n//    ^?\n```",
+      "text": "```ts\nimport { resolveLocaleIndex } from 'kawapress'\n\nconst key = resolveLocaleIndex('/en/guide', ['root', 'en'])\n//    ^?\n```"
     }
   },
   "resolvePageMetadata": {
     "summary": {
       "original": "Reads `title`, `description` and `titleTemplate` from frontmatter. Without a `title`, the first level-1 heading is the title.",
-      "text": ""
+      "text": "从 frontmatter 里读出 `title`、`description` 和 `titleTemplate`。没有 `title` 时，用第一个一级标题作标题。"
+    },
+    "usage.0.returns": {
+      "original": "The title, description and title template of the page.",
+      "text": "页面的标题、描述和标题模板。"
+    },
+    "usage.0.param.frontmatter": {
+      "original": "The frontmatter of the page.",
+      "text": "页面的 frontmatter。"
+    },
+    "usage.0.param.headers": {
+      "original": "The headings of the page.",
+      "text": "页面的各级标题。"
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport { resolvePageMetadata } from 'kawapress'\n\nconst meta = resolvePageMetadata(\n  { description: 'Hello' },\n  [{ level: 1, title: 'Intro' }],\n)\n```",
+      "text": "```ts\nimport { resolvePageMetadata } from 'kawapress'\n\nconst meta = resolvePageMetadata(\n  { description: 'Hello' },\n  [{ level: 1, title: 'Intro' }],\n)\n```"
     }
   },
   "stringifyJson": {
     "summary": {
       "original": "Checks that a value can be written as JSON and returns its JSON text.",
-      "text": ""
+      "text": "检查一个值能不能写成 JSON，并返回它的 JSON 文本。"
+    },
+    "usage.0.returns": {
+      "original": "The JSON text, safe to place inside a `<script>` tag.",
+      "text": "JSON 文本，可以放心写进 `<script>` 标签里。"
+    },
+    "usage.0.param.value": {
+      "original": "The value to write.",
+      "text": "要写出的值。"
+    },
+    "usage.0.param.options": {
+      "original": "Names used in the error message.",
+      "text": "错误信息里用到的名字。"
+    },
+    "usage.0.field.options.label": {
+      "original": "What the value is, named in the error message, for example `page data`.",
+      "text": "这个值是什么，写在错误信息里，例如 `page data`。"
+    },
+    "usage.0.field.options.path": {
+      "original": "Where the value sits, named in the error message, for example `pageData.headers`.",
+      "text": "这个值在哪里，写在错误信息里，例如 `pageData.headers`。"
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport { stringifyJson } from 'kawapress'\n\nconst json = stringifyJson({ title: 'Hi' })\n```",
+      "text": "```ts\nimport { stringifyJson } from 'kawapress'\n\nconst json = stringifyJson({ title: 'Hi' })\n```"
     }
   },
   "useMarkdownItPlugin": {
     "summary": {
-      "original": "Install a markdown-it plugin on MarkdownExit through one audited\ncompatibility boundary while preserving the plugin parameter types.",
-      "text": ""
+      "original": "Installs a markdown-it plugin on a Markdown renderer and keeps the types of the plugin's parameters.",
+      "text": "在 Markdown 渲染器上安装一个 markdown-it 插件，并保留插件参数的类型。"
+    },
+    "usage.0.returns": {
+      "original": "The same renderer.",
+      "text": "同一个渲染器。"
+    },
+    "usage.0.param.markdown": {
+      "original": "The Markdown renderer to install the plugin on.",
+      "text": "要安装插件的 Markdown 渲染器。"
+    },
+    "usage.0.param.plugin": {
+      "original": "The markdown-it plugin.",
+      "text": "markdown-it 插件。"
+    },
+    "usage.0.param.params": {
+      "original": "The parameters the plugin takes after the renderer.",
+      "text": "插件在渲染器之后接收的参数。"
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport {\n  createMarkdownRenderer,\n  useMarkdownItPlugin,\n} from 'kawapress'\n\nconst markdown = await createMarkdownRenderer()\nuseMarkdownItPlugin(markdown, (_md, label: string) => {\n  console.log(label)\n}, 'my plugin')\n```",
+      "text": "```ts\nimport {\n  createMarkdownRenderer,\n  useMarkdownItPlugin,\n} from 'kawapress'\n\nconst markdown = await createMarkdownRenderer()\nuseMarkdownItPlugin(markdown, (_md, label: string) => {\n  console.log(label)\n}, 'my plugin')\n```"
     }
   },
   "withBase": {
     "summary": {
       "original": "Prefixes a site path with the site `base`. External URLs and `#` anchors are returned as they are.",
-      "text": ""
+      "text": "给站点路径加上站点的 `base` 前缀。外部 URL 和 `#` 锚点原样返回。"
+    },
+    "usage.0.returns": {
+      "original": "The path under the base.",
+      "text": "加了 base 的路径。"
+    },
+    "usage.0.param.path": {
+      "original": "The site path, for example `/guide/start`.",
+      "text": "站点路径，例如 `/guide/start`。"
+    },
+    "usage.0.param.base": {
+      "original": "The site `base`, for example `/docs/`.",
+      "text": "站点的 `base`，例如 `/docs/`。"
     },
     "usage.0.example.0": {
       "original": "```ts\nimport { withBase } from 'kawapress'\n\nconst href = withBase('/guide/start', '/docs/')\n//    ^?\n```",
-      "text": ""
+      "text": "```ts\nimport { withBase } from 'kawapress'\n\nconst href = withBase('/guide/start', '/docs/')\n//    ^?\n```"
     }
   },
   "withoutBase": {
     "summary": {
-      "original": "The path without the site `base`, or `undefined` when the path is not under it.",
-      "text": ""
+      "original": "Takes the site `base` off a path, or returns `undefined` when the path is not under it.",
+      "text": "把站点的 `base` 从路径上去掉；路径不在 base 之下时返回 `undefined`。"
+    },
+    "usage.0.returns": {
+      "original": "The site path, for example `/guide/start`.",
+      "text": "站点路径，例如 `/guide/start`。"
+    },
+    "usage.0.param.path": {
+      "original": "The path, for example `/docs/guide/start`.",
+      "text": "路径，例如 `/docs/guide/start`。"
+    },
+    "usage.0.param.base": {
+      "original": "The site `base`, for example `/docs/`.",
+      "text": "站点的 `base`，例如 `/docs/`。"
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport { withoutBase } from 'kawapress'\n\nconst route = withoutBase('/docs/guide/start', '/docs/')\n//    ^?\n```",
+      "text": "```ts\nimport { withoutBase } from 'kawapress'\n\nconst route = withoutBase('/docs/guide/start', '/docs/')\n//    ^?\n```"
     }
   }
 }
