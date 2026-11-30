@@ -12,6 +12,7 @@ import { resolve } from 'node:path'
 import { definePlugin } from 'kawapress'
 import { createLlmsArtifacts } from './artifacts'
 import { SSG_MD_ENVIRONMENT } from './constants'
+import { llmsFrontmatterSchema } from './frontmatter'
 import { renderMarkdownPages } from './ssg/render'
 import { createSsrResolveInheritancePlugin } from './ssr-resolve'
 import {
@@ -53,6 +54,7 @@ export function llmsPlugin(
   return definePlugin({
     name: '@kawapress/plugin-llms',
     setup(api) {
+      api.frontmatter(llmsFrontmatterSchema)
       api.configResolved((config) => {
         site = config
       })

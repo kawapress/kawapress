@@ -1,6 +1,7 @@
 import type { KawaPressPlugin, ResolvedSiteConfig } from 'kawapress'
 import { definePlugin } from 'kawapress'
 import { listSitePages, onSitePagesChange, resolveMarkdownPageScope, useRuntimeDependencies } from 'kawapress/generator'
+import { nagiFrontmatterSchema } from './frontmatter'
 import { nagiSidebarMetaPlugin } from './sidebar-meta-plugin'
 import { nagiSocialIconsPlugin } from './social-icons-plugin'
 import { installTableWrapper } from './tables'
@@ -14,6 +15,7 @@ export function nagiThemePlugin(): KawaPressPlugin {
   return definePlugin({
     name: PLUGIN_NAME,
     setup(api) {
+      api.frontmatter(nagiFrontmatterSchema)
       api.configResolved((resolved) => {
         site = resolved
       })

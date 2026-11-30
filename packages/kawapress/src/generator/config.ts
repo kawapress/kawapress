@@ -2,12 +2,14 @@ import type { UserConfig } from 'vite'
 import type { KawapressConfig } from '../api/config'
 import type { KawaPressPlugin } from '../api/plugin'
 import type { DeadLinkIgnore, ResolvedDeadLinkConfig } from '../core/dead-links'
+import type { FrontmatterRules, FrontmatterSchemaEntry } from '../core/frontmatter-schema'
 import type { LocaleConfig, PageRewrites, ResolvedSiteConfig, SiteConfig } from '../core/site'
 import type { GeneratorPluginRunner } from '../plugin/generator-runner'
 import type { SitePageRegistry } from './site-pages'
 import { isAbsolute, resolve } from 'node:path'
 import process from 'node:process'
 import { normalizeBase } from '../core/base'
+import { CORE_FRONTMATTER_SCHEMA, createFrontmatterRules, isStandardSchema } from '../core/frontmatter-schema'
 import { isPlainObject, resolveHeadConfig } from '../core/head'
 import { createGeneratorPluginRunner } from '../plugin/generator-runner'
 import { createSitePageRegistry, registerSitePages } from './site-pages'
@@ -24,6 +26,12 @@ export interface GeneratorSiteConfig extends ResolvedSiteConfig {
   resolvedSite: ResolvedSiteConfig
   /** Internal link checking, or `false` when the site disabled it. */
   deadLinks: ResolvedDeadLinkConfig | false
+  /** `dev` while the dev server runs. */
+  command: 'dev' | 'build'
+  /** The frontmatter rules of KawaPress, the plugins and the site. */
+  frontmatterRules: FrontmatterRules
+  /** What a page that breaks a frontmatter rule does to the build, or `false` when the site turned the check off. */
+  frontmatterLevel: 'error' | 'warn' | false
 }
 
 const DEFAULT_LOCALES: Record<string, LocaleConfig> = {
@@ -97,6 +105,12 @@ export async function resolveSiteConfig(
   registerSitePages(resolved, pageRegistry)
   await pluginRunner.runConfigResolved(resolved)
   pageRegistry.markReady()
+  const frontmatter = resolveFrontmatterConfig(userConfig.frontmatter)
+  const frontmatterRules = createFrontmatterRules([
+    { owner: 'kawapress', schema: CORE_FRONTMATTER_SCHEMA },
+    ...pluginRunner.getFrontmatterSchemas(),
+    ...frontmatter.entries,
+  ])
 
   return {
     ...resolved,
@@ -107,6 +121,41 @@ export async function resolveSiteConfig(
     pageRegistry,
     resolvedSite: resolved,
     deadLinks,
+    command: options.command ?? 'build',
+    frontmatterRules,
+    frontmatterLevel: frontmatter.level,
+  }
+}
+
+function resolveFrontmatterConfig(
+  frontmatter: KawapressConfig['frontmatter'],
+): { level: 'error' | 'warn' | false, entries: FrontmatterSchemaEntry[] } {
+  if (frontmatter === false) {
+    return { level: false, entries: [] }
+  }
+  if (frontmatter === undefined) {
+    return { level: 'error', entries: [] }
+  }
+  if (!isPlainObject(frontmatter)) {
+    throw new TypeError(
+      `KawaPress: frontmatter must be false or an object, got ${describeValue(frontmatter)} in kawapress.config.ts.`,
+    )
+  }
+  const level = frontmatter.level ?? 'error'
+  if (level !== 'error' && level !== 'warn') {
+    throw new Error(
+      `KawaPress: frontmatter.level must be "error" or "warn", got ${JSON.stringify(level)} in kawapress.config.ts.`,
+    )
+  }
+  const { schema } = frontmatter
+  if (schema !== undefined && !isStandardSchema(schema) && !isPlainObject(schema)) {
+    throw new TypeError(
+      `KawaPress: frontmatter.schema must be a JSON Schema object or a Standard Schema such as a Zod object, got ${describeValue(schema)} in kawapress.config.ts.`,
+    )
+  }
+  return {
+    level,
+    entries: schema === undefined ? [] : [{ owner: 'kawapress.config.ts', schema }],
   }
 }
 

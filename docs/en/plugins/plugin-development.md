@@ -18,6 +18,7 @@ Before writing an extension, ask where the work happens:
 | Change site configuration | Generator Plugin `config()` |
 | Read the final site configuration | Generator Plugin `configResolved()` |
 | Extend Markdown syntax | Generator Plugin `markdown()` |
+| Check the frontmatter fields your plugin reads | Generator Plugin `frontmatter()` |
 | Change data for each page | Generator Plugin `pageData()` |
 | Observe the build result of each page | Generator Plugin `pageArtifact()` |
 | Add or adjust Vite behavior | Generator Plugin `vite()` |
@@ -126,7 +127,7 @@ The factory function validates and normalizes options, while `setup(api)` only w
 
 ### Generator API Overview {#generator-api}
 
-There are eight generator registration methods, all called inside `setup(api)` of `definePlugin()`. A plugin can register one or multiple methods as needed; plugins execute sequentially in the order listed in `plugins`.
+There are nine generator registration methods, all called inside `setup(api)` of `definePlugin()`. A plugin can register one or multiple methods as needed; plugins execute sequentially in the order listed in `plugins`.
 
 A typical generator plugin skeleton looks like:
 
@@ -150,16 +151,19 @@ export default function myGeneratorPlugin() {
       // 4. Add pages that do not come from a Markdown file
       api.pages('/notes/[...slug]', '../notes/[...slug].md')
 
-      // 5. Enhance page metadata
+      // 5. Declare rules for the frontmatter fields the plugin reads
+      api.frontmatter({ type: 'object', properties: { notes: { type: 'boolean' } } })
+
+      // 6. Enhance page metadata
       api.pageData((pageData, { origin, file, sourcePath }) => { /* ... */ })
 
-      // 6. Observe page build artifacts
+      // 7. Observe page build artifacts
       api.pageArtifact((pageArtifact) => { /* ... */ })
 
-      // 7. Inject Vite plugins or options
+      // 8. Inject Vite plugins or options
       api.vite((vite) => { /* ... */ })
 
-      // 8. Emit static files after full build
+      // 9. Emit static files after full build
       api.buildArtifacts(async (context) => { /* ... */ })
     },
   })
@@ -417,8 +421,45 @@ The fields that several plugins add merge into one type. A plugin that is not in
 Keep three things in mind:
 
 - **Make every field optional.** A site may not have installed your plugin, and frontmatter is written by hand, so the value may be missing.
-- **The types are a compile-time help.** The type in `PageFrontmatter` describes how an author *should* write the value. It does not guarantee the runtime value, so keep checking when you read it, for example `comments !== false`.
+- **The types are a compile-time help.** The type in `PageFrontmatter` describes how an author *should* write the value. It does not guarantee the runtime value. Pass rules to `frontmatter()` below and the build checks them; a site can turn the check off, so keep checking when you read the value, for example `comments !== false`.
 - **Use only JSON-compatible values.** The reason is the same as for `pageData()` above.
+
+### `api.frontmatter()` {#frontmatter}
+
+Pass the rules of the frontmatter fields your plugin reads to `frontmatter()`. KawaPress checks every page, including the pages plugins add, against the rules of every plugin, the theme, and the site. When an author writes a wrong value, the build names the file, the line, and the plugin the rule comes from. The same rules go into the JSON Schema for editors.
+
+```ts
+import type { JsonSchema } from 'kawapress'
+import { definePlugin } from 'kawapress'
+
+declare module 'kawapress' {
+  interface PageFrontmatter {
+    /** Write `false` to hide the notes of this page. */
+    notes?: boolean
+  }
+}
+
+const notesFrontmatterSchema: JsonSchema = {
+  type: 'object',
+  properties: {
+    notes: { type: 'boolean', description: 'Write `false` to hide the notes of this page.' },
+  },
+}
+
+export default function notesPlugin() {
+  return definePlugin({
+    name: '@acme/kawapress-plugin-notes',
+    setup(api) {
+      api.frontmatter(notesFrontmatterSchema)
+    },
+  })
+}
+```
+
+- **A rule is a JSON Schema object, or an object from a Standard Schema library such as Zod or Valibot.** The official plugins write JSON Schema, so they need no extra dependency and the rules go to editors as they are.
+- **Describe only the fields you read; do not use `required` or turn `additionalProperties` off at the top level.** Each plugin's rules check the whole frontmatter, so the fields of other plugins and of the author must stay allowed.
+- **Give every field a `description`.** Editors show it as a hint.
+- **Keep the type and the rule together.** `declare module` tells TypeScript what the field should look like, and `frontmatter()` makes sure it does at build time. A site can turn the check off, so keep reading values with checks such as `!== false`.
 
 ### `api.pageArtifact()` {#page-artifact}
 
@@ -773,7 +814,7 @@ it('renders a localized note title', async () => {
 })
 ```
 
-`host` also provides `runPageData()`, `runVite()` and the other hooks, so tests keep working when the plugin API gains a hook.
+`host` also provides `runPageData()`, `runVite()` and the other hooks, so tests keep working when the plugin API gains a hook. `host.checkFrontmatter(frontmatter)` checks one frontmatter object the way the build does and returns the `issues` and likely `typos`, so you can test the rules your plugin passes.
 
 ## Publishing Checklist {#publish-checklist}
 

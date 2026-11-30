@@ -53,6 +53,95 @@ Current status: {{ page?.frontmatter.status }}
 
 `usePageData()` updates during client-side navigation. It reads only the page that is open.
 
+## Check Frontmatter {#check-frontmatter}
+
+Frontmatter is written by hand, so it is easy to mistype a letter or write `"no"` where `false` was meant. KawaPress checks every page when it builds: it knows which fields KawaPress itself, the theme, and each installed plugin read, and how each of them should be written.
+
+This page writes `sidebar` as text and misspells `title`:
+
+```md
+---
+titel: Getting started
+sidebar: no
+---
+```
+
+`kawapress build` then prints:
+
+```
+/guide/intro.md:3 `sidebar` must be true or false, got the string "no" (rule from @kawapress/preset-nagi)
+KawaPress: /guide/intro.md:2 unknown frontmatter key `titel`; did you mean `title`?
+```
+
+Each line names the file, the line, the field, what it should be, and the package the rule comes from.
+
+- **A field of the wrong type fails the build.** Every problem of every page is listed at once, so you can fix them all and build again.
+- **Unknown fields stay allowed**, so your own data is safe. KawaPress only asks “did you mean…” when an unknown field is a letter or two away from a known one. That is a hint and never fails the build.
+- **`kawapress dev` only prints the problems** and keeps running. A page's problems show up in the terminal as soon as you open or change it.
+
+To keep building when a page has a problem, or to turn the check off:
+
+```ts
+import { nagi } from 'kawapress/nagi'
+
+export default nagi({
+  frontmatter: { level: 'warn' }, // print the problems, keep building
+  // frontmatter: false,          // no check
+})
+```
+
+### Add Rules for Your Own Fields {#add-rules-for-your-own-fields}
+
+KawaPress can check your own fields too. Write the rules in `frontmatter.schema`, and every page is checked against them together with the rules of the theme and the plugins.
+
+If the project already uses [Zod](https://zod.dev), [Valibot](https://valibot.dev), or [ArkType](https://arktype.io), pass their object directly. They all follow [Standard Schema](https://standardschema.dev):
+
+```ts
+import { nagi } from 'kawapress/nagi'
+import { z } from 'zod'
+
+export default nagi({
+  frontmatter: {
+    schema: z.object({
+      status: z.enum(['draft', 'beta', 'stable']).optional(),
+    }),
+  },
+})
+```
+
+Without an extra library, write a [JSON Schema](https://json-schema.org/) object:
+
+```ts
+export default nagi({
+  frontmatter: {
+    schema: {
+      type: 'object',
+      properties: {
+        status: { enum: ['draft', 'beta', 'stable'], description: 'How mature the page is.' },
+      },
+    },
+  },
+})
+```
+
+Fields the rules do not mention are not affected. A `required` field must be on every page, so only mark fields that every page really needs.
+
+JSON Schema covers the common rules: `type`, `enum`, `const`, `properties`, `required`, `additionalProperties`, `items`, length and number ranges, `pattern`, `anyOf`, `oneOf`, `allOf`, and `$ref` into the schema's own `$defs`. `format` checks `date`, `date-time`, and `uri`. Any other rule stops KawaPress at startup with an error instead of being skipped silently; use a library such as Zod for more complex rules.
+
+To get the type when you read the field, add the same field to `PageFrontmatter`:
+
+```ts
+declare module 'kawapress' {
+  interface PageFrontmatter {
+    status?: 'draft' | 'beta' | 'stable'
+  }
+}
+```
+
+### JSON Schema for Editors {#json-schema-for-editors}
+
+`kawapress dev` and `kawapress build` merge every rule into one JSON Schema at `node_modules/.kawapress/frontmatter.schema.json`. It lists every field the site can use, with its description, for editor extensions and other tools to read. The file follows the installed plugins, so there is no need to commit it.
+
 ## Page Titles and Descriptions {#page-titles-and-descriptions}
 
 Use these three fields to set a page title and summary:

@@ -1,9 +1,9 @@
 import type { KawaPressPlugin } from 'kawapress'
 import type { CommentsPluginOptions } from './options'
 import { definePlugin } from 'kawapress'
+import { commentsFrontmatterSchema } from './frontmatter'
 import { resolveCommentsOptions } from './options'
 import { commentsOptionsPlugin } from './vite-plugin'
-import './frontmatter'
 
 export const COMMENTS_PLUGIN_NAME = '@kawapress/plugin-comments'
 
@@ -20,6 +20,7 @@ export function commentsPlugin(
   return definePlugin({
     name: COMMENTS_PLUGIN_NAME,
     setup(api) {
+      api.frontmatter(commentsFrontmatterSchema)
       api.vite((config) => {
         config.plugins ??= []
         config.plugins.push(commentsOptionsPlugin(resolved))

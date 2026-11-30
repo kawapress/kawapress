@@ -9,6 +9,7 @@ import { createEditLink, toRepositoryPath, validateEditLinkPattern } from './edi
 import { readGitTopLevel } from './git'
 import { PLUGIN_NAME } from './name'
 import { createRuntimeOptions, lastUpdatedOptionsPlugin } from './options-module'
+import { lastUpdatedFrontmatterSchema } from './types'
 
 const WARNING_LABEL = 'KawaPress Last Updated'
 
@@ -42,6 +43,7 @@ export function lastUpdatedPlugin(
   return definePlugin({
     name: PLUGIN_NAME,
     setup(api) {
+      api.frontmatter(lastUpdatedFrontmatterSchema)
       api.configResolved((site) => {
         root = site.root
       })

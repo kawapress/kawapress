@@ -2,6 +2,7 @@ import type { MarkdownExit } from 'markdown-exit'
 import type { UserConfig } from 'vite'
 import type { App } from 'vue'
 import type { PageData } from '../core/extension-points'
+import type { FrontmatterSchema } from '../core/frontmatter-schema'
 import type { OutletItemInput, OutletName } from '../core/outlet'
 import type { Router } from '../core/router'
 import type { ResolvedSiteConfig, SiteConfig } from '../core/site'
@@ -112,6 +113,14 @@ export interface GeneratorPluginAPI {
    * each call is its own group.
    */
   pages: RegisterPluginPages
+  /**
+   * Adds rules for the frontmatter keys this plugin reads: a JSON Schema
+   * object, or a schema from a Standard Schema library such as Zod or Valibot.
+   * Every page is checked against the rules of every plugin and of the site,
+   * and editors get the same rules as hints. Keys the schema does not mention
+   * stay allowed.
+   */
+  frontmatter: (schema: FrontmatterSchema) => void
   /** Changes the data of each page before it is sent to the browser. */
   pageData: (handler: PageDataHandler) => void
   /** Reads each built page, for example to collect data for an index. */

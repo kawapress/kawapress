@@ -1,4 +1,5 @@
 import type { KawapressConfig } from '../api/config'
+import type { FrontmatterIssue, FrontmatterTypo } from '../core/frontmatter-schema'
 import type { ResolvedSiteConfig } from '../core/site'
 import type { GeneratorPluginRunner } from '../plugin/generator-runner'
 import type { ResolveSiteConfigOptions } from './config'
@@ -14,6 +15,14 @@ export interface GeneratorPluginHost extends Omit<
 > {
   /** The resolved site config the plugins were set up with. */
   site: ResolvedSiteConfig
+  /**
+   * Checks one page's frontmatter against the rules of KawaPress, the plugins
+   * and the site config, the way the build does.
+   */
+  checkFrontmatter: (frontmatter: Record<string, unknown>) => Promise<{
+    issues: FrontmatterIssue[]
+    typos: FrontmatterTypo[]
+  }>
 }
 
 /**
@@ -42,7 +51,8 @@ export async function setupGeneratorPlugins(
   const {
     pluginRunner,
     resolvedSite,
+    frontmatterRules,
   } = await resolveSiteConfig(config, options)
   const { runConfig: _runConfig, runConfigResolved: _runConfigResolved, ...hooks } = pluginRunner
-  return { site: resolvedSite, ...hooks }
+  return { site: resolvedSite, checkFrontmatter: frontmatterRules.check, ...hooks }
 }

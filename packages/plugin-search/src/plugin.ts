@@ -2,6 +2,7 @@ import type { KawaPressPlugin, ResolvedSiteConfig } from 'kawapress'
 import type { SearchCalloutOptions } from './search-index-plugin'
 import { definePlugin } from 'kawapress'
 import { listSitePages, onSitePagesChange, resolveMarkdownPageScope } from 'kawapress/generator'
+import { searchFrontmatterSchema } from './frontmatter'
 import { searchIndexPlugin } from './search-index-plugin'
 
 export type SearchPluginOptions = SearchCalloutOptions
@@ -12,6 +13,7 @@ export function searchPlugin(options: SearchPluginOptions = {}): KawaPressPlugin
   return definePlugin({
     name: '@kawapress/plugin-search',
     setup(api) {
+      api.frontmatter(searchFrontmatterSchema)
       api.configResolved((resolved) => {
         site = resolved
       })

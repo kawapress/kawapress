@@ -39,6 +39,10 @@
     "category.Utilities": {
       "original": "Utilities",
       "text": "工具函数"
+    },
+    "category.Frontmatter": {
+      "original": "Frontmatter",
+      "text": "Frontmatter"
     }
   },
   "BuildArtifactsContext": {
@@ -281,6 +285,50 @@
       "text": "public 目录里的文件，写成相对它的路径，例如 `/logo.png`。"
     }
   },
+  "FrontmatterConfig": {
+    "summary": {
+      "original": "How the site checks page frontmatter.",
+      "text": "站点怎样检查页面的 frontmatter。"
+    },
+    "member.schema": {
+      "original": "Rules for the site's own frontmatter keys, checked next to the rules of the theme and plugins.",
+      "text": "站点自己的 frontmatter 字段规则，和主题、插件的规则一起检查。"
+    },
+    "member.level": {
+      "original": "`error` fails `kawapress build` when a page breaks a rule, `warn` only\nprints the report. `kawapress dev` always warns. Defaults to `error`.",
+      "text": "`error` 在页面违反规则时让 `kawapress build` 失败，`warn` 只打印问题。`kawapress dev` 始终只提醒。默认是 `error`。"
+    }
+  },
+  "FrontmatterIssue": {
+    "summary": {
+      "original": "A frontmatter value that breaks a rule.",
+      "text": "一个违反规则的 frontmatter 值。"
+    },
+    "member.path": {
+      "original": "Where the value is, for example `['hero', 'actions', 0, 'link']`.",
+      "text": "这个值所在的位置，例如 `['hero', 'actions', 0, 'link']`。"
+    },
+    "member.owner": {
+      "original": "The plugin, or `kawapress.config.ts`, whose schema the value breaks.",
+      "text": "这个值违反了谁的规则：插件名，或 `kawapress.config.ts`。"
+    }
+  },
+  "FrontmatterSchema": {
+    "summary": {
+      "original": "Rules for the frontmatter of every page: a JSON Schema object, or a schema\nfrom a Standard Schema library such as Zod 4.2+, Valibot or ArkType.",
+      "text": "每个页面 frontmatter 的规则：一个 JSON Schema 对象，或 Zod 4.2+、Valibot、ArkType 等 Standard Schema 库的对象。"
+    },
+    "description": {
+      "original": "Keys a schema does not mention stay allowed, so several plugins and the site\ncan each describe their own keys.",
+      "text": "规则没提到的字段仍然允许，所以多个插件和站点可以各自描述自己的字段。"
+    }
+  },
+  "FrontmatterTypo": {
+    "summary": {
+      "original": "An unknown top-level key that looks like a typo of a known one.",
+      "text": "一个不认识、看起来像是某个已知字段拼错了的顶层字段。"
+    }
+  },
   "GeneratorPluginAPI": {
     "summary": {
       "original": "What `setup(api)` of a Generator Plugin receives: one method per hook. A method adds a handler; the handlers of several plugins run in plugin order.",
@@ -301,6 +349,10 @@
     "member.pages": {
       "original": "Adds a group of pages that do not come from a Markdown file: the route\ntemplate first, then where the content comes from, a file template or a\ngenerator function. Groups are collected after every `configResolved()`,\nwhen the page list is first needed. A plugin can call it more than once;\neach call is its own group.",
       "text": "添加一组不来自 Markdown 文件的页面：先写路由模板，再写内容从哪里来，是文件模板或生成函数。分组在所有 `configResolved()` 之后、第一次需要页面列表时收集。一个插件可以调用多次，每次调用都是独立的一组。"
+    },
+    "member.frontmatter": {
+      "original": "Adds rules for the frontmatter keys this plugin reads: a JSON Schema\nobject, or a schema from a Standard Schema library such as Zod or Valibot.\nEvery page is checked against the rules of every plugin and of the site,\nand editors get the same rules as hints. Keys the schema does not mention\nstay allowed.",
+      "text": "为这个插件读取的 frontmatter 字段添加规则：一个 JSON Schema 对象，或 Zod、Valibot 等 Standard Schema 库的对象。每个页面都会按所有插件和站点的规则检查，编辑器也会拿到同一份规则作为提示。规则没提到的字段仍然允许。"
     },
     "member.pageData": {
       "original": "Changes the data of each page before it is sent to the browser.",
@@ -361,6 +413,50 @@
     "member.path": {
       "original": "Where the value sits, named in the error message, for example `pageData.headers`.",
       "text": "这个值在哪里，写在错误信息里，例如 `pageData.headers`。"
+    }
+  },
+  "JsonSchema": {
+    "summary": {
+      "original": "The part of JSON Schema (draft 2020-12) that KawaPress checks frontmatter\nwith. A schema that uses any other validation keyword is rejected when it is\nregistered, so a rule never looks checked while it is silently skipped.",
+      "text": "KawaPress 用来检查 frontmatter 的那部分 JSON Schema（draft 2020-12）。用到其他校验关键字的规则在登记时就会报错，不会出现看起来在检查、其实被悄悄跳过的规则。"
+    },
+    "member.properties": {
+      "original": "Fields of an object.",
+      "text": "对象的字段。"
+    },
+    "member.required": {
+      "original": "Fields an object must have.",
+      "text": "对象必须有的字段。"
+    },
+    "member.additionalProperties": {
+      "original": "`false` forbids other fields; a schema checks every other field.",
+      "text": "`false` 不允许其他字段；写成规则时，用它检查其他每个字段。"
+    },
+    "member.items": {
+      "original": "The schema of every array item.",
+      "text": "数组每一项的规则。"
+    },
+    "member.pattern": {
+      "original": "A regular expression, in the `u` flag dialect, the string must match.",
+      "text": "字符串必须匹配的正则表达式，按 `u` 标志的语法。"
+    },
+    "member.format": {
+      "original": "`date`, `date-time` and `uri` are checked; other formats are only hints for editors.",
+      "text": "会检查 `date`、`date-time` 和 `uri`；其他格式只是给编辑器的提示。"
+    },
+    "member.$ref": {
+      "original": "A local reference, such as `#/$defs/action`.",
+      "text": "指向规则自身的引用，例如 `#/$defs/action`。"
+    },
+    "member.markdownDescription": {
+      "original": "Shown by VS Code instead of `description`, with Markdown formatting.",
+      "text": "VS Code 会用它代替 `description` 显示，支持 Markdown 格式。"
+    }
+  },
+  "JsonSchemaType": {
+    "summary": {
+      "original": "A JSON Schema type name.",
+      "text": "JSON Schema 的类型名。"
     }
   },
   "KAWA_DEFAULT_TOKENS": {
@@ -461,6 +557,10 @@
     "member.deadLinks": {
       "original": "Internal link checking. Defaults to `{ level: 'error' }`; `false` disables it.",
       "text": "站内链接检查。默认是 `{ level: 'error' }`；设为 `false` 就关闭。"
+    },
+    "member.frontmatter": {
+      "original": "Frontmatter checking: rules for the site's own keys, and whether a page\nthat breaks a rule fails the build. Defaults to `{ level: 'error' }`;\n`false` turns the check off.",
+      "text": "frontmatter 检查：站点自己字段的规则，以及页面违反规则时是否让构建失败。默认是 `{ level: 'error' }`；设为 `false` 就关闭检查。"
     }
   },
   "KawapressPreset": {
@@ -1359,6 +1459,34 @@
       "text": "页面编译时用的 Markdown，取当前的内容：文件页面从磁盘读取，并把 `<!--@include-->` 和 `<<<` 展开；插件页面是插件给出的 Markdown，再合并它要求的 frontmatter。"
     }
   },
+  "StandardSchemaIssue": {
+    "summary": {
+      "original": "One problem `validate()` of a Standard Schema found.",
+      "text": "Standard Schema 的 `validate()` 找到的一个问题。"
+    }
+  },
+  "StandardSchemaProps": {
+    "summary": {
+      "original": "The `~standard` property of a Standard Schema.",
+      "text": "Standard Schema 的 `~standard` 属性。"
+    },
+    "member.jsonSchema": {
+      "original": "Present on libraries that also follow Standard JSON Schema, such as Zod 4.2 and later.",
+      "text": "同时遵循 Standard JSON Schema 的库才有，例如 Zod 4.2 及以后的版本。"
+    }
+  },
+  "StandardSchemaResult": {
+    "summary": {
+      "original": "What `validate()` of a Standard Schema returns.",
+      "text": "Standard Schema 的 `validate()` 返回的结果。"
+    }
+  },
+  "StandardSchemaV1": {
+    "summary": {
+      "original": "A schema from a library that follows Standard Schema\n(https://standardschema.dev), such as Zod, Valibot or ArkType. KawaPress\nonly needs the `~standard` property, so it does not depend on any library.",
+      "text": "来自遵循 Standard Schema（https://standardschema.dev）的库的规则，例如 Zod、Valibot 或 ArkType。KawaPress 只用到 `~standard` 属性，所以不依赖任何一个库。"
+    }
+  },
   "ThemeConfig": {
     "summary": {
       "original": "Theme configuration of a site. The interface is empty on purpose: a theme or\na plugin adds the fields it understands from its own package, and every\npackage that is imported contributes to the same type.",
@@ -1618,6 +1746,10 @@
       "original": "Internal link checking. Defaults to `{ level: 'error' }`; `false` disables it.",
       "text": "站内链接检查。默认是 `{ level: 'error' }`；设为 `false` 就关闭。"
     },
+    "usage.0.field.config.frontmatter": {
+      "original": "Frontmatter checking: rules for the site's own keys, and whether a page\nthat breaks a rule fails the build. Defaults to `{ level: 'error' }`;\n`false` turns the check off.",
+      "text": "frontmatter 检查：站点自己字段的规则，以及页面违反规则时是否让构建失败。默认是 `{ level: 'error' }`；设为 `false` 就关闭检查。"
+    },
     "usage.0.example.0": {
       "original": "```ts\nimport { defineConfig } from 'kawapress'\n\nexport default defineConfig({\n  title: 'My Site',\n  locales: { root: { label: 'English', lang: 'en' } },\n})\n```",
       "text": "```ts\nimport { defineConfig } from 'kawapress'\n\nexport default defineConfig({\n  title: 'My Site',\n  locales: { root: { label: 'English', lang: 'en' } },\n})\n```"
@@ -1795,6 +1927,10 @@
     "usage.0.field.presetConfig.deadLinks": {
       "original": "Internal link checking. Defaults to `{ level: 'error' }`; `false` disables it.",
       "text": "站内链接检查。默认是 `{ level: 'error' }`；设为 `false` 就关闭。"
+    },
+    "usage.0.field.presetConfig.frontmatter": {
+      "original": "Frontmatter checking: rules for the site's own keys, and whether a page\nthat breaks a rule fails the build. Defaults to `{ level: 'error' }`;\n`false` turns the check off.",
+      "text": "frontmatter 检查：站点自己字段的规则，以及页面违反规则时是否让构建失败。默认是 `{ level: 'error' }`；设为 `false` 就关闭检查。"
     },
     "usage.0.example.0": {
       "original": "```ts\nimport { definePreset } from 'kawapress'\n\nexport const myPreset = definePreset({\n  title: 'Docs',\n  head: [['meta', { name: 'author', content: 'Me' }]],\n})\n```",

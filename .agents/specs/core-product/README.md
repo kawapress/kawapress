@@ -177,7 +177,7 @@ export default definePlugin({
 })
 ```
 
-公开八个生成侧注册方法：
+公开九个生成侧注册方法：
 
 | 方法 | 调用时机 | 得到的对象 |
 |---|---|---|
@@ -185,6 +185,7 @@ export default definePlugin({
 | `configResolved(handler)` | 全部 `config()` 之后、配置归一化完成时，早于 `markdown()` 与 `vite()` | 冻结的只读 `ResolvedSiteConfig`：`root`（绝对路径）、`title`、`description`、`base`（以 `/` 开头结尾）、`srcDir`、`srcExclude`、`rewrites`、`publicDir`、`head`、`themeConfig`、`locales`（未配置时为英文 `root`） |
 | `markdown(handler)` | Markdown 编译器创建时 | 真实 `MarkdownExit` 实例 |
 | `pages(route, source)` | 收集站点页面时（开发期在这组页面的依赖变化后单独重新执行） | `route` 是网址模板；`source` 是文件模板，或接收 `{ command, read, glob }` 的生成函数，返回每页的参数、`markdown` 与可选 `frontmatter` |
+| `frontmatter(schema)` | `setup()` 时登记，校验每个页面之前 | 插件读取的 frontmatter 字段规则：JSON Schema 对象或 Standard Schema（Zod、Valibot 等），见 8.1 |
 | `pageData(handler)` | 每个页面的 pageData 生成后 | 当前页面的可修改 pageData，以及只读的来源 `{ origin, file?, sourcePath }`；插件页面没有 `file` |
 | `pageArtifact(handler)` | 当前页面完成 Markdown 编译与全部 `pageData()` handler 后 | 当前源修订的只读页面构建材料 |
 | `vite(handler)` | Vite 配置完成基础组装后 | 完整、可修改的 Vite `UserConfig` |
@@ -214,7 +215,7 @@ interface BuildArtifactsContext {
 
 规则：
 
-- 八个方法都是按需使用的注册器。Plugin 只调用自己需要的方法，不需要为未使用的能力写空 handler。
+- 九个方法都是按需使用的注册器。Plugin 只调用自己需要的方法，不需要为未使用的能力写空 handler。
 - handler 可以同步或异步；同类 handler 按插件顺序串行执行。
 - `config()`、`markdown()`、`pageData()` 与 `vite()` 直接修改真实对象，不使用“返回局部对象再合并”的双重语义。
 - 只读取配置的插件使用 `configResolved()`，不得在插件内重复 KawaPress 的默认值与归一化规则（默认 locale、`base` 规范化、`srcDir` 默认值、站点根目录等）。需要页面范围时用 `kawapress/generator` 的 `resolveMarkdownPageScope(site)`，它与 Core 列页面使用同一规则。
@@ -697,7 +698,8 @@ Core 把三个接口留给插件与主题扩展，用 TypeScript 的接口合并
 
 - 声明写在包的默认入口所引用的文件里，站点 `import` 插件工厂时增强自动生效，用户不需要写 `.d.ts` 或改 `tsconfig`。
 - 所有贡献字段都必须是可选的：站点可能没有装对应的包，Frontmatter 由作者手写。
-- 类型只描述“应该怎么写”，不保证运行时的值。读取方仍然要在使用前判断，沿用现有的 `!== false`、`typeof` 等写法；Core 不因此增加运行时校验，字段 schema 与构建校验仍留到 0.3。
+- 类型只描述“应该怎么写”，运行时由 `api.frontmatter()` 登记的规则在构建时校验（见 8.1）。站点可以关闭校验，所以读取方仍然要在使用前判断，沿用现有的 `!== false`、`typeof` 等写法。
+- 读取 frontmatter 字段的官方插件与 nagi 必须同时提供 `declare module` 类型与 `api.frontmatter()` 规则，两者描述同一组字段。
 - 贡献字段与 `pageData` 一样，只能是严格 JSON 可序列化的值。
 - 这三个接口定义在 `core/extension-points.ts`，主入口 `kawapress` 用 `export *` 导出。增强写成 `declare module 'kawapress'`，必须写在导入了 `kawapress` 的文件里；在 `core` 内部的测试里增强同一个接口时，要把模块名写成接口所在的文件，而不是 `./site` 这类再导出它的文件。回归测试 `extension-points.test.ts` 随 `pnpm typecheck` 一起编译，增强一旦没有到达读取方就会编译失败。
 - 插件不再导出形如 `LastUpdatedPageData` 的子类型，也不再要求读取方手写类型断言。
@@ -716,7 +718,7 @@ interface PageData {
 }
 ```
 
-Frontmatter 必须位于 Markdown 文件最前面，支持三横线包围的 YAML 或花括号包围的 JSON 对象。它是开放的、严格 JSON 可序列化的数据对象：Core 保留所有键值，不建立通用 schema；字段 schema 与构建校验仍留到 0.3。Core 只赋予 `title`、`description` 与 `titleTemplate` 页面元数据语义：字符串 `title` 优先于第一个 h1，否则回退 h1；标题的纯文本是作者写在标题行上的文字去掉 Markdown 格式：强调、加粗、删除线与链接的标记消失而文字保留（图片同样只保留 alt 文字），行内代码保留内容去掉反引号，行内 HTML 标签去掉而标签之间的文字保留（`<kbd>Ctrl</kbd>` 读作 `Ctrl`，`<Badge text="beta" />` 不留下任何文字），公式、表情短代码等其他扩展语法按源码原样保留，自定义 ID 后缀与永久链接符号不进入标题，空白折叠并去除首尾；该纯文本标题同时用于 `pageData.title`、`pageData.headers` 的标题与纯解析页面摘要、搜索索引，且不随站点安装了哪些 Markdown 插件而变；字符串 `description` 生成唯一的 description meta，页面没有时依次回退当前 locale 与站点配置的 `description`（两者在配置加载时必须为字符串）；`titleTemplate` 可以是字符串模板，其中的 `%s` 替换为页面标题，或为 `false` 以只使用页面标题。其他值保持原样供主题、插件或用户代码读取。Core 在 SSR 与浏览器导航中统一生成 title 与 description；frontmatter `head` 进入 `pageData.head`，规则见 `.agents/specs/core-extensions/` 第一节。页面级 `dir` 和 VitePress 的 `$frontmatter` 模板全局不进入 0.1，用户使用 `usePageData()` 读取当前页面数据。
+Frontmatter 必须位于 Markdown 文件最前面，支持三横线包围的 YAML 或花括号包围的 JSON 对象。它是开放的、严格 JSON 可序列化的数据对象：Core 保留所有键值，只按已登记的字段规则校验，规则见 8.1。Core 只赋予 `title`、`description` 与 `titleTemplate` 页面元数据语义：字符串 `title` 优先于第一个 h1，否则回退 h1；标题的纯文本是作者写在标题行上的文字去掉 Markdown 格式：强调、加粗、删除线与链接的标记消失而文字保留（图片同样只保留 alt 文字），行内代码保留内容去掉反引号，行内 HTML 标签去掉而标签之间的文字保留（`<kbd>Ctrl</kbd>` 读作 `Ctrl`，`<Badge text="beta" />` 不留下任何文字），公式、表情短代码等其他扩展语法按源码原样保留，自定义 ID 后缀与永久链接符号不进入标题，空白折叠并去除首尾；该纯文本标题同时用于 `pageData.title`、`pageData.headers` 的标题与纯解析页面摘要、搜索索引，且不随站点安装了哪些 Markdown 插件而变；字符串 `description` 生成唯一的 description meta，页面没有时依次回退当前 locale 与站点配置的 `description`（两者在配置加载时必须为字符串）；`titleTemplate` 可以是字符串模板，其中的 `%s` 替换为页面标题，或为 `false` 以只使用页面标题。其他值保持原样供主题、插件或用户代码读取。Core 在 SSR 与浏览器导航中统一生成 title 与 description；frontmatter `head` 进入 `pageData.head`，规则见 `.agents/specs/core-extensions/` 第一节。页面级 `dir` 和 VitePress 的 `$frontmatter` 模板全局不进入 0.1，用户使用 `usePageData()` 读取当前页面数据。
 
 `PageData.path` 始终是公开路由路径，不是磁盘绝对路径。核心使用同一个 Markdown page loader 生成页面组件与 pageData，保证 Generator Plugin 的 `pageData()` 修改只执行一次。进入浏览器的页面表只携带每页的加载函数，不携带标题、layout 或其他摘要：标题属于需要它的主题，不属于 Core 的路由数据。题目与 layout 的读取能力由 `kawapress/generator` 提供：`listMarkdownPages()` 给出页面文件，`createPageSummaryReader()` 读出作者写下的 `PageSummary`（`title` 与可选的 `layout`），都不渲染页面、不执行 `pageData()`。`kawapress/client` 只公开当前页面数据：
 
@@ -810,6 +812,22 @@ KawaPress Core 内置基于路径的国际化模型，与文件路由直接对�
 
 站点数据、locale 配置、themeConfig 与 pageData 作为可序列化数据进入 Runtime graph。生成侧的函数、类实例与文件句柄不能进入浏览器。
 
+### 8.1 Frontmatter 校验
+
+字段规则与类型扩展一样由“装了哪些包”拼出来：Core 自己登记 `title`、`description`、`titleTemplate`、`head`；每个插件与主题用 `api.frontmatter(schema)` 登记自己读的字段；站点在 `KawapressConfig.frontmatter.schema` 登记自己的字段。
+
+- 规则格式：JSON Schema 对象，或任何 Standard Schema（Zod 4.2+、Valibot、ArkType 等）。Core 不依赖任何 schema 库，只读取 `~standard` 接口。官方插件与 nagi 一律写 JSON Schema，保持零依赖。
+- Core 自带 JSON Schema 子集校验器：`type`、`enum`、`const`、`properties`、`required`、`additionalProperties`、`items`、`minItems`/`maxItems`、`minLength`/`maxLength`、`pattern`、`minimum`/`maximum`/`exclusiveMinimum`/`exclusiveMaximum`、`anyOf`、`oneOf`、`allOf`、指向自身的 `$ref` 与 `$defs`；`format` 只检查 `date`、`date-time`、`uri`。`title`、`description`、`markdownDescription`、`default`、`examples`、`deprecated` 与 `x-` 前缀键是注解。其他关键字在配置解析时直接报错，不静默跳过。
+- 每份规则各自校验整份 frontmatter，未提及的键一律允许；插件规则的顶层不得使用 `required` 或 `additionalProperties: false`（嵌套对象内部可以）。站点自己的规则可以用。
+- 校验对象是作者写下的 frontmatter（插件页面为合并后的 frontmatter），在 `pageData()` handler 之前执行；`pageData()` 对 frontmatter 的修改不再校验。
+- 报错一行一个问题：源路径与行号（插件页面没有行号）、字段路径、期望与实际值、规则所属的插件名或 `kawapress.config.ts`。
+- `kawapress build` 在 Vite 构建完成后一次性汇总所有页面的问题，`frontmatter.level` 为 `error`（默认）时构建失败，`warn` 时只打印；`frontmatter: false` 关闭校验。`kawapress dev` 只在页面编译时打印 warning，不打断开发。
+- 未登记的顶层键与已登记键大小写不同，或编辑距离不超过 1（键长 ≤ 4）/2 时，提示“是不是想写 X”。拼写提示永远只是 warning。
+- 编辑器 JSON Schema：`dev` 与 `build` 把所有规则合并成一份 draft 2020-12 JSON Schema，写入站点根目录的 `node_modules/.kawapress/frontmatter.schema.json`；内容不变时不重写。各来源的顶层 `properties` 合并为一个对象，同名字段用 `allOf` 组合，`$defs` 按来源加前缀。没有 JSON Schema 形式的 Standard Schema 只参与校验，不进入这份文件。
+- 让 `.md` 文件里的 YAML 真正获得补全与诊断需要编辑器扩展读取这份文件；扩展属于后续工作，不在 Core 内。
+- 插件测试用 `setupGeneratorPlugins()` 返回的 `checkFrontmatter(frontmatter)`，与构建使用同一套规则。
+- 按目录或页面类型区分的规则（例如博客文章必须有 `date`）随类型化 Content Layer 设计。
+
 ## 九、仓库与工程规范
 
 仓库使用 pnpm monorepo。
@@ -890,7 +908,7 @@ docs
 ### 0.3：内容与生态
 
 - 类型化 Content Layer。
-- frontmatter schema 与构建校验。
+- frontmatter schema 与构建校验（已完成，见 8.1；按目录区分的规则随 Content Layer）。
 - 内容查询。
 - 插件与 Preset 开发文档、脚手架和发布规范。
 

@@ -44,6 +44,10 @@
       "original": "The resolved site config the plugins were set up with.",
       "text": "插件设置时用的、解析好的站点配置。"
     },
+    "member.checkFrontmatter": {
+      "original": "Checks one page's frontmatter against the rules of KawaPress, the plugins\nand the site config, the way the build does.",
+      "text": "按构建的方式，用 KawaPress、插件和站点配置的规则检查一页的 frontmatter。"
+    },
     "member.runMarkdown": {
       "original": "Runs the `markdown()` handlers on a Markdown renderer.",
       "text": "对一个 Markdown 渲染器运行 `markdown()` 处理函数。"
@@ -51,6 +55,10 @@
     "member.getPageRegistrations": {
       "original": "Every `pages()` call, in plugin order and then call order.",
       "text": "所有 `pages()` 调用，先按插件顺序，再按调用顺序。"
+    },
+    "member.getFrontmatterSchemas": {
+      "original": "Every `frontmatter()` call, in plugin order.",
+      "text": "所有 `frontmatter()` 调用，按插件顺序排列。"
     },
     "member.runPageData": {
       "original": "Runs the `pageData()` handlers on the data of one page.",
@@ -747,6 +755,10 @@
     "usage.0.field.config.deadLinks": {
       "original": "Internal link checking. Defaults to `{ level: 'error' }`; `false` disables it.",
       "text": "站内链接检查。默认是 `{ level: 'error' }`；设为 `false` 就关闭。"
+    },
+    "usage.0.field.config.frontmatter": {
+      "original": "Frontmatter checking: rules for the site's own keys, and whether a page\nthat breaks a rule fails the build. Defaults to `{ level: 'error' }`;\n`false` turns the check off.",
+      "text": "frontmatter 检查：站点自己字段的规则，以及页面违反规则时是否让构建失败。默认是 `{ level: 'error' }`；设为 `false` 就关闭检查。"
     },
     "usage.0.param.options": {
       "original": "The site root, and whether the dev server runs.",
