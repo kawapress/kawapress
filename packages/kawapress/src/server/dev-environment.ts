@@ -8,6 +8,7 @@ import type { KawapressViteServer } from '../generator/vite/dev-server'
 import { readFileSync, watch } from 'node:fs'
 import { resolve } from 'node:path'
 import { consola } from 'consola'
+import { writeFrontmatterJsonSchema } from '../generator/frontmatter-json-schema'
 import {
   CONFIG_FILE_NAME,
   loadSiteConfigWithDependencies,
@@ -81,6 +82,7 @@ export async function createReloadableDevEnvironment(
 
   const createEnvironment = async (): Promise<ActiveEnvironment> => {
     const loaded = await loadSiteConfigWithDependencies(root, { command: 'dev' })
+    await writeFrontmatterJsonSchema(root, loaded.config.frontmatterRules)
     const environment = await createViteServer(root, loaded.config, {
       hmr: options.hmr,
       httpServer,

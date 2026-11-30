@@ -258,8 +258,8 @@ export const pluginSidebars = defineLocalizedSidebars({
         },
         {
           text: {
-            zhCN: 'API 文档',
-            en: 'API Reference',
+            zhCN: 'TypeDoc 集成',
+            en: 'TypeDoc Integration',
           },
           link: '/plugins/typedoc',
         },

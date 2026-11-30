@@ -53,6 +53,80 @@ const page = usePageData()
 
 `usePageData()` 会在站内跳转时更新。它只读取正在打开的这一页。
 
+## 检查 frontmatter {#check-frontmatter}
+
+frontmatter 是手写的，很容易写错一个字母，或者把 `false` 写成 `"no"`。KawaPress 会在构建时帮你检查每一页：它知道 KawaPress 自己、主题和每个已安装插件会读哪些字段，以及这些字段应该怎么写。
+
+比如下面这一页把 `sidebar` 写成了文字，又把 `title` 拼错了：
+
+```md
+---
+titel: 快速开始
+sidebar: no
+---
+```
+
+运行 `kawapress build` 时会看到：
+
+```
+/guide/intro.md:3 `sidebar` must be true or false, got the string "no" (rule from @kawapress/preset-nagi)
+KawaPress: /guide/intro.md:2 unknown frontmatter key `titel`; did you mean `title`?
+```
+
+每一行都写明了文件、行号、哪个字段、期望怎么写，以及这条规则来自哪个包。
+
+- **写错类型的字段会让构建失败**，所有页面的问题会一次性列出来，改完再构建就好。
+- **不认识的字段照常允许**，你可以放心保存自己的数据。只有当它和某个已知字段只差一两个字母时，KawaPress 才会提醒你“是不是想写某某”。这只是提醒，不会让构建失败。
+- **`kawapress dev` 只打印提醒**，不会打断你写作。打开或修改一页时，它的问题会立刻出现在终端里。
+
+想让构建在有问题时也继续，或者完全关闭检查：
+
+```ts
+import { nagi } from 'kawapress/nagi'
+
+export default nagi({
+  frontmatter: { level: 'warn' }, // 只打印问题，不让构建失败
+  // frontmatter: false,          // 不检查
+})
+```
+
+### 给自己的字段加上规则 {#add-rules-for-your-own-fields}
+
+你自己的字段也可以交给 KawaPress 检查。在 `frontmatter.schema` 里写下规则，它会和主题、插件的规则一起检查每一页。
+
+规则用 [Zod](https://zod.dev) 来写（`npm i zod`）。KawaPress 自己、nagi 和官方插件也都用 Zod 描述各自的字段：
+
+```ts
+import { nagi } from 'kawapress/nagi'
+import { z } from 'zod'
+
+export default nagi({
+  frontmatter: {
+    schema: z.object({
+      status: z.enum(['draft', 'beta', 'stable']).optional().describe('页面的成熟度。'),
+    }),
+  },
+})
+```
+
+规则没提到的字段不受影响。没写 `.optional()` 的字段，每一页都必须有，所以只给真正每页都要填的字段去掉它。`.describe()` 里的文字会成为编辑器里的提示。
+
+用惯了 [Valibot](https://valibot.dev) 或 [ArkType](https://arktype.io) 也没问题：任何遵循 [Standard Schema](https://standardschema.dev) 的库都能放进 `schema`。
+
+想在读取时也拿到类型，再给 `PageFrontmatter` 加上同名字段：
+
+```ts
+declare module 'kawapress' {
+  interface PageFrontmatter {
+    status?: 'draft' | 'beta' | 'stable'
+  }
+}
+```
+
+### 给编辑器用的 JSON Schema {#json-schema-for-editors}
+
+`kawapress dev` 和 `kawapress build` 会把所有规则合并成一份 JSON Schema，写到 `node_modules/.kawapress/frontmatter.schema.json`。里面列出了站点能用的每个字段和它的说明，编辑器插件和其他工具可以读取它。这份文件随安装的插件变化，不需要提交到仓库。
+
 ## 页面标题和描述 {#page-titles-and-descriptions}
 
 下面三个字段可以设置页面标题和简介：

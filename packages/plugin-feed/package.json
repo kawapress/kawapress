@@ -43,7 +43,8 @@
     "@types/picomatch": "catalog:dev",
     "consola": "catalog:node",
     "feed": "catalog:node",
-    "picomatch": "catalog:node"
+    "picomatch": "catalog:node",
+    "zod": "catalog:node"
   },
   "devDependencies": {
     "fast-xml-parser": "catalog:dev",

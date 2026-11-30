@@ -18,6 +18,7 @@ description: 按扩展位置编写 KawaPress 插件，使用生成侧与运行�
 | 修改站点配置 | Generator Plugin 的 `config()` |
 | 读取最终的站点配置 | Generator Plugin 的 `configResolved()` |
 | 扩展 Markdown 语法 | Generator Plugin 的 `markdown()` |
+| 检查插件读取的 frontmatter 字段 | Generator Plugin 的 `frontmatter()` |
 | 修改每个页面的数据 | Generator Plugin 的 `pageData()` |
 | 观察每个页面的构建结果 | Generator Plugin 的 `pageArtifact()` |
 | 添加或调整 Vite 能力 | Generator Plugin 的 `vite()` |
@@ -126,13 +127,14 @@ export default defineConfig({
 
 ### 生成侧 API 总览 {#generator-api}
 
-生成侧提供八个注册方法，均在 `definePlugin` 的 `setup(api)` 中调用。同一个插件内可以按需调用一个或多个方法；多个插件按在 `plugins` 数组中的顺序串行执行。
+生成侧提供九个注册方法，均在 `definePlugin` 的 `setup(api)` 中调用。同一个插件内可以按需调用一个或多个方法；多个插件按在 `plugins` 数组中的顺序串行执行。
 
 一个典型的生成侧插件完整骨架如下：
 
 ```ts
 // src/index.ts
 import { definePlugin } from 'kawapress'
+import { z } from 'zod'
 
 export default function myGeneratorPlugin() {
   return definePlugin({
@@ -150,16 +152,19 @@ export default function myGeneratorPlugin() {
       // 4. 向站点添加不来自 Markdown 文件的页面
       api.pages('/notes/[...slug]', '../notes/[...slug].md')
 
-      // 5. 增强页面元数据
+      // 5. 声明插件读取的 frontmatter 字段规则
+      api.frontmatter(z.object({ notes: z.boolean().optional() }))
+
+      // 6. 增强页面元数据
       api.pageData((pageData, { origin, file, sourcePath }) => { /* ... */ })
 
-      // 6. 监听每个页面的产物
+      // 7. 监听每个页面的产物
       api.pageArtifact((pageArtifact) => { /* ... */ })
 
-      // 7. 注入 Vite 插件或选项
+      // 8. 注入 Vite 插件或选项
       api.vite((vite) => { /* ... */ })
 
-      // 8. 整站构建完成后生成额外静态文件
+      // 9. 整站构建完成后生成额外静态文件
       api.buildArtifacts(async (context) => { /* ... */ })
     },
   })
@@ -422,8 +427,54 @@ page.value?.lastUpdated // number | undefined，不需要写 as
 写的时候注意三点：
 
 - **字段都写成可选。** 站点可能没有安装你的插件，Frontmatter 也是作者手写的，值不一定存在。
-- **类型只是编译期的帮助。** `PageFrontmatter` 里的类型描述作者「应该」怎么写，不保证运行时一定如此。读取时仍然要判断，比如 `comments !== false`。
+- **类型只是编译期的帮助。** `PageFrontmatter` 里的类型描述作者「应该」怎么写，不保证运行时一定如此。用下面的 `frontmatter()` 交一份规则，构建时就会检查；站点也可以关掉检查，所以读取时仍然要判断，比如 `comments !== false`。
 - **只能放 JSON 可表示的值。** 理由和上面的 `pageData()` 一样。
+
+### `api.frontmatter()` {#frontmatter}
+
+插件读了哪些 frontmatter 字段，就用 `frontmatter()` 交一份 [Zod](https://zod.dev) 规则。KawaPress 会用所有插件、主题和站点的规则一起检查每一页（包括插件自己生成的页面），作者写错时构建会指出文件、行号和规则来自哪个插件；这份规则也会进入给编辑器用的 JSON Schema。
+
+```ts
+import { definePlugin } from 'kawapress'
+import { z } from 'zod'
+
+declare module 'kawapress' {
+  interface PageFrontmatter {
+    /** 写 `false` 隐藏这一页的笔记。 */
+    notes?: boolean
+  }
+}
+
+export const notesFrontmatterSchema = z.object({
+  notes: z.boolean().optional().describe('写 `false` 隐藏这一页的笔记。'),
+})
+
+export default function notesPlugin() {
+  return definePlugin({
+    name: '@acme/kawapress-plugin-notes',
+    setup(api) {
+      api.frontmatter(notesFrontmatterSchema)
+    },
+  })
+}
+```
+
+- **只描述自己读的字段，每个字段都加 `.optional()`，用 `z.object()` 而不是 `z.strictObject()`。** 每个插件的规则都会检查整份 frontmatter，其他插件和作者自己的字段必须继续允许。
+- **给每个字段写 `.describe()`。** 编辑器会把它显示成提示。
+- **让类型和规则保持一致。** `declare module` 里的类型带着 JSDoc，读者悬停时能看到说明；Zod 规则负责构建时检查。在测试里比较两者，字段一改漏就会编译失败：
+
+```ts
+import type { PageFrontmatter } from 'kawapress'
+import type { z } from 'zod'
+import { expectTypeOf, it } from 'vitest'
+import { notesFrontmatterSchema } from '../src'
+
+it('describes the declared fields', () => {
+  expectTypeOf<z.input<typeof notesFrontmatterSchema>>().toEqualTypeOf<Pick<PageFrontmatter, 'notes'>>()
+})
+```
+
+- **其他 Standard Schema 库也可以。** `frontmatter()` 接受任何遵循 [Standard Schema](https://standardschema.dev) 的对象；官方插件统一用 Zod。站点可以关掉检查，所以读取时仍然要做 `!== false` 这类判断。
 
 ### `api.pageArtifact()` {#page-artifact}
 
@@ -785,7 +836,7 @@ it('renders a localized note title', async () => {
 })
 ```
 
-`host` 还提供 `runPageData()`、`runVite()` 等方法，插件 API 增加新钩子时测试也不用跟着改。
+`host` 还提供 `runPageData()`、`runVite()` 等方法，插件 API 增加新钩子时测试也不用跟着改。`host.checkFrontmatter(frontmatter)` 按构建的方式检查一份 frontmatter，返回 `issues` 和疑似拼写错误 `typos`，可以用来测试插件交的规则。
 
 ## 发布前检查 {#publish-checklist}
 

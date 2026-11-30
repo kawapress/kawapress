@@ -5,5 +5,5 @@
 - `003-independent-versioning/`（done）：各包独立版本号，核心三包同号
 - `004-vue-component-docs/`（done）：Vue 组件演示与组件 API 插件
 - `005-plugin-pages/`（done）：插件向站点添加页面（`api.pages()`），核心与 nagi、6 个插件同批适配
-- `006-plugin-typedoc/`：TypeScript API 文档插件
+- `006-plugin-typedoc/`：TypeDoc 集成插件
 - `007-plugin-openapi/`：OpenAPI 集成插件（含 Arazzo 旅程）

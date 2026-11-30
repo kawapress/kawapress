@@ -3,6 +3,7 @@ import process from 'node:process'
 import { consola } from 'consola'
 import { createBuilder } from 'vite'
 import { PAGE_CHUNK_FILE_PATTERN } from '../core/page-chunk'
+import { writeFrontmatterJsonSchema } from '../generator/frontmatter-json-schema'
 import { loadSiteConfig } from '../generator/load-config'
 import { appChunkGroup } from '../generator/vite/app-chunk'
 import {
@@ -21,6 +22,7 @@ import {
   warnAboutReplacedNodeEnv,
 } from './build-node-env'
 import { checkDeadLinks } from './check-dead-links'
+import { checkFrontmatter } from './check-frontmatter'
 import { prerenderPages } from './prerender'
 
 /** Vite mode of a build; the mode drives `import.meta.env` and which `.env.*` files load. */
@@ -52,6 +54,7 @@ export async function buildSite(root: string, options: BuildSiteOptions = {}) {
   warnAboutReplacedNodeEnv(ensureProductionNodeEnv(process.env))
   const siteConfig = await loadSiteConfig(root)
   const pageLoader = createSitePageLoader(root, siteConfig)
+  await writeFrontmatterJsonSchema(root, siteConfig.frontmatterRules)
   const pageInputs = await createPageInputs(siteConfig.pageRegistry)
   const viteConfig: InlineConfig = {
     ...createBaseViteConfig(root, siteConfig, { pageLoader }),
@@ -116,6 +119,7 @@ export async function buildSite(root: string, options: BuildSiteOptions = {}) {
   if (resolutionWarning) {
     consola.warn(resolutionWarning)
   }
+  checkFrontmatter(pageLoader, siteConfig.frontmatterLevel)
   await checkDeadLinks({ root, siteConfig, pageLoader })
   await siteConfig.pluginRunner.runBuildArtifacts({
     emitFile: createBuildArtifactEmitter(root),

@@ -59,7 +59,8 @@
     "@mdit/plugin-container": "catalog:markdown",
     "markdown-exit": "catalog:markdown",
     "markdown-it-anchor": "catalog:markdown",
-    "minisearch": "catalog:frontend"
+    "minisearch": "catalog:frontend",
+    "zod": "catalog:node"
   },
   "devDependencies": {
     "kawapress": "workspace:*",

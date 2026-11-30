@@ -2,11 +2,11 @@ import type { KawaPressPlugin } from 'kawapress'
 import type { ImageZoomLabels, ImageZoomPluginOptions } from './labels'
 import type { ImageZoomLocaleLanguages } from './locale'
 import { definePlugin } from 'kawapress'
+import { imageZoomFrontmatterSchema } from './frontmatter-schema'
 import { createImageZoomLabelResolver, formatImageZoomLabel } from './labels'
 import { resolveLocaleLanguages } from './locale'
 import { installImageZoom } from './markdown'
 import { imageZoomOptionsPlugin } from './options-module'
-import './frontmatter'
 
 export type { ImageZoomLabels, ImageZoomPluginOptions }
 export { formatImageZoomLabel, installImageZoom }
@@ -21,6 +21,7 @@ export function imageZoomPlugin(
   return definePlugin({
     name: '@kawapress/plugin-image-zoom',
     setup(api) {
+      api.frontmatter(imageZoomFrontmatterSchema)
       api.configResolved((config) => {
         localeLanguages = resolveLocaleLanguages(config.locales)
       })

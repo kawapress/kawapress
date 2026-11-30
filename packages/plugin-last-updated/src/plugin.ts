@@ -6,6 +6,7 @@ import { consola } from 'consola'
 import { definePlugin } from 'kawapress'
 import { readGitLastUpdated } from 'kawapress/generator'
 import { createEditLink, toRepositoryPath, validateEditLinkPattern } from './edit-link'
+import { lastUpdatedFrontmatterSchema } from './frontmatter-schema'
 import { readGitTopLevel } from './git'
 import { PLUGIN_NAME } from './name'
 import { createRuntimeOptions, lastUpdatedOptionsPlugin } from './options-module'
@@ -42,6 +43,7 @@ export function lastUpdatedPlugin(
   return definePlugin({
     name: PLUGIN_NAME,
     setup(api) {
+      api.frontmatter(lastUpdatedFrontmatterSchema)
       api.configResolved((site) => {
         root = site.root
       })

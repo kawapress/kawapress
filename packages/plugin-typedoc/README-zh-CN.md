@@ -1,6 +1,6 @@
 # @kawapress/plugin-typedoc
 
-为 KawaPress 生成 TypeScript API 参考，由 TypeDoc 从源码读出。
+KawaPress 的 TypeDoc 集成：用 TypeDoc 从源码读出 TypeScript API 参考页面。
 
 [![npm version](https://img.shields.io/npm/v/@kawapress/plugin-typedoc?label=npm&color=42b883)](https://www.npmjs.com/package/@kawapress/plugin-typedoc) · [English](https://github.com/kawapress/kawapress/blob/main/packages/plugin-typedoc/README.md)
 

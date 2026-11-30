@@ -1,6 +1,7 @@
 import type { UserConfig } from 'vite'
 import type { DeadLinkConfig } from '../core/dead-links'
 import type { ThemeConfig } from '../core/extension-points'
+import type { FrontmatterConfig } from '../core/frontmatter-schema'
 import type { HeadConfig } from '../core/head'
 import type { LocaleConfig, PageRewrites } from '../core/site'
 import type { KawaPressPlugin } from './plugin'
@@ -47,6 +48,12 @@ export interface KawapressConfig {
   runtimePlugin?: string
   /** Internal link checking. Defaults to `{ level: 'error' }`; `false` disables it. */
   deadLinks?: false | DeadLinkConfig
+  /**
+   * Frontmatter checking: rules for the site's own keys, and whether a page
+   * that breaks a rule fails the build. Defaults to `{ level: 'error' }`;
+   * `false` turns the check off.
+   */
+  frontmatter?: false | FrontmatterConfig
 }
 
 /**

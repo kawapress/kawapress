@@ -1,6 +1,7 @@
 import type { PageOrigin } from '../api/plugin'
 import type { PageRewrites } from '../core/site'
 import type { GeneratorPluginRunner } from '../plugin/generator-runner'
+import type { FrontmatterChecker, FrontmatterReport } from './frontmatter-check'
 import type { LinkRegistry } from './link-registry'
 import type { ParsedMarkdown } from './markdown'
 import type { ExpandedMarkdownSource } from './markdown-source'
@@ -40,6 +41,8 @@ export interface MarkdownPageLoader {
   rewrites: PageRewrites | undefined
   /** Links and heading IDs of every page loaded so far. */
   registry: LinkRegistry
+  /** The frontmatter problems of every page loaded so far, unless the site turned the check off. */
+  frontmatter?: FrontmatterChecker
   /** The page a Markdown file is: its source path and route follow from its location and `rewrites`. */
   resolveFilePage: (file: string) => PageLoadTarget
   /**
@@ -56,6 +59,12 @@ export interface MarkdownPageLoaderOptions {
   srcExclude?: readonly string[]
   rewrites?: PageRewrites | undefined
   pluginRunner: GeneratorPluginRunner
+  /** Checks the frontmatter of each page before the `pageData()` handlers run. */
+  frontmatter?: {
+    checker: FrontmatterChecker
+    /** Called for a page with problems, each time it is compiled. */
+    onReport?: (report: FrontmatterReport) => void
+  }
 }
 
 export function createMarkdownPageLoader(
@@ -75,6 +84,7 @@ export function createMarkdownPageLoader(
     srcExclude: options.srcExclude ?? [],
     rewrites: options.rewrites,
     registry,
+    ...(options.frontmatter ? { frontmatter: options.frontmatter.checker } : {}),
     resolveFilePage(file) {
       const sourcePath = markdownFileToSourcePath(file, sourceRoot)
       const pagePath = rewrite(sourcePath)
@@ -122,6 +132,17 @@ export function createMarkdownPageLoader(
           links: result.env.links ?? [],
         })
         assertPageDataSerializable(result.pageData)
+        if (options.frontmatter) {
+          // The author's frontmatter is checked, before plugins change it.
+          const report = await options.frontmatter.checker.check(
+            { sourcePath, hasFile: file !== undefined },
+            rawSource,
+            result.pageData.frontmatter,
+          )
+          if (report) {
+            options.frontmatter.onReport?.(report)
+          }
+        }
         await options.pluginRunner.runPageData(result.pageData, {
           origin,
           ...(file === undefined ? {} : { file }),

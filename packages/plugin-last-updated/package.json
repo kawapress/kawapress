@@ -47,7 +47,8 @@
     "vue": "catalog:frontend"
   },
   "dependencies": {
-    "consola": "catalog:node"
+    "consola": "catalog:node",
+    "zod": "catalog:node"
   },
   "devDependencies": {
     "happy-dom": "catalog:dev",
