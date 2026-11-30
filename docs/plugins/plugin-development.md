@@ -77,6 +77,8 @@ description: 按扩展位置编写 KawaPress 插件，使用生成侧与运行�
 
 Generator Plugin 运行在 Node.js 构建期，负责处理构建过程中的配置、Markdown 编译、页面元数据以及静态资源产物。它使用 `definePlugin()` 创建。`name` 是插件的稳定身份，应与 npm 包名一致。
 
+<ApiSignature of="kawapress!definePlugin" />
+
 ### 定义生成侧插件 {#defining-generator-plugin}
 
 插件通常导出一个工厂函数，让使用者传入选项并在内部闭包使用：

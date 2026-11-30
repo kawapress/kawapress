@@ -62,7 +62,8 @@
   }
 
   .v-popper--theme-twoslash .v-popper__inner {
-    overflow: hidden;
+    overflow: auto;
+    overscroll-behavior: contain;
     color: var(--twoslash-popup-color);
     background: var(--twoslash-popup-bg);
     border: 1px solid var(--twoslash-border-color);
@@ -100,9 +101,8 @@
   .twoslash-floating .twoslash-popup-error {
     box-sizing: border-box;
     max-width: min(700px, calc(100vw - 32px));
-    max-height: 500px;
     padding: var(--twoslash-popup-docs-padding, 12px);
-    overflow: auto;
+    overflow-wrap: anywhere;
     font-family: var(--twoslash-docs-font);
     font-size: var(--twoslash-popup-docs-font-size, 0.9em);
     line-height: var(--twoslash-popup-docs-line-height, 1.6);

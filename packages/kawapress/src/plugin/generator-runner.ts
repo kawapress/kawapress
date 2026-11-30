@@ -19,20 +19,26 @@ import {
 export interface GeneratorPluginRunner {
   runConfig: (config: SiteConfig) => Promise<void>
   runConfigResolved: (config: ResolvedSiteConfig) => Promise<void>
+  /** Runs the `markdown()` handlers on a Markdown renderer. */
   runMarkdown: (markdown: MarkdownExit) => Promise<void>
   /** Every `pages()` call, in plugin order and then call order. */
   getPageRegistrations: () => readonly PageRegistration[]
+  /** Runs the `pageData()` handlers on the data of one page. */
   runPageData: (
     pageData: PageData,
     context: Readonly<PageDataContext>,
   ) => Promise<void>
+  /** Runs the `pageArtifact()` handlers on one built page. */
   runPageArtifact: (
     artifact: Readonly<PageBuildArtifact>,
   ) => Promise<void>
+  /** Runs the `vite()` handlers on a Vite config. */
   runVite: (config: UserConfig) => Promise<void>
+  /** Runs the `buildArtifacts()` handlers; every page that went through `runPageArtifact()` is added to the context. */
   runBuildArtifacts: (
     context: Omit<BuildArtifactsContext, 'pages'>,
   ) => Promise<void>
+  /** The pages that went through `runPageArtifact()` so far. */
   getPageArtifacts: () => readonly PageBuildArtifact[]
 }
 

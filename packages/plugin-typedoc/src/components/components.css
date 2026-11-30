@@ -1,0 +1,195 @@
+@layer kawa.plugin {
+  .kawa-api-signature {
+    margin: 1.25rem 0;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--kawa-c-divider);
+    border-radius: var(--kawa-radius);
+    background: var(--kawa-c-bg-soft);
+  }
+
+  .kawa-api-signature__name {
+    font-family: var(--kawa-font-mono);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--kawa-c-brand);
+    text-decoration: none;
+  }
+
+  .kawa-api-signature__name:hover {
+    text-decoration: underline;
+  }
+
+  /* The theme draws code blocks as boxes; inside the card they only need spacing. */
+  .kawa-api-signature__code {
+    margin-top: 0.5rem;
+  }
+
+  .kawa-api-signature__code :where(pre) {
+    margin: 0.5rem 0 0;
+  }
+
+  .kawa-api-signature__summary {
+    margin: 0.5rem 0 0;
+    color: var(--kawa-c-text-2);
+    line-height: 1.6;
+  }
+}
+
+@layer kawa.plugin {
+  /* Usage tabs: a plain tab strip; the panel below it is ordinary article content. */
+  .kawa-api-usages {
+    margin: 1rem 0;
+  }
+
+  .kawa-api-usages__tabs {
+    display: flex;
+    gap: 1.25rem;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--kawa-c-divider);
+    scrollbar-width: none;
+  }
+
+  .kawa-api-usages__tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .kawa-api-usages__tab {
+    position: relative;
+    flex: none;
+    padding: 0.5rem 0.125rem 0.625rem;
+    color: var(--kawa-c-text-2);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.5;
+    transition: color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .kawa-api-usages__tab::after {
+    position: absolute;
+    right: 0;
+    bottom: -1px;
+    left: 0;
+    height: 2px;
+    background: var(--kawa-c-brand);
+    content: '';
+    opacity: 0;
+    transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .kawa-api-usages__tab:hover,
+  .kawa-api-usages__tab[aria-selected='true'] {
+    color: var(--kawa-c-text-1);
+  }
+
+  .kawa-api-usages__tab[aria-selected='true']::after {
+    opacity: 1;
+  }
+
+  .kawa-api-usages__tab:focus-visible {
+    outline: 2px solid var(--kawa-c-brand);
+    outline-offset: -2px;
+  }
+
+  .kawa-api-usages__panel[hidden] {
+    display: none;
+  }
+
+  /*
+   * Field lists: every field is a stacked block (name, marker and type on the
+   * first line, the description below at full width). Nested fields only add a
+   * thin left rule and a small indent, so the text never gets squeezed.
+   * Names and types are spans, not <code>: the theme paints inline code as a
+   * chip, and here they read as plain mono text.
+   */
+  .kawa-api-fields {
+    margin: 0.5rem 0 1rem;
+    padding: 0;
+  }
+
+  .kawa-api-field {
+    margin: 0;
+    padding: 0.625rem 0;
+    border-top: 1px solid var(--kawa-c-divider);
+  }
+
+  .kawa-api-field:first-child {
+    border-top: 0;
+  }
+
+  .kawa-api-field__line {
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  .kawa-api-field__name {
+    margin-right: 0.5rem;
+    color: var(--kawa-c-text-1);
+    font-family: var(--kawa-font-mono);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .kawa-api-field__name.is-deprecated {
+    color: var(--kawa-c-text-3);
+    text-decoration: line-through;
+  }
+
+  .kawa-api-field__flag {
+    margin-right: 0.5rem;
+    color: var(--kawa-c-text-3);
+    font-size: 0.75rem;
+  }
+
+  .kawa-api-field__type {
+    color: var(--kawa-c-text-2);
+    font-family: var(--kawa-font-mono);
+    font-size: 0.8125rem;
+  }
+
+  .kawa-api-field__summary,
+  .kawa-api-field__deprecated,
+  .kawa-api-field__default {
+    margin: 0.25rem 0 0;
+    color: var(--kawa-c-text-1);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .kawa-api-field__deprecated {
+    color: var(--kawa-c-warning);
+  }
+
+  .kawa-api-field__default {
+    color: var(--kawa-c-text-2);
+    font-size: 0.8125rem;
+  }
+
+  .kawa-api-field__default-value {
+    font-family: var(--kawa-font-mono);
+  }
+
+  .kawa-api-field > .kawa-api-fields {
+    margin: 0.375rem 0 0;
+    padding-left: 0.75rem;
+    border-left: 2px solid var(--kawa-c-divider);
+  }
+
+  .kawa-api-field > .kawa-api-fields > .kawa-api-field {
+    padding: 0.375rem 0;
+  }
+
+  /* The folded full declaration. */
+  .kawa-api-fold {
+    margin: 1.5rem 0;
+  }
+
+  .kawa-api-fold > summary {
+    color: var(--kawa-c-text-2);
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+
+  .kawa-api-fold > summary:hover {
+    color: var(--kawa-c-text-1);
+  }
+}

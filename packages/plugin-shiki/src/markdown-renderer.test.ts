@@ -19,3 +19,29 @@ describe('createMarkdownRenderer', () => {
     expect(html).toContain('Button')
   })
 })
+
+describe('twoslash hover popups', () => {
+  it('keep the tags a reader needs and leave out documentation-generator tags', async () => {
+    const markdown = await createMarkdownRenderer({ twoslash: true })
+    const source = [
+      '```ts twoslash',
+      '/**',
+      ' * Adds one.',
+      ' * @param value - The number.',
+      ' * @returns The next number.',
+      ' * @category Math',
+      ' * @example',
+      ' * next(1)',
+      ' */',
+      'function next(value: number): number { return value + 1 }',
+      '// ---cut---',
+      'next(1)',
+      '```',
+    ].join('\n')
+    const html = await markdown.renderAsync(source)
+    expect(html).toContain('@param')
+    expect(html).toContain('@returns')
+    expect(html).not.toContain('@category')
+    expect(html).not.toContain('@example')
+  })
+})

@@ -1,11 +1,34 @@
 import type { PageHeader } from './site'
 
+/**
+ * Title, description and title template of a page.
+ * @category Pages
+ */
 export interface PageMetadata {
+  /** Page title. Empty when the page has none. */
   title: string
+  /** Page description. */
   description?: string
+  /** Template for `<title>`, where `%s` is the page title; `false` shows the page title alone. */
   titleTemplate?: string | false
 }
 
+/**
+ * Reads `title`, `description` and `titleTemplate` from frontmatter. Without a `title`, the first level-1 heading is the title.
+ * @param frontmatter - The frontmatter of the page.
+ * @param headers - The headings of the page.
+ * @returns The title, description and title template of the page.
+ * @category Pages
+ * @example
+ * ```ts
+ * import { resolvePageMetadata } from 'kawapress'
+ *
+ * const meta = resolvePageMetadata(
+ *   { description: 'Hello' },
+ *   [{ level: 1, title: 'Intro' }],
+ * )
+ * ```
+ */
 export function resolvePageMetadata(
   frontmatter: Record<string, unknown>,
   headers: ReadonlyArray<Pick<PageHeader, 'level' | 'title'>>,
@@ -28,6 +51,20 @@ export function resolvePageMetadata(
   }
 }
 
+/**
+ * Works out the text of `<title>` for a page: its `titleTemplate` applied to the page title, or `Page title | Site title`.
+ * @param metadata - The title, description and title template of the page.
+ * @param siteTitle - The site title.
+ * @returns The text for `<title>`.
+ * @category Pages
+ * @example
+ * ```ts
+ * import { resolveDocumentTitle } from 'kawapress'
+ *
+ * const title = resolveDocumentTitle({ title: 'Intro' }, 'Docs')
+ * //    ^?
+ * ```
+ */
 export function resolveDocumentTitle(
   metadata: PageMetadata,
   siteTitle: string,

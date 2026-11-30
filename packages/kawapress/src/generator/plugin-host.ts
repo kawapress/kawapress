@@ -4,11 +4,15 @@ import type { GeneratorPluginRunner } from '../plugin/generator-runner'
 import type { ResolveSiteConfigOptions } from './config'
 import { resolveSiteConfig } from './config'
 
-/** Plugins set up on a resolved site, ready to run their remaining hooks. */
+/**
+ * Plugins set up on a resolved site, ready to run their remaining hooks.
+ * @category Plugins
+ */
 export interface GeneratorPluginHost extends Omit<
   GeneratorPluginRunner,
   'runConfig' | 'runConfigResolved'
 > {
+  /** The resolved site config the plugins were set up with. */
   site: ResolvedSiteConfig
 }
 
@@ -17,6 +21,19 @@ export interface GeneratorPluginHost extends Omit<
  * each plugin's `setup()`, `config()` and `configResolved()` with KawaPress's
  * own defaults and checks. Plugin tests and tools drive the other hooks
  * through the returned host instead of imitating the plugin API.
+ * @param config - The site config, with the plugins to set up.
+ * @param options - The site root, and whether the dev server runs.
+ * @returns The host that runs the remaining hooks.
+ * @category Plugins
+ * @example
+ * ```ts
+ * import { definePlugin } from 'kawapress'
+ * import { setupGeneratorPlugins } from 'kawapress/generator'
+ *
+ * const plugin = definePlugin({ name: 'demo', setup() {} })
+ * const host = await setupGeneratorPlugins({ plugins: [plugin] })
+ * console.log(host.site.title)
+ * ```
  */
 export async function setupGeneratorPlugins(
   config: KawapressConfig,

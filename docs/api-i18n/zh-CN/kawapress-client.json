@@ -1,0 +1,364 @@
+{
+  "$module": {
+    "entry.summary": {
+      "original": "Composables and components for code that runs in the browser and while pages are rendered on the server: themes, Runtime Plugins and Vue components used in Markdown.",
+      "text": "给浏览器端和服务端渲染页面时都会运行的代码用的组合式函数与组件：主题、Runtime Plugin，以及在 Markdown 里用的 Vue 组件。"
+    },
+    "category.Routing": {
+      "original": "Routing",
+      "text": "路由"
+    },
+    "category.Client": {
+      "original": "Client",
+      "text": "客户端"
+    }
+  },
+  "Appearance": {
+    "summary": {
+      "original": "The appearance of the current page.",
+      "text": "当前页面的外观。"
+    },
+    "member.isDark": {
+      "original": "Whether the current page uses the dark appearance.",
+      "text": "当前页面是不是深色外观。"
+    }
+  },
+  "ClientOnly": {
+    "summary": {
+      "original": "Renders its default slot only after the browser has mounted the app.\nServer rendering and the first client render both produce an empty node,\nwhich keeps browser-only components from causing a hydration mismatch.",
+      "text": "只在浏览器挂载应用之后才渲染默认插槽。服务端渲染和客户端第一次渲染都输出空节点，这样只能在浏览器里跑的组件不会造成 hydration 不一致。"
+    }
+  },
+  "KawaOutlet": {
+    "summary": {
+      "original": "Renders an outlet: the theme's own content with the items plugins placed before and after it.",
+      "text": "渲染一个 Outlet：先放插件加在前面的内容，再放主题自己的内容，最后放插件加在后面的内容。"
+    }
+  },
+  "LocaleContext": {
+    "summary": {
+      "original": "The language of the current page and the other languages the visitor can switch to.",
+      "text": "当前页面的语言，以及访客可以切换到的其他语言。"
+    },
+    "member.localeIndex": {
+      "original": "Key of the current locale in `locales`.",
+      "text": "当前语言在 `locales` 里的键。"
+    },
+    "member.locale": {
+      "original": "The current locale, with its link.",
+      "text": "当前语言，带它的链接。"
+    },
+    "member.locales": {
+      "original": "Every locale of the site, with the link to the current page in it.",
+      "text": "站点的所有语言，每个都带着指向当前页面在该语言下的链接。"
+    },
+    "member.localeLinks": {
+      "original": "The same as `locales`.",
+      "text": "和 `locales` 一样。"
+    }
+  },
+  "OUTLET_NAMES": {
+    "summary": {
+      "original": "Every outlet a theme can render. The list is the public contract between\nplugins (which contribute interface pieces) and themes (which draw the\ndefault content of each outlet).",
+      "text": "主题可以渲染的所有 Outlet。这份清单是插件（提供界面片段）和主题（画出每个 Outlet 的默认内容）之间公开的约定。"
+    },
+    "description": {
+      "original": "A name is a scope plus a role: `layout` is the page frame, `doc` is the page\nbeing read. `start` and `end` follow the reading direction.",
+      "text": "名字由范围加角色组成：`layout` 是页面外框，`doc` 是正在阅读的文档页。`start` 和 `end` 跟着阅读方向走。"
+    }
+  },
+  "OutletItem": {
+    "summary": {
+      "original": "A collected outlet item. `id` and `owner` are filled in by KawaPress.",
+      "text": "收集好的 Outlet 条目。`id` 和 `owner` 由 KawaPress 填写。"
+    },
+    "member.component": {
+      "original": "The Vue component to draw in the outlet.",
+      "text": "要画在 Outlet 里的 Vue 组件。"
+    },
+    "member.id": {
+      "original": "Full id, `<plugin name>:<plugin local id>`.",
+      "text": "完整的 id，写作 `<plugin name>:<plugin local id>`。"
+    },
+    "member.owner": {
+      "original": "Name of the plugin that registered the item.",
+      "text": "注册这个条目的插件的名字。"
+    }
+  },
+  "OutletName": {
+    "summary": {
+      "original": "Name of an outlet; one of [`OUTLET_NAMES`](api:kawapress!OUTLET_NAMES).",
+      "text": "Outlet 的名字，取值为 [`OUTLET_NAMES`](api:kawapress!OUTLET_NAMES) 之一。"
+    }
+  },
+  "OutletRegistry": {
+    "summary": {
+      "original": "Outlet items grouped by outlet name. Each side is in plugin install order.",
+      "text": "按 Outlet 名字分组的条目。每一侧都按插件安装的顺序排列。"
+    }
+  },
+  "PLATFORM_DETECTION_SCRIPT": {
+    "summary": {
+      "original": "Inline script that marks `<html data-kawa-platform>` as `apple` or `control`\nbefore the first paint. Its content never changes, so every page can carry\nthe same tag.",
+      "text": "一段内联脚本，在第一次绘制之前把 `<html data-kawa-platform>` 标成 `apple` 或 `control`。它的内容永远不变，所以每个页面都可以带同一个标签。"
+    }
+  },
+  "Route": {
+    "summary": {
+      "original": "The route the app currently shows. A documentation site only needs a lookup\nfrom a path to a page, so the route is plain data: no matcher, no params, no\nnested records.",
+      "text": "应用当前显示的路由。文档站只需要从路径查到页面，所以路由就是一份普通数据：没有匹配器、没有参数、也没有嵌套记录。"
+    },
+    "member.path": {
+      "original": "Public route path without the site base, for example `/guide/intro`.",
+      "text": "不带站点 base 的公开路由路径，例如 `/guide/intro`。"
+    },
+    "member.fullPath": {
+      "original": "`path` plus query and hash, for example `/guide/intro?from=nav#top`.",
+      "text": "`path` 加上查询和哈希，例如 `/guide/intro?from=nav#top`。"
+    },
+    "member.query": {
+      "original": "Parsed query, `URLSearchParams` style: a repeated key becomes an array.",
+      "text": "解析后的查询参数，写法同 `URLSearchParams`：重复的键会变成数组。"
+    },
+    "member.hash": {
+      "original": "Hash including the leading `#`, or an empty string.",
+      "text": "哈希，包含开头的 `#`；没有时是空字符串。"
+    },
+    "member.found": {
+      "original": "Whether the page table has a page for `path`.",
+      "text": "页面表里有没有 `path` 对应的页面。"
+    }
+  },
+  "RouteGuard": {
+    "summary": {
+      "original": "Runs before a navigation commits. Returning `false` cancels it; returning\nnothing (or `true`) lets it through. There is no redirect: a guard that wants\nanother URL calls `router.push()` itself.",
+      "text": "在导航生效之前运行。返回 `false` 会取消导航；什么都不返回（或返回 `true`）就放行。没有重定向：守卫想去别的地址，自己调用 `router.push()`。"
+    }
+  },
+  "RouteHook": {
+    "summary": {
+      "original": "Runs after a navigation committed.",
+      "text": "在导航生效之后运行。"
+    }
+  },
+  "Router": {
+    "summary": {
+      "original": "Navigation API of a KawaPress site, a small subset of Vue Router's.",
+      "text": "KawaPress 站点的导航 API，是 Vue Router 的一个小子集。"
+    },
+    "member.currentRoute": {
+      "original": "Route the app currently shows. Read it through `useRoute()` in components.",
+      "text": "应用当前显示的路由。在组件里用 `useRoute()` 读取。"
+    },
+    "member.push": {
+      "original": "Navigates to `to` and adds a history entry.",
+      "text": "跳转到 `to`，并新增一条历史记录。"
+    },
+    "member.replace": {
+      "original": "Navigates to `to` and replaces the current history entry.",
+      "text": "跳转到 `to`，并替换当前这条历史记录。"
+    },
+    "member.beforeEach": {
+      "original": "Registers a guard; returns a function that removes it again.",
+      "text": "注册一个守卫；返回一个函数，调用它就能把守卫再移除。"
+    },
+    "member.afterEach": {
+      "original": "Registers a post-navigation hook; returns a function that removes it.",
+      "text": "注册一个导航之后的钩子；返回一个函数，调用它就能移除。"
+    }
+  },
+  "RouterLink": {
+    "summary": {
+      "original": "A link to another page of the site, rendered as a plain `<a>` with the site\nbase applied. Clicks are handled by the global link interceptor, so a page\nwith a thousand sidebar links does no per-link work: the only thing this\ncomponent computes is whether it is the current page.",
+      "text": "指向站点里另一个页面的链接，渲染成一个普通的 `<a>`，并带上站点 base。点击由全局的链接拦截器处理，所以哪怕侧边栏有上千个链接，也不会每个链接都做一遍事：这个组件只算一件事，就是它是不是当前页面。"
+    }
+  },
+  "RouterView": {
+    "summary": {
+      "original": "Renders the current page, or the not-found page for a route the page table\ndoes not know. Nothing is rendered while the first page is still loading; the\napp mounts only after that, so a reader never sees an empty frame.",
+      "text": "渲染当前页面；路由在页面表里找不到时，渲染“页面不存在”。第一个页面还在加载时什么都不渲染，应用要等它加载完才挂载，所以读者不会看到空白外框。"
+    }
+  },
+  "resolveLocaleIndex": {
+    "summary": {
+      "original": "Finds the locale key a route path belongs to. `root` owns every path outside the\nother locale prefixes; the longest matching prefix wins.",
+      "text": "找出一个路由路径属于哪个语言的键。`root` 拥有其他语言前缀之外的所有路径；有多个前缀匹配时，取最长的。"
+    },
+    "usage.0.returns": {
+      "original": "The locale key, `root` when no prefix matches.",
+      "text": "语言的键；没有前缀匹配时是 `root`。"
+    },
+    "usage.0.param.path": {
+      "original": "The route path, for example `/en/guide/start`.",
+      "text": "路由路径，例如 `/en/guide/start`。"
+    },
+    "usage.0.param.localeKeys": {
+      "original": "The keys of the site's `locales`.",
+      "text": "站点 `locales` 的键。"
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport { resolveLocaleIndex } from 'kawapress'\n\nconst key = resolveLocaleIndex('/en/guide', ['root', 'en'])\n//    ^?\n```",
+      "text": "```ts\nimport { resolveLocaleIndex } from 'kawapress'\n\nconst key = resolveLocaleIndex('/en/guide', ['root', 'en'])\n//    ^?\n```"
+    }
+  },
+  "useAppearance": {
+    "summary": {
+      "original": "Follows the `dark`/`light` class on `<html>`, falling back to the operating\nsystem preference when neither class is present. Themes only need to toggle\nthat class; components do not depend on a particular theme implementation.",
+      "text": "跟随 `<html>` 上的 `dark` / `light` 类；两个类都没有时，退回到操作系统的偏好。主题只要切换这个类就行，组件不依赖某个具体的主题实现。"
+    },
+    "description": {
+      "original": "Call it inside `setup()`. On the server it reports the configured appearance, and it follows the page once mounted.",
+      "text": "在 `setup()` 里调用。在服务端它给出配置里的外观，挂载之后会跟着页面变化。"
+    },
+    "usage.0.returns": {
+      "original": "The appearance of the page.",
+      "text": "页面的外观。"
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport { useAppearance } from 'kawapress/client'\n\nconst { isDark } = useAppearance()\nconst label = isDark.value ? 'Dark' : 'Light'\n```",
+      "text": "```ts\nimport { useAppearance } from 'kawapress/client'\n\nconst { isDark } = useAppearance()\nconst label = isDark.value ? 'Dark' : 'Light'\n```"
+    }
+  },
+  "useLocale": {
+    "summary": {
+      "original": "The locale of the current route, and the links to the same page in every locale.",
+      "text": "当前路由的语言，以及同一个页面在各个语言下的链接。"
+    },
+    "usage.0.returns": {
+      "original": "The current locale and the locale links.",
+      "text": "当前语言和各语言的链接。"
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport { useLocale } from 'kawapress/client'\n\nconst { locale, locales } = useLocale()\nconsole.log(locale.value?.label, locales.value.length)\n```",
+      "text": "```ts\nimport { useLocale } from 'kawapress/client'\n\nconst { locale, locales } = useLocale()\nconsole.log(locale.value?.label, locales.value.length)\n```"
+    }
+  },
+  "usePageData": {
+    "summary": {
+      "original": "The data of the current page, or `undefined` for a route without a page.",
+      "text": "当前页面的数据；路由没有对应页面时是 `undefined`。"
+    },
+    "usage.0.returns": {
+      "original": "The page data, which changes with the route.",
+      "text": "页面数据，会随路由变化。"
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport { usePageData } from 'kawapress/client'\n\nconst page = usePageData()\nconst title = page.value?.title\n```",
+      "text": "```ts\nimport { usePageData } from 'kawapress/client'\n\nconst page = usePageData()\nconst title = page.value?.title\n```"
+    }
+  },
+  "usePlatformAttribute": {
+    "summary": {
+      "original": "Puts the platform detection script into the page head, so CSS can show `⌘`\nor `Ctrl` from the first frame: static HTML cannot know the visitor's\nplatform, and swapping the text after hydration makes the layout jump.",
+      "text": "把平台检测脚本放进页面的 head，这样 CSS 从第一帧起就能显示 `⌘` 或 `Ctrl`：静态 HTML 不知道访客的平台，等 hydration 之后再换文字会让布局跳一下。"
+    },
+    "description": {
+      "original": "Components render both labels and hide one with\n`:root[data-kawa-platform='apple']`. Calling this from several components\nstill emits a single tag.",
+      "text": "组件把两种文字都渲染出来，再用 `:root[data-kawa-platform='apple']` 隐藏其中一个。在多个组件里调用它，也只会输出一个标签。"
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport { usePlatformAttribute } from 'kawapress/client'\n\nusePlatformAttribute()\n```",
+      "text": "```ts\nimport { usePlatformAttribute } from 'kawapress/client'\n\nusePlatformAttribute()\n```"
+    }
+  },
+  "useRoute": {
+    "summary": {
+      "original": "Current route of the app, updated by every navigation.",
+      "text": "应用当前的路由，每次导航后都会更新。"
+    },
+    "usage.0.returns": {
+      "original": "A read-only ref of the route.",
+      "text": "路由的只读 ref。"
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport { useRoute } from 'kawapress/client'\n\nconst route = useRoute()\nconsole.log(route.value.path)\n```",
+      "text": "```ts\nimport { useRoute } from 'kawapress/client'\n\nconst route = useRoute()\nconsole.log(route.value.path)\n```"
+    }
+  },
+  "useRouter": {
+    "summary": {
+      "original": "Router of the current app: navigation, guards and the current route.",
+      "text": "当前应用的路由器：导航、守卫和当前路由。"
+    },
+    "usage.0.returns": {
+      "original": "The router.",
+      "text": "路由器。"
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport { useRouter } from 'kawapress/client'\n\nconst router = useRouter()\nrouter.push('/guide/')\n```",
+      "text": "```ts\nimport { useRouter } from 'kawapress/client'\n\nconst router = useRouter()\nrouter.push('/guide/')\n```"
+    }
+  },
+  "useSite": {
+    "summary": {
+      "original": "The site data of the current route: title, base and theme config with the current locale applied.",
+      "text": "当前路由的站点数据：标题、base，以及套用了当前语言的主题配置。"
+    },
+    "usage.0.returns": {
+      "original": "The site data, which changes when the route moves to another locale.",
+      "text": "站点数据，路由换到另一个语言时会跟着变。"
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport { useSite } from 'kawapress/client'\n\nconst site = useSite()\nconst title = site.value.title\n```",
+      "text": "```ts\nimport { useSite } from 'kawapress/client'\n\nconst site = useSite()\nconst title = site.value.title\n```"
+    }
+  },
+  "useThemeConfig": {
+    "summary": {
+      "original": "The theme config of the current route, with the locale's values over the site's.",
+      "text": "当前路由的主题配置，语言自己的值盖在站点的值上面。"
+    },
+    "usage.0.returns": {
+      "original": "The theme config.",
+      "text": "主题配置。"
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport { useThemeConfig } from 'kawapress/client'\n\nconst theme = useThemeConfig()\nconsole.log(Object.keys(theme.value))\n```",
+      "text": "```ts\nimport { useThemeConfig } from 'kawapress/client'\n\nconst theme = useThemeConfig()\nconsole.log(Object.keys(theme.value))\n```"
+    }
+  },
+  "withBase": {
+    "summary": {
+      "original": "Prefixes a site path with the site `base`. External URLs and `#` anchors are returned as they are.",
+      "text": "给站点路径加上站点的 `base` 前缀。外部 URL 和 `#` 锚点原样返回。"
+    },
+    "usage.0.returns": {
+      "original": "The path under the base.",
+      "text": "加了 base 的路径。"
+    },
+    "usage.0.param.path": {
+      "original": "The site path, for example `/guide/start`.",
+      "text": "站点路径，例如 `/guide/start`。"
+    },
+    "usage.0.param.base": {
+      "original": "The site `base`, for example `/docs/`.",
+      "text": "站点的 `base`，例如 `/docs/`。"
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport { withBase } from 'kawapress'\n\nconst href = withBase('/guide/start', '/docs/')\n//    ^?\n```",
+      "text": "```ts\nimport { withBase } from 'kawapress'\n\nconst href = withBase('/guide/start', '/docs/')\n//    ^?\n```"
+    }
+  },
+  "withoutBase": {
+    "summary": {
+      "original": "Takes the site `base` off a path, or returns `undefined` when the path is not under it.",
+      "text": "把站点的 `base` 从路径上去掉；路径不在 base 之下时返回 `undefined`。"
+    },
+    "usage.0.returns": {
+      "original": "The site path, for example `/guide/start`.",
+      "text": "站点路径，例如 `/guide/start`。"
+    },
+    "usage.0.param.path": {
+      "original": "The path, for example `/docs/guide/start`.",
+      "text": "路径，例如 `/docs/guide/start`。"
+    },
+    "usage.0.param.base": {
+      "original": "The site `base`, for example `/docs/`.",
+      "text": "站点的 `base`，例如 `/docs/`。"
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport { withoutBase } from 'kawapress'\n\nconst route = withoutBase('/docs/guide/start', '/docs/')\n//    ^?\n```",
+      "text": "```ts\nimport { withoutBase } from 'kawapress'\n\nconst route = withoutBase('/docs/guide/start', '/docs/')\n//    ^?\n```"
+    }
+  }
+}

@@ -224,6 +224,14 @@ export const pluginCatalog: Record<string, PluginCatalogEntry> = {
       en: 'Reads props, events, slots and exposed members from component source into API tables that stay in sync.',
     },
   },
+  '@kawapress/plugin-typedoc': {
+    category: 'code',
+    docs: '/plugins/typedoc',
+    description: {
+      zhCN: '从 TypeScript 源码生成 API 参考：按用途分组、示例经类型检查、自动记录 API 变更，并能生成给 Agent 用的 Skill。',
+      en: 'API reference generated from TypeScript source: grouped by task, type-checked examples, automatic API change pages and an Agent Skill.',
+    },
+  },
   '@kawapress/plugin-unocss': {
     category: 'page',
     description: {

@@ -1,12 +1,21 @@
 import type { ReactiveHead } from '@unhead/vue'
 
+/**
+ * Names of the tags a site may add to `<head>`.
+ * @category Site config
+ */
 export type HeadTag = 'meta' | 'link' | 'script' | 'style' | 'noscript'
 
+/**
+ * Attributes of a `<head>` tag.
+ * @category Site config
+ */
 export type HeadAttrs = Record<string, string | boolean>
 
 /**
  * One `<head>` tag written as JSON data: the tag name, its attributes, and
  * optional raw inner content.
+ * @category Site config
  */
 export type HeadConfig
   = | [tag: HeadTag, attrs: HeadAttrs]

@@ -12,6 +12,10 @@ async function runGit(cwd: string, args: string[]): Promise<string> {
   return stdout
 }
 
+/**
+ * Names the caller, so a warning about missing git history says who skipped what.
+ * @category Pages
+ */
 export interface ReadGitLastUpdatedOptions {
   /** Prefix of the warning, naming the caller, e.g. `KawaPress Sitemap`. */
   label: string
@@ -24,11 +28,25 @@ export interface ReadGitLastUpdatedOptions {
  * in one `git log` call, keyed by absolute path. Returns `undefined` with a
  * warning outside a git repository or in a shallow clone, where the dates
  * would be wrong.
+ * @param siteRoot - Absolute path of the site root.
+ * @param options - Names the caller for the warning.
+ * @returns Last commit times by absolute path, or `undefined` when git history is unavailable.
+ * @category Pages
+ * @example
+ * ```ts
+ * import { readGitLastUpdated } from 'kawapress/generator'
+ *
+ * const times = await readGitLastUpdated('/site', {
+ *   label: 'My Plugin',
+ *   skipped: 'lastmod',
+ * })
+ * ```
  */
 export async function readGitLastUpdated(
   siteRoot: string,
-  { label, skipped }: ReadGitLastUpdatedOptions,
+  options: ReadGitLastUpdatedOptions,
 ): Promise<Map<string, number> | undefined> {
+  const { label, skipped } = options
   try {
     await runGit(siteRoot, ['rev-parse', '--is-inside-work-tree'])
   }
@@ -55,6 +73,20 @@ export async function readGitLastUpdated(
   return parseGitLog(output, siteRoot)
 }
 
+/**
+ * Turns the output of the `git log` call of {@link readGitLastUpdated} into last commit times, keyed by absolute path.
+ * @param output - The output of the `git log` call.
+ * @param siteRoot - Absolute path of the site root.
+ * @returns Last commit times in milliseconds, by absolute path.
+ * @category Pages
+ * @example
+ * ```ts
+ * import { parseGitLog } from 'kawapress/generator'
+ *
+ * const times = parseGitLog('', '/site')
+ * //    ^?
+ * ```
+ */
 export function parseGitLog(output: string, siteRoot: string): Map<string, number> {
   const timestamps = new Map<string, number>()
   for (const record of output.split(RECORD_SEPARATOR)) {

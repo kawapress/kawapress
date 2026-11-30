@@ -20,6 +20,13 @@ const PARAM_NAME_RE = /^([\w$-]+)/
 /** Tag of the popup component in the page template. */
 export const TWOSLASH_MENU_TAG = 'kawa-twoslash-menu'
 
+/**
+ * JSDoc tags a reader of a hover needs next to the type. Tags meant for
+ * documentation generators (`@example`, `@category`, `@usage`, …) would make
+ * the popup longer than the code it explains, so they stay out.
+ */
+const HOVER_TAGS = new Set(['param', 'returns', 'deprecated', 'throws', 'default', 'defaultValue', 'see', 'since'])
+
 const composePopup: PopupCompose = ({ popup, token }) => [
   {
     type: 'element',
@@ -150,6 +157,7 @@ export function rendererFloatingVue(
 }
 
 function createPopperSlot(popup: PopupElement): PopupNode {
+  keepHoverTags(popup)
   popup.properties ??= {}
   popup.properties['v-pre'] = ''
 
@@ -163,4 +171,38 @@ function createPopperSlot(popup: PopupElement): PopupNode {
     },
     children: [],
   } as PopupNode
+}
+
+type PopupChild = PopupElement['children'][number]
+
+function hasClass(node: PopupChild, name: string): boolean {
+  if (node.type !== 'element') {
+    return false
+  }
+  const value = node.properties?.class
+  const classes = Array.isArray(value) ? value.map(String) : String(value ?? '').split(/\s+/)
+  return classes.includes(name)
+}
+
+function tagName(node: PopupChild): string | undefined {
+  if (node.type !== 'element') {
+    return undefined
+  }
+  const label = node.children.find(child => hasClass(child, 'twoslash-popup-docs-tag-name'))
+  const text = label?.type === 'element' ? label.children[0] : undefined
+  return text?.type === 'text' ? text.value.replace(/^@/, '') : undefined
+}
+
+/** Leaves only the tags in `HOVER_TAGS`, and drops the tag block when none is left. */
+function keepHoverTags(popup: PopupElement): void {
+  popup.children = popup.children.flatMap((child) => {
+    if (child.type !== 'element' || !hasClass(child, 'twoslash-popup-docs-tags')) {
+      return [child]
+    }
+    child.children = child.children.filter((tag) => {
+      const name = tagName(tag)
+      return name !== undefined && HOVER_TAGS.has(name)
+    })
+    return child.children.length > 0 ? [child] : []
+  })
 }

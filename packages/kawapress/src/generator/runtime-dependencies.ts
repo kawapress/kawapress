@@ -63,6 +63,10 @@ interface ChainCandidate {
  *   useRuntimeDependencies(config, '@your-scope/plugin-name', ['some-browser-lib'])
  * })
  * ```
+ * @param config - The Vite config that the `vite()` handler received.
+ * @param owner - The package that owns the dependencies, usually the plugin itself.
+ * @param dependencies - Names of the packages the plugin imports from its runtime code.
+ * @category Plugins
  */
 export function useRuntimeDependencies(
   config: UserConfig,

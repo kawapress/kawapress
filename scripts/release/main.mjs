@@ -2,6 +2,7 @@
 
 import process from 'node:process'
 
+import { needsApiSnapshot, writeApiSnapshots } from './api-snapshot.mjs'
 import { checkAuthentication } from './auth.mjs'
 import { checkCiReleaseEnvironment, formatMissingPackagesError, isOidcPublishingAvailable } from './ci.mjs'
 import { parseArguments, printUsage } from './cli.mjs'
@@ -167,6 +168,12 @@ async function prepareRelease(options, packages) {
   for (const [name, version] of bumps)
     console.log(`  ${name} → ${version}`)
 
+  if (needsApiSnapshot(bumps)) {
+    logStep('Recording the API snapshot')
+    await writeApiSnapshots()
+    logSuccess('docs/api-snapshots updated')
+  }
+
   const unbumped = await findUnbumpedPackages(packages, bumps, await listReleaseTags())
   if (unbumped.length > 0) {
     logWarning(`${unbumped.length} package(s) changed since the release of their current version, so this release skips their changes:`)
@@ -176,8 +183,8 @@ async function prepareRelease(options, packages) {
   }
 
   console.log('\nNext steps:')
-  console.log('  1. review the diff: git diff')
-  console.log('  2. git commit -am "chore: 发布 <简述>" && git push origin main')
+  console.log('  1. review the diff: git diff (a new API snapshot under docs/api-snapshots is untracked until step 2)')
+  console.log('  2. git add -A docs/api-snapshots && git commit -am "chore: 发布 <简述>" && git push origin main')
   console.log('  3. wait for the CI workflow on main to pass')
   console.log('  4. git tag v<name> && git push origin v<name>   (any unused tag that starts with v)')
   console.log('  5. the Release workflow publishes on its own; check npm when it finishes')

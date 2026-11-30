@@ -1,6 +1,7 @@
 /**
  * Node.js helpers for Generator Plugins. They run only on the generator side;
  * never import this entry from a Runtime Plugin.
+ * @packageDocumentation
  */
 export { expandMarkdownSource, readMarkdownSource } from './compiler/markdown-source'
 export type { ExpandedMarkdownSource, MarkdownSourceLocation } from './compiler/markdown-source'

@@ -9,6 +9,7 @@ import { isSamePagePath, routePathOf } from './route'
  * base applied. Clicks are handled by the global link interceptor, so a page
  * with a thousand sidebar links does no per-link work: the only thing this
  * component computes is whether it is the current page.
+ * @category Routing
  */
 export default defineComponent({
   name: 'KawaRouterLink',

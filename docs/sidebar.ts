@@ -256,6 +256,45 @@ export const pluginSidebars = defineLocalizedSidebars({
           },
           link: '/plugins/vue-component-meta',
         },
+        {
+          text: {
+            zhCN: 'API 文档',
+            en: 'API Reference',
+          },
+          link: '/plugins/typedoc',
+        },
+      ],
+    },
+  ],
+})
+
+/** 「API」分区：每个入口一页，符号按用途分组列在入口页里。 */
+export const apiSidebars = defineLocalizedSidebars({
+  locales,
+  items: [
+    {
+      text: {
+        zhCN: '参考',
+        en: 'Reference',
+      },
+      items: [
+        {
+          text: {
+            zhCN: '总览',
+            en: 'Overview',
+          },
+          link: '/api/',
+        },
+        { text: 'kawapress', link: '/api/kawapress/' },
+        { text: 'kawapress/generator', link: '/api/kawapress-generator/' },
+        { text: 'kawapress/client', link: '/api/kawapress-client/' },
+        {
+          text: {
+            zhCN: 'API 变更',
+            en: 'API Changes',
+          },
+          link: '/api/changes',
+        },
       ],
     },
   ],

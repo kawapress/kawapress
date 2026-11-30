@@ -15,7 +15,10 @@ const SNIPPET_LINE_RE = /^(\s*)<<<(.*)$/
 /** Opening or closing line of a fenced code block. */
 const FENCE_RE = /^ {0,3}(`{3,}|~{3,})/
 
-/** Where the Markdown being expanded comes from. */
+/**
+ * Where the Markdown being expanded comes from.
+ * @category Markdown
+ */
 export interface MarkdownSourceLocation {
   /** Absolute path of the Markdown file. */
   file: string
@@ -23,6 +26,10 @@ export interface MarkdownSourceLocation {
   sourceRoot: string
 }
 
+/**
+ * A page source with includes and snippets written out, and where each line came from.
+ * @category Markdown
+ */
 export interface ExpandedMarkdownSource {
   /** The page source with every include and snippet written out. */
   source: string
@@ -40,6 +47,19 @@ export interface ExpandedMarkdownSource {
  * reader of the page, from the compiler to the search index, sees the same
  * Markdown. Directives inside fenced code blocks stay as they are written,
  * which lets a page show the syntax itself.
+ * @param source - The Markdown source of the page.
+ * @param location - Where the page is, so relative paths resolve.
+ * @returns The expanded source with the files it was read from.
+ * @category Markdown
+ * @example
+ * ```ts
+ * import { expandMarkdownSource } from 'kawapress/generator'
+ *
+ * const { source } = expandMarkdownSource('# Hi', {
+ *   file: '/site/a.md',
+ *   sourceRoot: '/site',
+ * })
+ * ```
  */
 export function expandMarkdownSource(
   source: string,
@@ -54,7 +74,21 @@ export function expandMarkdownSource(
   }
 }
 
-/** Reads a Markdown page and expands its includes and snippets. */
+/**
+ * Reads a Markdown page and expands its includes and snippets.
+ * @param location - Where the page is.
+ * @returns The expanded source with the files it was read from.
+ * @category Markdown
+ * @example
+ * ```ts
+ * import { readMarkdownSource } from 'kawapress/generator'
+ *
+ * const page = readMarkdownSource({
+ *   file: '/site/a.md',
+ *   sourceRoot: '/site',
+ * })
+ * ```
+ */
 export function readMarkdownSource(location: MarkdownSourceLocation): ExpandedMarkdownSource {
   return expandMarkdownSource(readFileSync(location.file, 'utf8'), location)
 }

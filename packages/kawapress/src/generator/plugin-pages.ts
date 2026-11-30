@@ -30,6 +30,15 @@ export function pluginPageModuleId(sourcePath: string): string {
 /**
  * Source path of a plugin page, read from either form of its id: the request
  * id or the resolved id below the site root. `undefined` for any other id.
+ * @param id - A module id.
+ * @returns The source path of the plugin page, or `undefined` when the id is not one.
+ * @category Pages
+ * @example
+ * ```ts
+ * import { pluginPageSourcePath } from 'kawapress/generator'
+ *
+ * const path = pluginPageSourcePath('/@kawapress-page/a/b.md')
+ * ```
  */
 export function pluginPageSourcePath(id: string): string | undefined {
   const normalized = id.replaceAll('\\', '/')

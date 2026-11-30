@@ -1,3 +1,7 @@
+/**
+ * A value, or a promise of it.
+ * @category Plugins
+ */
 export type MaybePromise<T> = T | Promise<T>
 
 /** Name of the parameter a route segment such as `[name]` or `[...slug]` declares. */
@@ -15,13 +19,17 @@ type RouteParamNames<Route extends string>
  * Parameters a route template declares, read from the literal the route is
  * written as: `'/team/[id]'` gives `{ id: string }`. A route without
  * parameters, or a route that is not a literal, has none.
+ * @category Plugins
  */
 export type RouteParams<Route extends string>
   = [RouteParamNames<Route>] extends [never]
     ? Record<never, never>
     : { [Name in RouteParamNames<Route>]: string }
 
-/** What a plugin gives for one page: its Markdown and extra frontmatter. */
+/**
+ * What a plugin gives for one page: its Markdown and extra frontmatter.
+ * @category Plugins
+ */
 export interface PluginPageContent {
   /** Markdown source. `<!--@include-->` is not supported. */
   markdown: string
@@ -32,7 +40,10 @@ export interface PluginPageContent {
   frontmatter?: Record<string, unknown>
 }
 
-/** What a generator function of `pages()` receives. */
+/**
+ * What a generator function of `pages()` receives.
+ * @category Plugins
+ */
 export interface PluginPagesContext {
   /** `dev` while serving the site, `build` for `kawapress build`. */
   command: 'dev' | 'build'
@@ -53,6 +64,7 @@ export interface PluginPagesContext {
  * Returns the pages of a route with parameters, one item per page that gives
  * every parameter. A route without parameters is a single page: a Markdown
  * string or a {@link PluginPageContent}.
+ * @category Plugins
  */
 export type PluginPagesGenerator<Route extends string> = (
   context: Readonly<PluginPagesContext>,
@@ -62,7 +74,10 @@ export type PluginPagesGenerator<Route extends string> = (
     : readonly (RouteParams<Route> & PluginPageContent)[]
 >
 
-/** The second argument of `pages()`: a file template or a generator function. */
+/**
+ * The second argument of `pages()`: a file template or a generator function.
+ * @category Plugins
+ */
 export type PluginPagesSource<Route extends string = string>
   = string | PluginPagesGenerator<Route>
 

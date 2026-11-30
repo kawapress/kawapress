@@ -7,6 +7,7 @@ import type { Component } from 'vue'
  *
  * A name is a scope plus a role: `layout` is the page frame, `doc` is the page
  * being read. `start` and `end` follow the reading direction.
+ * @category Plugins
  */
 export const OUTLET_NAMES = [
   'layout.header',
@@ -19,15 +20,27 @@ export const OUTLET_NAMES = [
   'doc.toc',
 ] as const
 
+/**
+ * Name of an outlet; one of {@link OUTLET_NAMES}.
+ * @category Plugins
+ */
 export type OutletName = typeof OUTLET_NAMES[number]
 
-/** What a plugin passes to `api.prependToOutlet()` or `api.appendToOutlet()`. */
+/**
+ * What a plugin passes to `api.prependToOutlet()` or `api.appendToOutlet()`.
+ * @category Plugins
+ */
 export interface OutletItemInput {
+  /** Id of the item, unique inside the plugin. */
   id: string
+  /** The Vue component to draw in the outlet. */
   component: Component
 }
 
-/** A collected outlet item. `id` and `owner` are filled in by KawaPress. */
+/**
+ * A collected outlet item. `id` and `owner` are filled in by KawaPress.
+ * @category Plugins
+ */
 export interface OutletItem extends OutletItemInput {
   /** Full id, `<plugin name>:<plugin local id>`. */
   id: string
@@ -41,7 +54,10 @@ export interface OutletSlots {
   readonly append: readonly OutletItem[]
 }
 
-/** Outlet items grouped by outlet name. Each side is in plugin install order. */
+/**
+ * Outlet items grouped by outlet name. Each side is in plugin install order.
+ * @category Plugins
+ */
 export type OutletRegistry = Readonly<Record<OutletName, OutletSlots>>
 
 export function isOutletName(value: unknown): value is OutletName {
