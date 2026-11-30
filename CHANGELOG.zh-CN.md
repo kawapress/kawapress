@@ -9,7 +9,12 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 ### 新增
 
 - **`@kawapress/plugin-typedoc`**：构建时从导出和 JSDoc 生成 TypeScript API 参考。符号按 `@category` 分组，`@example` 用 Twoslash 编译，`<ApiSignature of="my-lib!myFunction" />` 在任何文章里显示签名，每个版本一份 API 快照（`kawapress-typedoc snapshot`）生成 API 变更页，同一份数据还能生成 Agent Skill（`kawapress-typedoc skill`）。
+- **`@kawapress/plugin-typedoc`** 的 API 页面按读者提问的顺序排：它做什么、一个例子、要传的字段（直接在本页展开，多种写法用新的 `@usage` 标签命名成标签页）、注意事项，最后是折叠起来的完整类型签名。JSDoc 可以用 `translations` 选项和 `kawapress-typedoc translations` 按语言翻译。
 - 文档站的 `/api/` 有了 `kawapress` 的 API 参考；`kawapress`、`kawapress/generator`、`kawapress/client` 的导出补上了 `@category` 与说明。
+
+### 修复
+
+- **`@kawapress/plugin-shiki`**：Twoslash 悬停弹框不再超出屏幕。下方空间不够时改往上弹，内容比空间高时可以滚动，并且不再显示 `@example`、`@category` 这类给文档生成器用的标签，只留类型、说明、`@param`、`@returns` 等。
 
 ## [0.9.1] - 2026-11-28
 

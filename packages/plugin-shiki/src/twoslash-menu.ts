@@ -18,7 +18,10 @@ Object.assign(options.themes, {
     delay: { show: 0, hide: 100 },
     autoHide: true,
     instantMove: true,
-    flip: false,
+    // Opens above the token when there is more room there, and never grows
+    // past the viewport: the inner box scrolls instead.
+    flip: true,
+    autoBoundaryMaxSize: true,
   },
   'twoslash-query': {
     $extend: 'twoslash',
