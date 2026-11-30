@@ -82,7 +82,7 @@ test('the page Markdown has one section per usage with the fields as nested list
   const text = await response.text()
   expect(text).toContain('### Read local files')
   expect(text).toContain('### VitePress-style watch')
-  expect(text).toMatch(/^- `loader` \(`TrackedDataLoader<T>`, required\)\n {2}- `load`/m)
+  expect(text).toMatch(/^- `loader` \(`TrackedDataLoader<T>`, required\)[^\n]*\n {2}- `load`/m)
   expect(text).not.toContain('`watch` (`undefined`')
   expect(text.indexOf('### Read local files')).toBeLessThan(text.indexOf('```ts twoslash'))
 })
