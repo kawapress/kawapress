@@ -6,6 +6,10 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ## [Unreleased]
 
+### 新增
+
+- **plugin-llms、preset-nagi**：`llms.txt` 按侧边栏分组。侧边栏的每个分组是一个标题，组内页面顺序与侧边栏相同；已列出页面目录下的页面（例如模块页下的 API 符号页）紧跟在它后面，其余页面归入「其他」。每个一级目录另有自己的 `<目录>/llms-full.txt`，在 `llms.txt` 末尾连同页数一起列出。不使用 nagi 的站点可以用新的 `sections()` 选项分组。
+
 ## [2026-11-30] - plugin-typedoc 0.1.0、plugin-shiki 0.8.5
 
 本次发布：`@kawapress/plugin-typedoc` 0.1.0、`@kawapress/plugin-shiki` 0.8.5。其余包没有发布新版本。

@@ -6,6 +6,10 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- **plugin-llms, preset-nagi**: `llms.txt` is grouped by the sidebar. Each sidebar group is a heading with its pages in sidebar order, pages under a listed page (such as API symbol pages under their module) stay next to it, and the rest go under "Other". Every top-level folder also gets its own `<folder>/llms-full.txt`, listed with page counts at the end of `llms.txt`. Sites without nagi can group pages with the new `sections()` option.
+
 ## [2026-11-30] - plugin-typedoc 0.1.0, plugin-shiki 0.8.5
 
 Published: `@kawapress/plugin-typedoc` 0.1.0, `@kawapress/plugin-shiki` 0.8.5. The other packages are unchanged.
