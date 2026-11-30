@@ -65,6 +65,32 @@ KawaPress 还会为每种语言生成两个入口文件。
 
 不同语言的索引只包含自己的页面，不会把多种语言混在一起。
 
+`llms.txt` 按侧边栏分组。侧边栏里的每个分组在索引中是一个二级标题，组内页面的顺序和侧边栏相同，AI 工具一眼就能分清哪些是入门、哪些是参考。侧边栏没有直接列出、但位于某个已列出页面目录下的页面，会排在这个页面后面，例如模块页下的各个 API 页面。其余页面放在最后的「其他」标题下。
+
+```md
+# KawaPress
+
+> 由 Vite 和 Vue 驱动的静态站点生成器。
+
+## 介绍
+
+- [快速开始](/guide/getting-started.md): 从安装依赖开始，创建并运行你的第一个 KawaPress 文档站。
+
+## 参考
+
+- [kawapress](/api/kawapress.md): KawaPress 的核心：站点配置、插件 API……
+- [defineConfig](/api/kawapress/defineConfig.md): ……
+
+## 全文
+
+- [全部文档](/llms-full.txt): 196 页
+- [介绍 / 写作](/guide/llms-full.txt): 13 页
+- [编写主题与插件 / 官方插件](/plugins/llms-full.txt): 18 页
+- [参考](/api/llms-full.txt): 162 页
+```
+
+最后的「全文」列出全文文件。除了整个语言的 `llms-full.txt`，每个一级目录还有一份只包含该目录页面的全文，例如 `/guide/llms-full.txt`、`/en/api/llms-full.txt`。只需要某一部分文档的工具读这一份就够了，不必下载整站。
+
 ## 独立使用插件 {#use-the-plugin-independently}
 
 nagi 已经组合了这项能力。没有使用 nagi 的站点，可以独立安装并配置同一个插件：
@@ -95,6 +121,28 @@ export default defineConfig({
 ```
 
 Generator Plugin 负责生成 Markdown 文件，配套的 Runtime Plugin 会自动加入复制界面和样式，不需要再手动导入运行入口。
+
+独立使用时插件不知道你的侧边栏，`llms.txt` 会把页面列在同一个 `## Docs` 标题下。用 `sections()` 告诉它怎么分组：
+
+```ts
+import llmsPlugin from '@kawapress/plugin-llms'
+import { defineConfig } from 'kawapress'
+
+export default defineConfig({
+  plugins: [
+    llmsPlugin({
+      sections: ({ locale }) => locale === 'root'
+        ? [
+            { title: '指南', links: ['/guide/getting-started', '/guide/routing'] },
+            { title: '参考', links: ['/reference/'] },
+          ]
+        : undefined,
+    }),
+  ],
+})
+```
+
+每种语言执行一次。`links` 写页面的路由路径，和侧边栏链接的写法一样，不带站点 `base`。nagi 会传入读取自己侧边栏的 `sections()`，所以使用 nagi 时不需要写它。
 
 ## 设置站点简介 {#add-a-site-description}
 

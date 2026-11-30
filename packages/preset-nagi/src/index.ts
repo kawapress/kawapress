@@ -15,6 +15,7 @@ import { sitemapPlugin } from '@kawapress/plugin-sitemap'
 import { tocPlugin } from '@kawapress/plugin-toc'
 import { unocssPlugin } from '@kawapress/plugin-unocss'
 import { definePreset } from 'kawapress'
+import { nagiLlmsSections } from './llms-sections'
 import { nagiThemePlugin } from './theme-plugin'
 
 export type NagiConfig = KawapressConfig & {
@@ -66,7 +67,7 @@ export function nagi(userConfig: NagiConfig = {}): NagiConfig {
         ? []
         : [searchPlugin({ containers: true, githubAlerts: true, toc: true })]),
       shikiPlugin({ twoslash: true }),
-      ...(llms === false ? [] : [llmsPlugin(llms)]),
+      ...(llms === false ? [] : [llmsPlugin({ sections: nagiLlmsSections, ...llms })]),
       sitemapPlugin(sitemap),
     ],
   })

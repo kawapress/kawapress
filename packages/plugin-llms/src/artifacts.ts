@@ -1,6 +1,13 @@
 import type { LocaleConfig, ResolvedSiteConfig } from 'kawapress'
-import type { LlmsPage, LlmsPluginOptions } from './types'
+import type {
+  LlmsFullTextFile,
+  LlmsPage,
+  LlmsPluginOptions,
+  LlmsTxtSection,
+} from './types'
 import { resolveLocaleIndex, withBase } from 'kawapress'
+import { createLlmsLabels } from './labels'
+import { resolveSections, unsectionedPages } from './sections'
 import { normalizeMarkdown } from './ssg/html-to-markdown'
 
 export interface RenderedPage {
@@ -10,12 +17,9 @@ export interface RenderedPage {
   markdown: string
 }
 
-/** The parts of the resolved site config that llms artifacts read. */
-export type LlmsSiteContext = Pick<ResolvedSiteConfig, 'base' | 'title' | 'description' | 'locales'>
-
 export async function createLlmsArtifacts(
   renderedPages: readonly RenderedPage[],
-  site: LlmsSiteContext,
+  site: ResolvedSiteConfig,
   options: LlmsPluginOptions,
 ): Promise<Map<string, string>> {
   const output = new Map<string, string>()
@@ -45,12 +49,44 @@ export async function createLlmsArtifacts(
       markdownUrl: page.markdownUrl,
       pageData: page.pageData,
     }))
-    const defaultContent = renderLlmsTxt(title, description, publicPages)
+    const lang = localeConfig.lang ?? 'en'
+    const labels = createLlmsLabels(lang)
+    const sections = await resolveSections(options.sections, {
+      locale,
+      lang,
+      site,
+      pages: publicPages,
+    })
+    const folders = groupByFolder(pages, locale, sections)
+    const fullTextFiles: LlmsFullTextFile[] = []
+    for (const folder of folders) {
+      const path = localeOutputPath(locale, `${folder.name}/llms-full.txt`)
+      output.set(path, renderLlmsFull(`${title}: ${folder.title}`, description, folder.pages))
+      fullTextFiles.push({
+        title: folder.title,
+        url: withBase(`/${path}`, site.base),
+        pageCount: folder.pages.length,
+      })
+    }
+    const defaultContent = renderLlmsTxt({
+      title,
+      description,
+      pages: publicPages,
+      sections,
+      fullText: {
+        url: withBase(`/${localeOutputPath(locale, 'llms-full.txt')}`, site.base),
+        pageCount: pages.length,
+      },
+      fullTextFiles,
+      labels,
+    })
     const customized = await options.llmsTxt?.({
       locale,
-      lang: localeConfig.lang ?? 'en',
+      lang,
       title,
       pages: publicPages,
+      sections,
+      fullTextFiles,
       defaultContent,
       ...(description === undefined ? {} : { description }),
     })
@@ -76,7 +112,7 @@ interface EnrichedPage extends RenderedPage {
   order: number
 }
 
-function enrichPage(page: RenderedPage, site: LlmsSiteContext): EnrichedPage {
+function enrichPage(page: RenderedPage, site: ResolvedSiteConfig): EnrichedPage {
   const locale = resolveLocaleIndex(page.routePath, Object.keys(site.locales))
   const description = typeof page.pageData.frontmatter.llmsTxt === 'string'
     ? page.pageData.frontmatter.llmsTxt
@@ -98,23 +134,109 @@ function enrichPage(page: RenderedPage, site: LlmsSiteContext): EnrichedPage {
   }
 }
 
-function renderLlmsTxt(
-  title: string,
-  description: string | undefined,
-  pages: readonly LlmsPage[],
-): string {
-  const lines = [`# ${title}`]
-  if (description) {
-    lines.push('', `> ${description}`)
+interface LlmsTxtInput {
+  title: string
+  description: string | undefined
+  pages: readonly LlmsPage[]
+  sections: readonly LlmsTxtSection[]
+  fullText: { url: string, pageCount: number }
+  fullTextFiles: readonly LlmsFullTextFile[]
+  labels: ReturnType<typeof createLlmsLabels>
+}
+
+function renderLlmsTxt(input: LlmsTxtInput): string {
+  const { labels } = input
+  const lines = [`# ${input.title}`]
+  if (input.description) {
+    lines.push('', `> ${input.description}`)
   }
-  if (pages.length > 0) {
-    lines.push('', '## Docs', '')
-    for (const page of pages) {
+
+  const groups = input.sections.length === 0
+    ? [{ title: 'Docs', pages: input.pages }]
+    : [
+        ...input.sections,
+        { title: labels.other, pages: unsectionedPages(input.pages, input.sections) },
+      ]
+  for (const group of groups) {
+    if (group.pages.length === 0) {
+      continue
+    }
+    lines.push('', `## ${group.title}`, '')
+    for (const page of group.pages) {
       const summary = page.description ? `: ${page.description}` : ''
       lines.push(`- [${page.title}](${page.markdownUrl})${summary}`)
     }
   }
+
+  if (input.fullTextFiles.length > 0) {
+    lines.push(
+      '',
+      `## ${labels.fullText}`,
+      '',
+      `- [${labels.everyPage}](${input.fullText.url}): ${labels.pageCount(input.fullText.pageCount)}`,
+      ...input.fullTextFiles.map(file => (
+        `- [${file.title}](${file.url}): ${labels.pageCount(file.pageCount)}`
+      )),
+    )
+  }
   return `${lines.join('\n')}\n`
+}
+
+interface PageFolder {
+  name: string
+  title: string
+  pages: EnrichedPage[]
+}
+
+/**
+ * The top-level folders of a locale that hold some, but not all, of its pages.
+ * A folder is named after the sections its pages are in, then after its index
+ * page, then by its path.
+ */
+function groupByFolder(
+  pages: readonly EnrichedPage[],
+  locale: string,
+  sections: readonly LlmsTxtSection[],
+): PageFolder[] {
+  const prefix = locale === 'root' ? '/' : `/${locale}/`
+  const folders = new Map<string, PageFolder>()
+  const indexTitles = new Map<string, string>()
+  for (const page of pages) {
+    if (!page.routePath.startsWith(prefix)) {
+      continue
+    }
+    const [name, ...rest] = page.routePath.slice(prefix.length).split('/')
+    if (!name) {
+      continue
+    }
+    if (rest.length === 0 || (rest.length === 1 && (rest[0] === '' || rest[0] === 'index'))) {
+      indexTitles.set(name, page.pageData.title)
+    }
+    if (rest.length === 0) {
+      continue
+    }
+    const folder = folders.get(name) ?? { name, title: '', pages: [] }
+    folders.set(name, folder)
+    folder.pages.push(page)
+  }
+
+  return [...folders.values()]
+    .filter(folder => folder.pages.length < pages.length)
+    .map((folder) => {
+      const routes = new Set(folder.pages.map(page => page.routePath))
+      const covering = sections.filter(section => (
+        section.pages.some(page => routes.has(page.routePath))
+      ))
+      const title = covering.map(section => section.title).join(' / ')
+        || indexTitles.get(folder.name)
+        || `/${folder.name}/`
+      const order = covering.length > 0 ? sections.indexOf(covering[0]) : sections.length
+      return { folder: { ...folder, title }, order }
+    })
+    .sort((left, right) => (
+      left.order - right.order || left.folder.name.localeCompare(right.folder.name)
+    ))
+    .map(({ folder }) => folder)
 }
 
 function renderLlmsFull(
@@ -142,7 +264,7 @@ function renderLlmsFull(
 function injectPageHint(
   markdown: string,
   page: EnrichedPage,
-  site: LlmsSiteContext,
+  site: ResolvedSiteConfig,
 ): string {
   const locale = site.locales[page.locale]
   const llmsUrl = withBase(
