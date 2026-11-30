@@ -91,11 +91,19 @@ npm 要求这类账号级操作必须做两步验证，这一步脚本无法代�
 把全部包的发布权限都改成「必须两步验证，不接受绕过两步验证的 token」（网页上的 Require two-factor authentication and disallow bypass 2fa tokens）：
 
 ```sh
-pnpm release:lock            # 先打印每个包一条命令，不改任何东西
-pnpm release:lock --apply    # 真正修改；第一次会在浏览器里做两步验证
+pnpm release:lock            # 只汇报：哪些包已锁定、哪些还要锁，不改任何东西
+pnpm release:lock --apply    # 只对还没锁定的包执行，每个包一次两步验证
 ```
 
-它对每个包执行 `npm access set mfa=publish <包名>`，每条之间停 2 秒。CI 走的是 OIDC，不受这个设置影响。
+它对每个还没锁定的包执行 `npm access set mfa=publish <包名>`，每条之间停 2 秒。CI 走的是 OIDC，不受这个设置影响。
+
+npm 只能设置这个选项，不能读回来（`npm access` 没有对应的读命令，registry 也拒绝读取），所以已锁定的包记在仓库里的 `scripts/release/locked-packages.json`：
+
+- `--apply` 每锁好一个包就立刻写进这份记录，中途失败也不会丢进度。跑完把这个文件提交到 `main`。
+- 记录里已有的包直接跳过，不调用 npm，也就不会再要两步验证。以后新增公开包，只有新包需要验证一次。
+- npm 上还查不到的包（还没 bootstrap）会被跳过并提示，等占位发布之后再跑。
+- 如果某些包已经锁过（手工在网页上改的，或者是这份记录出现之前锁的），在网页上确认之后用 `pnpm release:lock --record` 把它们写进记录，不调用 npm。
+- 怀疑记录和 npm 不一致（比如有人在网页上改回去了），用 `pnpm release:lock --apply --all` 对全部包重新执行一遍。
 
 这一步做完，只有 CI 的 OIDC 和带两步验证的人工操作能发布，长期 token 彻底没用。要等第一次 CI 发布成功再改，否则万一需要救火，你会连手工发布的路都没有。
 
