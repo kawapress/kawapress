@@ -2,7 +2,7 @@
   "name": "@kawapress/plugin-typedoc",
   "type": "module",
   "version": "0.1.0",
-  "description": "TypeScript API reference pages for KawaPress, read from source with TypeDoc, with type-checked examples, API change pages and an Agent Skill",
+  "description": "TypeDoc integration for KawaPress: TypeScript API reference pages read from source, with type-checked examples, API change pages and an Agent Skill",
   "license": "MIT",
   "homepage": "https://kawapress.dev/",
   "repository": {
@@ -17,7 +17,7 @@
     "kawapress",
     "kawapress-plugin",
     "typedoc",
-    "api-docs"
+    "typescript"
   ],
   "exports": {
     ".": {
