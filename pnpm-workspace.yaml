@@ -75,6 +75,7 @@ catalogs:
   node:
     '@clack/prompts': ^1.8.1
     '@fontsource/figtree': ^5.3.0
+    '@fontsource/fira-code': ^5.3.0
     '@iconify-json/catppuccin': ^1.2.17
     '@iconify-json/simple-icons': ^1.2.100
     '@resvg/resvg-js': ^2.6.2
