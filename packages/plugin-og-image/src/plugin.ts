@@ -22,7 +22,7 @@ import {
   OG_IMAGE_PLUGIN_NAME,
 } from './constants'
 import { loadFonts } from './fonts'
-import { ogImageFrontmatterSchema } from './frontmatter'
+import { ogImageFrontmatterSchema } from './frontmatter-schema'
 import { createOgImageHead, hasOgImage, imageUrl, resolveHostname, routeToImagePath } from './head'
 import { createRemoteFontLoader } from './remote-fonts'
 import { createCardCache } from './render'

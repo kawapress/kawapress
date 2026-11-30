@@ -54,7 +54,8 @@
   "dependencies": {
     "markdown-exit": "catalog:markdown",
     "node-html-markdown": "catalog:markdown",
-    "node-html-parser": "catalog:markdown"
+    "node-html-parser": "catalog:markdown",
+    "zod": "catalog:node"
   },
   "devDependencies": {
     "happy-dom": "catalog:dev",

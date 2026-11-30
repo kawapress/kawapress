@@ -1,13 +1,10 @@
-import type { JsonSchema } from './json-schema'
-import {
-  assertSupportedJsonSchema,
-  validateJsonSchema,
-} from './json-schema'
+import { z } from 'zod'
+import { describeSchemaIssues } from './frontmatter-issues'
 
 /**
  * A schema from a library that follows Standard Schema
  * (https://standardschema.dev), such as Zod, Valibot or ArkType. KawaPress
- * only needs the `~standard` property, so it does not depend on any library.
+ * only needs the `~standard` property, so a site can use any of them.
  * @category Frontmatter
  */
 export interface StandardSchemaV1<Input = unknown, Output = Input> {
@@ -47,14 +44,14 @@ export interface StandardSchemaIssue {
 }
 
 /**
- * Rules for the frontmatter of every page: a JSON Schema object, or a schema
- * from a Standard Schema library such as Zod 4.2+, Valibot or ArkType.
+ * Rules for the frontmatter of every page: a Zod object, or a schema from
+ * another Standard Schema library such as Valibot or ArkType.
  *
  * Keys a schema does not mention stay allowed, so several plugins and the site
  * can each describe their own keys.
  * @category Frontmatter
  */
-export type FrontmatterSchema = JsonSchema | StandardSchemaV1
+export type FrontmatterSchema = StandardSchemaV1
 
 /** A schema and who registered it: a plugin name, or the site config. */
 export interface FrontmatterSchemaEntry {
@@ -83,6 +80,28 @@ export interface FrontmatterTypo {
   suggestion: string
 }
 
+/**
+ * How the site checks page frontmatter.
+ * @category Frontmatter
+ */
+export interface FrontmatterConfig {
+  /** Rules for the site's own frontmatter keys, checked next to the rules of the theme and plugins. */
+  schema?: FrontmatterSchema
+  /**
+   * `error` fails `kawapress build` when a page breaks a rule, `warn` only
+   * prints the report. `kawapress dev` always warns. Defaults to `error`.
+   */
+  level?: 'error' | 'warn'
+}
+
+/** A JSON Schema object as a Standard JSON Schema library writes it. */
+type JsonSchemaObject = Record<string, unknown> & {
+  properties?: Record<string, unknown>
+  required?: string[]
+  $defs?: Record<string, unknown>
+  definitions?: Record<string, unknown>
+}
+
 /** Every schema of a site, ready to check pages with. */
 export interface FrontmatterRules {
   entries: readonly FrontmatterSchemaEntry[]
@@ -94,21 +113,16 @@ export interface FrontmatterRules {
   }>
 }
 
-/** Checks every schema once, and returns a checker for page frontmatter. */
+/** Reads every schema once, and returns a checker for page frontmatter. */
 export function createFrontmatterRules(entries: readonly FrontmatterSchemaEntry[]): FrontmatterRules {
-  const jsonSchemas = new Map<FrontmatterSchemaEntry, JsonSchema | undefined>()
-  for (const entry of entries) {
-    if (isStandardSchema(entry.schema)) {
-      jsonSchemas.set(entry, readStandardJsonSchema(entry.schema))
-    }
-    else {
-      assertSupportedJsonSchema(entry.schema, entry.owner)
-      jsonSchemas.set(entry, entry.schema)
-    }
-  }
   const knownKeys = new Set<string>()
-  for (const schema of jsonSchemas.values()) {
-    for (const key of Object.keys(schema?.properties ?? {})) {
+  for (const entry of entries) {
+    if (!isStandardSchema(entry.schema)) {
+      throw new TypeError(
+        `KawaPress: the frontmatter schema of ${entry.owner} must be a Standard Schema, such as a Zod object.`,
+      )
+    }
+    for (const key of Object.keys(readJsonSchema(entry.schema)?.properties ?? {})) {
       knownKeys.add(key)
     }
   }
@@ -119,38 +133,24 @@ export function createFrontmatterRules(entries: readonly FrontmatterSchemaEntry[
     async check(frontmatter) {
       const issues: FrontmatterIssue[] = []
       for (const entry of entries) {
-        const found = isStandardSchema(entry.schema)
-          ? await checkStandardSchema(entry.schema, frontmatter)
-          : validateJsonSchema(entry.schema, frontmatter)
-        issues.push(...found.map(issue => ({ ...issue, owner: entry.owner })))
+        const result = await entry.schema['~standard'].validate(frontmatter)
+        for (const issue of describeSchemaIssues(result.issues ?? [], frontmatter)) {
+          issues.push({ ...issue, owner: entry.owner })
+        }
       }
       return { issues, typos: findTypos(frontmatter, knownKeys) }
     },
   }
 }
 
-async function checkStandardSchema(
-  schema: StandardSchemaV1,
-  value: Record<string, unknown>,
-): Promise<{ path: (string | number)[], message: string }[]> {
-  const result = await schema['~standard'].validate(value)
-  return (result.issues ?? []).map(issue => ({
-    path: (issue.path ?? []).map((segment) => {
-      const key = typeof segment === 'object' && segment !== null ? segment.key : segment
-      return typeof key === 'number' ? key : String(key)
-    }),
-    message: issue.message,
-  }))
-}
-
 /** The JSON Schema a Standard Schema library can write about itself, if it can. */
-function readStandardJsonSchema(schema: StandardSchemaV1): JsonSchema | undefined {
+function readJsonSchema(schema: StandardSchemaV1): JsonSchemaObject | undefined {
   const jsonSchema = schema['~standard'].jsonSchema
   if (!jsonSchema) {
     return undefined
   }
   try {
-    return jsonSchema.input({ target: 'draft-2020-12' }) as JsonSchema
+    return jsonSchema.input({ target: 'draft-2020-12' }) as JsonSchemaObject
   }
   catch {
     // A schema with transforms or custom checks may have no JSON form. It is
@@ -170,21 +170,19 @@ export function isStandardSchema(value: unknown): value is StandardSchemaV1 {
  * owner's top-level fields are merged into one `properties` object, so
  * completion lists every field of every installed package.
  */
-export function createEditorJsonSchema(entries: readonly FrontmatterSchemaEntry[]): JsonSchema {
-  const properties: Record<string, JsonSchema> = {}
+export function createEditorJsonSchema(entries: readonly FrontmatterSchemaEntry[]): Record<string, unknown> {
+  const properties: Record<string, unknown> = {}
   const required = new Set<string>()
-  const $defs: Record<string, JsonSchema> = {}
+  const $defs: Record<string, unknown> = {}
 
   for (const entry of entries) {
-    const schema = isStandardSchema(entry.schema)
-      ? readStandardJsonSchema(entry.schema)
-      : entry.schema
+    const schema = readJsonSchema(entry.schema)
     if (!schema) {
       continue
     }
-    const scope = toDefinitionName(entry.owner)
-    const local = rewriteRefs(schema, scope) as JsonSchema
-    for (const [name, definition] of Object.entries({ ...local.$defs, ...(local as { definitions?: Record<string, JsonSchema> }).definitions })) {
+    const scope = entry.owner.replace(/[^\w-]+/g, '_')
+    const local = rewriteRefs(schema, scope) as JsonSchemaObject
+    for (const [name, definition] of Object.entries({ ...local.$defs, ...local.definitions })) {
       $defs[`${scope}.${name}`] = definition
     }
     for (const [key, property] of Object.entries(local.properties ?? {})) {
@@ -217,15 +215,14 @@ function rewriteRefs(value: unknown, scope: string): unknown {
   }
   const result: Record<string, unknown> = {}
   for (const [key, child] of Object.entries(value)) {
+    if (key === '$schema') {
+      continue
+    }
     result[key] = key === '$ref' && typeof child === 'string'
       ? child.replace(/^#\/(?:\$defs|definitions)\//, `#/$defs/${scope}.`)
       : rewriteRefs(child, scope)
   }
   return result
-}
-
-function toDefinitionName(owner: string): string {
-  return owner.replace(/[^\w-]+/g, '_')
 }
 
 /** Unknown top-level keys that differ from a known key by a letter or two. */
@@ -272,41 +269,12 @@ function editDistance(left: string, right: string): number {
 }
 
 /**
- * The rules KawaPress itself reads from frontmatter.
+ * The rules for the keys KawaPress itself reads. `PageFrontmatter` in
+ * `extension-points.ts` declares the same keys; a type test keeps them equal.
  */
-export const CORE_FRONTMATTER_SCHEMA: JsonSchema = {
-  type: 'object',
-  properties: {
-    title: {
-      type: 'string',
-      description: 'Page title. Without it, the first level-1 heading is used.',
-    },
-    description: {
-      type: 'string',
-      description: 'Page description, used for `<meta name="description">`.',
-    },
-    titleTemplate: {
-      anyOf: [{ type: 'string' }, { const: false }],
-      description: 'Template for `<title>`, where `%s` is the page title; `false` shows the page title alone.',
-    },
-    head: {
-      type: 'array',
-      items: { type: 'array' },
-      description: 'Tags added to the `<head>` of this page only, such as `[\'meta\', { name: \'robots\', content: \'noindex\' }]`.',
-    },
-  },
-}
-
-/**
- * How the site checks page frontmatter.
- * @category Frontmatter
- */
-export interface FrontmatterConfig {
-  /** Rules for the site's own frontmatter keys, checked next to the rules of the theme and plugins. */
-  schema?: FrontmatterSchema
-  /**
-   * `error` fails `kawapress build` when a page breaks a rule, `warn` only
-   * prints the report. `kawapress dev` always warns. Defaults to `error`.
-   */
-  level?: 'error' | 'warn'
-}
+export const coreFrontmatterSchema = z.object({
+  title: z.string().optional().describe('Page title. Without it, the first level-1 heading is used.'),
+  description: z.string().optional().describe('Page description, used for `<meta name="description">`.'),
+  titleTemplate: z.union([z.string(), z.literal(false)]).optional().describe('Template for `<title>`, where `%s` is the page title; `false` shows the page title alone.'),
+  head: z.array(z.array(z.unknown())).optional().describe('Tags added to the `<head>` of this page only, such as `[\'meta\', { name: \'robots\', content: \'noindex\' }]`.'),
+})

@@ -134,6 +134,7 @@ A typical generator plugin skeleton looks like:
 ```ts
 // src/index.ts
 import { definePlugin } from 'kawapress'
+import { z } from 'zod'
 
 export default function myGeneratorPlugin() {
   return definePlugin({
@@ -152,7 +153,7 @@ export default function myGeneratorPlugin() {
       api.pages('/notes/[...slug]', '../notes/[...slug].md')
 
       // 5. Declare rules for the frontmatter fields the plugin reads
-      api.frontmatter({ type: 'object', properties: { notes: { type: 'boolean' } } })
+      api.frontmatter(z.object({ notes: z.boolean().optional() }))
 
       // 6. Enhance page metadata
       api.pageData((pageData, { origin, file, sourcePath }) => { /* ... */ })
@@ -426,11 +427,11 @@ Keep three things in mind:
 
 ### `api.frontmatter()` {#frontmatter}
 
-Pass the rules of the frontmatter fields your plugin reads to `frontmatter()`. KawaPress checks every page, including the pages plugins add, against the rules of every plugin, the theme, and the site. When an author writes a wrong value, the build names the file, the line, and the plugin the rule comes from. The same rules go into the JSON Schema for editors.
+Pass [Zod](https://zod.dev) rules for the frontmatter fields your plugin reads to `frontmatter()`. KawaPress checks every page, including the pages plugins add, against the rules of every plugin, the theme, and the site. When an author writes a wrong value, the build names the file, the line, and the plugin the rule comes from. The same rules go into the JSON Schema for editors.
 
 ```ts
-import type { JsonSchema } from 'kawapress'
 import { definePlugin } from 'kawapress'
+import { z } from 'zod'
 
 declare module 'kawapress' {
   interface PageFrontmatter {
@@ -439,12 +440,9 @@ declare module 'kawapress' {
   }
 }
 
-const notesFrontmatterSchema: JsonSchema = {
-  type: 'object',
-  properties: {
-    notes: { type: 'boolean', description: 'Write `false` to hide the notes of this page.' },
-  },
-}
+export const notesFrontmatterSchema = z.object({
+  notes: z.boolean().optional().describe('Write `false` to hide the notes of this page.'),
+})
 
 export default function notesPlugin() {
   return definePlugin({
@@ -456,10 +454,22 @@ export default function notesPlugin() {
 }
 ```
 
-- **A rule is a JSON Schema object, or an object from a Standard Schema library such as Zod or Valibot.** The official plugins write JSON Schema, so they need no extra dependency and the rules go to editors as they are.
-- **Describe only the fields you read; do not use `required` or turn `additionalProperties` off at the top level.** Each plugin's rules check the whole frontmatter, so the fields of other plugins and of the author must stay allowed.
-- **Give every field a `description`.** Editors show it as a hint.
-- **Keep the type and the rule together.** `declare module` tells TypeScript what the field should look like, and `frontmatter()` makes sure it does at build time. A site can turn the check off, so keep reading values with checks such as `!== false`.
+- **Describe only the fields you read, make each one `.optional()`, and use `z.object()` rather than `z.strictObject()`.** Each plugin's rules check the whole frontmatter, so the fields of other plugins and of the author must stay allowed.
+- **Give every field a `.describe()`.** Editors show it as a hint.
+- **Keep the type and the rules equal.** The type in `declare module` carries JSDoc that readers see on hover; the Zod rules check values at build time. Compare the two in a test, so a field changed in one place only fails to compile:
+
+```ts
+import type { PageFrontmatter } from 'kawapress'
+import type { z } from 'zod'
+import { expectTypeOf, it } from 'vitest'
+import { notesFrontmatterSchema } from '../src'
+
+it('describes the declared fields', () => {
+  expectTypeOf<z.input<typeof notesFrontmatterSchema>>().toEqualTypeOf<Pick<PageFrontmatter, 'notes'>>()
+})
+```
+
+- **Other Standard Schema libraries work too.** `frontmatter()` takes any object that follows [Standard Schema](https://standardschema.dev); the official plugins all use Zod. A site can turn the check off, so keep reading values with checks such as `!== false`.
 
 ### `api.pageArtifact()` {#page-artifact}
 

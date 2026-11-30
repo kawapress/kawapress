@@ -8,6 +8,7 @@ import { buildSite } from './build'
 function CONFIG(frontmatter: string) {
   return `
 import { nagi } from 'kawapress/nagi'
+import { z } from 'zod'
 
 export default nagi({
   title: 'KawaPress',
@@ -17,10 +18,7 @@ export default nagi({
 }
 
 const SCHEMA = `{
-    schema: {
-      type: 'object',
-      properties: { author: { type: 'string', description: 'Who wrote the page.' } },
-    },
+    schema: z.object({ author: z.string().optional().describe('Who wrote the page.') }),
   }`
 
 async function createSite(frontmatter: string): Promise<string> {
@@ -58,7 +56,7 @@ describe('frontmatter schema', () => {
     )
 
     const schema = JSON.parse(await readFile(join(root, FRONTMATTER_JSON_SCHEMA_PATH), 'utf8'))
-    expect(schema.properties.author).toEqual({ type: 'string', description: 'Who wrote the page.' })
+    expect(schema.properties.author).toEqual({ description: 'Who wrote the page.', type: 'string' })
     expect(schema.properties.sidebar).toMatchObject({ type: 'boolean' })
   })
 

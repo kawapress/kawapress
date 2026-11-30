@@ -94,7 +94,7 @@ export default nagi({
 
 你自己的字段也可以交给 KawaPress 检查。在 `frontmatter.schema` 里写下规则，它会和主题、插件的规则一起检查每一页。
 
-如果项目里已经在用 [Zod](https://zod.dev)、[Valibot](https://valibot.dev) 或 [ArkType](https://arktype.io)，直接写它们的对象即可（它们都支持 [Standard Schema](https://standardschema.dev)）：
+规则用 [Zod](https://zod.dev) 来写（`npm i zod`）。KawaPress 自己、nagi 和官方插件也都用 Zod 描述各自的字段：
 
 ```ts
 import { nagi } from 'kawapress/nagi'
@@ -103,30 +103,15 @@ import { z } from 'zod'
 export default nagi({
   frontmatter: {
     schema: z.object({
-      status: z.enum(['draft', 'beta', 'stable']).optional(),
+      status: z.enum(['draft', 'beta', 'stable']).optional().describe('页面的成熟度。'),
     }),
   },
 })
 ```
 
-不想多装一个库时，也可以写一个 [JSON Schema](https://json-schema.org/) 对象：
+规则没提到的字段不受影响。没写 `.optional()` 的字段，每一页都必须有，所以只给真正每页都要填的字段去掉它。`.describe()` 里的文字会成为编辑器里的提示。
 
-```ts
-export default nagi({
-  frontmatter: {
-    schema: {
-      type: 'object',
-      properties: {
-        status: { enum: ['draft', 'beta', 'stable'], description: '页面的成熟度。' },
-      },
-    },
-  },
-})
-```
-
-规则里没提到的字段不受影响。写成 `required` 的字段，每一页都必须有，所以只给真正每页都要填的字段加上它。
-
-JSON Schema 支持常用的规则：`type`、`enum`、`const`、`properties`、`required`、`additionalProperties`、`items`、长度与数值范围、`pattern`、`anyOf`、`oneOf`、`allOf`，以及指向自身 `$defs` 的 `$ref`。`format` 会检查 `date`、`date-time` 和 `uri`。用到其他规则时，KawaPress 会在启动时直接报错，而不是悄悄跳过；更复杂的规则请改用 Zod 等库。
+用惯了 [Valibot](https://valibot.dev) 或 [ArkType](https://arktype.io) 也没问题：任何遵循 [Standard Schema](https://standardschema.dev) 的库都能放进 `schema`。
 
 想在读取时也拿到类型，再给 `PageFrontmatter` 加上同名字段：
 

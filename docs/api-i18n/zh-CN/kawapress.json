@@ -315,8 +315,8 @@
   },
   "FrontmatterSchema": {
     "summary": {
-      "original": "Rules for the frontmatter of every page: a JSON Schema object, or a schema\nfrom a Standard Schema library such as Zod 4.2+, Valibot or ArkType.",
-      "text": "每个页面 frontmatter 的规则：一个 JSON Schema 对象，或 Zod 4.2+、Valibot、ArkType 等 Standard Schema 库的对象。"
+      "original": "Rules for the frontmatter of every page: a Zod object, or a schema from\nanother Standard Schema library such as Valibot or ArkType.",
+      "text": "每个页面 frontmatter 的规则：一个 Zod 对象，或 Valibot、ArkType 等其他 Standard Schema 库的对象。"
     },
     "description": {
       "original": "Keys a schema does not mention stay allowed, so several plugins and the site\ncan each describe their own keys.",
@@ -351,8 +351,8 @@
       "text": "添加一组不来自 Markdown 文件的页面：先写路由模板，再写内容从哪里来，是文件模板或生成函数。分组在所有 `configResolved()` 之后、第一次需要页面列表时收集。一个插件可以调用多次，每次调用都是独立的一组。"
     },
     "member.frontmatter": {
-      "original": "Adds rules for the frontmatter keys this plugin reads: a JSON Schema\nobject, or a schema from a Standard Schema library such as Zod or Valibot.\nEvery page is checked against the rules of every plugin and of the site,\nand editors get the same rules as hints. Keys the schema does not mention\nstay allowed.",
-      "text": "为这个插件读取的 frontmatter 字段添加规则：一个 JSON Schema 对象，或 Zod、Valibot 等 Standard Schema 库的对象。每个页面都会按所有插件和站点的规则检查，编辑器也会拿到同一份规则作为提示。规则没提到的字段仍然允许。"
+      "original": "Adds rules for the frontmatter keys this plugin reads: a Zod object, or a\nschema from another Standard Schema library such as Valibot.\nEvery page is checked against the rules of every plugin and of the site,\nand editors get the same rules as hints. Keys the schema does not mention\nstay allowed.",
+      "text": "为这个插件读取的 frontmatter 字段添加规则：一个 Zod 对象，或 Valibot 等其他 Standard Schema 库的对象。每个页面都会按所有插件和站点的规则检查，编辑器也会拿到同一份规则作为提示。规则没提到的字段仍然允许。"
     },
     "member.pageData": {
       "original": "Changes the data of each page before it is sent to the browser.",
@@ -413,50 +413,6 @@
     "member.path": {
       "original": "Where the value sits, named in the error message, for example `pageData.headers`.",
       "text": "这个值在哪里，写在错误信息里，例如 `pageData.headers`。"
-    }
-  },
-  "JsonSchema": {
-    "summary": {
-      "original": "The part of JSON Schema (draft 2020-12) that KawaPress checks frontmatter\nwith. A schema that uses any other validation keyword is rejected when it is\nregistered, so a rule never looks checked while it is silently skipped.",
-      "text": "KawaPress 用来检查 frontmatter 的那部分 JSON Schema（draft 2020-12）。用到其他校验关键字的规则在登记时就会报错，不会出现看起来在检查、其实被悄悄跳过的规则。"
-    },
-    "member.properties": {
-      "original": "Fields of an object.",
-      "text": "对象的字段。"
-    },
-    "member.required": {
-      "original": "Fields an object must have.",
-      "text": "对象必须有的字段。"
-    },
-    "member.additionalProperties": {
-      "original": "`false` forbids other fields; a schema checks every other field.",
-      "text": "`false` 不允许其他字段；写成规则时，用它检查其他每个字段。"
-    },
-    "member.items": {
-      "original": "The schema of every array item.",
-      "text": "数组每一项的规则。"
-    },
-    "member.pattern": {
-      "original": "A regular expression, in the `u` flag dialect, the string must match.",
-      "text": "字符串必须匹配的正则表达式，按 `u` 标志的语法。"
-    },
-    "member.format": {
-      "original": "`date`, `date-time` and `uri` are checked; other formats are only hints for editors.",
-      "text": "会检查 `date`、`date-time` 和 `uri`；其他格式只是给编辑器的提示。"
-    },
-    "member.$ref": {
-      "original": "A local reference, such as `#/$defs/action`.",
-      "text": "指向规则自身的引用，例如 `#/$defs/action`。"
-    },
-    "member.markdownDescription": {
-      "original": "Shown by VS Code instead of `description`, with Markdown formatting.",
-      "text": "VS Code 会用它代替 `description` 显示，支持 Markdown 格式。"
-    }
-  },
-  "JsonSchemaType": {
-    "summary": {
-      "original": "A JSON Schema type name.",
-      "text": "JSON Schema 的类型名。"
     }
   },
   "KAWA_DEFAULT_TOKENS": {
@@ -1483,8 +1439,8 @@
   },
   "StandardSchemaV1": {
     "summary": {
-      "original": "A schema from a library that follows Standard Schema\n(https://standardschema.dev), such as Zod, Valibot or ArkType. KawaPress\nonly needs the `~standard` property, so it does not depend on any library.",
-      "text": "来自遵循 Standard Schema（https://standardschema.dev）的库的规则，例如 Zod、Valibot 或 ArkType。KawaPress 只用到 `~standard` 属性，所以不依赖任何一个库。"
+      "original": "A schema from a library that follows Standard Schema\n(https://standardschema.dev), such as Zod, Valibot or ArkType. KawaPress\nonly needs the `~standard` property, so a site can use any of them.",
+      "text": "来自遵循 Standard Schema（https://standardschema.dev）的库的规则，例如 Zod、Valibot 或 ArkType。KawaPress 只用到 `~standard` 属性，所以站点可以用其中任何一个。"
     }
   },
   "ThemeConfig": {

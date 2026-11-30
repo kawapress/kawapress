@@ -1,7 +1,7 @@
 import type { KawaPressPlugin } from 'kawapress'
 import type { CommentsPluginOptions } from './options'
 import { definePlugin } from 'kawapress'
-import { commentsFrontmatterSchema } from './frontmatter'
+import { commentsFrontmatterSchema } from './frontmatter-schema'
 import { resolveCommentsOptions } from './options'
 import { commentsOptionsPlugin } from './vite-plugin'
 

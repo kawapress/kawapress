@@ -1,7 +1,7 @@
 import type { KawaPressPlugin, ResolvedSiteConfig } from 'kawapress'
 import { definePlugin } from 'kawapress'
 import { listSitePages, onSitePagesChange, resolveMarkdownPageScope, useRuntimeDependencies } from 'kawapress/generator'
-import { nagiFrontmatterSchema } from './frontmatter'
+import { nagiFrontmatterSchema } from './frontmatter-schema'
 import { nagiSidebarMetaPlugin } from './sidebar-meta-plugin'
 import { nagiSocialIconsPlugin } from './social-icons-plugin'
 import { installTableWrapper } from './tables'

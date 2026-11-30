@@ -12,7 +12,7 @@ import { resolve } from 'node:path'
 import { definePlugin } from 'kawapress'
 import { createLlmsArtifacts } from './artifacts'
 import { SSG_MD_ENVIRONMENT } from './constants'
-import { llmsFrontmatterSchema } from './frontmatter'
+import { llmsFrontmatterSchema } from './frontmatter-schema'
 import { renderMarkdownPages } from './ssg/render'
 import { createSsrResolveInheritancePlugin } from './ssr-resolve'
 import {

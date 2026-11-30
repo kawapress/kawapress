@@ -5,7 +5,7 @@ import { consola } from 'consola'
 import { definePlugin } from 'kawapress'
 import { readGitLastUpdated } from 'kawapress/generator'
 import { SitemapStream, streamToPromise } from 'sitemap'
-import { sitemapFrontmatterSchema } from './frontmatter'
+import { sitemapFrontmatterSchema } from './frontmatter-schema'
 import { resolveSitemapHostname } from './hostname'
 import { createSitemapItems } from './items'
 

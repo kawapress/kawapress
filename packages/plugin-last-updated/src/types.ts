@@ -1,5 +1,3 @@
-import type { JsonSchema } from 'kawapress'
-
 /** User-visible strings of the last updated footer. */
 export interface LastUpdatedLabels {
   /** Text before the date, for example `Last updated`. */
@@ -64,19 +62,4 @@ declare module 'kawapress' {
      */
     editLink?: boolean | string
   }
-}
-
-/** Rules for the frontmatter keys this plugin reads, checked on every page and offered to editors. */
-export const lastUpdatedFrontmatterSchema: JsonSchema = {
-  type: 'object',
-  properties: {
-    lastUpdated: {
-      anyOf: [{ type: 'boolean' }, { type: 'string' }],
-      description: '`false` hides the last updated time of this page. A page a plugin adds shows a time only when this is a date string.',
-    },
-    editLink: {
-      anyOf: [{ type: 'boolean' }, { type: 'string', format: 'uri' }],
-      description: '`false` hides the edit link of this page. A page a plugin adds shows an edit link only when this is an absolute URL.',
-    },
-  },
 }

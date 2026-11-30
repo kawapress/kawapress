@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CORE_FRONTMATTER_SCHEMA, createFrontmatterRules } from '../core/frontmatter-schema'
+import { coreFrontmatterSchema, createFrontmatterRules } from '../core/frontmatter-schema'
 import { createFrontmatterChecker, findKeyLine, formatFrontmatterPath, formatFrontmatterReport } from './frontmatter-check'
 
 describe('findKeyLine', () => {
@@ -17,7 +17,7 @@ describe('formatFrontmatterPath', () => {
 })
 
 describe('createFrontmatterChecker', () => {
-  const rules = createFrontmatterRules([{ owner: 'kawapress', schema: CORE_FRONTMATTER_SCHEMA }])
+  const rules = createFrontmatterRules([{ owner: 'kawapress', schema: coreFrontmatterSchema }])
 
   it('reports problems with the line they are on and forgets a fixed page', async () => {
     const checker = createFrontmatterChecker(rules)

@@ -94,7 +94,7 @@ export default nagi({
 
 KawaPress can check your own fields too. Write the rules in `frontmatter.schema`, and every page is checked against them together with the rules of the theme and the plugins.
 
-If the project already uses [Zod](https://zod.dev), [Valibot](https://valibot.dev), or [ArkType](https://arktype.io), pass their object directly. They all follow [Standard Schema](https://standardschema.dev):
+Write the rules with [Zod](https://zod.dev) (`npm i zod`). KawaPress itself, nagi, and the official plugins describe their fields with Zod too:
 
 ```ts
 import { nagi } from 'kawapress/nagi'
@@ -103,30 +103,15 @@ import { z } from 'zod'
 export default nagi({
   frontmatter: {
     schema: z.object({
-      status: z.enum(['draft', 'beta', 'stable']).optional(),
+      status: z.enum(['draft', 'beta', 'stable']).optional().describe('How mature the page is.'),
     }),
   },
 })
 ```
 
-Without an extra library, write a [JSON Schema](https://json-schema.org/) object:
+Fields the rules do not mention are not affected. A field without `.optional()` must be on every page, so leave it off only for fields that every page really needs. The text in `.describe()` becomes the hint in editors.
 
-```ts
-export default nagi({
-  frontmatter: {
-    schema: {
-      type: 'object',
-      properties: {
-        status: { enum: ['draft', 'beta', 'stable'], description: 'How mature the page is.' },
-      },
-    },
-  },
-})
-```
-
-Fields the rules do not mention are not affected. A `required` field must be on every page, so only mark fields that every page really needs.
-
-JSON Schema covers the common rules: `type`, `enum`, `const`, `properties`, `required`, `additionalProperties`, `items`, length and number ranges, `pattern`, `anyOf`, `oneOf`, `allOf`, and `$ref` into the schema's own `$defs`. `format` checks `date`, `date-time`, and `uri`. Any other rule stops KawaPress at startup with an error instead of being skipped silently; use a library such as Zod for more complex rules.
+If you prefer [Valibot](https://valibot.dev) or [ArkType](https://arktype.io), that works too: `schema` takes any library that follows [Standard Schema](https://standardschema.dev).
 
 To get the type when you read the field, add the same field to `PageFrontmatter`:
 

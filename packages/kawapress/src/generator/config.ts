@@ -9,7 +9,7 @@ import type { SitePageRegistry } from './site-pages'
 import { isAbsolute, resolve } from 'node:path'
 import process from 'node:process'
 import { normalizeBase } from '../core/base'
-import { CORE_FRONTMATTER_SCHEMA, createFrontmatterRules, isStandardSchema } from '../core/frontmatter-schema'
+import { coreFrontmatterSchema, createFrontmatterRules, isStandardSchema } from '../core/frontmatter-schema'
 import { isPlainObject, resolveHeadConfig } from '../core/head'
 import { createGeneratorPluginRunner } from '../plugin/generator-runner'
 import { createSitePageRegistry, registerSitePages } from './site-pages'
@@ -107,7 +107,7 @@ export async function resolveSiteConfig(
   pageRegistry.markReady()
   const frontmatter = resolveFrontmatterConfig(userConfig.frontmatter)
   const frontmatterRules = createFrontmatterRules([
-    { owner: 'kawapress', schema: CORE_FRONTMATTER_SCHEMA },
+    { owner: 'kawapress', schema: coreFrontmatterSchema },
     ...pluginRunner.getFrontmatterSchemas(),
     ...frontmatter.entries,
   ])
@@ -148,9 +148,9 @@ function resolveFrontmatterConfig(
     )
   }
   const { schema } = frontmatter
-  if (schema !== undefined && !isStandardSchema(schema) && !isPlainObject(schema)) {
+  if (schema !== undefined && !isStandardSchema(schema)) {
     throw new TypeError(
-      `KawaPress: frontmatter.schema must be a JSON Schema object or a Standard Schema such as a Zod object, got ${describeValue(schema)} in kawapress.config.ts.`,
+      `KawaPress: frontmatter.schema must be a Standard Schema such as a Zod object, got ${describeValue(schema)} in kawapress.config.ts.`,
     )
   }
   return {

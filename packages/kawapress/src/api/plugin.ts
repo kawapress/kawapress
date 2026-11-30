@@ -114,8 +114,8 @@ export interface GeneratorPluginAPI {
    */
   pages: RegisterPluginPages
   /**
-   * Adds rules for the frontmatter keys this plugin reads: a JSON Schema
-   * object, or a schema from a Standard Schema library such as Zod or Valibot.
+   * Adds rules for the frontmatter keys this plugin reads: a Zod object, or a
+   * schema from another Standard Schema library such as Valibot.
    * Every page is checked against the rules of every plugin and of the site,
    * and editors get the same rules as hints. Keys the schema does not mention
    * stay allowed.

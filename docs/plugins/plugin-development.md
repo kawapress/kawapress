@@ -134,6 +134,7 @@ export default defineConfig({
 ```ts
 // src/index.ts
 import { definePlugin } from 'kawapress'
+import { z } from 'zod'
 
 export default function myGeneratorPlugin() {
   return definePlugin({
@@ -152,7 +153,7 @@ export default function myGeneratorPlugin() {
       api.pages('/notes/[...slug]', '../notes/[...slug].md')
 
       // 5. 声明插件读取的 frontmatter 字段规则
-      api.frontmatter({ type: 'object', properties: { notes: { type: 'boolean' } } })
+      api.frontmatter(z.object({ notes: z.boolean().optional() }))
 
       // 6. 增强页面元数据
       api.pageData((pageData, { origin, file, sourcePath }) => { /* ... */ })
@@ -431,11 +432,11 @@ page.value?.lastUpdated // number | undefined，不需要写 as
 
 ### `api.frontmatter()` {#frontmatter}
 
-插件读了哪些 frontmatter 字段，就用 `frontmatter()` 交一份规则。KawaPress 会用所有插件、主题和站点的规则一起检查每一页（包括插件自己生成的页面），作者写错时构建会指出文件、行号和规则来自哪个插件；这份规则也会进入给编辑器用的 JSON Schema。
+插件读了哪些 frontmatter 字段，就用 `frontmatter()` 交一份 [Zod](https://zod.dev) 规则。KawaPress 会用所有插件、主题和站点的规则一起检查每一页（包括插件自己生成的页面），作者写错时构建会指出文件、行号和规则来自哪个插件；这份规则也会进入给编辑器用的 JSON Schema。
 
 ```ts
-import type { JsonSchema } from 'kawapress'
 import { definePlugin } from 'kawapress'
+import { z } from 'zod'
 
 declare module 'kawapress' {
   interface PageFrontmatter {
@@ -444,12 +445,9 @@ declare module 'kawapress' {
   }
 }
 
-const notesFrontmatterSchema: JsonSchema = {
-  type: 'object',
-  properties: {
-    notes: { type: 'boolean', description: '写 `false` 隐藏这一页的笔记。' },
-  },
-}
+export const notesFrontmatterSchema = z.object({
+  notes: z.boolean().optional().describe('写 `false` 隐藏这一页的笔记。'),
+})
 
 export default function notesPlugin() {
   return definePlugin({
@@ -461,10 +459,22 @@ export default function notesPlugin() {
 }
 ```
 
-- **规则可以是 JSON Schema 对象，也可以是 Zod、Valibot 等 Standard Schema 库的对象。** 官方插件都写 JSON Schema，这样插件不用多带一个依赖，规则本身也能直接交给编辑器。
-- **只描述自己读的字段，顶层不要写 `required`，也不要关掉 `additionalProperties`。** 每个插件的规则都会检查整份 frontmatter，其他插件和作者自己的字段必须继续允许。
-- **给每个字段写 `description`。** 编辑器会把它显示成提示。
-- **类型和规则写在一起。** `declare module` 告诉 TypeScript 字段应该是什么样，`frontmatter()` 在构建时确认它真的是这样。站点关掉检查时，读取方仍然要做 `!== false` 这类判断。
+- **只描述自己读的字段，每个字段都加 `.optional()`，用 `z.object()` 而不是 `z.strictObject()`。** 每个插件的规则都会检查整份 frontmatter，其他插件和作者自己的字段必须继续允许。
+- **给每个字段写 `.describe()`。** 编辑器会把它显示成提示。
+- **让类型和规则保持一致。** `declare module` 里的类型带着 JSDoc，读者悬停时能看到说明；Zod 规则负责构建时检查。在测试里比较两者，字段一改漏就会编译失败：
+
+```ts
+import type { PageFrontmatter } from 'kawapress'
+import type { z } from 'zod'
+import { expectTypeOf, it } from 'vitest'
+import { notesFrontmatterSchema } from '../src'
+
+it('describes the declared fields', () => {
+  expectTypeOf<z.input<typeof notesFrontmatterSchema>>().toEqualTypeOf<Pick<PageFrontmatter, 'notes'>>()
+})
+```
+
+- **其他 Standard Schema 库也可以。** `frontmatter()` 接受任何遵循 [Standard Schema](https://standardschema.dev) 的对象；官方插件统一用 Zod。站点可以关掉检查，所以读取时仍然要做 `!== false` 这类判断。
 
 ### `api.pageArtifact()` {#page-artifact}
 

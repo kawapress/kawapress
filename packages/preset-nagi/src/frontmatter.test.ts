@@ -1,5 +1,15 @@
-import { describe, expect, it } from 'vitest'
+import type { PageFrontmatter } from 'kawapress'
+import type { z } from 'zod'
+import type { nagiFrontmatterSchema } from './frontmatter-schema'
+import { describe, expect, expectTypeOf, it } from 'vitest'
 import { resolveNagiPageOptions } from './frontmatter'
+
+describe('nagiFrontmatterSchema', () => {
+  it('describes the keys nagi declares on PageFrontmatter', () => {
+    type Declared = Pick<PageFrontmatter, 'layout' | 'navbar' | 'sidebar' | 'aside' | 'outline' | 'footer' | 'pageClass' | 'hero' | 'features'>
+    expectTypeOf<z.input<typeof nagiFrontmatterSchema>>().toEqualTypeOf<Declared>()
+  })
+})
 
 describe('nagi frontmatter', () => {
   it('reads page presentation controls without consuming custom data', () => {

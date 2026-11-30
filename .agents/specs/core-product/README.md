@@ -185,7 +185,7 @@ export default definePlugin({
 | `configResolved(handler)` | 全部 `config()` 之后、配置归一化完成时，早于 `markdown()` 与 `vite()` | 冻结的只读 `ResolvedSiteConfig`：`root`（绝对路径）、`title`、`description`、`base`（以 `/` 开头结尾）、`srcDir`、`srcExclude`、`rewrites`、`publicDir`、`head`、`themeConfig`、`locales`（未配置时为英文 `root`） |
 | `markdown(handler)` | Markdown 编译器创建时 | 真实 `MarkdownExit` 实例 |
 | `pages(route, source)` | 收集站点页面时（开发期在这组页面的依赖变化后单独重新执行） | `route` 是网址模板；`source` 是文件模板，或接收 `{ command, read, glob }` 的生成函数，返回每页的参数、`markdown` 与可选 `frontmatter` |
-| `frontmatter(schema)` | `setup()` 时登记，校验每个页面之前 | 插件读取的 frontmatter 字段规则：JSON Schema 对象或 Standard Schema（Zod、Valibot 等），见 8.1 |
+| `frontmatter(schema)` | `setup()` 时登记，校验每个页面之前 | 插件读取的 frontmatter 字段规则：Zod 对象或其他 Standard Schema，见 8.1 |
 | `pageData(handler)` | 每个页面的 pageData 生成后 | 当前页面的可修改 pageData，以及只读的来源 `{ origin, file?, sourcePath }`；插件页面没有 `file` |
 | `pageArtifact(handler)` | 当前页面完成 Markdown 编译与全部 `pageData()` handler 后 | 当前源修订的只读页面构建材料 |
 | `vite(handler)` | Vite 配置完成基础组装后 | 完整、可修改的 Vite `UserConfig` |
@@ -816,14 +816,14 @@ KawaPress Core 内置基于路径的国际化模型，与文件路由直接对�
 
 字段规则与类型扩展一样由“装了哪些包”拼出来：Core 自己登记 `title`、`description`、`titleTemplate`、`head`；每个插件与主题用 `api.frontmatter(schema)` 登记自己读的字段；站点在 `KawapressConfig.frontmatter.schema` 登记自己的字段。
 
-- 规则格式：JSON Schema 对象，或任何 Standard Schema（Zod 4.2+、Valibot、ArkType 等）。Core 不依赖任何 schema 库，只读取 `~standard` 接口。官方插件与 nagi 一律写 JSON Schema，保持零依赖。
-- Core 自带 JSON Schema 子集校验器：`type`、`enum`、`const`、`properties`、`required`、`additionalProperties`、`items`、`minItems`/`maxItems`、`minLength`/`maxLength`、`pattern`、`minimum`/`maximum`/`exclusiveMinimum`/`exclusiveMaximum`、`anyOf`、`oneOf`、`allOf`、指向自身的 `$ref` 与 `$defs`；`format` 只检查 `date`、`date-time`、`uri`。`title`、`description`、`markdownDescription`、`default`、`examples`、`deprecated` 与 `x-` 前缀键是注解。其他关键字在配置解析时直接报错，不静默跳过。
-- 每份规则各自校验整份 frontmatter，未提及的键一律允许；插件规则的顶层不得使用 `required` 或 `additionalProperties: false`（嵌套对象内部可以）。站点自己的规则可以用。
+- 规则格式：任何 Standard Schema。官方写法是 Zod 4：Core、nagi 与官方插件一律用 Zod 描述字段，并依赖 `zod`（只在生成侧使用，不进入浏览器包）；站点与第三方插件也可以用 Valibot、ArkType 等。Core 不自带 JSON Schema 校验器，也不接受裸 JSON Schema 对象。
+- 类型与规则各写一份：`declare module` 的字段带 JSDoc，供悬停提示与 API 文档；Zod 规则负责运行时校验。每个包用类型测试 `expectTypeOf<z.input<typeof schema>>().toEqualTypeOf<Pick<PageFrontmatter, ...>>()` 保证两者一致，随 `pnpm typecheck` 编译。
+- 每份规则各自校验整份 frontmatter，未提及的键一律允许；插件规则必须用 `z.object()`、每个顶层字段 `.optional()`，不得用 `z.strictObject()`。站点自己的规则不受此限。
 - 校验对象是作者写下的 frontmatter（插件页面为合并后的 frontmatter），在 `pageData()` handler 之前执行；`pageData()` 对 frontmatter 的修改不再校验。
-- 报错一行一个问题：源路径与行号（插件页面没有行号）、字段路径、期望与实际值、规则所属的插件名或 `kawapress.config.ts`。
+- 报错一行一个问题：源路径与行号（插件页面没有行号）、字段路径、期望与实际值、规则所属的插件名或 `kawapress.config.ts`。Zod 的常见问题（类型、取值、联合、必填、未知键、格式、空字符串）由 Core 改写成带作者实际值的英文句子；其他库的问题保留库自己的 `message`。
 - `kawapress build` 在 Vite 构建完成后一次性汇总所有页面的问题，`frontmatter.level` 为 `error`（默认）时构建失败，`warn` 时只打印；`frontmatter: false` 关闭校验。`kawapress dev` 只在页面编译时打印 warning，不打断开发。
-- 未登记的顶层键与已登记键大小写不同，或编辑距离不超过 1（键长 ≤ 4）/2 时，提示“是不是想写 X”。拼写提示永远只是 warning。
-- 编辑器 JSON Schema：`dev` 与 `build` 把所有规则合并成一份 draft 2020-12 JSON Schema，写入站点根目录的 `node_modules/.kawapress/frontmatter.schema.json`；内容不变时不重写。各来源的顶层 `properties` 合并为一个对象，同名字段用 `allOf` 组合，`$defs` 按来源加前缀。没有 JSON Schema 形式的 Standard Schema 只参与校验，不进入这份文件。
+- 未登记的顶层键与已登记键大小写不同，或编辑距离不超过 1（键长 ≤ 4）/2 时，提示“是不是想写 X”。拼写提示永远只是 warning。已登记键来自各规则的 JSON Schema。
+- 编辑器 JSON Schema：`dev` 与 `build` 通过 Standard JSON Schema（Zod 4.2+ 的 `~standard.jsonSchema`）把所有规则合并成一份 draft 2020-12 JSON Schema，写入站点根目录的 `node_modules/.kawapress/frontmatter.schema.json`；内容不变时不重写。各来源的顶层 `properties` 合并为一个对象，同名字段用 `allOf` 组合，`$defs` 按来源加前缀。字段说明来自 `.describe()`。不能输出 JSON Schema 的规则只参与校验。
 - 让 `.md` 文件里的 YAML 真正获得补全与诊断需要编辑器扩展读取这份文件；扩展属于后续工作，不在 Core 内。
 - 插件测试用 `setupGeneratorPlugins()` 返回的 `checkFrontmatter(frontmatter)`，与构建使用同一套规则。
 - 按目录或页面类型区分的规则（例如博客文章必须有 `date`）随类型化 Content Layer 设计。

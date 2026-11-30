@@ -6,10 +6,10 @@ import { consola } from 'consola'
 import { definePlugin } from 'kawapress'
 import { readGitLastUpdated } from 'kawapress/generator'
 import { createEditLink, toRepositoryPath, validateEditLinkPattern } from './edit-link'
+import { lastUpdatedFrontmatterSchema } from './frontmatter-schema'
 import { readGitTopLevel } from './git'
 import { PLUGIN_NAME } from './name'
 import { createRuntimeOptions, lastUpdatedOptionsPlugin } from './options-module'
-import { lastUpdatedFrontmatterSchema } from './types'
 
 const WARNING_LABEL = 'KawaPress Last Updated'
 
