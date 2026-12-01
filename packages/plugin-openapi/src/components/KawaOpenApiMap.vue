@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { MapData } from '../data/components'
+import KawaOpenApiPath from './KawaOpenApiPath.vue'
 
 defineProps<{
   data: MapData
@@ -38,7 +39,7 @@ const isSsgMarkdown = import.meta.env.SSG_MD
               :title="cell.title"
             >
               <span :class="`kawa-openapi-method kawa-openapi-method--${cell.method.toLowerCase()}`">{{ cell.method }}</span>
-              <span class="kawa-openapi-map__path">{{ cell.path }}</span>
+              <span class="kawa-openapi-map__path"><KawaOpenApiPath :path="cell.path" /></span>
               <span v-if="cell.since" class="kawa-openapi-badge kawa-openapi-badge--new">{{ data.text.since.replace('{n}', cell.since) }}</span>
             </a>
             <span v-if="row.cells[column.action].length === 0" class="kawa-openapi-map__gap">—</span>
