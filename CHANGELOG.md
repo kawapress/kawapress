@@ -8,8 +8,15 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 ### Added
 
-- **plugin-openapi**: an HTTP API reference generated at build time from an OpenAPI 3.0 / 3.1 spec. The overview is a resource × action map; operation pages show request and response bodies as annotated example JSON (with field list and TypeScript views), a mock "Try it" checks requests against the schema in the browser, Arazzo workflows become journey pages that mark how values flow between steps, `:api{op=...}` and `<OpenApiOperation>` refer to the API from any article, and per-version snapshots (`kawapress-openapi snapshot`) produce an API changes page.
 - **plugin-llms, preset-nagi**: `llms.txt` is grouped by the sidebar. Each sidebar group is a heading with its pages in sidebar order, pages under a listed page (such as API symbol pages under their module) stay next to it, and the rest go under "Other". Every top-level folder also gets its own `<folder>/llms-full.txt`, listed with page counts at the end of `llms.txt`. Sites without nagi can group pages with the new `sections()` option.
+
+## [2026-12-01] - plugin-openapi 0.1.0
+
+Published: `@kawapress/plugin-openapi` 0.1.0. The other packages are unchanged.
+
+### Added
+
+- **plugin-openapi**: an HTTP API reference generated at build time from an OpenAPI 3.0 / 3.1 spec. The overview is a resource × action map; operation pages show request and response bodies as annotated example JSON (with field list and TypeScript views), a mock "Try it" checks requests against the schema in the browser, Arazzo workflows become journey pages that mark how values flow between steps, `:api{op=...}` and `<OpenApiOperation>` refer to the API from any article, and per-version snapshots (`kawapress-openapi snapshot`) produce an API changes page.
 
 ## [2026-11-30] - plugin-typedoc 0.1.0, plugin-shiki 0.8.5
 
@@ -379,7 +386,8 @@ What changes for each kind of user:
 - The CSS target is a browser that supports `light-dark()`, so theme override tokens no longer lose their colors in production builds.
 - A release no longer fails when a version is already on npm.
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-11-30-typedoc...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-12-01-openapi...HEAD
+[2026-12-01]: https://github.com/kawapress/kawapress/compare/v2026-11-30-typedoc...v2026-12-01-openapi
 [2026-11-30]: https://github.com/kawapress/kawapress/compare/v0.9.1...v2026-11-30-typedoc
 [0.9.1]: https://github.com/kawapress/kawapress/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/kawapress/kawapress/compare/v0.8.4...v0.9.0
