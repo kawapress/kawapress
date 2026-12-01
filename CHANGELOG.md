@@ -9,6 +9,7 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 ### Added
 
 - **plugin-openapi**: an HTTP API reference generated at build time from an OpenAPI 3.0 / 3.1 spec. The overview is a resource × action map; operation pages show request and response bodies as annotated example JSON (with field list and TypeScript views), a mock "Try it" checks requests against the schema in the browser, Arazzo workflows become journey pages that mark how values flow between steps, `:api{op=...}` and `<OpenApiOperation>` refer to the API from any article, and per-version snapshots (`kawapress-openapi snapshot`) produce an API changes page.
+- **plugin-llms, preset-nagi**: `llms.txt` is grouped by the sidebar. Each sidebar group is a heading with its pages in sidebar order, pages under a listed page (such as API symbol pages under their module) stay next to it, and the rest go under "Other". Every top-level folder also gets its own `<folder>/llms-full.txt`, listed with page counts at the end of `llms.txt`. Sites without nagi can group pages with the new `sections()` option.
 
 ## [2026-11-30] - plugin-typedoc 0.1.0, plugin-shiki 0.8.5
 

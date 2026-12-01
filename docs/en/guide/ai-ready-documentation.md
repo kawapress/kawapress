@@ -65,6 +65,32 @@ Other locales use their own directories:
 
 Each index contains only pages from its own locale.
 
+`llms.txt` follows the sidebar. Each sidebar group becomes a second-level heading, with its pages in sidebar order, so an AI tool can tell getting-started pages from reference pages at a glance. A page the sidebar does not list but that sits under a listed page's folder comes right after that page, such as the API pages under a module page. Any other page goes under a final "Other" heading.
+
+```md
+# KawaPress
+
+> A Vite & Vue powered static site generator.
+
+## Introduction
+
+- [Getting Started](/en/guide/getting-started.md): Install KawaPress and create, run, and build your first documentation site.
+
+## Reference
+
+- [kawapress](/en/api/kawapress.md): The core of KawaPress: site config, plugin API…
+- [defineConfig](/en/api/kawapress/defineConfig.md): …
+
+## Full text
+
+- [All documentation](/en/llms-full.txt): 196 pages
+- [Introduction / Writing](/en/guide/llms-full.txt): 13 pages
+- [Themes & Plugins / Official Plugins](/en/plugins/llms-full.txt): 18 pages
+- [Reference](/en/api/llms-full.txt): 162 pages
+```
+
+The final "Full text" heading lists the full-text files. Besides the `llms-full.txt` of the whole locale, every top-level folder gets one with only its own pages, such as `/guide/llms-full.txt` or `/en/api/llms-full.txt`. A tool that needs one part of the documentation can read just that file instead of the whole site.
+
 ## Use the Plugin Independently {#use-the-plugin-independently}
 
 nagi already includes this feature. A site that does not use nagi can install and configure the same plugin directly:
@@ -95,6 +121,28 @@ export default defineConfig({
 ```
 
 The Generator Plugin creates the Markdown files. Its matching Runtime Plugin automatically adds the copy interface and styles, so the runtime entry does not need to be imported manually.
+
+On its own, the plugin does not know your sidebar, so `llms.txt` lists every page under one `## Docs` heading. Pass `sections()` to group them:
+
+```ts
+import llmsPlugin from '@kawapress/plugin-llms'
+import { defineConfig } from 'kawapress'
+
+export default defineConfig({
+  plugins: [
+    llmsPlugin({
+      sections: ({ locale }) => locale === 'root'
+        ? [
+            { title: 'Guide', links: ['/guide/getting-started', '/guide/routing'] },
+            { title: 'Reference', links: ['/reference/'] },
+          ]
+        : undefined,
+    }),
+  ],
+})
+```
+
+It runs once per locale. `links` are page route paths written like sidebar links, without the site `base`. nagi passes a `sections()` that reads its own sidebar, so a nagi site does not need one.
 
 ## Add a Site Description {#add-a-site-description}
 

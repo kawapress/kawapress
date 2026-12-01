@@ -242,6 +242,67 @@ export default nagi({
     expect(await readFile(join(root, 'dist/llms-full.txt'), 'utf8')).toContain('<!-- Source: /api/core.md -->')
   }, 120_000)
 
+  it('groups llms.txt by the nagi sidebar and writes per-folder full text', async () => {
+    const root = await createTemporaryDirectory()
+    await mkdir(join(root, 'guide'))
+    await mkdir(join(root, 'reference/core'), { recursive: true })
+    await Promise.all([
+      writeFile(join(root, 'kawapress.config.ts'), `
+import { nagi } from 'kawapress/nagi'
+
+export default nagi({
+  title: 'Grouped Docs',
+  locales: { root: { label: '简体中文', lang: 'zh-CN' } },
+  themeConfig: {
+    sidebar: {
+      '/guide/': [
+        { text: '入门', items: [{ text: 'Start', link: '/guide/start' }] },
+        { text: '进阶', items: [{ text: 'Deep', link: '/guide/deep' }, { text: 'Start again', link: '/guide/start' }] },
+      ],
+    },
+  },
+})
+`),
+      writeFile(join(root, 'index.md'), '# Home\n'),
+      writeFile(join(root, 'guide/start.md'), '# Start\n'),
+      writeFile(join(root, 'guide/deep.md'), '# Deep\n'),
+      writeFile(join(root, 'reference/core.md'), '# Core\n'),
+      writeFile(join(root, 'reference/core/define.md'), '# define\n'),
+    ])
+
+    await buildSite(root)
+
+    const index = await readFile(join(root, 'dist/llms.txt'), 'utf8')
+    expect(index).toContain([
+      '## 入门',
+      '',
+      '- [Start](/guide/start.md)',
+      '',
+      '## 进阶',
+      '',
+      '- [Deep](/guide/deep.md)',
+      '',
+      '## Reference',
+      '',
+      '- [Core](/reference/core.md)',
+      '- [define](/reference/core/define.md)',
+      '',
+      '## 其他',
+      '',
+      '- [Home](/index.md)',
+      '',
+      '## 全文',
+      '',
+      '- [全部文档](/llms-full.txt): 5 页',
+      '- [入门 / 进阶](/guide/llms-full.txt): 2 页',
+      '- [Reference](/reference/llms-full.txt): 2 页',
+    ].join('\n'))
+    const guideFull = await readFile(join(root, 'dist/guide/llms-full.txt'), 'utf8')
+    expect(guideFull).toContain('# Grouped Docs: 入门 / 进阶')
+    expect(guideFull).toContain('<!-- Source: /guide/deep.md -->')
+    expect(guideFull).not.toContain('/reference/')
+  }, 120_000)
+
   it('serves the Markdown of plugin pages in dev', async () => {
     const root = await createTemporaryDirectory()
     await mkdir(join(root, 'en'))
