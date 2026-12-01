@@ -1,7 +1,18 @@
-import { describe, expect, it } from 'vitest'
+import { Buffer } from 'node:buffer'
+
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { pseudoTerminalCommand } from './runtime.mjs'
-import { buildTrustArguments, formatTrustCommand, isDesiredTrust, parseTrustList, planTrustChange } from './trust.mjs'
+import {
+  buildTrustArguments,
+  checkPublishedTrust,
+  formatTrustCommand,
+  isDesiredTrust,
+  isProvenanceFromReleaseWorkflow,
+  parseTrustList,
+  planTrustChange,
+  syncTrust,
+} from './trust.mjs'
 
 describe('buildTrustArguments', () => {
   it('attaches the release workflow as a trusted publisher for one package', () => {
@@ -89,5 +100,95 @@ describe('pseudoTerminalCommand', () => {
     expect(pseudoTerminalCommand('npm', ['trust', 'list'], 'darwin')).toEqual(['script', ['-q', '/dev/null', 'npm', 'trust', 'list']])
     expect(pseudoTerminalCommand('npm', ['trust', 'list', '@a/b'], 'linux')?.[1]).toEqual(['-qec', `'npm' 'trust' 'list' '@a/b'`, '/dev/null'])
     expect(pseudoTerminalCommand('npm', [], 'win32')).toBeNull()
+  })
+})
+
+function provenance(repository: string, path = '.github/workflows/release.yml') {
+  const statement = { predicate: { buildDefinition: { externalParameters: { workflow: { path, ref: 'refs/tags/v1.0.0', repository } } } } }
+  return {
+    attestations: [
+      { bundle: { dsseEnvelope: { payload: Buffer.from('{}').toString('base64') } } },
+      { bundle: { dsseEnvelope: { payload: Buffer.from(JSON.stringify(statement)).toString('base64') } } },
+    ],
+  }
+}
+
+describe('isProvenanceFromReleaseWorkflow', () => {
+  it('accepts provenance from this repository\'s release workflow only', () => {
+    expect(isProvenanceFromReleaseWorkflow(provenance('https://github.com/kawapress/kawapress'))).toBe(true)
+    expect(isProvenanceFromReleaseWorkflow(provenance('https://github.com/ShenQingchuan/kawapress'))).toBe(false)
+    expect(isProvenanceFromReleaseWorkflow(provenance('https://github.com/kawapress/kawapress', '.github/workflows/ci.yml'))).toBe(false)
+    expect(isProvenanceFromReleaseWorkflow(undefined)).toBe(false)
+  })
+})
+
+describe('checkPublishedTrust', () => {
+  const view = (value: unknown) => async () => ({ exitCode: 0, stderr: '', stdout: JSON.stringify(value) })
+  const attestations = { 'dist.attestations': { url: 'https://registry.test/attestations' } }
+
+  it('trusts a version published by the release workflow through trusted publishing', async () => {
+    const run = view({ _npmUser: { trustedPublisher: { id: 'github' } }, ...attestations })
+    const fetchJson = async () => provenance('https://github.com/kawapress/kawapress')
+    expect(await checkPublishedTrust('a', { fetchJson, run })).toBe('trusted')
+  })
+
+  it('does not trust a version a person published', async () => {
+    const run = view({ _npmUser: { name: 'someone' }, ...attestations })
+    const fetchJson = vi.fn()
+    expect(await checkPublishedTrust('a', { fetchJson, run })).toBe('unknown')
+    expect(fetchJson).not.toHaveBeenCalled()
+  })
+
+  it('does not trust provenance from another repository', async () => {
+    const run = view({ _npmUser: { trustedPublisher: { id: 'github' } }, ...attestations })
+    const fetchJson = async () => provenance('https://github.com/someone/else')
+    expect(await checkPublishedTrust('a', { fetchJson, run })).toBe('unknown')
+  })
+
+  it('reports a package npm does not know', async () => {
+    const run = async () => ({ exitCode: 1, stderr: 'npm error code E404', stdout: '' })
+    expect(await checkPublishedTrust('a', { run })).toBe('missing')
+  })
+})
+
+describe('syncTrust', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {})
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  const states: Record<string, string> = { fresh: 'unknown', missing: 'missing', published: 'trusted' }
+  const check = async (name: string) => states[name]
+
+  it('reads only packages CI has not published yet, and configures them with --apply', async () => {
+    const readConfig = vi.fn(async () => [])
+    const runCommand = vi.fn(async () => ({ exitCode: 0, stderr: '', stdout: '' }))
+    const result = await syncTrust(['published', 'fresh', 'missing'], { apply: true, check, pauseMs: 0, readConfig, runCommand })
+
+    expect(readConfig.mock.calls.map(call => call[0])).toEqual(['fresh'])
+    expect(result).toEqual({ changed: ['fresh'], read: ['fresh'] })
+    expect(runCommand).toHaveBeenCalledWith('npm', buildTrustArguments('fresh'))
+  })
+
+  it('changes nothing without --apply', async () => {
+    const runCommand = vi.fn()
+    await syncTrust(['fresh'], { check, pauseMs: 0, readConfig: async () => [], runCommand })
+    expect(runCommand).not.toHaveBeenCalled()
+  })
+
+  it('reads nothing when CI already published every package', async () => {
+    const readConfig = vi.fn()
+    expect(await syncTrust(['published'], { check, readConfig })).toEqual({ changed: [], read: [] })
+    expect(readConfig).not.toHaveBeenCalled()
+  })
+
+  it('reads every published package with --all', async () => {
+    const readConfig = vi.fn(async () => [current])
+    await syncTrust(['published', 'fresh', 'missing'], { all: true, check, pauseMs: 0, readConfig })
+    expect(readConfig.mock.calls.map(call => call[0])).toEqual(['published', 'fresh'])
   })
 })

@@ -1,9 +1,10 @@
 /** npm trusted publisher configuration: read what npm has, then make it match the repository. */
 
+import { Buffer } from 'node:buffer'
 import { setTimeout as delay } from 'node:timers/promises'
 
-import { publishEnvironment, publishRepository, publishWorkflowFile } from './constants.mjs'
-import { logStep, logSuccess, run, runOnTerminal } from './runtime.mjs'
+import { defaultRegistry, publishEnvironment, publishRepository, publishWorkflowFile } from './constants.mjs'
+import { CommandError, logStep, logSuccess, logWarning, run, runOnTerminal } from './runtime.mjs'
 
 export const TRUST_COMMAND_PAUSE_MS = 2_000
 
@@ -75,6 +76,60 @@ export function planTrustChange(existing) {
 }
 
 /**
+ * True when a provenance statement says the package was built by this repository's
+ * release workflow. The statement is public, so checking it needs no login.
+ */
+export function isProvenanceFromReleaseWorkflow(attestations) {
+  const workflowPath = `.github/workflows/${desiredTrust.file}`
+  return (attestations?.attestations ?? []).some((attestation) => {
+    try {
+      const statement = JSON.parse(Buffer.from(attestation.bundle.dsseEnvelope.payload, 'base64').toString('utf8'))
+      const workflow = statement.predicate?.buildDefinition?.externalParameters?.workflow
+      return workflow?.repository === `https://github.com/${desiredTrust.repository}`
+        && workflow?.path === workflowPath
+    }
+    catch {
+      return false
+    }
+  })
+}
+
+/**
+ * Looks at the latest published version of a package without logging in, so npm asks for
+ * no two-factor approval. Returns `missing` for a package npm does not know, `trusted` when
+ * that version was published through trusted publishing by this repository's release
+ * workflow (the configuration then works and needs no check), and `unknown` otherwise.
+ */
+export async function checkPublishedTrust(name, options = {}) {
+  const {
+    fetchJson = async url => (await fetch(url)).json(),
+    registry = defaultRegistry,
+    run: runCommand = run,
+  } = options
+  const args = ['view', `${name}@latest`, '_npmUser', 'dist.attestations', '--json', `--registry=${registry}`]
+  const result = await runCommand('npm', args, { allowFailure: true, capture: true })
+
+  if (result.exitCode !== 0) {
+    if (/E404|404 Not Found/i.test(result.stderr))
+      return 'missing'
+    throw new CommandError('npm', args, result)
+  }
+
+  const view = JSON.parse(result.stdout || '{}')
+  const publisher = view._npmUser
+  const attestationsUrl = view['dist.attestations']?.url
+  if (!publisher?.trustedPublisher || !attestationsUrl)
+    return 'unknown'
+
+  try {
+    return isProvenanceFromReleaseWorkflow(await fetchJson(attestationsUrl)) ? 'trusted' : 'unknown'
+  }
+  catch {
+    return 'unknown'
+  }
+}
+
+/**
  * Reads the trusted publishers of one package. npm may ask for two-factor approval here,
  * so it runs on a pseudo-terminal: the prompt reaches the person, the JSON reaches us.
  */
@@ -88,45 +143,75 @@ async function readTrust(name, registry) {
 
 /**
  * Brings every package's trusted publisher in line with `desiredTrust`. Without `apply`
- * it only reports what would change. Reading needs npm's two-factor prompt in the browser,
- * so run it from a terminal; npm remembers the answer for a few minutes.
+ * it only reports what would change.
+ *
+ * Reading a configuration needs npm's two-factor prompt, so packages whose latest version
+ * was already published by this repository's release workflow through trusted publishing
+ * are skipped after a public check. `all` reads every package anyway, for example after
+ * the repository moved. Packages npm does not know yet are skipped: bootstrap them first.
  */
 export async function syncTrust(names, options = {}) {
-  const { apply = false, registry, pauseMs = TRUST_COMMAND_PAUSE_MS } = options
+  const { registry } = options
+  const {
+    all = false,
+    apply = false,
+    check = name => checkPublishedTrust(name, registry ? { registry } : {}),
+    pauseMs = TRUST_COMMAND_PAUSE_MS,
+    readConfig = readTrust,
+    runCommand = run,
+  } = options
   logStep(`${apply ? 'Configuring' : 'Checking'} npm trusted publishers for ${desiredTrust.repository}`)
 
-  console.log('npm asks for two-factor approval in the browser. Approve it and tick')
-  console.log('"skip two-factor for the next 5 minutes", so it does not ask again for every package.')
+  const toRead = []
+  for (const name of names) {
+    const state = await check(name)
+    if (state === 'missing')
+      logWarning(`${name}: not on npm yet, skipped. Bootstrap it first, then run this again.`)
+    else if (state === 'trusted' && !all)
+      logSuccess(`${name} (already published by ${desiredTrust.file}, skipped)`)
+    else
+      toRead.push(name)
+  }
 
-  let changed = 0
-  for (const [index, name] of names.entries()) {
-    const plan = planTrustChange(await readTrust(name, registry))
+  if (toRead.length === 0) {
+    console.log('\nNo package needs a check. Pass --all to read every configuration anyway.')
+    return { changed: [], read: [] }
+  }
+
+  console.log(`\nReading the configuration of ${toRead.length} package(s). npm asks for two-factor approval`)
+  console.log('in the browser. Approve it and tick "skip two-factor for the next 5 minutes",')
+  console.log('so it does not ask again for every package.')
+
+  const changed = []
+  for (const [index, name] of toRead.entries()) {
+    const plan = planTrustChange(await readConfig(name, registry))
 
     if (!plan.create && plan.revoke.length === 0) {
       logSuccess(`${name} (already correct)`)
     }
     else {
-      changed += 1
+      changed.push(name)
       const steps = [...plan.revoke.map(id => `revoke ${id}`), ...(plan.create ? ['create'] : [])]
       if (!apply) {
         console.log(`! ${name}: would ${steps.join(', then ')}`)
       }
       else {
         for (const id of plan.revoke) {
-          await run('npm', ['trust', 'revoke', name, `--id=${id}`, ...(registry ? [`--registry=${registry}`] : [])])
+          await runCommand('npm', ['trust', 'revoke', name, `--id=${id}`, ...(registry ? [`--registry=${registry}`] : [])])
           await delay(pauseMs)
         }
         if (plan.create)
-          await run('npm', [...buildTrustArguments(name), ...(registry ? [`--registry=${registry}`] : [])])
+          await runCommand('npm', [...buildTrustArguments(name), ...(registry ? [`--registry=${registry}`] : [])])
         logSuccess(`${name} (${steps.join(', then ')})`)
       }
     }
 
-    if (index < names.length - 1)
+    if (index < toRead.length - 1)
       await delay(pauseMs)
   }
 
-  console.log(changed === 0
-    ? '\nEvery package already trusts this repository.'
-    : apply ? `\nUpdated ${changed} package(s).` : `\n${changed} package(s) need an update. Run again with --apply.`)
+  console.log(changed.length === 0
+    ? '\nEvery checked package already trusts this repository.'
+    : apply ? `\nUpdated ${changed.length} package(s).` : `\n${changed.length} package(s) need an update. Run again with --apply.`)
+  return { changed, read: toRead }
 }
