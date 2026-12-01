@@ -460,6 +460,8 @@
     to { transform: none; box-shadow: none; }
   }
 
+  .kawa-openapi-journey__calls { margin-top: 1rem; }
+
   .kawa-openapi-journey__log {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -471,11 +473,11 @@
 
   .kawa-openapi-journey__lane { text-align: center; color: var(--kawa-c-text-3); border-bottom: 1px solid var(--kawa-c-divider); padding-bottom: 0.125rem; }
   .kawa-openapi-journey__no-calls { grid-column: 1 / -1; color: var(--kawa-c-text-3); font-family: inherit; }
-  .kawa-openapi-journey__call { grid-column: 1 / -1; padding: 0.125rem 0.375rem; border-radius: 0.25rem; overflow-wrap: anywhere; }
+  .kawa-openapi-journey__call { grid-column: 1; padding: 0.125rem 0.375rem; border-radius: 0.25rem; overflow-wrap: anywhere; }
   .kawa-openapi-journey__call.is-request { background: color-mix(in oklch, var(--kawa-c-text-1) 7%, transparent); }
   .kawa-openapi-journey__call.is-request span::after { content: ' →'; color: var(--kawa-c-text-3); }
   .kawa-openapi-journey__call.is-response,
-  .kawa-openapi-journey__call.is-error { text-align: end; }
+  .kawa-openapi-journey__call.is-error { grid-column: 2; text-align: start; }
   .kawa-openapi-journey__call.is-response span::before,
   .kawa-openapi-journey__call.is-error span::before { content: '← '; color: var(--kawa-c-text-3); }
   .kawa-openapi-journey__call.is-response { color: var(--kawa-c-success); background: color-mix(in oklch, var(--kawa-c-success) 12%, transparent); }
@@ -598,7 +600,7 @@
 
   @media (max-width: 860px) {
     .kawa-openapi-journey__console { grid-template-columns: minmax(0, 1fr); }
-    .kawa-openapi-journey__side { position: static; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+    .kawa-openapi-journey__side { position: static; }
   }
 
   /* ------------------------------------------------------- card and ref */

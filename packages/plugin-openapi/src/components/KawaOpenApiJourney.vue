@@ -341,23 +341,6 @@ async function copyCode(): Promise<void> {
             <small>{{ fill(text.fromResponse, { n: output.step + 1, pointer: `body${output.pointer.replaceAll('/', '.')}` }) }}</small>
           </div>
         </div>
-        <div class="kawa-openapi-journey__panel">
-          <div class="kawa-openapi-journey__panel-title">
-            {{ text.calls }}
-          </div>
-          <div class="kawa-openapi-journey__log">
-            <span class="kawa-openapi-journey__lane">{{ text.client }}</span>
-            <span class="kawa-openapi-journey__lane">{{ text.server }}</span>
-            <template v-if="log.length">
-              <div v-for="(entry, position) in log" :key="position" class="kawa-openapi-journey__call" :class="`is-${entry.kind}`">
-                <span>{{ entry.text }}</span>
-              </div>
-            </template>
-            <div v-else class="kawa-openapi-journey__no-calls">
-              {{ text.noCalls }}
-            </div>
-          </div>
-        </div>
       </aside>
 
       <ol class="kawa-openapi-journey__steps">
@@ -430,6 +413,24 @@ async function copyCode(): Promise<void> {
           </div>
         </li>
       </ol>
+    </div>
+
+    <div class="kawa-openapi-journey__panel kawa-openapi-journey__calls">
+      <div class="kawa-openapi-journey__panel-title">
+        {{ text.calls }}
+      </div>
+      <div class="kawa-openapi-journey__log">
+        <span class="kawa-openapi-journey__lane">{{ text.client }}</span>
+        <span class="kawa-openapi-journey__lane">{{ text.server }}</span>
+        <template v-if="log.length">
+          <div v-for="(entry, position) in log" :key="position" class="kawa-openapi-journey__call" :class="`is-${entry.kind}`">
+            <span>{{ entry.text }}</span>
+          </div>
+        </template>
+        <div v-else class="kawa-openapi-journey__no-calls">
+          {{ text.noCalls }}
+        </div>
+      </div>
     </div>
 
     <div v-if="next < 0" class="kawa-openapi-journey__finish">
