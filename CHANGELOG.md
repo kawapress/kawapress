@@ -6,6 +6,10 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- **plugin-openapi**: an HTTP API reference generated at build time from an OpenAPI 3.0 / 3.1 spec. The overview is a resource × action map; operation pages show request and response bodies as annotated example JSON (with field list and TypeScript views), a mock "Try it" checks requests against the schema in the browser, Arazzo workflows become journey pages that mark how values flow between steps, `:api{op=...}` and `<OpenApiOperation>` refer to the API from any article, and per-version snapshots (`kawapress-openapi snapshot`) produce an API changes page.
+
 ## [2026-11-30] - plugin-typedoc 0.1.0, plugin-shiki 0.8.5
 
 Published: `@kawapress/plugin-typedoc` 0.1.0, `@kawapress/plugin-shiki` 0.8.5. The other packages are unchanged.

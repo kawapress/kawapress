@@ -1,0 +1,64 @@
+arazzo: 1.0.1
+info:
+  title: Kawa Coffee journeys
+  version: 1.0.0
+sourceDescriptions:
+  - name: coffee
+    url: ./coffee.yaml
+    type: openapi
+workflows:
+  - workflowId: orderAndPay
+    summary: Order and pay
+    description: From picking a drink to hearing that the payment went through.
+    inputs:
+      type: object
+      properties:
+        storeId:
+          type: string
+          description: The store the customer picks up from.
+    steps:
+      - stepId: pickDrink
+        description: Find the drink the customer wants.
+        operationId: $sourceDescriptions.coffee.listMenuItems
+        parameters:
+          - name: category
+            in: query
+            value: coffee
+        successCriteria:
+          - condition: $statusCode == 200
+        outputs:
+          itemId: $response.body#/data/0/id
+      - stepId: createOrder
+        description: Order two cups of it at the customer's store.
+        operationId: createOrder
+        requestBody:
+          contentType: application/json
+          payload:
+            store_id: $inputs.storeId
+            items:
+              - menu_item_id: $steps.pickDrink.outputs.itemId
+                quantity: 2
+        successCriteria:
+          - condition: $statusCode == 201
+        outputs:
+          orderId: $response.body#/id
+      - stepId: pay
+        description: Pay with WeChat Pay.
+        operationPath: '{$sourceDescriptions.coffee.url}#/paths/~1payments/post'
+        requestBody:
+          contentType: application/json
+          payload:
+            order_id: $steps.createOrder.outputs.orderId
+            method: wechat
+        successCriteria:
+          - condition: $statusCode == 201
+        outputs:
+          paymentId: $response.body#/id
+      - stepId: paid
+        description: Your webhook hears about it.
+        operationId: orderPaid
+        requestBody:
+          payload:
+            order_id: $steps.createOrder.outputs.orderId
+            payment_id: $steps.pay.outputs.paymentId
+            paid_at: '2026-12-01T08:21:44+08:00'

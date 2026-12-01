@@ -17,6 +17,7 @@
     "@kawapress/plugin-mathjax": "workspace:*",
     "@kawapress/plugin-mermaid": "workspace:*",
     "@kawapress/plugin-og-image": "workspace:*",
+    "@kawapress/plugin-openapi": "workspace:*",
     "@kawapress/plugin-typedoc": "workspace:*",
     "@kawapress/plugin-vue-component-demo": "workspace:*",
     "@kawapress/plugin-vue-component-meta": "workspace:*",

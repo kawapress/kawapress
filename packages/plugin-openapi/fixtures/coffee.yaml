@@ -1,0 +1,507 @@
+openapi: 3.1.0
+info:
+  title: Kawa Coffee API
+  version: 2.3.0
+  summary: Order coffee ahead, pay for it, and get told when it is ready.
+  description: |
+    A sample API for a chain of coffee shops. Every request needs a bearer
+    token from the developer console.
+servers:
+  - url: https://api.kawa-coffee.example/v2
+    description: Production
+security:
+  - bearerAuth: []
+tags:
+  - name: Menu
+    description: Drinks and the options each one takes.
+  - name: Orders
+    description: An order is what a customer asks one store to make.
+  - name: Payments
+    description: One payment settles one order.
+  - name: Stores
+    description: Opening hours and how busy each store is.
+paths:
+  /menu-items:
+    get:
+      tags: [Menu]
+      operationId: listMenuItems
+      summary: List drinks
+      description: Drinks on the menu, filtered by category.
+      parameters:
+        - name: category
+          in: query
+          description: Only drinks of this category.
+          schema:
+            type: string
+            enum: [coffee, tea, seasonal]
+          example: coffee
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: One page of drinks.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/MenuItem'
+                  next_cursor:
+                    type: [string, 'null']
+                    description: Pass it as `cursor` for the next page; null on the last page.
+              example:
+                data:
+                  - id: mi_oat_latte
+                    name: Oat latte
+                    category: coffee
+                    price: {amount: 3200, currency: CNY}
+                  - id: mi_cold_brew
+                    name: Cold brew
+                    category: coffee
+                    price: {amount: 2800, currency: CNY}
+                next_cursor: null
+  /menu-items/{itemId}:
+    get:
+      tags: [Menu]
+      operationId: getMenuItem
+      summary: Get a drink
+      parameters:
+        - name: itemId
+          in: path
+          required: true
+          schema: {type: string}
+          example: mi_oat_latte
+      responses:
+        '200':
+          description: The drink.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MenuItem'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /orders:
+    get:
+      tags: [Orders]
+      operationId: listOrders
+      summary: List orders
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/OrderStatus'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Orders, newest first.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Order'
+    post:
+      tags: [Orders]
+      operationId: createOrder
+      summary: Create an order
+      description: |
+        Creates an order waiting for payment at one store. The `pay_url` in
+        the response is valid for 15 minutes; after that the order is cancelled.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          description: Repeating a request with the same key creates the order only once.
+          schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrderRequest'
+            example:
+              store_id: st_shanghai_01
+              items:
+                - menu_item_id: mi_oat_latte
+                  quantity: 2
+                  options: {milk: oat, size: grande}
+              pickup_at: '2026-12-01T08:30:00+08:00'
+              note: Less ice
+      responses:
+        '201':
+          description: The order, waiting for payment.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+              example:
+                id: ord_8f2k1
+                status: pending_payment
+                store_id: st_shanghai_01
+                total: {amount: 6400, currency: CNY}
+                items:
+                  - menu_item_id: mi_oat_latte
+                    quantity: 2
+                    options: {milk: oat, size: grande}
+                pay_url: https://pay.kawa-coffee.example/p/ord_8f2k1
+                created_at: '2026-11-30T23:41:07+08:00'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '409':
+          description: The store is closed.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: https://errors.kawa-coffee.example/store-closed
+                title: The store is closed
+                detail: Shanghai Lujiazui opens at 07:00.
+  /orders/{orderId}:
+    parameters:
+      - $ref: '#/components/parameters/OrderId'
+    get:
+      tags: [Orders]
+      operationId: getOrder
+      summary: Get an order
+      responses:
+        '200':
+          description: The order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Orders]
+      operationId: updateOrder
+      summary: Change an order
+      description: Only orders waiting for payment can change.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                note:
+                  type: string
+                  maxLength: 140
+                pickup_at:
+                  type: string
+                  format: date-time
+      responses:
+        '200':
+          description: The changed order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+  /orders/{orderId}/cancel:
+    parameters:
+      - $ref: '#/components/parameters/OrderId'
+    post:
+      tags: [Orders]
+      operationId: cancelOrder
+      summary: Cancel an order
+      responses:
+        '200':
+          description: The cancelled order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+  /payments:
+    post:
+      tags: [Payments]
+      operationId: createPayment
+      summary: Pay for an order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [order_id, method]
+              properties:
+                order_id:
+                  type: string
+                  description: The order to pay for.
+                method:
+                  type: string
+                  enum: [wechat, alipay, card]
+            example:
+              order_id: ord_8f2k1
+              method: wechat
+      responses:
+        '201':
+          description: The payment.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+  /payments/{paymentId}:
+    get:
+      tags: [Payments]
+      operationId: getPayment
+      summary: Get a payment
+      parameters:
+        - name: paymentId
+          in: path
+          required: true
+          schema: {type: string}
+          example: pay_3qx9
+      responses:
+        '200':
+          description: The payment.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+  /stores:
+    get:
+      tags: [Stores]
+      operationId: listStores
+      summary: List stores
+      security: []
+      responses:
+        '200':
+          description: All stores.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Store'
+  /stores/{storeId}/queue:
+    get:
+      tags: [Stores]
+      operationId: getStoreQueue
+      summary: See how busy a store is
+      security: []
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema: {type: string}
+          example: st_shanghai_01
+      responses:
+        '200':
+          description: Cups in the queue and the expected wait.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [cups, wait_minutes]
+                properties:
+                  cups:
+                    type: integer
+                    minimum: 0
+                  wait_minutes:
+                    type: integer
+                    minimum: 0
+webhooks:
+  order.paid:
+    post:
+      operationId: orderPaid
+      summary: Order paid
+      description: Sent to your webhook URL when a payment succeeds. Answer with 2xx within 5 seconds.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [order_id, payment_id]
+              properties:
+                order_id: {type: string}
+                payment_id: {type: string}
+                paid_at: {type: string, format: date-time}
+      responses:
+        '204':
+          description: Received.
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: A token from the developer console.
+  parameters:
+    Limit:
+      name: limit
+      in: query
+      description: How many results to return.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    OrderId:
+      name: orderId
+      in: path
+      required: true
+      schema: {type: string}
+      example: ord_8f2k1
+  responses:
+    NotFound:
+      description: Nothing has this id.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    InvalidRequest:
+      description: The request does not match the schema.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: https://errors.kawa-coffee.example/invalid-request
+            title: The request is not valid
+            errors:
+              - field: items[0].quantity
+                message: must be at most 10
+  schemas:
+    Money:
+      type: object
+      description: An amount in the smallest unit of a currency.
+      required: [amount, currency]
+      properties:
+        amount:
+          type: integer
+          description: Amount in fen (1/100 yuan).
+          minimum: 0
+        currency:
+          type: string
+          description: ISO 4217 code.
+          enum: [CNY]
+    MenuItem:
+      type: object
+      description: A drink on the menu.
+      required: [id, name, category, price]
+      properties:
+        id: {type: string, example: mi_oat_latte}
+        name: {type: string, example: Oat latte}
+        category:
+          type: string
+          enum: [coffee, tea, seasonal]
+        price:
+          $ref: '#/components/schemas/Money'
+    OrderStatus:
+      type: string
+      description: Where an order is in its life.
+      enum: [pending_payment, paid, ready, cancelled]
+    LineItem:
+      type: object
+      description: One drink of an order, with its options.
+      required: [menu_item_id, quantity]
+      properties:
+        menu_item_id:
+          type: string
+          description: A drink id from `GET /menu-items`.
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 10
+          default: 1
+          description: Cups of this drink. Split larger orders into several items.
+        options:
+          type: object
+          description: What the drink's option groups allow.
+          properties:
+            milk:
+              type: string
+              enum: [whole, skim, oat]
+              description: Oat milk costs 3 yuan more.
+            size:
+              type: string
+              enum: [tall, grande, venti]
+              default: grande
+    CreateOrderRequest:
+      type: object
+      required: [store_id, items]
+      properties:
+        store_id:
+          type: string
+          description: A store id from `GET /stores`. A closed store answers 409.
+        items:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/LineItem'
+        pickup_at:
+          type: string
+          format: date-time
+          description: When the customer picks the order up; at least 10 minutes from now, within opening hours.
+        pickup_time:
+          type: string
+          deprecated: true
+          description: Use `pickup_at`; removed in 3.0.
+        note:
+          type: string
+          maxLength: 140
+          description: A note for the barista.
+    Order:
+      type: object
+      required: [id, status, store_id, total, items, created_at]
+      properties:
+        id:
+          type: string
+          readOnly: true
+          description: Starts with `ord_`.
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+        store_id: {type: string}
+        total:
+          $ref: '#/components/schemas/Money'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LineItem'
+        pay_url:
+          type: string
+          format: uri
+          description: Where the customer pays; valid for 15 minutes.
+        created_at:
+          type: string
+          format: date-time
+    Payment:
+      type: object
+      required: [id, order_id, status]
+      properties:
+        id: {type: string, example: pay_3qx9}
+        order_id: {type: string, example: ord_8f2k1}
+        status:
+          type: string
+          enum: [pending, succeeded, failed]
+          example: succeeded
+        amount:
+          $ref: '#/components/schemas/Money'
+    Store:
+      type: object
+      required: [id, name, open]
+      properties:
+        id: {type: string, example: st_shanghai_01}
+        name: {type: string, example: Shanghai Lujiazui}
+        open: {type: boolean}
+        opens_at: {type: string, format: time, example: '07:00:00'}
+    Problem:
+      type: object
+      description: An RFC 9457 problem detail.
+      required: [type, title]
+      properties:
+        type: {type: string, format: uri}
+        title: {type: string}
+        detail: {type: string}
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              field: {type: string}
+              message: {type: string}
