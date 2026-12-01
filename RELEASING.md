@@ -68,11 +68,15 @@ pnpm release --bootstrap --version 0.0.1
 一条命令搞定全部包，重复跑是安全的：
 
 ```sh
-pnpm release:trust            # 只汇报：哪些包要改，不动任何东西
-pnpm release:trust --apply    # 真正让每个包都信任当前仓库的 release.yml
+pnpm release:trust                                     # 只汇报：哪些包要改，不动任何东西
+pnpm release:trust --apply                             # 真正让需要的包信任当前仓库的 release.yml
+pnpm release:trust @kawapress/plugin-openapi --apply   # 只处理指定的包
+pnpm release:trust --all                               # 不跳过，逐个读取全部包的配置
 ```
 
-它先读每个包在 npm 上现有的配置，再决定怎么做：
+读配置要两步验证，所以它先做一次不需要登录的公开检查：如果某个包的最新版本是本仓库的 `release.yml` 通过 trusted publishing 发布的（看 npm 上的发布者和 provenance），说明配置已经能用，直接跳过。npm 上还查不到的包（还没 bootstrap）也跳过并提示。平时新增一个包，只有这个新包需要读配置和验证。
+
+剩下的包，它先读 npm 上现有的配置，再决定怎么做：
 
 - 已经是正确配置（仓库、`release.yml`、`npm` 环境、发布权限都对）的包，不碰。
 - 没有配置的包，新建。
@@ -83,7 +87,7 @@ npm 要求这类账号级操作必须做两步验证，这一步脚本无法代�
 几个容易踩的点：
 
 - 配好之后 **2 天内必须完成第一次通过 CI 的成功发布**，否则这条 trust 配置会被 npm 自动清掉，需要再跑一次 `pnpm release:trust --apply`。
-- 仓库改名或转移所有者之后，所有包都要再跑一次（配置里记的是旧仓库）。
+- 仓库改名或转移所有者之后，所有包都要用 `pnpm release:trust --all --apply` 再跑一次（配置里记的是旧仓库）。
 - 手工检查：`npm trust list <包名>`。
 
 ### 5. 第一次 CI 发布成功之后，关掉 token 发布
