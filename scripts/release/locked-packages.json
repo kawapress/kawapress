@@ -16,6 +16,7 @@
   "@kawapress/plugin-mathjax",
   "@kawapress/plugin-mermaid",
   "@kawapress/plugin-og-image",
+  "@kawapress/plugin-openapi",
   "@kawapress/plugin-search",
   "@kawapress/plugin-shiki",
   "@kawapress/plugin-sitemap",
