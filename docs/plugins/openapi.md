@@ -44,12 +44,14 @@ export default nagi({
 /openapi/orders/                     资源页：该资源下的全部接口
 /openapi/orders/create-order         接口详情页（路径由 operationId 转为 kebab-case）
 /openapi/webhooks/order-paid         Webhook 详情页
+/openapi/models/                     模型目录页
 /openapi/models/Order                模型详情页，并列出引用它的所有接口
+/openapi/journeys/                   旅程目录页
 /openapi/journeys/order-and-pay      接口旅程页
 /openapi/changes                     版本变更页（存在两份及以上快照时生成）
 ```
 
-资源名称默认取自接口的第一个 tag；如果未设置 tag，则取路径的第一段。插件会为每个语言分别生成一份页面（例如 `/en/openapi/`）；页面上的内置文案支持中英文自动切换，而规范文件本身的描述文案则在各语言间共用。
+资源名称默认取自接口的第一个 tag；如果未设置 tag，则取路径的第一段。插件会为每个语言分别生成一份页面（例如 `/en/openapi/`），页面上的内置文案会随语言在中英文之间切换。
 
 这些页面与普通 Markdown 页面一致，会自动接入站内搜索、站点地图、`llms.txt` 以及每页的 `.md` 输出。自动侧边栏仅按路径字母顺序排列；如需「资源 → 接口」两级结构，可以在 `themeConfig.sidebar` 中手动编排。
 
@@ -57,10 +59,10 @@ export default nagi({
 
 ```ts
 interface OpenApiPluginOptions {
-  /** OpenAPI 3.0 / 3.1 规范文件路径（JSON 或 YAML），相对于站点根目录。 */
-  spec: string
-  /** Arazzo 1.x 工作流文件路径。 */
-  workflows?: string | string[]
+  /** OpenAPI 3.0 / 3.1 规范文件路径（JSON 或 YAML），相对于站点根目录；也可以按语言分别指定。 */
+  spec: string | Record<string, string>
+  /** Arazzo 1.x 工作流文件路径；也可以按语言分别指定。 */
+  workflows?: string | string[] | Record<string, string | string[]>
   /** API 页面挂载的路由前缀，默认 `openapi/`。 */
   route?: string
   /** 仅针对指定的 locale 生成页面，默认覆盖全部语言。 */
@@ -75,6 +77,36 @@ interface OpenApiPluginOptions {
 ```
 
 规范中的 `$ref` 仅支持指向当前文档内部（`#/components/...`）。如果你的规范拆分为多个文件，请先使用 `redocly bundle` 等工具将其合并为单个文件。
+
+## 多语言 {#i18n}
+
+`spec` 只写一个文件时，所有语言共用同一份规范，接口说明等文案在各语言下都一样。想让每种语言显示自己的文案，可以按 locale 分别给出规范文件，`workflows` 同理：
+
+```ts
+openapiPlugin({
+  spec: {
+    root: './openapi.zh.yaml',
+    en: './openapi.yaml',
+  },
+  workflows: {
+    root: './order-flow.zh.arazzo.yaml',
+    en: './order-flow.arazzo.yaml',
+  },
+})
+```
+
+- 键是站点 `locales` 里的语言键，必须包含 `root`；没有单独列出的语言使用 `root` 那份。
+- 各语言的规范应当是同一套 API 的译本：接口、字段、类型都相同，只翻译 `summary`、`description` 等文案。构建时如果发现某种语言的规范与 `root` 结构不一致，会在控制台给出提示。
+- 页面路径由 tag 名和 operationId 决定。tag 名翻译成中文后，请给 tag 加上 `x-slug`，让各语言的页面路径保持一致，切换语言时才能停留在同一个接口上：
+
+```yaml
+tags:
+  - name: 订单
+    x-slug: orders
+    description: 订单是顾客请某一家门店制作的饮品。
+```
+
+快照只记录结构，所有语言共用一份；生成快照时对 `root` 的规范执行命令即可。
 
 ## 接口详情页 {#operation-page}
 

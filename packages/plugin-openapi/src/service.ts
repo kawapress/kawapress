@@ -1,4 +1,4 @@
-import type { ResolvedOpenApiOptions } from './options'
+import type { OpenApiSource, ResolvedOpenApiOptions } from './options'
 import type { OpenApiSnapshot } from './snapshot/snapshot'
 import type { OpenApiModel } from './types'
 import { existsSync, statSync } from 'node:fs'
@@ -6,6 +6,7 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { glob } from 'tinyglobby'
 import { normalizePath } from 'vite'
+import { allSources, ROOT_LOCALE, sourceOf } from './options'
 import { readArazzo } from './read/arazzo'
 import { parseDocument } from './read/document'
 import { readOpenApi } from './read/model'
@@ -25,49 +26,71 @@ export interface LoadedApi {
 export const SNAPSHOT_PATTERN = '*.json'
 
 /**
- * Reads and caches the API: one parse per change of the spec, the workflow
- * files or the snapshots, shared by every page group and component.
+ * Reads and caches the API of each locale's source: one parse per change of
+ * its spec, its workflow files or the snapshots, shared by every page group
+ * and component of the locales that read that source.
  */
 export class OpenApiService {
-  private cached: { key: string, api: LoadedApi } | undefined
-  private pending: { key: string, promise: Promise<LoadedApi> } | undefined
+  private caches = new Map<string, SourceCache>()
 
   constructor(private options: () => ResolvedOpenApiOptions) {}
 
-  /** The latest successful result, without reading anything. */
-  peek(): LoadedApi | undefined {
-    return this.cached?.api
+  /** The latest successful result of a locale, without reading anything. */
+  peek(locale: string = ROOT_LOCALE): LoadedApi | undefined {
+    return this.cacheOf(locale).cached?.api
   }
 
-  /** Files whose change means the data is stale. */
+  /** Files whose change means the data of some locale is stale. */
   watchedFiles(): Set<string> {
-    const options = this.options()
-    return new Set([options.spec, ...options.workflows, ...(this.cached?.api.snapshotFiles ?? [])].map(file => normalizePath(file)))
+    const files = allSources(this.options()).flatMap(source => [
+      source.spec,
+      ...source.workflows,
+      ...(this.caches.get(source.spec)?.cached?.api.snapshotFiles ?? []),
+    ])
+    return new Set(files.map(file => normalizePath(file)))
   }
 
-  async get(): Promise<LoadedApi> {
+  async get(locale: string = ROOT_LOCALE): Promise<LoadedApi> {
     const options = this.options()
+    const source = sourceOf(options, locale)
     const snapshotFiles = existsSync(options.snapshotDir)
       ? (await glob(SNAPSHOT_PATTERN, { cwd: options.snapshotDir, absolute: true })).sort()
       : []
-    const files = [options.spec, ...options.workflows, ...snapshotFiles]
+    const files = [source.spec, ...source.workflows, ...snapshotFiles]
     const key = files.map(file => `${file}:${stamp(file)}`).join('|')
-    if (this.cached?.key === key) {
-      return this.cached.api
+    const cache = this.cacheOf(locale)
+    if (cache.cached?.key === key) {
+      return cache.cached.api
     }
-    if (this.pending?.key !== key) {
-      const promise = load(options, snapshotFiles).then((api) => {
-        this.cached = { key, api }
+    if (cache.pending?.key !== key) {
+      const promise = load(source, snapshotFiles).then((api) => {
+        cache.cached = { key, api }
         return api
       }).finally(() => {
-        if (this.pending?.promise === promise) {
-          this.pending = undefined
+        if (cache.pending?.promise === promise) {
+          cache.pending = undefined
         }
       })
-      this.pending = { key, promise }
+      cache.pending = { key, promise }
     }
-    return this.pending!.promise
+    return cache.pending!.promise
   }
+
+  /** Locales that read the same spec share one cache. */
+  private cacheOf(locale: string): SourceCache {
+    const spec = sourceOf(this.options(), locale).spec
+    let cache = this.caches.get(spec)
+    if (!cache) {
+      cache = {}
+      this.caches.set(spec, cache)
+    }
+    return cache
+  }
+}
+
+interface SourceCache {
+  cached?: { key: string, api: LoadedApi }
+  pending?: { key: string, promise: Promise<LoadedApi> }
 }
 
 function stamp(file: string): string {
@@ -80,9 +103,9 @@ function stamp(file: string): string {
   }
 }
 
-async function load(options: ResolvedOpenApiOptions, snapshotFiles: string[]): Promise<LoadedApi> {
-  const model = readOpenApi(parseDocument(await readText(options.spec, 'spec'), options.spec), options.spec)
-  for (const file of options.workflows) {
+async function load(source: OpenApiSource, snapshotFiles: string[]): Promise<LoadedApi> {
+  const model = readOpenApi(parseDocument(await readText(source.spec, 'spec'), source.spec), source.spec)
+  for (const file of source.workflows) {
     model.workflows.push(...readArazzo(parseDocument(await readText(file, 'workflows'), file), file, model))
     model.sourceFiles.push(file)
   }

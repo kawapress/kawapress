@@ -44,12 +44,14 @@ This generates the following pages:
 /openapi/orders/                     Resource page: operations belonging to the resource
 /openapi/orders/create-order         Operation page (kebab-cased operationId)
 /openapi/webhooks/order-paid         Webhook details
+/openapi/models/                     Model index
 /openapi/models/Order                Model details and referencing operations
+/openapi/journeys/                   Journey index
 /openapi/journeys/order-and-pay      Journey page
 /openapi/changes                     API changes (generated with two or more snapshots)
 ```
 
-Each operation's resource is derived from its first tag, or its first path segment if it has no tags. Every locale receives its own copy (such as `/en/openapi/`): built-in UI labels adapt to Chinese or English automatically, while prose from the OpenAPI spec itself is shared across locales.
+Each operation's resource is derived from its first tag, or its first path segment if it has no tags. Every locale receives its own copy (such as `/en/openapi/`), and built-in UI labels follow the locale in Chinese or English.
 
 Because these are standard Markdown pages, they work automatically with search, the sitemap, `llms.txt`, and per-page `.md` files. The automatic sidebar sorts alphabetically by path; if you want a two-level "resource → operation" hierarchy, configure it manually in `themeConfig.sidebar`.
 
@@ -57,10 +59,10 @@ Because these are standard Markdown pages, they work automatically with search, 
 
 ```ts
 interface OpenApiPluginOptions {
-  /** OpenAPI 3.0 / 3.1 specification file (JSON or YAML), relative to the site root. */
-  spec: string
-  /** Arazzo 1.x workflow file(s). */
-  workflows?: string | string[]
+  /** OpenAPI 3.0 / 3.1 specification file (JSON or YAML), relative to the site root; or one per locale. */
+  spec: string | Record<string, string>
+  /** Arazzo 1.x workflow file(s); or one set per locale. */
+  workflows?: string | string[] | Record<string, string | string[]>
   /** Route prefix where pages are mounted. Defaults to `openapi/`. */
   route?: string
   /** Restrict page generation to specific locales. Defaults to all locales. */
@@ -75,6 +77,36 @@ interface OpenApiPluginOptions {
 ```
 
 `$ref` pointers must resolve within the same document (`#/components/...`). If your specification is split across multiple files, bundle it into a single document first using a tool such as `redocly bundle`.
+
+## Multiple languages {#i18n}
+
+With a single `spec` file, every locale shares the same spec, so descriptions read the same in every language. To give each language its own prose, pass one spec per locale; `workflows` works the same way:
+
+```ts
+openapiPlugin({
+  spec: {
+    root: './openapi.zh.yaml',
+    en: './openapi.yaml',
+  },
+  workflows: {
+    root: './order-flow.zh.arazzo.yaml',
+    en: './order-flow.arazzo.yaml',
+  },
+})
+```
+
+- Keys are the locale keys from the site's `locales`, and `root` is required. Locales without their own entry use the `root` one.
+- The specs of different locales should be translations of one API: the same operations, fields and types, with only `summary`, `description` and other prose translated. The build warns when a locale's spec differs in shape from the `root` one.
+- Page paths come from tag names and operationIds. When you translate tag names, give each tag an `x-slug` so every locale keeps the same paths and switching languages stays on the same operation:
+
+```yaml
+tags:
+  - name: 订单
+    x-slug: orders
+    description: 订单是顾客请某一家门店制作的饮品。
+```
+
+Snapshots record shape only, so all locales share them; run the snapshot command against the `root` spec.
 
 ## Operation pages {#operation-page}
 

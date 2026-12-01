@@ -17,6 +17,7 @@ export type {
   OpenApiModel,
   OpenApiOperation,
   OpenApiParameter,
+  OpenApiPerLocale,
   OpenApiPluginOptions,
   OpenApiResource,
   OpenApiResponse,
@@ -92,7 +93,7 @@ export function openapiPlugin(options: OpenApiPluginOptions): OpenApiPlugin {
       })
       api.configResolved((config) => {
         site = config
-        resolved = resolveOpenApiOptions(options, config.root)
+        resolved = resolveOpenApiOptions(options, config.root, Object.keys(config.locales ?? DEFAULT_LOCALES))
       })
       api.markdown((compiler) => {
         markdown = compiler
@@ -109,7 +110,7 @@ export function openapiPlugin(options: OpenApiPluginOptions): OpenApiPlugin {
             options: getResolved,
             base: () => site?.base ?? '/',
             markdown: () => markdown,
-            languageOf: prefix => locales[prefix ? prefix.slice(1) : 'root']?.lang,
+            languageOf: locale => locales[locale]?.lang,
             component: kind => fileURLToPath(new URL(`./components/${COMPONENT_FILES[kind] ?? 'KawaOpenApiRef'}.vue`, import.meta.url)),
           }),
         ]

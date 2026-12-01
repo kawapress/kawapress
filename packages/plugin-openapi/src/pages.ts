@@ -3,9 +3,9 @@ import type { ResolvedOpenApiOptions } from './options'
 import type { PageContext } from './render/pages'
 import type { LoadedApi, OpenApiService } from './service'
 import { join } from 'node:path'
-import { localePrefix } from './options'
+import { localePrefix, ROOT_LOCALE, sourceOf } from './options'
 import { labelsForLanguage } from './render/labels'
-import { renderChangesPage, renderJourneyPage, renderModelPage, renderOperationPage, renderOverviewPage, renderResourcePage } from './render/pages'
+import { renderChangesPage, renderJourneyPage, renderJourneysPage, renderModelPage, renderModelsPage, renderOperationPage, renderOverviewPage, renderResourcePage } from './render/pages'
 import { createOpenApiLinks, modelSlug } from './render/routes'
 import { SNAPSHOT_PATTERN } from './service'
 import { diffSnapshots, sortSnapshots } from './snapshot/history'
@@ -22,8 +22,13 @@ export interface OpenApiPagesDeps {
   warn: (message: string) => void
 }
 
-/** The page of the changes group; its parameter lets the group produce no page at all. */
+/**
+ * Fixed pages registered under a parameter, so their group can produce no
+ * page at all when there is nothing to show.
+ */
 const CHANGES_PAGE = 'changes'
+const JOURNEYS_PAGE = 'journeys'
+const MODELS_PAGE = 'models'
 
 /**
  * Registers the pages of every locale: resource map, resources, operations,
@@ -43,12 +48,18 @@ export function registerOpenApiPages(api: GeneratorPluginAPI, deps: OpenApiPages
 
     const prepare = async (context: PluginPagesContext): Promise<{ loaded: LoadedApi, page: PageContext }> => {
       const options = deps.options()
-      await Promise.all([options.spec, ...options.workflows].map(file => context.read(file)))
+      const source = sourceOf(options, key)
+      await Promise.all([source.spec, ...source.workflows].map(file => context.read(file)))
       await context.glob(join(options.snapshotDir, SNAPSHOT_PATTERN))
-      const loaded = await deps.service.get()
+      const loaded = await deps.service.get(key)
       if (!reported.has(loaded)) {
         reported.add(loaded)
-        report(loaded, deps.warn)
+        if (source === sourceOf(options, ROOT_LOCALE)) {
+          report(loaded, deps.warn)
+        }
+        else {
+          reportDrift(key, loaded, await deps.service.get(ROOT_LOCALE), deps.warn)
+        }
       }
       return { loaded, page: { labels, links: createOpenApiLinks(loaded.model, prefix, deps.route) } }
     }
@@ -69,6 +80,14 @@ export function registerOpenApiPages(api: GeneratorPluginAPI, deps: OpenApiPages
         operation: operation.slug,
         ...renderOperationPage(operation, page),
       }))
+    })
+    register(`${base}[models]/`, async (context) => {
+      const { loaded, page } = await prepare(context)
+      return loaded.model.schemas.length ? [{ models: MODELS_PAGE, ...renderModelsPage(loaded.model, page) }] : []
+    })
+    register(`${base}[journeys]/`, async (context) => {
+      const { loaded, page } = await prepare(context)
+      return loaded.model.workflows.length ? [{ journeys: JOURNEYS_PAGE, ...renderJourneysPage(loaded.model, page) }] : []
     })
     register(`${base}models/[model]`, async (context) => {
       const { loaded, page } = await prepare(context)
@@ -116,5 +135,14 @@ function report(loaded: LoadedApi, warn: (message: string) => void): void {
   }
   else if (changes.length > 0) {
     warn(`the spec differs from its own snapshot ${latest.version} in ${changes.length} places; bump info.version or run \`kawapress-openapi snapshot --force\`.`)
+  }
+}
+
+/** A locale's own spec should translate the root one; say where their shapes differ. */
+function reportDrift(key: string, loaded: LoadedApi, root: LoadedApi, warn: (message: string) => void): void {
+  const changes = diffSnapshots(createSnapshot(root.model), createSnapshot(loaded.model))
+  if (changes.length > 0) {
+    const shown = changes.slice(0, 3).map(change => [change.operation, change.subject].filter(Boolean).join(' ')).join('; ')
+    warn(`the spec of the locale "${key}" differs in shape from the root one in ${changes.length} places (${shown}${changes.length > 3 ? '; …' : ''}); per-locale specs should only translate the prose.`)
   }
 }

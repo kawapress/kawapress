@@ -1,11 +1,22 @@
 /** Languages of the code samples. */
 export type OpenApiSampleLanguage = 'curl' | 'javascript' | 'python'
 
+/**
+ * One value for every locale, or one per locale key such as
+ * `{ root: './api.zh.yaml', en: './api.yaml' }`. Locales without their own
+ * entry use the `root` one.
+ */
+export type OpenApiPerLocale<T> = T | Record<string, T>
+
 export interface OpenApiPluginOptions {
-  /** OpenAPI 3.0 or 3.1 document, JSON or YAML, relative to the site root. */
-  spec: string
+  /**
+   * OpenAPI 3.0 or 3.1 document, JSON or YAML, relative to the site root.
+   * Per locale, the documents are translations of one API: the same
+   * operations, schemas and fields, in different prose.
+   */
+  spec: OpenApiPerLocale<string>
   /** Arazzo 1.x workflow files, relative to the site root. */
-  workflows?: string | string[]
+  workflows?: OpenApiPerLocale<string | string[]>
   /** Where the pages are mounted, `openapi/` by default. Every locale gets its own copy under its prefix. */
   route?: string
   /** Only generate pages for these locale keys; all by default. */

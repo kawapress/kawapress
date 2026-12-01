@@ -1,4 +1,6 @@
-import { readFile } from 'node:fs/promises'
+import { mkdtemp, readFile, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { listSitePages, setupGeneratorPlugins } from 'kawapress/generator'
 import { createMarkdownExit } from 'markdown-exit'
@@ -116,7 +118,7 @@ describe('pages', () => {
   it('adds the map, resource, operation, model, journey and changes pages of every locale', async () => {
     const { host } = await setup()
     const routes = (await listSitePages(host.site)).filter(page => page.origin === 'plugin').map(page => page.routePath)
-    for (const route of ['/openapi', '/openapi/orders', '/openapi/orders/create-order', '/openapi/webhooks/order-paid', '/openapi/models/Order', '/openapi/journeys/order-and-pay', '/openapi/changes', '/en/openapi/orders/create-order']) {
+    for (const route of ['/openapi', '/openapi/orders', '/openapi/journeys', '/openapi/models', '/openapi/orders/create-order', '/openapi/webhooks/order-paid', '/openapi/models/Order', '/openapi/journeys/order-and-pay', '/openapi/changes', '/en/openapi/orders/create-order']) {
       expect(routes).toContain(route)
     }
   })
@@ -152,6 +154,53 @@ describe('pages', () => {
     const { host } = await setup({ snapshotDir: './missing' })
     const routes = (await listSitePages(host.site)).map(page => page.routePath)
     expect(routes).not.toContain('/openapi/changes')
+  })
+})
+
+describe('per-locale specs', () => {
+  const PER_LOCALE = {
+    spec: { root: './coffee.zh.yaml', en: './coffee.yaml' },
+    workflows: { root: './order-flow.zh.arazzo.yaml', en: './order-flow.arazzo.yaml' },
+  }
+
+  it('renders each locale from its own spec, under the same routes', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const { host } = await setup(PER_LOCALE)
+    const zh = await sourceOf(host, '/openapi/orders/create-order')
+    expect(zh).toContain('# 创建订单')
+    const en = await sourceOf(host, '/en/openapi/orders/create-order')
+    expect(en).toContain('# Create an order')
+    expect(await sourceOf(host, '/openapi/journeys/order-and-pay')).toContain('# 下单并支付')
+    expect(await sourceOf(host, '/openapi/journeys')).toContain('# 旅程')
+    expect(await sourceOf(host, '/en/openapi/models')).toContain('# Models')
+    expect(warn.mock.calls.map(call => String(call[0])).filter(message => message.includes('differs in shape'))).toHaveLength(0)
+    warn.mockRestore()
+  })
+
+  it('gives every locale data from its own spec', async () => {
+    const resolved = resolveOpenApiOptions({ ...PER_LOCALE, snapshotDir: './snapshots' }, FIXTURES, ['root', 'en'])
+    const service = new OpenApiService(() => resolved)
+    expect((await service.get('root')).model.info.title).toBe('Kawa 咖啡 API')
+    expect((await service.get('en')).model.info.title).toBe('Kawa Coffee API')
+    expect((await service.get('fr')).model.info.title).toBe('Kawa 咖啡 API')
+  })
+
+  it('warns when a locale\'s spec is not a translation of the root one', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'kawa-openapi-'))
+    const drifted = join(dir, 'coffee.yaml')
+    await writeFile(drifted, (await readFile(join(FIXTURES, 'coffee.yaml'), 'utf8')).replace('  /stores:\n', '  /shops:\n'))
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const { host } = await setup({ spec: { root: './coffee.yaml', en: drifted }, workflows: [] })
+    await listSitePages(host.site)
+    const messages = warn.mock.calls.map(call => String(call[0])).filter(message => message.includes('differs in shape'))
+    expect(messages).toHaveLength(1)
+    expect(messages[0]).toContain('"en"')
+    warn.mockRestore()
+  })
+
+  it('needs a root spec and known locale keys', () => {
+    expect(() => resolveOpenApiOptions({ spec: { en: './coffee.yaml' } }, FIXTURES, ['root', 'en'])).toThrow('"root" entry')
+    expect(() => resolveOpenApiOptions({ spec: { root: './coffee.yaml', fr: './coffee.yaml' } }, FIXTURES, ['root', 'en'])).toThrow('entries for fr')
   })
 })
 
