@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { discoverPackages } from './packages.mjs'
 import { filterPublishOrder, sortForPublish } from './publish.mjs'
 
 function packed(name: string, dependencies: Record<string, string> = {}) {
@@ -26,6 +27,18 @@ describe('sortForPublish', () => {
       packed('a', { b: '1.0.0' }),
       packed('b', { a: '1.0.0' }),
     ])).toThrow('Production dependency cycle')
+  })
+
+  // pnpm-workspace.yaml ignores workspace cycles because peer and dev edges back to
+  // `kawapress` are intentional; a cycle through `dependencies` must still fail CI.
+  it('finds a publish order for the real workspace packages', async () => {
+    const packages = await discoverPackages()
+    const order = sortForPublish(packages.map(packageInfo => ({
+      ...packageInfo,
+      name: packageInfo.manifest.name,
+    })))
+
+    expect(order).toHaveLength(packages.length)
   })
 })
 

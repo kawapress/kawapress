@@ -148,6 +148,9 @@ catalogs:
     '@fontsource/figtree':
       specifier: ^5.3.0
       version: 5.3.0
+    '@fontsource/fira-code':
+      specifier: ^5.3.0
+      version: 5.3.0
     '@iconify-json/catppuccin':
       specifier: ^1.2.17
       version: 1.2.17
@@ -211,6 +214,9 @@ catalogs:
     vue-component-meta:
       specifier: ^3.3.14
       version: 3.3.14
+    yaml:
+      specifier: ^2.8.1
+      version: 2.9.0
     zod:
       specifier: ^4.6.0
       version: 4.6.7
@@ -289,6 +295,9 @@ importers:
       '@fontsource/figtree':
         specifier: catalog:node
         version: 5.3.0
+      '@fontsource/fira-code':
+        specifier: catalog:node
+        version: 5.3.0
       '@kawapress/plugin-comments':
         specifier: workspace:*
         version: link:../packages/plugin-comments
@@ -310,6 +319,9 @@ importers:
       '@kawapress/plugin-og-image':
         specifier: workspace:*
         version: link:../packages/plugin-og-image
+      '@kawapress/plugin-openapi':
+        specifier: workspace:*
+        version: link:../packages/plugin-openapi
       '@kawapress/plugin-typedoc':
         specifier: workspace:*
         version: link:../packages/plugin-typedoc
@@ -820,6 +832,37 @@ importers:
       typescript:
         specifier: catalog:dev
         version: 6.0.3
+      vite:
+        specifier: catalog:node
+        version: 8.2.2(@types/node@26.2.0)(jiti@2.7.0)(yaml@2.9.0)
+      vue:
+        specifier: catalog:frontend
+        version: 3.5.41(typescript@6.0.3)
+
+  packages/plugin-openapi:
+    dependencies:
+      citty:
+        specifier: catalog:node
+        version: 0.2.2
+      consola:
+        specifier: catalog:node
+        version: 3.4.2
+      jiti:
+        specifier: catalog:node
+        version: 2.7.0
+      tinyglobby:
+        specifier: catalog:node
+        version: 0.2.17
+      yaml:
+        specifier: catalog:node
+        version: 2.9.0
+    devDependencies:
+      kawapress:
+        specifier: workspace:*
+        version: link:../kawapress
+      markdown-exit:
+        specifier: catalog:markdown
+        version: 1.3.0
       vite:
         specifier: catalog:node
         version: 8.2.2(@types/node@26.2.0)(jiti@2.7.0)(yaml@2.9.0)
@@ -1582,6 +1625,9 @@ packages:
 
   '@fontsource/figtree@5.3.0':
     resolution: {integrity: sha512-/iTcTXL1eRBGhvD7NN9dnKzXzWqDLVZVEUFI9xIxAC1G/hXU8tCyYeXCAuPOuvSYPInFUP7H6KLGgygmDfy1SA==}
+
+  '@fontsource/fira-code@5.3.0':
+    resolution: {integrity: sha512-EJL968RJRkakubAj/coU8pSUaeTE5UNoRjtzAr6kGiSZ3jWuN8/AKWHwym/PFUaQL1q7IL/H+EXs4358YhrTBQ==}
 
   '@formatjs/ecma402-abstract@2.3.6':
     resolution: {integrity: sha512-HJnTFeRM2kVFVr5gr5kH1XP6K0JcJtE7Lzvtr3FS/so5f1kpsqqqxy5JF+FRaO6H2qmcMfAUIox7AJteieRtVw==}
@@ -5906,6 +5952,8 @@ snapshots:
   '@floating-ui/utils@0.2.12': {}
 
   '@fontsource/figtree@5.3.0': {}
+
+  '@fontsource/fira-code@5.3.0': {}
 
   '@formatjs/ecma402-abstract@2.3.6':
     dependencies:

@@ -8,6 +8,7 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ### 新增
 
+- **plugin-openapi**：构建时从 OpenAPI 3.0 / 3.1 规格生成 HTTP API 参考。总览是「资源 × 动作」地图；接口页把请求体和响应展示为带注释的示例 JSON（另有字段表与 TypeScript 视图），Mock「试一试」在浏览器里按 schema 校验请求，Arazzo 工作流生成标出值在步骤间流向的旅程页，任意文章里可用 `:api{op=...}` 和 `<OpenApiOperation>` 引用接口，每个版本的快照（`kawapress-openapi snapshot`）生成版本变更页。
 - **plugin-llms、preset-nagi**：`llms.txt` 按侧边栏分组。侧边栏的每个分组是一个标题，组内页面顺序与侧边栏相同；已列出页面目录下的页面（例如模块页下的 API 符号页）紧跟在它后面，其余页面归入「其他」。每个一级目录另有自己的 `<目录>/llms-full.txt`，在 `llms.txt` 末尾连同页数一起列出。不使用 nagi 的站点可以用新的 `sections()` 选项分组。
 
 ## [2026-11-30] - plugin-typedoc 0.1.0、plugin-shiki 0.8.5

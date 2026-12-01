@@ -6,6 +6,7 @@ import lastUpdatedPlugin from '@kawapress/plugin-last-updated'
 import mathjaxPlugin from '@kawapress/plugin-mathjax'
 import mermaidPlugin from '@kawapress/plugin-mermaid'
 import ogImagePlugin from '@kawapress/plugin-og-image'
+import openapiPlugin from '@kawapress/plugin-openapi'
 import typedocPlugin from '@kawapress/plugin-typedoc'
 import vueComponentDemoPlugin from '@kawapress/plugin-vue-component-demo'
 import vueComponentMetaPlugin from '@kawapress/plugin-vue-component-meta'
@@ -47,6 +48,13 @@ export default nagi({
         name: 'kawapress-api',
         description: 'Reference for the KawaPress TypeScript API (kawapress, kawapress/generator, kawapress/client). Use it when writing kawapress.config.ts, plugins, data loaders or runtime code, instead of guessing signatures.',
       },
+    }),
+    // A sample API to show what the OpenAPI plugin renders; the plugin's own test fixtures.
+    openapiPlugin({
+      spec: '../packages/plugin-openapi/fixtures/coffee.yaml',
+      workflows: '../packages/plugin-openapi/fixtures/order-flow.arazzo.yaml',
+      snapshotDir: '../packages/plugin-openapi/fixtures/snapshots',
+      route: 'openapi-demo/',
     }),
     vueComponentDemoPlugin(),
     ogImagePlugin({
