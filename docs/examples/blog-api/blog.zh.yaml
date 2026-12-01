@@ -1,0 +1,562 @@
+openapi: 3.1.0
+info:
+  title: 示例博客 API
+  version: 2.0.0
+  summary: 一个虚构的博客 API，用来演示 KawaPress OpenAPI 插件生成的页面。
+  description: |
+    这是一个示例，不是真实的服务。它只有三种资源：文章、图片和评论。
+    每个请求都要带上令牌：`Authorization: Bearer <token>`；所有错误的格式都一样，见 `Error` 模型。
+
+    **怎么读这个示例**：本站的这一组页面全部由 OpenAPI 插件从一份规格文件生成。建议按下面的顺序看：
+
+    1. **下面的资源地图**：一行一种资源，一列一种动作，先看清这个 API 能做什么。带版本徽标的是后来加的功能。
+    2. **「创建草稿」接口页**：请求体以示例 JSON 展开，类型和约束写在行尾，点任意一行看完整说明；右上角可以切换成字段表或 TypeScript。
+    3. **同一页的「试一试」**：把 `title` 删掉再发送，会在浏览器里按 schema 校验并列出问题，不会发出真实请求。
+    4. **「发布一篇带封面的文章」旅程**：亲手一步步发送四个请求，看上一步响应里的 `id` 怎样成为下一步请求的参数；跳过某一步会得到对应的错误；走完可以把整个流程复制成代码。
+    5. **API 变更页**：比较 1.0、1.1、2.0 三个快照，列出破坏性变更、新增和弃用。
+servers:
+  - url: https://api.example.com/v2
+security:
+  - bearerAuth: []
+tags:
+  - name: 文章
+    x-slug: posts
+    description: 撰写、修改和发布文章。文章一开始是草稿，发布后读者才能看到。
+  - name: 图片
+    x-slug: images
+    description: 用作文章封面的图片。图片先从一个 URL 导入，之后用它的 id 引用。
+  - name: 评论
+    x-slug: comments
+    description: 读者在已发布文章下的评论。
+paths:
+  /posts:
+    get:
+      operationId: listPosts
+      tags: [文章]
+      summary: 列出文章
+      description: 最新的在前。按游标分页：把上一页响应里的 `next_cursor` 传回来，就得到下一页。
+      parameters:
+        - name: status
+          in: query
+          description: 只要这个状态的文章。
+          schema:
+            $ref: '#/components/schemas/PostStatus'
+        - name: tag
+          in: query
+          description: 只要带这个标签的文章。
+          schema:
+            type: string
+          example: kawapress
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: 一页文章。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      operationId: createPost
+      tags: [文章]
+      summary: 创建草稿
+      description: 创建一篇 `draft` 状态的文章。发布之前读者看不到它。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostInput'
+            example:
+              title: 你好，KawaPress
+              body_markdown: |
+                # 你好
+
+                我的第一篇文章。
+              tags: [kawapress]
+      responses:
+        '201':
+          description: 创建好的草稿。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+              example:
+                id: post_8f2k
+                title: 你好，KawaPress
+                slug: ni-hao-kawapress
+                status: draft
+                body_markdown: |
+                  # 你好
+
+                  我的第一篇文章。
+                summary: null
+                tags: [kawapress]
+                cover: null
+                url: null
+                created_at: '2026-12-01T09:00:00Z'
+                published_at: null
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+  /posts/{post_id}:
+    parameters:
+      - $ref: '#/components/parameters/PostId'
+    get:
+      operationId: getPost
+      tags: [文章]
+      summary: 获取文章
+      responses:
+        '200':
+          description: 这篇文章。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      operationId: updatePost
+      tags: [文章]
+      summary: 修改文章
+      description: 只修改请求里带上的字段。传 `cover_image_id` 设置封面，传 `null` 去掉封面。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostPatch'
+            example:
+              cover_image_id: img_3n7q
+      responses:
+        '200':
+          description: 修改后的文章。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+              example:
+                id: post_8f2k
+                title: 你好，KawaPress
+                slug: ni-hao-kawapress
+                status: draft
+                body_markdown: |
+                  # 你好
+
+                  我的第一篇文章。
+                summary: null
+                tags: [kawapress]
+                cover:
+                  image_id: img_3n7q
+                  url: https://img.example.com/img_3n7q.jpg
+                  alt: 河面上的一只纸船
+                url: null
+                created_at: '2026-12-01T09:00:00Z'
+                published_at: null
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+    delete:
+      operationId: deletePost
+      tags: [文章]
+      summary: 删除文章
+      description: 删除文章和它的全部评论，无法恢复。
+      responses:
+        '204':
+          description: 已删除。
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /posts/{post_id}/publish:
+    parameters:
+      - $ref: '#/components/parameters/PostId'
+    post:
+      operationId: publishPost
+      tags: [文章]
+      summary: 发布文章
+      description: |
+        让草稿对读者可见，并给它一个公开的 `url`。
+        文章必须有标题和正文，缺少时返回 409。
+      responses:
+        '200':
+          description: 发布后的文章。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+              example:
+                id: post_8f2k
+                title: 你好，KawaPress
+                slug: ni-hao-kawapress
+                status: published
+                body_markdown: |
+                  # 你好
+
+                  我的第一篇文章。
+                summary: null
+                tags: [kawapress]
+                cover:
+                  image_id: img_3n7q
+                  url: https://img.example.com/img_3n7q.jpg
+                  alt: 河面上的一只纸船
+                url: https://blog.example.com/ni-hao-kawapress
+                created_at: '2026-12-01T09:00:00Z'
+                published_at: '2026-12-01T09:05:00Z'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: 文章已经发布过，或者没有标题或正文。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error:
+                  code: not_publishable
+                  message: 文章没有正文。
+                  field: body_markdown
+  /images:
+    post:
+      operationId: createImage
+      tags: [图片]
+      summary: 导入图片
+      description: 下载 `source_url` 处的图片并保存一份。返回的 `id` 可以用作文章的 `cover_image_id`。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImageInput'
+            example:
+              source_url: https://pics.example.org/boat.jpg
+              alt: 河面上的一只纸船
+      responses:
+        '201':
+          description: 保存好的图片。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Image'
+              example:
+                id: img_3n7q
+                url: https://img.example.com/img_3n7q.jpg
+                alt: 河面上的一只纸船
+                width: 1600
+                height: 900
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+  /posts/{post_id}/comments:
+    parameters:
+      - $ref: '#/components/parameters/PostId'
+    get:
+      operationId: listComments
+      tags: [评论]
+      summary: 列出评论
+      description: 最早的在前。
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: 一页评论。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentList'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createComment
+      tags: [评论]
+      summary: 发表评论
+      description: 只有已发布的文章能评论。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [author_name, body]
+              properties:
+                author_name:
+                  type: string
+                  maxLength: 40
+                  example: Mio
+                body:
+                  type: string
+                  minLength: 1
+                  maxLength: 2000
+                  example: 写得真好！
+      responses:
+        '201':
+          description: 这条评论。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+webhooks:
+  post.published:
+    post:
+      operationId: postPublished
+      summary: 文章已发布
+      description: 文章发布时发送到你的 Webhook 地址。返回任意 2xx 即可；其他响应会在一天内重试。
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [event, post]
+              properties:
+                event:
+                  type: string
+                  const: post.published
+                post:
+                  $ref: '#/components/schemas/Post'
+      responses:
+        '200':
+          description: 已收到。
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  parameters:
+    PostId:
+      name: post_id
+      in: path
+      required: true
+      schema:
+        type: string
+      example: post_8f2k
+    Limit:
+      name: limit
+      in: query
+      description: 每页条数。
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    Cursor:
+      name: cursor
+      in: query
+      description: 上一页的 `next_cursor`。第一页不传。
+      schema:
+        type: string
+  responses:
+    Unauthorized:
+      description: 没有令牌或令牌错误。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: unauthorized
+              message: 请在 Authorization 请求头里带上令牌。
+    NotFound:
+      description: 没有这篇文章。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: not_found
+              message: 不存在文章 post_x。
+    ValidationFailed:
+      description: 有字段缺失或不合法，`field` 指出是哪个。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: invalid_field
+              message: 标题最多 120 个字符。
+              field: title
+  schemas:
+    PostStatus:
+      type: string
+      description: 草稿只有你自己能看到，已发布的文章所有人都能看到。
+      enum: [draft, published]
+    PostInput:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        body_markdown:
+          type: string
+          description: Markdown 格式的正文。
+        summary:
+          type: string
+          maxLength: 280
+          description: 一两句话的摘要，用在文章列表和链接预览里。
+        tags:
+          type: array
+          maxItems: 5
+          items:
+            type: string
+    PostPatch:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        body_markdown:
+          type: string
+        summary:
+          type: string
+          maxLength: 280
+        tags:
+          type: array
+          maxItems: 5
+          items:
+            type: string
+        cover_image_id:
+          type: [string, 'null']
+          description: 由 `POST /images` 得到的图片 `id`，传 `null` 去掉封面。
+    Post:
+      type: object
+      required: [id, title, slug, status, tags, created_at]
+      properties:
+        id:
+          type: string
+          example: post_8f2k
+        title:
+          type: string
+        slug:
+          type: string
+          description: 文章地址的最后一段，由标题生成。
+        status:
+          $ref: '#/components/schemas/PostStatus'
+        body_markdown:
+          type: string
+        summary:
+          type: [string, 'null']
+        excerpt:
+          type: [string, 'null']
+          deprecated: true
+          description: 正文的前 200 个字符。请改用自己撰写的 `summary`。
+        tags:
+          type: array
+          items:
+            type: string
+        cover:
+          oneOf:
+            - $ref: '#/components/schemas/Cover'
+            - type: 'null'
+        url:
+          type: [string, 'null']
+          format: uri
+          description: 公开地址；发布之前为 `null`。
+        created_at:
+          type: string
+          format: date-time
+        published_at:
+          type: [string, 'null']
+          format: date-time
+    Cover:
+      type: object
+      required: [image_id, url]
+      properties:
+        image_id:
+          type: string
+        url:
+          type: string
+          format: uri
+        alt:
+          type: string
+    PostList:
+      type: object
+      required: [data, next_cursor]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Post'
+        next_cursor:
+          type: [string, 'null']
+          description: 作为 `cursor` 传回去得到下一页；最后一页为 `null`。
+    ImageInput:
+      type: object
+      required: [source_url]
+      properties:
+        source_url:
+          type: string
+          format: uri
+          description: 可公开访问的 JPEG、PNG 或 WebP 图片，最大 10 MB。
+        alt:
+          type: string
+          maxLength: 200
+          description: 为看不到图片的读者描述图片内容。
+    Image:
+      type: object
+      required: [id, url, width, height]
+      properties:
+        id:
+          type: string
+        url:
+          type: string
+          format: uri
+        alt:
+          type: string
+        width:
+          type: integer
+        height:
+          type: integer
+    Comment:
+      type: object
+      required: [id, author_name, body, created_at]
+      properties:
+        id:
+          type: string
+          example: cmt_51x
+        author_name:
+          type: string
+          example: Mio
+        body:
+          type: string
+          example: 写得真好！
+        created_at:
+          type: string
+          format: date-time
+    CommentList:
+      type: object
+      required: [data, next_cursor]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Comment'
+        next_cursor:
+          type: [string, 'null']
+    Error:
+      type: object
+      required: [error]
+      description: 所有错误都是这个格式。请根据 `code` 判断，`message` 随时可能变化。
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              description: 稳定的错误码，例如 `not_found`、`invalid_field`。
+            message:
+              type: string
+              description: 给人看的说明，随时可能变化。
+            field:
+              type: string
+              description: 引起错误的请求字段（如果有）。

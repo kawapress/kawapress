@@ -74,6 +74,7 @@ export function readArazzo(document: Json, file: string, model: OpenApiModel): O
         name,
         type: isObject(schema) ? asString(schema.type) || 'any' : 'any',
         description: isObject(schema) ? asString(schema.description) : '',
+        ...(isObject(schema) && (schema.default !== undefined || schema.example !== undefined) ? { example: schema.default ?? schema.example } : {}),
       })),
       steps,
     }

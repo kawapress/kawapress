@@ -52,14 +52,14 @@ export default nagi({
     // A sample API to show what the OpenAPI plugin renders; the plugin's own test fixtures.
     openapiPlugin({
       spec: {
-        root: '../packages/plugin-openapi/fixtures/coffee.zh.yaml',
-        en: '../packages/plugin-openapi/fixtures/coffee.yaml',
+        root: './examples/blog-api/blog.zh.yaml',
+        en: './examples/blog-api/blog.yaml',
       },
       workflows: {
-        root: '../packages/plugin-openapi/fixtures/order-flow.zh.arazzo.yaml',
-        en: '../packages/plugin-openapi/fixtures/order-flow.arazzo.yaml',
+        root: './examples/blog-api/publish-post.zh.arazzo.yaml',
+        en: './examples/blog-api/publish-post.arazzo.yaml',
       },
-      snapshotDir: '../packages/plugin-openapi/fixtures/snapshots',
+      snapshotDir: './examples/blog-api/snapshots',
       route: 'openapi-demo/',
     }),
     vueComponentDemoPlugin(),

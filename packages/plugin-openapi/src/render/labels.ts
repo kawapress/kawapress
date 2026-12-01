@@ -3,6 +3,53 @@ import type { OpenApiAction, OpenApiParameter } from '../types'
 
 /** Fixed texts of the pages and components, in the language of a locale. */
 export interface OpenApiLabels {
+  /** The interactive journey. `{n}`, `{total}`, `{names}`, `{steps}`, `{name}`, `{title}` are filled in by the page. */
+  journey: {
+    sendStep: string
+    runAll: string
+    reset: string
+    progress: string
+    allDone: string
+    values: string
+    input: string
+    waiting: string
+    fromResponse: string
+    calls: string
+    client: string
+    server: string
+    noCalls: string
+    request: string
+    response: string
+    notSent: string
+    sendThis: string
+    sendAgain: string
+    tryAhead: string
+    receive: string
+    show: string
+    hide: string
+    openEarly: string
+    waitEarlier: string
+    missing: string
+    stepRef: string
+    /** Joins names in a list. */
+    separator: string
+    invalid: string
+    noExample: string
+    inputsChanged: string
+    missingValue: string
+    noBody: string
+    noResponse: string
+    finished: string
+    summary: string
+    code: string
+    copy: string
+    copied: string
+    copyFailed: string
+    fromStep: string
+    fromInput: string
+    waitWebhook: string
+    step: string
+  }
   overview: string
   resources: string
   journeys: string
@@ -52,11 +99,6 @@ export interface OpenApiLabels {
   getLabel: string
   fromStep: (step: number, output: string) => string
   fromInput: (name: string) => string
-  runJourney: string
-  runAgain: string
-  pending: string
-  running: string
-  done: string
   inputs: string
   source: string
   steps: string
@@ -86,6 +128,51 @@ export interface ValidationMessages {
 }
 
 const zh: OpenApiLabels = {
+  journey: {
+    sendStep: '发送第 {n} 步',
+    runAll: '一口气跑完',
+    reset: '重来',
+    progress: '已完成 {n} / {total}',
+    allDone: '全部完成',
+    values: '你手里的值',
+    input: '输入',
+    waiting: '等第 {n} 步返回',
+    fromResponse: '第 {n} 步的响应 · {pointer}',
+    calls: '调用记录',
+    client: '你的服务',
+    server: 'API',
+    noCalls: '还没有发出请求',
+    request: '请求',
+    response: '响应',
+    notSent: '还没发送',
+    sendThis: '发送这一步',
+    sendAgain: '再发一次',
+    tryAhead: '跳过去试试',
+    receive: '模拟收到',
+    show: '看这一步的请求和响应',
+    hide: '收起',
+    openEarly: '提前展开',
+    waitEarlier: '等前面的步骤完成，也可以',
+    missing: '缺少 {names}，要等{steps}发送后才有。这就是这几步必须按顺序走的原因。',
+    stepRef: '第 {n} 步',
+    separator: '、',
+    invalid: '请求没有通过 schema 校验：',
+    noExample: '规格里没有写这个错误的示例。',
+    inputsChanged: '输入改了。点「一口气跑完」用新输入重放。',
+    missingValue: '还没有',
+    noBody: '没有请求体',
+    noResponse: '没有响应体',
+    finished: '跑通了',
+    summary: '{calls} 次调用，在步骤之间传递了 {values} 个值。',
+    code: '整个流程的代码',
+    copy: '复制代码',
+    copied: '已复制',
+    copyFailed: '复制失败',
+    fromStep: '{name} 来自第 {n} 步',
+    fromInput: '{name} 来自输入',
+    waitWebhook: '等待 Webhook：{name}',
+    step: '第 {n} 步：{title}',
+  },
   overview: 'API 总览',
   resources: '资源',
   journeys: '旅程',
@@ -135,11 +222,6 @@ const zh: OpenApiLabels = {
   getLabel: '得到',
   fromStep: (step, output) => `← 第 ${step} 步的 ${output}`,
   fromInput: name => `← 输入 ${name}`,
-  runJourney: '在 Mock 中跑通',
-  runAgain: '再跑一次',
-  pending: '未运行',
-  running: '运行中…',
-  done: '完成',
   inputs: '输入',
   source: '来源',
   steps: '步骤',
@@ -180,6 +262,51 @@ const zh: OpenApiLabels = {
 }
 
 const en: OpenApiLabels = {
+  journey: {
+    sendStep: 'Send step {n}',
+    runAll: 'Run all steps',
+    reset: 'Start over',
+    progress: '{n} of {total} done',
+    allDone: 'All done',
+    values: 'Values in hand',
+    input: 'input',
+    waiting: 'From step {n}',
+    fromResponse: 'Step {n} response · {pointer}',
+    calls: 'Calls',
+    client: 'Your app',
+    server: 'API',
+    noCalls: 'No requests yet',
+    request: 'Request',
+    response: 'Response',
+    notSent: 'not sent yet',
+    sendThis: 'Send this step',
+    sendAgain: 'Send again',
+    tryAhead: 'Try it now',
+    receive: 'Simulate delivery',
+    show: 'Show request and response',
+    hide: 'Hide',
+    openEarly: 'open it now',
+    waitEarlier: 'Waits for the earlier steps, or',
+    missing: 'Missing {names}, which only exists after {steps}. That is why these steps run in this order.',
+    stepRef: 'step {n}',
+    separator: ', ',
+    invalid: 'The request does not match the schema:',
+    noExample: 'The spec has no example of this error.',
+    inputsChanged: 'Inputs changed. Run all steps to replay with them.',
+    missingValue: 'not yet',
+    noBody: 'No request body',
+    noResponse: 'No response body',
+    finished: 'It works',
+    summary: '{calls} calls, {values} values passed between steps.',
+    code: 'The whole flow as code',
+    copy: 'Copy',
+    copied: 'Copied',
+    copyFailed: 'Copy failed',
+    fromStep: '{name} from step {n}',
+    fromInput: '{name} from the inputs',
+    waitWebhook: 'Wait for the webhook: {name}',
+    step: 'Step {n}: {title}',
+  },
   overview: 'API overview',
   resources: 'Resources',
   journeys: 'Journeys',
@@ -229,11 +356,6 @@ const en: OpenApiLabels = {
   getLabel: 'Get',
   fromStep: (step, output) => `← ${output} from step ${step}`,
   fromInput: name => `← input ${name}`,
-  runJourney: 'Run with mocks',
-  runAgain: 'Run again',
-  pending: 'Not run',
-  running: 'Running…',
-  done: 'Done',
   inputs: 'Inputs',
   source: 'Source',
   steps: 'Steps',

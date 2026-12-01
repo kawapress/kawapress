@@ -1,4 +1,4 @@
-import type { ValidationMessagesData } from '../components/validate'
+import type { Rule, ValidationMessagesData } from '../components/validate'
 import type { ResolvedOpenApiOptions } from '../options'
 import type { SchemaTable } from '../read/example'
 import type { OpenApiLabels } from '../render/labels'
@@ -6,10 +6,9 @@ import type { OpenApiLinks } from '../render/routes'
 import type { LoadedApi } from '../service'
 import type { OpenApiAction, OpenApiOperation, OpenApiParameter, OpenApiResponse, OpenApiWorkflow, WorkflowValue } from '../types'
 import type { BodyContext, BodyData, FieldRow } from './body'
-import type { PayloadData } from './payload'
 import type { RequestExample } from './samples'
 import { EXPRESSION_KEY, isExpression, outputValue, referencesOf } from '../read/arazzo'
-import { isObject } from '../read/document'
+import { isObject, readPointer } from '../read/document'
 import { exampleOf, resolveNode } from '../read/example'
 import { emptyNode } from '../read/schema'
 import { operationKey } from '../snapshot/snapshot'
@@ -401,33 +400,36 @@ export interface JourneyStepData {
   title: string
   href: string
   webhook: boolean
-  parameters: { name: string, in: string, value: string, mark?: number }[]
-  request?: PayloadData
+  /** Whether the operation needs a token, for the exported code. */
+  auth: boolean
+  parameters: { name: string, in: string, value: WorkflowValue }[]
+  /** The request body template, with runtime expressions under `$kawa`. */
+  body?: unknown
+  /** Mock validation of the request body. */
+  rule?: Rule
   status: string
-  response?: PayloadData
-  flows: { mark: number, text: string }[]
+  /** The example of the success response. */
+  response?: unknown
+  /** Values this step's response gives to later steps. */
+  outputs: { key: string, name: string, pointer: string }[]
+  /** Slot keys the step reads from earlier steps. */
+  needs: string[]
+  /** The 4xx responses of the operation with their examples, for requests that cannot work. */
+  errors: { status: string, body?: unknown }[]
 }
 
 export interface JourneyData {
   id: string
+  base: string
+  inputs: { name: string, description: string, value: unknown }[]
+  /** Slot key → colour index, for every step output. */
+  marks: Record<string, number>
   steps: JourneyStepData[]
-  text: {
-    send: string
-    get: string
-    receive: string
-    respond: string
-    run: string
-    runAgain: string
-    pending: string
-    running: string
-    done: string
-    parameters: string
-  }
+  messages: ValidationMessagesData
+  text: OpenApiLabels['journey']
   markdown: string
 }
 
-/** Colour index of `$inputs` values. */
-export const INPUT_MARK = -1
 const MARK_COLOURS = 5
 
 export function buildJourneyData(workflow: OpenApiWorkflow, context: DataContext): JourneyData {
@@ -435,28 +437,35 @@ export function buildJourneyData(workflow: OpenApiWorkflow, context: DataContext
   const { labels, schemas } = context
   const operations = new Map(model.operations.map(operation => [operation.id, operation]))
   const stepIndex = new Map(workflow.steps.map((step, index) => [step.id, index]))
-  const marks = new Map<string, number>()
+  const marks: Record<string, number> = {}
   for (const step of workflow.steps) {
-    for (const reference of referencesOf(step)) {
-      const key = `${reference.step}.${reference.output}`
-      if (!marks.has(key)) {
-        marks.set(key, marks.size % MARK_COLOURS)
+    for (const output of step.outputs) {
+      if (output.pointer !== undefined) {
+        marks[`${step.id}.${output.name}`] = Object.keys(marks).length % MARK_COLOURS
       }
     }
   }
-  const responses = new Map<string, unknown>()
-  const responseOf = (stepId: string): unknown => responses.get(stepId)
 
-  const resolve = (value: WorkflowValue): { value: unknown, mark?: number } => {
-    if (value.kind === 'literal') {
-      return { value: value.value }
+  // Inputs start from their schema's default or example, else from the example of the request field they fill.
+  const inputValues = new Map<string, unknown>(workflow.inputs.filter(input => input.example !== undefined).map(input => [input.name, input.example]))
+  for (const step of workflow.steps) {
+    const operation = operations.get(step.operation)!
+    for (const parameter of step.parameters) {
+      if (parameter.value.kind === 'input' && !inputValues.has(parameter.value.name)) {
+        const example = operation.parameters.find(item => item.name === parameter.name)?.example
+        if (example !== undefined) {
+          inputValues.set(parameter.value.name, example)
+        }
+      }
     }
-    if (value.kind === 'input') {
-      return { value: `$inputs.${value.name}`, mark: INPUT_MARK }
+    for (const [pointer, name] of inputPointers(step.payload, '')) {
+      if (!inputValues.has(name)) {
+        const example = readPointer(operation.requestBody?.example, pointer)
+        if (example !== undefined) {
+          inputValues.set(name, example)
+        }
+      }
     }
-    const producer = workflow.steps[stepIndex.get(value.step)!]
-    const found = producer ? outputValue(producer, value.output, responseOf(producer.id)) : undefined
-    return { value: found ?? `$steps.${value.step}.outputs.${value.output}`, mark: marks.get(`${value.step}.${value.output}`) }
   }
 
   const steps = workflow.steps.map((step, index): JourneyStepData => {
@@ -464,41 +473,8 @@ export function buildJourneyData(workflow: OpenApiWorkflow, context: DataContext
     const response = operation.responses.find(item => item.status === step.status)
       ?? operation.responses.find(item => item.status.startsWith('2'))
       ?? operation.responses[0]
-    const responseBody = response?.body?.example
-    responses.set(step.id, responseBody)
-
-    const parameters = step.parameters.map((parameter) => {
-      const resolved = resolve(parameter.value)
-      return {
-        name: parameter.name,
-        in: parameter.in ?? operation.parameters.find(item => item.name === parameter.name)?.in ?? 'query',
-        value: typeof resolved.value === 'string' ? resolved.value : JSON.stringify(resolved.value),
-        ...(resolved.mark !== undefined ? { mark: resolved.mark } : {}),
-      }
-    })
-
-    let request: PayloadData | undefined
-    if (step.payload !== undefined || operation.requestBody) {
-      const requestMarks = new Map<string, number>()
-      const payload = step.payload === undefined
-        ? operation.requestBody?.example
-        : substitute(step.payload, '', requestMarks, resolve)
-      request = buildPayload(payload, operation.requestBody?.schema, { schemas, direction: 'request', labels, modelHref: () => undefined, marks: requestMarks, bare: true })
-    }
-
-    const responseMarks = new Map<string, number>()
-    for (const output of step.outputs) {
-      const mark = marks.get(`${step.id}.${output.name}`)
-      if (mark !== undefined && output.pointer !== undefined) {
-        responseMarks.set(output.pointer, mark)
-      }
-    }
-    const flows = referencesOf(step)
-      .filter((reference, position, all) => all.findIndex(item => item.step === reference.step && item.output === reference.output) === position)
-      .map(reference => ({ mark: marks.get(`${reference.step}.${reference.output}`)!, text: labels.fromStep(stepIndex.get(reference.step)! + 1, reference.output) }))
-    const inputs = inputsOf(step)
-    flows.push(...inputs.map(name => ({ mark: INPUT_MARK, text: labels.fromInput(name) })))
-
+    const body = step.payload === undefined ? operation.requestBody?.example : step.payload
+    const needs = [...new Set(referencesOf(step).map(reference => `${reference.step}.${reference.output}`))]
     return {
       index,
       id: step.id,
@@ -508,40 +484,91 @@ export function buildJourneyData(workflow: OpenApiWorkflow, context: DataContext
       title: operation.summary || operation.id,
       href: context.links.operation(operation.id) ?? '',
       webhook: operation.webhook,
-      parameters,
-      ...(request ? { request } : {}),
+      auth: operation.security.length > 0,
+      parameters: step.parameters.map(parameter => ({
+        name: parameter.name,
+        in: parameter.in ?? operation.parameters.find(item => item.name === parameter.name)?.in ?? 'query',
+        value: parameter.value,
+      })),
+      ...(body !== undefined ? { body } : {}),
+      ...(operation.requestBody && body !== undefined ? { rule: ruleOf(operation.requestBody.schema, schemas, 'request') } : {}),
       status: response?.status ?? '',
-      ...(responseBody !== undefined ? { response: buildPayload(responseBody, response?.body?.schema, { schemas, direction: 'response', labels, modelHref: () => undefined, marks: responseMarks, bare: true }) } : {}),
-      flows,
+      ...(response?.body?.example !== undefined ? { response: response.body.example } : {}),
+      outputs: step.outputs.filter(output => output.pointer !== undefined).map(output => ({ key: `${step.id}.${output.name}`, name: output.name, pointer: output.pointer! })),
+      needs,
+      errors: operation.responses.filter(item => item.status.startsWith('4')).map(item => ({ status: item.status, ...(item.body?.example !== undefined ? { body: item.body.example } : {}) })),
     }
   })
 
-  const markdown = steps.map(step => [
-    `### ${step.index + 1}. ${step.title}`,
-    `\`${step.method} ${step.path}\` — [${labels.viewOperation}](${context.pageLinks.operation(workflow.steps[step.index].operation)})`,
-    step.flows.map(flow => `- ${flow.text}`).join('\n'),
-    step.parameters.length ? `${labels.parameters}: ${step.parameters.map(parameter => `\`${parameter.name}=${parameter.value}\``).join(', ')}` : '',
-    step.request ? `${step.webhook ? labels.receive : labels.sendLabel}:\n\n${payloadMarkdown(step.request)}` : '',
-    step.response ? `${step.webhook ? labels.respond : labels.getLabel} (${step.status}):\n\n${payloadMarkdown(step.response)}` : '',
-  ].filter(Boolean).join('\n\n')).join('\n\n')
-
   return {
     id: workflow.id,
+    base: model.servers[0]?.url ?? '',
+    inputs: workflow.inputs.map(input => ({ name: input.name, description: input.description, value: inputValues.get(input.name) ?? '' })),
+    marks,
     steps,
-    text: {
-      send: labels.sendLabel,
-      get: labels.getLabel,
-      receive: labels.receive,
-      respond: labels.respond,
-      run: labels.runJourney,
-      runAgain: labels.runAgain,
-      pending: labels.pending,
-      running: labels.running,
-      done: labels.done,
-      parameters: labels.parameters,
-    },
-    markdown,
+    messages: labels.validation,
+    text: labels.journey,
+    markdown: journeyMarkdown(workflow, steps, stepIndex, context),
   }
+}
+
+/** The steps as Markdown, with the example requests and responses, for llms and the page `.md`. */
+function journeyMarkdown(workflow: OpenApiWorkflow, steps: JourneyStepData[], stepIndex: Map<string, number>, context: DataContext): string {
+  const { labels, schemas } = context
+  const operations = new Map(context.api.model.operations.map(operation => [operation.id, operation]))
+  const examples = new Map<string, unknown>()
+  const resolve = (value: WorkflowValue): unknown => {
+    if (value.kind === 'literal') {
+      return value.value
+    }
+    if (value.kind === 'input') {
+      return `$inputs.${value.name}`
+    }
+    const producer = workflow.steps[stepIndex.get(value.step)!]
+    return (producer ? outputValue(producer, value.output, examples.get(producer.id)) : undefined) ?? `$steps.${value.step}.outputs.${value.output}`
+  }
+  return steps.map((step) => {
+    const source = workflow.steps[step.index]
+    const operation = operations.get(source.operation)!
+    examples.set(step.id, step.response)
+    const flows = [
+      ...step.needs.map((key) => {
+        const [from, output] = key.split('.') as [string, string]
+        return labels.fromStep(stepIndex.get(from)! + 1, output)
+      }),
+      ...inputsOf(source).map(name => labels.fromInput(name)),
+    ]
+    const request = step.body === undefined ? undefined : buildPayload(substitute(step.body, resolve), operation.requestBody?.schema, { schemas, direction: 'request', labels, modelHref: () => undefined, bare: true })
+    const response = step.response === undefined ? undefined : buildPayload(step.response, operation.responses.find(item => item.status === step.status)?.body?.schema, { schemas, direction: 'response', labels, modelHref: () => undefined, bare: true })
+    return [
+      `### ${step.index + 1}. ${step.title}`,
+      `\`${step.method} ${step.path}\` — [${labels.viewOperation}](${context.pageLinks.operation(source.operation)})`,
+      source.description ? prose(source.description) : '',
+      flows.map(flow => `- ${flow}`).join('\n'),
+      step.parameters.length ? `**${labels.parameters}** ${step.parameters.map(parameter => `\`${parameter.name}=${String(resolve(parameter.value))}\``).join(', ')}` : '',
+      request ? `**${step.webhook ? labels.receive : labels.sendLabel}**\n\n${payloadMarkdown(request)}` : '',
+      response ? `**${step.webhook ? labels.respond : labels.getLabel} · ${step.status}**\n\n${payloadMarkdown(response)}` : '',
+    ].filter(Boolean).join('\n\n')
+  }).join('\n\n')
+}
+
+function prose(markdown: string): string {
+  return markdown.trim()
+}
+
+/** JSON pointers of a payload template that hold `$inputs` values, with the input names. */
+function inputPointers(value: unknown, pointer: string): [string, string][] {
+  if (isExpression(value)) {
+    const expression = value[EXPRESSION_KEY]
+    return expression.kind === 'input' ? [[pointer, expression.name]] : []
+  }
+  if (Array.isArray(value)) {
+    return value.flatMap((item, index) => inputPointers(item, `${pointer}/${index}`))
+  }
+  if (isObject(value)) {
+    return Object.entries(value).flatMap(([key, item]) => inputPointers(item, `${pointer}/${key.replaceAll('~', '~0').replaceAll('/', '~1')}`))
+  }
+  return []
 }
 
 /** Names of the workflow inputs a step reads, in order. */
@@ -566,25 +593,16 @@ function inputsOf(step: OpenApiWorkflow['steps'][number]): string[] {
   return [...names]
 }
 
-/** Replaces the expression placeholders of a step payload with example values, noting where each one went. */
-function substitute(
-  value: unknown,
-  pointer: string,
-  marks: Map<string, number>,
-  resolve: (value: WorkflowValue) => { value: unknown, mark?: number },
-): unknown {
+/** A payload template with every expression replaced by an example value. */
+function substitute(value: unknown, resolve: (value: WorkflowValue) => unknown): unknown {
   if (isExpression(value)) {
-    const resolved = resolve(value[EXPRESSION_KEY])
-    if (resolved.mark !== undefined) {
-      marks.set(pointer, resolved.mark)
-    }
-    return resolved.value
+    return resolve(value[EXPRESSION_KEY])
   }
   if (Array.isArray(value)) {
-    return value.map((item, index) => substitute(item, `${pointer}/${index}`, marks, resolve))
+    return value.map(item => substitute(item, resolve))
   }
   if (isObject(value)) {
-    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, substitute(item, `${pointer}/${key.replaceAll('~', '~0').replaceAll('/', '~1')}`, marks, resolve)]))
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, substitute(item, resolve)]))
   }
   return value
 }
