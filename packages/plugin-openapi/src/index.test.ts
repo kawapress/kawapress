@@ -185,6 +185,17 @@ describe('per-locale specs', () => {
     expect((await service.get('fr')).model.info.title).toBe('Kawa 咖啡 API')
   })
 
+  it('keeps locales apart that share a spec but not their workflows', async () => {
+    const resolved = resolveOpenApiOptions({ spec: './coffee.yaml', workflows: { root: './order-flow.zh.arazzo.yaml', en: './order-flow.arazzo.yaml' } }, FIXTURES, ['root', 'en'])
+    const service = new OpenApiService(() => resolved)
+    const root = await service.get('root')
+    const en = await service.get('en')
+    expect(root.model.workflows[0]!.summary).not.toBe(en.model.workflows[0]!.summary)
+    expect(await service.get('root')).toBe(root)
+    expect(service.peek('root')).toBe(root)
+    expect(service.peek('en')).toBe(en)
+  })
+
   it('warns when a locale\'s spec is not a translation of the root one', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'kawa-openapi-'))
     const drifted = join(dir, 'coffee.yaml')

@@ -45,7 +45,7 @@ export class OpenApiService {
     const files = allSources(this.options()).flatMap(source => [
       source.spec,
       ...source.workflows,
-      ...(this.caches.get(source.spec)?.cached?.api.snapshotFiles ?? []),
+      ...(this.caches.get(sourceKey(source))?.cached?.api.snapshotFiles ?? []),
     ])
     return new Set(files.map(file => normalizePath(file)))
   }
@@ -76,16 +76,21 @@ export class OpenApiService {
     return cache.pending!.promise
   }
 
-  /** Locales that read the same spec share one cache. */
+  /** Locales that read the same spec and workflow files share one cache. */
   private cacheOf(locale: string): SourceCache {
-    const spec = sourceOf(this.options(), locale).spec
-    let cache = this.caches.get(spec)
+    const key = sourceKey(sourceOf(this.options(), locale))
+    let cache = this.caches.get(key)
     if (!cache) {
       cache = {}
-      this.caches.set(spec, cache)
+      this.caches.set(key, cache)
     }
     return cache
   }
+}
+
+/** Identity of a source: a locale may share the spec of `root` but read its own workflows. */
+function sourceKey(source: OpenApiSource): string {
+  return [source.spec, ...source.workflows].join('\0')
 }
 
 interface SourceCache {

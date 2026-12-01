@@ -151,7 +151,7 @@ interface OpenApiResponse {
 - **变更页**（`<route>changes`）：见下文。
 - 页面上的固定文字内置中英文，其他语言回退英文。
 - 规格文案按 locale：`spec`、`workflows` 给单个值时所有 locale 共用；给 `{ [localeKey]: ... }` 时各 locale 读自己那份，键必须是站点的 locale 键，`spec` 必须有 `root`，没列出的 locale 用 `root` 那份。各 locale 的规格是同一套 API 的译本，只翻译文案；构建时把每个非 `root` 规格的快照形状与 `root` 比较，不一致时提示一行（不失败）。快照只记录形状，所有 locale 共用一个快照目录，`snapshot` 命令对 `root` 的规格执行。翻译后的 tag 名靠 `x-slug` 保持各 locale 路由一致。
-- 模型按来源（规格文件）缓存：读同一份规格的 locale 共用一次解析。
+- 模型按来源（规格加工作流文件）缓存：读同一组文件的 locale 共用一次解析。
 - nagi 自动侧边栏只按路径字母排序，站点想要「资源 → 接口」两层导航时在 `themeConfig.sidebar` 里手写；插件导出 `openapiSidebar()` 帮助函数不在本期范围。
 
 ### 报文视图
