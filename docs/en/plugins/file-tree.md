@@ -1,17 +1,17 @@
 ---
 title: File Tree
-description: Write a directory layout as indented text and get a tree with file icons, folding and annotations at build time. The output is plain HTML with no client script.
+description: Write directory layouts with simple indentation and render them at build time into collapsible, annotated file trees with icons—pure HTML with zero client JavaScript.
 ---
 
 # File Tree
 
-Docs often need to show a project's directory layout. Drawing `├──` by hand in a `text` block gives no icons, no highlighting and no folding, and renaming one file means realigning the lines.
+Documentation often needs to illustrate a project's directory structure. Drawing `├──` connectors by hand in a plain `text` block offers no icons, no highlighting, and no folding—and renaming a single file means realigning lines manually.
 
-`@kawapress/plugin-file-tree` lets you write the layout with indentation and renders it at build time as a tree with file icons, folding and annotations. The page carries plain HTML and styles, so the reader's browser downloads no script.
+`@kawapress/plugin-file-tree` lets you describe directory structures using clean indentation and renders them at build time into collapsible file trees with file icons and annotations. The output is pure HTML and CSS, requiring zero client-side JavaScript.
 
 ## Write a tree {#write-a-tree}
 
-Write `tree` as the language of a code block and use indentation for the levels:
+Set the code block language to `tree` and use indentation to express nesting:
 
 ````md
 ```tree
@@ -25,7 +25,7 @@ docs/
 ```
 ````
 
-The result:
+Rendered result:
 
 ```tree
 docs/
@@ -39,15 +39,15 @@ docs/
 
 ## Syntax {#syntax}
 
-| Write | Meaning |
+| Syntax | Meaning |
 | --- | --- |
-| Indentation | Sets the level. One level is 2 spaces or 1 tab, and a tree cannot mix them. |
-| Ends with `/` | A directory. A directory with no children is still a directory. |
-| No trailing `/` | A file. A file cannot have children. |
-| `# note` | After the name, shown as gray note text. |
-| `**name**` | Highlights the entry, to point out "this is the file you change". |
-| `...` | On its own line, stands for other content left out. |
-| ` (collapsed)` after a directory name | The directory starts folded. |
+| Indentation | Indicates nesting depth: 2 spaces or 1 tab per level (do not mix within the same tree). |
+| Trailing `/` | Directory. Empty directories still render as folders. |
+| No trailing `/` | File. Files cannot contain child entries. |
+| `# note` | Inline comment displayed in muted gray after the name. |
+| `**name**` | Highlights the entry to call attention to key files. |
+| `...` | On its own line, indicates omitted entries. |
+| ` (collapsed)` after a directory | Renders the directory collapsed by default. |
 
 ```tree
 packages/
@@ -61,44 +61,44 @@ packages/
     package.json
 ```
 
-Directories open and close on click, and with the keyboard too: focus the directory name and press Enter or Space. Folding uses the browser's native `<details>`, so no script is involved.
+Directories expand and collapse on click or via keyboard (focus the directory name and press Enter or Space). Folding uses native `<details>` elements with no JavaScript required.
 
 ## Icons {#icons}
 
-Icons come from [Catppuccin Icons](https://github.com/catppuccin/vscode-icons) and are chosen by file name and extension: `package.json`, `.ts`, `.vue` and `.md` each get their own, and common directory names (`src`, `docs`, `.github` and so on) have dedicated icons. Anything unrecognized gets the generic file or folder icon.
+Icons are provided by [Catppuccin Icons](https://github.com/catppuccin/vscode-icons) and matched automatically by filename and extension (`package.json`, `.ts`, `.vue`, `.md`, as well as common directories like `src`, `docs`, and `.github`). Unrecognized entries fall back to generic file or folder icons.
 
-The icons become inline SVG at build time. A page carries only the ones it uses and never calls an online service.
+Icons are inlined as SVG at build time—each page includes only the icons it uses and makes no external network requests.
 
-## When the indentation is wrong {#errors}
+## Indentation errors {#errors}
 
-Bad indentation fails the build, and the message names the page and the line:
+Invalid indentation fails the build with the page path and line number:
 
-- A level that is not 2 spaces (3 spaces, for example).
-- Tabs and spaces mixed in one tree.
-- A line indented more than one level deeper than the line above.
-- Children under a file (a directory name missing its `/`).
+- Space indentation that is not a multiple of 2 (for example, 3 spaces).
+- Mixing tabs and spaces in the same tree.
+- Indenting more than one level deeper than the preceding line.
+- Placing children under a file entry (typically a missing trailing `/`).
 
-## Search and llms {#search-and-llms}
+## Search and `llms` output {#search-and-llms}
 
-The search index and the `llms` output read the Markdown source, so they still see the indented text you wrote.
+Both the search index and `llms` outputs read the raw Markdown source, preserving the clean indented text you wrote.
 
 ## Styles {#styles}
 
-The plugin's styles live in the `kawa.plugin` layer and read only the shared `--kawa-*` variables, so light and dark follow the theme. To fine-tune, override these classes:
+All plugin styles live in `@layer kawa.plugin` and reference only shared `--kawa-*` tokens, automatically adapting to light and dark modes. Override these classes to customize appearance:
 
 | Class | Element |
 | --- | --- |
-| `.kawa-file-tree` | The frame around the tree |
-| `.kawa-file-tree__list` | The list of each level |
-| `.kawa-file-tree__row` | One row (icon, name, note) |
-| `.kawa-file-tree__icon` | An icon |
-| `.kawa-file-tree__name` | A name |
-| `.kawa-file-tree__name--highlight` | A name marked with `**…**` |
-| `.kawa-file-tree__comment` | A `# note` |
+| `.kawa-file-tree` | Outer tree container |
+| `.kawa-file-tree__list` | List for each nesting level |
+| `.kawa-file-tree__row` | Single row (icon, name, comment) |
+| `.kawa-file-tree__icon` | File or folder icon |
+| `.kawa-file-tree__name` | Entry name |
+| `.kawa-file-tree__name--highlight` | Entry highlighted with `**…**` |
+| `.kawa-file-tree__comment` | Inline `# note` text |
 
 ## Install {#install}
 
-The nagi preset does not include this plugin, so install it separately:
+This plugin is not included in the `nagi` preset. Install it separately:
 
 ::: code-group
 ```sh [npm]
@@ -125,9 +125,9 @@ export default nagi({
 })
 ```
 
-Adding it to `plugins` is enough. There are no options, and the styles load automatically.
+Adding it to `plugins` is all you need—there are no required options, and styles load automatically.
 
 ## Limitations {#limitations}
 
-- The plugin renders only what you write. It never reads the real file system to build a tree.
-- Links inside a tree are not supported.
+- Renders only the tree you author in Markdown; it does not scan the local filesystem.
+- Links inside file trees are not supported.

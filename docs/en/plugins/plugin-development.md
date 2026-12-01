@@ -18,7 +18,8 @@ Before writing an extension, ask where the work happens:
 | Change site configuration | Generator Plugin `config()` |
 | Read the final site configuration | Generator Plugin `configResolved()` |
 | Extend Markdown syntax | Generator Plugin `markdown()` |
-| Check the frontmatter fields your plugin reads | Generator Plugin `frontmatter()` |
+| Add pages not backed by disk Markdown files | Generator Plugin `pages()` |
+| Validate frontmatter fields your plugin reads | Generator Plugin `frontmatter()` |
 | Change data for each page | Generator Plugin `pageData()` |
 | Observe the build result of each page | Generator Plugin `pageArtifact()` |
 | Add or adjust Vite behavior | Generator Plugin `vite()` |
@@ -852,13 +853,13 @@ Also keep these boundaries in mind:
 - Generator and runtime code run at different stages. Do not make one side depend on state stored in a module of the other side.
 - Do not use `eval` or `new Function` in `buildArtifacts()` to bypass module boundaries. To load a module, use `importModule()`.
 - Do not load dependencies with a dynamic `import()` from generator code while the site builds. The site config and the plugin modules it imports are loaded by a Vite module runner that is closed by the time pages are built, so such an `import()` fails with `Vite module runner has been closed`. For a large dependency you want to load on demand, use `createRequire(import.meta.url)`, or import it statically at the top of the module.
-- 0.1 does not provide `addPage()`. When you need a new page, create it in a Markdown source file first.
+- To add virtual or generated pages from a plugin, use [`api.pages()`](#pages) on the generator side; the runtime `Router` does not provide `addRoute()`.
 
 ## Official Plugins as Reference {#official-plugins-reference}
 
 To see production plugins built with these patterns, explore the official plugin implementations in the repository:
 
 - **Build-time Markdown extensions**: [`packages/plugin-shiki`](https://github.com/kawapress/kawapress/tree/main/packages/plugin-shiki) (demonstrates using `api.markdown()` in `setup(api)` to inject syntax highlighting).
-- **Runtime UI and Outlets**: [`packages/plugin-search`](https://github.com/kawapress/kawapress/tree/main/packages/plugin-search) (demonstrates dual-entry export, mounting buttons with `api.addToOutlet()` in `runtime-plugin.ts`, and styling with `@layer kawa.plugin`).
+- **Runtime UI and Outlets**: [`packages/plugin-search`](https://github.com/kawapress/kawapress/tree/main/packages/plugin-search) (demonstrates dual-entry exports, mounting buttons with `api.prependToOutlet()` in `runtime-plugin.ts`, and scoping styles with `@layer kawa.plugin`).
 - **Page tools and actions**: [`packages/plugin-llms`](https://github.com/kawapress/kawapress/tree/main/packages/plugin-llms) (demonstrates mounting page action tools into the `doc.under-title` outlet).
 

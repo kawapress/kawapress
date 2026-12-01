@@ -2,6 +2,7 @@
 import type { EndpointData } from '../data/components'
 import type { Rule } from './validate'
 import { computed, reactive, shallowRef } from 'vue'
+import KawaOpenApiPath from './KawaOpenApiPath.vue'
 import { validate } from './validate'
 
 const props = defineProps<{
@@ -119,7 +120,7 @@ async function send(): Promise<void> {
   <div v-else class="kawa-openapi-endpoint">
     <div class="kawa-openapi-endpoint__bar">
       <span :class="methodClass">{{ data.method }}</span>
-      <code class="kawa-openapi-endpoint__path">{{ data.path }}</code>
+      <code class="kawa-openapi-endpoint__path"><KawaOpenApiPath :path="data.path" /></code>
       <span class="kawa-openapi-endpoint__spacer" />
       <button v-if="data.curl" type="button" class="kawa-openapi-button" @click="copyCurl">
         {{ copyState === 'copied' ? data.text.copied : copyState === 'failed' ? data.text.copyFailed : data.text.copyCurl }}
@@ -170,7 +171,7 @@ async function send(): Promise<void> {
         <button type="button" class="kawa-openapi-button kawa-openapi-button--primary" :disabled="sending" @click="send">
           {{ sending ? data.text.sending : data.text.send }}
         </button>
-        <code class="kawa-openapi-try__target">{{ request.method }} {{ resolvedPath() }}</code>
+        <code class="kawa-openapi-try__target">{{ request.method }} <KawaOpenApiPath :path="resolvedPath()" /></code>
       </div>
       <div class="kawa-openapi-try__output" :class="{ 'is-error': output?.error }" aria-live="polite">
         <template v-if="output">

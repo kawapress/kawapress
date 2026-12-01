@@ -300,4 +300,4 @@ When no Markdown file matches a path, the development server returns a `404` sta
 
 `dist/404.html` is rendered once, for the `/404` route, while static hosts answer every unknown path with it. So that the first render matches the served HTML, the client hydrates `/404` first and only then switches the router to the path in the address bar, which never changes. Output that depends on the current route, such as language links and the not-found texts, therefore updates to the real path once hydration is done.
 
-KawaPress routes come from Markdown files (with optional `rewrites` to change their public paths). Parameterized dynamic routes and plugin-provided virtual pages are not included. Add a Markdown file whenever the site needs another page.
+KawaPress routes come from Markdown files by default (with optional `rewrites` to customize public URLs). Plugins can also register generated pages via [`api.pages()`](/en/plugins/plugin-development#pages); for regular content, simply add a new Markdown file.

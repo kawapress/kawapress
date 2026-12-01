@@ -1,48 +1,48 @@
 ---
 title: Image Zoom
-description: Click an image in the page content to view it larger, with per-image and per-page opt-outs and customizable labels.
+description: Click any Markdown image to view it full-size, with per-image and per-page opt-outs and customizable accessible labels.
 ---
 
 # Image Zoom
 
-Images in documentation are often wider than the column they sit in. To see the details, a reader has to save the file and open it somewhere else. `@kawapress/plugin-image-zoom` turns those images into click-to-zoom targets: clicking one opens a large copy in the top layer of the page, and a click anywhere, a turn of the wheel, or `Esc` brings the reader back.
+Documentation images are often constrained by the width of the reading column, forcing readers to open them in a new tab to inspect details. `@kawapress/plugin-image-zoom` makes Markdown images click-to-zoom: clicking an image opens an enlarged preview in the top layer, and clicking anywhere, scrolling, or pressing `Esc` closes it.
 
-The plugin is on by default for every Markdown image, so nothing extra is needed in the Markdown:
+Zoom applies automatically to all Markdown images without any extra markup:
 
 ```md
 ![KawaPress logo](/kawapress-logo.png)
 ```
 
-An image written like that can be opened right away:
+Images written with standard Markdown syntax zoom out of the box:
 
 ![KawaPress logo](/kawapress-logo.png)
 
-Go ahead and click the image above. Its alt text appears under the enlarged copy, and `Esc` or another click closes it.
+Try clicking the image above. Its `alt` text appears as a caption beneath the enlarged preview; press `Esc` or click again to dismiss it.
 
-## What readers get {#how-readers-use-it}
+## How it works {#how-readers-use-it}
 
-- Click the image with a mouse, or move to it with `Tab` and press `Enter` or `Space`.
-- Press `Esc`, click anywhere in the enlarged view, or turn the wheel to close it.
-- Keyboard focus goes back to the image that was opened, so `Tab` continues from where the reader was.
-- Zooming only changes how large the image looks. Its address and the file itself stay the same.
+- Click an image, or focus it with `Tab` and press `Enter` or `Space`, to open the enlarged view.
+- Press `Esc`, click anywhere in the overlay, or scroll to close it.
+- Closing returns keyboard focus to the original image so `Tab` navigation continues seamlessly.
+- Zooming only adjusts display size—neither the image URL nor the underlying file changes.
 
-When the reader's system asks for reduced motion, the fade and scale animation is skipped.
+When the reader's OS enables reduced motion (`prefers-reduced-motion`), fade and scale animations are automatically skipped.
 
-## Turn zoom off for one image {#opt-out-one-image}
+## Opt out a single image {#opt-out-one-image}
 
-Add `#no-zoom` to the image address and that image stays as it is. The fragment is removed from the final address during the build, so the file still loads normally:
+Append `#no-zoom` to the image URL to disable zoom for that specific image. The fragment is stripped from the final URL at build time so the asset still loads normally:
 
 ```md
 ![Logo without zoom](/kawapress-logo.png#no-zoom)
 ```
 
-This image uses `#no-zoom`, so clicking it does nothing:
+The image below includes `#no-zoom`, so clicking it does nothing:
 
 ![Logo without zoom](/kawapress-logo.png#no-zoom)
 
-## Turn zoom off for a whole page {#opt-out-a-page}
+## Opt out an entire page {#opt-out-a-page}
 
-Set `imageZoom: false` in the page frontmatter and no image on that page zooms:
+Set `imageZoom: false` in frontmatter to disable image zoom across the entire page:
 
 ```md
 ---
@@ -52,18 +52,18 @@ imageZoom: false
 
 ## Markdown images only {#markdown-images-only}
 
-The plugin works on the Markdown image syntax. An HTML `<img>` tag written directly in a page is left alone, so the author stays in control:
+The plugin targets standard Markdown image syntax only. Raw HTML `<img>` elements are left untouched so authors retain full control:
 
 ```html
-<!-- never zooms -->
+<!-- will not zoom -->
 <img src="/diagram.svg" alt="Diagram">
 ```
 
-Images rendered by a Vue component or inside a custom block are out of scope too. The plugin owns Markdown content; the rest of the interface belongs to the site.
+Images rendered inside Vue components or custom blocks are likewise excluded—the plugin handles Markdown prose while leaving custom UI to the site.
 
-## Customize the labels {#customize-labels}
+## Customize accessible labels {#customize-labels}
 
-Every zoomable image needs an accessible name, because a screen reader announces it to decide whether the image is worth opening. The default is “Zoom image: alt text”. A built-in Chinese and English pair is chosen from the language of the page. Pass `labels` to change the wording everywhere, or `localeLabels` to change one language only:
+Every zoomable image receives an accessible label for screen readers. The default is "Zoom image: alt text", with built-in Chinese and English variants chosen automatically by page language. Use `labels` to override wording globally, or `localeLabels` to customize a single locale:
 
 ```ts
 import imageZoomPlugin from '@kawapress/plugin-image-zoom'
@@ -73,7 +73,7 @@ export default defineConfig({
   plugins: [
     imageZoomPlugin({
       labels: {
-        dialog: '查看大图',
+        dialog: 'View larger image',
       },
       localeLabels: {
         en: {
@@ -86,25 +86,25 @@ export default defineConfig({
 })
 ```
 
-`{alt}` is replaced by the alt text of the image. When an image has no alt text, the plugin drops the separator in front of the placeholder too, so nothing is announced as “Zoom image:”.
+`{alt}` is replaced with the image's alt text. If an image has no alt text, the preceding separator is omitted as well so screen readers never announce a trailing colon ("Zoom image:").
 
-| Key | Default English | Where it is used |
+| Key | Default (English) | Purpose |
 | --- | --- | --- |
-| `zoom` | `Zoom image: {alt}` | The accessible name of the image, announcing that it opens |
-| `dialog` | `Image zoom` | The name of the enlarged view |
+| `zoom` | `Zoom image: {alt}` | Accessible name announcing that the image can be enlarged |
+| `dialog` | `Image zoom` | Accessible name of the zoom dialog |
 
-## Styles and themes {#styles}
+## Styles and theming {#styles}
 
-The plugin ships its styles inside the `kawa.plugin` layer and reads only the shared `--kawa-*` tokens, so switching themes needs no change in the plugin. A theme or your own CSS can adjust the result through these class names:
+All plugin styles live in `@layer kawa.plugin` and reference only shared `--kawa-*` tokens, adapting automatically across themes. Override these classes to fine-tune styling:
 
-| Class name | The element it styles |
+| Class | Element |
 | --- | --- |
-| `.kawa-image-zoom` | The enlarged view itself, a native `<dialog>` |
-| `.kawa-image-zoom__figure` | The container around the image and its caption |
+| `.kawa-image-zoom` | The zoom overlay (a native `<dialog>` element) |
+| `.kawa-image-zoom__figure` | Container wrapping the enlarged image and caption |
 | `.kawa-image-zoom__image` | The enlarged image |
-| `.kawa-image-zoom__caption` | The caption under the enlarged image |
+| `.kawa-image-zoom__caption` | Caption displayed beneath the image |
 
-The size limit of the enlarged image is a private variable of the plugin, overridable from your own CSS:
+You can adjust the maximum dimensions of the zoomed image via plugin-scoped CSS variables:
 
 ```css
 .kawa-image-zoom {
@@ -113,9 +113,9 @@ The size limit of the enlarged image is a private variable of the plugin, overri
 }
 ```
 
-## Use the plugin on its own {#use-the-plugin-independently}
+## Install {#use-the-plugin-independently}
 
-The nagi preset does not include this plugin, so install it yourself:
+This plugin is not included in the `nagi` preset. Install it separately:
 
 ::: code-group
 ```sh [npm]
@@ -142,4 +142,4 @@ export default defineConfig({
 })
 ```
 
-Adding it to `plugins` is enough. KawaPress loads the runtime half of the same package automatically, and that is where the dialog, the click handling, and the keyboard support are installed.
+Adding it to `plugins` is all that's needed. KawaPress automatically loads the package's runtime entry to set up the dialog, click handlers, and keyboard support.

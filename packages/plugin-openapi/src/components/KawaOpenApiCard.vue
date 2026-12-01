@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { CardData } from '../data/components'
+import KawaOpenApiPath from './KawaOpenApiPath.vue'
 
 defineProps<{
   data: CardData
@@ -15,7 +16,7 @@ const isSsgMarkdown = import.meta.env.SSG_MD
   <div v-else class="kawa-openapi-card">
     <div class="kawa-openapi-card__head">
       <span :class="`kawa-openapi-method kawa-openapi-method--${data.method.toLowerCase()}`">{{ data.method }}</span>
-      <code>{{ data.path }}</code>
+      <code><KawaOpenApiPath :path="data.path" /></code>
       <a :href="data.href" class="kawa-openapi-card__title">{{ data.title }}</a>
     </div>
     <div v-if="data.summaryHtml" class="kawa-openapi-card__summary" v-html="data.summaryHtml" />

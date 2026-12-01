@@ -80,13 +80,13 @@ export default defineLoader({
 })
 ```
 
-`read(path)` 读取 UTF-8 文本，`glob(pattern)` 返回按路径排序的绝对路径。读过谁，就依赖谁：
+`read(path)` 用于读取 UTF-8 文本，`glob(pattern)` 返回按路径排序的绝对路径列表。所有通过这两个方法访问的文件都会自动纳入依赖追踪：
 
-- 开发时，用 `read()` 读过的文件一改，数据就自动更新。
-- 符合 `glob()` 模式的文件新增或删除，数据也会更新。
-- Loader 自己导入的本地辅助文件变化时同样会更新。
+- 开发模式下，修改任意经由 `read()` 读取的文件，数据会自动重新加载；
+- 新增或删除匹配 `glob()` 模式的文件时，数据同样会自动更新；
+- Loader 导入的本地辅助模块发生变化时也会触发重新加载。
 
-不经过 `read()` 和 `glob()` 的数据，比如 `fetch` 来的内容，或者自己用 `node:fs` 读的文件，不会被追踪，重启开发服务器后才会刷新。
+未通过 `read()` 与 `glob()` 获取的数据（例如 `fetch` 请求远程接口，或自行用 `node:fs` 读取的文件）不会被自动追踪，开发模式下需重启开发服务器才会刷新。
 
 ### 从 VitePress 迁移时 {#watch-form}
 
@@ -204,6 +204,6 @@ export default {
 
 ## 数据边界 {#data-boundary}
 
-Loader 结果必须是不会变形的标准 JSON：`null`、布尔值、有限数字、字符串、数组和普通对象。不要返回 `undefined`、`Date`、`Map`、`Set`、函数、类实例、循环引用或 Vue ref。KawaPress 会指出 Loader 文件和出错字段，不会让 `JSON.stringify()` 悄悄删除数据。
+Loader 的返回值必须是可无损序列化的标准 JSON：`null`、布尔值、有限数字、字符串、数组和普通对象。不要返回 `undefined`、`Date`、`Map`、`Set`、函数、类实例、循环引用或 Vue ref。KawaPress 会直接报出出错的 Loader 文件和具体字段，避免 `JSON.stringify()` 静默丢弃数据。
 
-Data Loader 只给已存在的页面提供数据。它不会创建路由，也不是 Content Layer；需要展示的页面仍由 Markdown 文件决定。
+Data Loader 只负责为已有页面提供数据，不会创建新路由，也不是 Content Layer；站点页面仍由 Markdown 文件（或插件的 `api.pages()`）决定。

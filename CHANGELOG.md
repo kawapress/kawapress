@@ -9,6 +9,11 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 ### Added
 
 - **plugin-llms, preset-nagi**: `llms.txt` is grouped by the sidebar. Each sidebar group is a heading with its pages in sidebar order, pages under a listed page (such as API symbol pages under their module) stay next to it, and the rest go under "Other". Every top-level folder also gets its own `<folder>/llms-full.txt`, listed with page counts at the end of `llms.txt`. Sites without nagi can group pages with the new `sections()` option.
+- **plugin-openapi**: `spec` and `workflows` accept one file per locale (`{ root: './api.zh.yaml', en: './api.yaml' }`), so each language shows its own descriptions; locales without their own entry use `root`, and the build warns when a locale's spec differs in shape from the `root` one. The `journeys/` and `models/` folders get index pages, which also name those folders in the sidebar in the page's language.
+
+### Fixed
+
+- **preset-nagi**: prose list and link styles no longer apply to lists and links that a plugin styles itself (`.kawa-*` classes) or to heading anchors. The `#` anchor sits left of the heading again instead of over its first character, and the steps of an OpenAPI journey line up with their timeline.
 
 ## [2026-12-01] - plugin-openapi 0.1.0
 

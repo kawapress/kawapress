@@ -14,22 +14,22 @@ const TEXT = {
   zhCN: {
     all: '全部',
     filters: '按类别筛选',
-    installOnly: '只看需要安装的',
+    installOnly: '仅显示需额外安装的插件',
     inNagi: 'nagi 已内置',
     docs: '文档',
     copy: '复制安装命令',
     copied: '已复制',
-    empty: '这个类别下没有需要安装的插件。',
+    empty: '该分类下暂无需要额外安装的插件。',
   },
   en: {
     all: 'All',
     filters: 'Filter by category',
-    installOnly: 'Only plugins to install',
+    installOnly: 'Installable only',
     inNagi: 'Included in nagi',
     docs: 'Docs',
     copy: 'Copy install command',
     copied: 'Copied',
-    empty: 'No plugin in this category needs installing.',
+    empty: 'No separately installed plugins in this category.',
   },
 } as const
 
