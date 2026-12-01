@@ -189,7 +189,7 @@ KawaPress 会在构建时检查 Markdown 里的站内链接。页面不存在、
 
 - 外部链接，以及 `mailto:` 这类非站点地址。KawaPress 不会联网验证它们。
 - Markdown 里直接写的 `<a>` 标签、Vue 组件内部的链接，以及主题或插件生成的链接。
-- 链接文字是否准确。检查只回答“目标存在吗”。
+- 链接文字是否准确。检查只回答「目标是否存在」。
 
 ### 忽略个别链接 {#ignoring-links}
 
@@ -274,7 +274,7 @@ export default nagi({
 
 ## 为什么自带路由 {#why-a-built-in-router}
 
-文档站的路由本质上是一张“路径 → 页面”的表，不需要匹配器、嵌套路由、命名路由或动态参数。KawaPress 因此没有引入 Vue Router，而是自带了一套只覆盖文档站需求的路由：页面表是纯数据，页面由一个统一的加载函数取回，URL 与浏览器历史由路由自己维护。
+文档站的路由本质上是一张「路径 → 页面」的映射表，不需要匹配器、嵌套路由、命名路由或动态参数。KawaPress 因此没有引入 Vue Router，而是自带了一套只覆盖文档站需求的路由：页面表是纯数据，页面由一个统一的加载函数取回，URL 与浏览器历史由路由自己维护。
 
 这和 VitePress 的选择一致：它也维护了一套专门面向文档站的[轻量路由实现](https://github.com/vuejs/vitepress/blob/main/src/client/app/router.ts)。区别只在于 KawaPress 把这套能力作为公开 API 交给主题和插件，而不是留在框架内部。
 
@@ -300,4 +300,4 @@ export default nagi({
 
 `dist/404.html` 只在构建时为 `/404` 这一个路由渲染一次，静态托管却会用它回应任意未知路径。为了不让首屏与服务器 HTML 不一致，客户端先按 `/404` 完成 hydration，再把路由切换到地址栏里的真实路径；地址栏始终不变。因此依赖当前路由的输出（例如语言切换链接、未找到页面的文案）会在 hydration 完成后更新为真实路径对应的值。
 
-KawaPress 的路由由 Markdown 文件决定（可通过 `rewrites` 改写公开路径），暂不提供参数化动态路由或插件虚拟页面。需要新页面时，直接添加新的 Markdown 文件即可。
+KawaPress 的页面路由默认由 Markdown 文件决定（可通过 `rewrites` 改写公开路径）；如需由插件按数据批量生成页面，请参阅 [`api.pages()`](/plugins/plugin-development#pages)。日常新增内容时，直接创建新的 Markdown 文件即可。

@@ -31,7 +31,7 @@ features:
     details: nagi (凪) includes responsive layouts, dark mode, syntax highlighting, and i18n.
   - icon: 🧩
     title: Open to extension
-    details: Build features and themes with Plugins and Presets. Official plugins use the same interface as yours.
+    details: Build features and themes with Plugins and Presets—official and third-party plugins share the same public API.
     link: /en/plugins/
     linkText: Browse official plugins
 ---

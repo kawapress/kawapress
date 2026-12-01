@@ -174,7 +174,7 @@ Each item has three fields:
 
 On a narrow screen the links do not crowd the top bar. They appear in the area that opens with the menu button, above the language list.
 
-### Give each section its own sidebar {#sidebar-per-section}
+### Sidebar per Section {#sidebar-per-section}
 
 `sidebar` can be an object that maps a path prefix to a sidebar. The sidebar for the prefix that contains the current page is shown:
 
@@ -298,7 +298,7 @@ export default nagi({
 })
 ```
 
-### Write them for each language {#per-locale-navigation}
+### Per-Locale Navigation {#per-locale-navigation}
 
 `nav` and `sidebar` are theme configuration, so each language can override them. Point the links at the pages of that language:
 

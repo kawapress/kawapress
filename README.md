@@ -36,7 +36,7 @@ KawaPress turns Markdown into pre-rendered Vue websites. It keeps the familiar s
 
 - **Real SSR during development** — every initial request is server-rendered, so SSR-only problems appear before build or deployment.
 - **A complete default experience** — the built-in nagi (凪) preset includes responsive documentation layouts, dark mode, local search, syntax highlighting, Twoslash, code groups, multilingual navigation, and more.
-- **Vue from end to end** — Markdown becomes Vue components, Vue Router handles navigation, and regular Vue SFCs fit naturally into content.
+- **Vue from end to end** — Markdown compiles into Vue components, a lightweight built-in router handles navigation, and regular Vue SFCs fit naturally into content.
 - **AI-ready output** — nagi generates page-level Markdown, locale-aware `llms.txt` and `llms-full.txt`, plus built-in copy actions.
 - **One extension model** — Generator Plugins, Runtime Plugins, and Presets cover build-time behavior, the Vue runtime, themes, and reusable product setups without private theme hooks.
 
@@ -123,7 +123,7 @@ The `kawapress` package includes nagi and its official plugins. A basic site onl
 KawaPress keeps extension boundaries explicit:
 
 - a **Generator Plugin** extends configuration, Markdown, page data, Vite, and build artifacts;
-- a **Runtime Plugin** extends the real Vue App and Vue Router in both SSR and the browser;
+- a **Runtime Plugin** extends the real Vue App and built-in router in both SSR and the browser;
 - a **Preset** combines configuration and plugins into a ready-to-use experience such as nagi.
 
 A logical plugin is installed once and can provide both generator and runtime behavior. Learn more in the [Plugin System guide](https://kawapress.dev/en/plugins/plugin-system).
@@ -136,7 +136,7 @@ A logical plugin is installed once and can provide both generator and runtime be
 - [Markdown Extensions](https://kawapress.dev/en/guide/markdown-extensions)
 - [Internationalization](https://kawapress.dev/en/guide/internationalization)
 - [Plugin System](https://kawapress.dev/en/plugins/plugin-system)
-- [Official Plugins](https://kawapress.dev/en/plugins/overview)
+- [Plugin Market](https://kawapress.dev/en/plugins/)
 - [Theme Development](https://kawapress.dev/en/plugins/theme-development)
 - [Plugin Development](https://kawapress.dev/en/plugins/plugin-development)
 

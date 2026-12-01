@@ -1,13 +1,13 @@
 ---
 title: 最后更新时间
-description: 在页面底部显示「最后更新于」和「编辑此页」，时间取自 Markdown 文件的最后一次 git 提交。
+description: 在文档页底部自动展示「最后更新于」与「编辑此页」，更新时间取自 Markdown 文件的最后一次 Git 提交。
 ---
 
 # 最后更新时间
 
-`@kawapress/plugin-last-updated` 在每篇文档的最后加一行小字，告诉读者这篇内容是什么时候改的，并提供「编辑此页」的入口。时间来自该 Markdown 文件的最后一次 git 提交，不需要手动维护。
+`@kawapress/plugin-last-updated` 会在每篇文档底部添加一行元信息，展示内容的最后更新时间并提供「编辑此页」入口。时间直接读取自该 Markdown 文件的最后一次 Git 提交记录，无需手动维护。
 
-读者看到的效果大致是这样：
+页面展示效果大致如下：
 
 ```text
 编辑此页    最后更新于：2026年10月26日 11:55
@@ -29,7 +29,7 @@ yarn add --dev @kawapress/plugin-last-updated
 ```
 :::
 
-在 `kawapress.config.ts` 中加入插件：
+在 `kawapress.config.ts` 中注册插件：
 
 ```ts
 import lastUpdatedPlugin from '@kawapress/plugin-last-updated'
@@ -46,11 +46,11 @@ export default nagi({
 })
 ```
 
-插件把这一行追加到 `doc` 这个 Outlet 的末尾，也就是正文和上下篇导航之后。nagi 主题已经渲染了这个位置，所以上面的配置就能直接看到效果。如果换成自己写的主题，记得在 `Layout` 里用 `<KawaOutlet name="doc">` 包住正文。没有渲染这个 Outlet 时，构建会给出一行警告。
+插件会将这一栏挂载到 `doc` Outlet 的末尾（位于正文和上下篇导航之后）。nagi 主题已内置渲染该 Outlet，配置后即可立即生效；如果使用自定义主题，请确保在 `Layout` 中用 `<KawaOutlet name="doc">` 包裹正文区域，否则构建时会输出警告。
 
 ## 「编辑此页」链接 {#edit-link}
 
-`editLink.pattern` 是一个网址模板，其中的 `:path` 会被替换成文件在仓库里的路径，例如 `docs/guide/intro.md`。路径不带开头的斜杠，所以模板通常写成 `.../edit/main/:path`。
+`editLink.pattern` 是一个 URL 模板，其中的 `:path` 会自动替换为文件在 Git 仓库中的相对路径（例如 `docs/guide/intro.md`，不含前导斜杠），因此通常写作 `.../edit/main/:path`：
 
 ```ts
 lastUpdatedPlugin({
@@ -61,13 +61,13 @@ lastUpdatedPlugin({
 })
 ```
 
-- `pattern` 必须包含 `:path`，否则启动时会直接报错，因为链接无法定位到具体文件。
-- `text` 是链接文字，会覆盖内置的「编辑此页」。想让不同语言显示不同文字，用下面的 `labels` 更合适。
-- 仓库路径由 `git rev-parse --show-toplevel` 得到。站点不在 git 仓库里时，链接会被跳过，并输出一次 warning。
+- `pattern` 必须包含 `:path`，否则启动时会直接报错（无法定位到具体源文件）。
+- `text` 用于覆盖默认的「编辑此页」文案；如需为多语言分别定制文案，推荐使用下文的 `labels` 与 `localeLabels`。
+- 仓库根目录路径通过 `git rev-parse --show-toplevel` 获取。如果站点不在 Git 仓库内，编辑链接会被跳过并在控制台输出一次警告。
 
 ## 自定义日期格式 {#format-options}
 
-默认格式是中等长度的日期加简短时间。需要调整时，传入 `Intl.DateTimeFormat` 支持的选项：
+默认展示中等长度的日期与简短时间。如需调整格式，可通过 `formatOptions` 传入任意 `Intl.DateTimeFormat` 支持的配置项：
 
 ```ts
 lastUpdatedPlugin({
@@ -77,9 +77,9 @@ lastUpdatedPlugin({
 })
 ```
 
-只写年、月、日这类具体字段时，插件不再添加默认的日期和时间样式，因为 `Intl.DateTimeFormat` 不允许两者同时出现。
+当你显式指定了 `year`、`month`、`day` 等具体字段时，插件会自动省略默认的 `dateStyle` 和 `timeStyle`（因为 `Intl.DateTimeFormat` 不允许两者混用）。
 
-关于时区，有一件事需要知道：页面在服务器上渲染时用 UTC，读者打开页面后浏览器会在自己的时区里重新格式化一次，所以看到的时间是本地时间。如果希望全站固定显示同一个时区，在 `formatOptions` 里写明 `timeZone`：
+关于时区需要注意：服务端渲染阶段默认采用 UTC 格式化，页面在浏览器加载后会按访客本地时区重新格式化，让每位读者看到符合自己所在时区的时间。如果希望全站固定使用同一时区，可在 `formatOptions` 中显式指定 `timeZone`：
 
 ```ts
 lastUpdatedPlugin({
@@ -89,9 +89,9 @@ lastUpdatedPlugin({
 })
 ```
 
-## 修改文字与多语言 {#labels}
+## 自定义文案与多语言 {#labels}
 
-内置了两套文字：中文（`最后更新于` / `编辑此页`）和英文（`Last updated` / `Edit this page`）。插件按当前页面的 `lang` 自动选择。覆盖方式与 `@kawapress/plugin-container` 一致：
+插件内置中英文两套文案：中文（「最后更新于」/「编辑此页」）与英文（「Last updated」/「Edit this page」），会根据当前页面的 `lang` 自动选择。覆盖方式与 `@kawapress/plugin-container` 保持一致：
 
 ```ts
 lastUpdatedPlugin({
@@ -107,11 +107,11 @@ lastUpdatedPlugin({
 })
 ```
 
-优先级从高到低是：`localeLabels` 中当前 locale 的值、`labels`、`editLink.text`、内置文字。标点跟着语言走：中文是全角冒号，英文是半角冒号加空格，覆盖文字不需要自己加标点。
+优先级从高到低依次为：`localeLabels` 中当前语言的设置 → `labels` → `editLink.text` → 内置默认文案。冒号标点由插件按语言自动处理（中文为全角冒号，英文为半角冒号加空格），自定义文案无需额外添加标点。
 
 ## 单页关闭 {#opt-out-per-page}
 
-在页面的 frontmatter 里可以单独关掉这两项：
+在页面的 Frontmatter 中可以单独关闭其中一项或两项：
 
 ```md
 ---
@@ -120,20 +120,20 @@ editLink: false
 ---
 ```
 
-只写其中一个就只关掉那一项。两项都关掉时，页面底部不会多出任何元素。
+只设置其中一项时仅隐藏该项；两项都设为 `false` 时，页面底部不会渲染任何多余元素。
 
-其他插件添加的页面没有源文件，不读 git 记录，默认不显示这两项。需要时，在这类页面的 frontmatter 里写 `lastUpdated: '2026-03-04'`（日期字符串）和 `editLink: 'https://example.com/edit/page'`（完整网址）。
+由其他插件动态生成的页面没有对应的磁盘源文件与 Git 历史，默认不显示这两项。如需展示，可以在其 Frontmatter 中手动提供 `lastUpdated: '2026-03-04'`（日期字符串）和 `editLink: 'https://example.com/edit/page'`（完整 URL）。
 
-## 关于 git 历史 {#git-history}
+## 关于 Git 历史 {#git-history}
 
-- 时间只来自 git 提交记录，不读文件修改时间。文件最后一次修改时间和最后一次提交时间常常不同。
-- 还没提交过的新文件没有日期，开发时也一样。想要日期，先 `git commit`。
-- 仓库是浅克隆时，插件输出 warning 并跳过这一行，因为历史不完整会算出错误的日期。在 GitHub Actions 中使用 `actions/checkout` 时，请设置 `fetch-depth: 0`。
-- 站点不在 git 仓库里时，同样输出 warning，并跳过「最后更新于」和「编辑此页」。
+- 更新时间严格取自 Git 提交历史，而不读取文件系统修改时间（两者在 CI 或切换分支后往往不一致）。
+- 尚未提交的新建文件没有提交记录（开发模式下也是如此），执行 `git commit` 后即会显示更新时间。
+- 在浅克隆（shallow clone）仓库中，由于历史记录不完整会导致日期失真，插件会输出警告并跳过显示。在 GitHub Actions 中使用 `actions/checkout` 时，请务必设置 `fetch-depth: 0`。
+- 若站点不在 Git 仓库中，插件同样会输出警告并跳过「最后更新于」与「编辑此页」。
 
-## 在自定义界面里使用 {#use-in-a-custom-component}
+## 在自定义组件中使用 {#use-in-a-custom-component}
 
-插件把两个字段写进页面数据，任何组件都能读取。配合 `usePageData()` 就能做自己的页脚：
+插件会将两个字段注入页面数据中，任何组件都可以通过 `usePageData()` 读取，方便自定义主题实现专属页脚：
 
 ```vue
 <script setup lang="ts">
@@ -145,4 +145,4 @@ const lastUpdated = computed(() => page.value?.lastUpdated)
 </script>
 ```
 
-`lastUpdated` 是毫秒时间戳，`editLink` 是拼好的完整网址。两者都可能不存在，读取时请判空。只要站点里导入了这个插件，这两个字段就已经带着类型，不需要自己写类型断言。
+其中 `lastUpdated` 为毫秒级时间戳，`editLink` 为拼接完成的完整 URL。两者均可能为空，读取前请做好判空处理。只要站点导入了该插件，TypeScript 会自动识别这两个字段的类型，无需手写类型断言。

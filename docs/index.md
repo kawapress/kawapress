@@ -31,7 +31,7 @@ features:
     details: nagi（凪）为你准备好响应式布局、明暗模式、代码高亮与多语言切换等多种内置能力。
   - icon: 🧩
     title: 自由扩展
-    details: 用 Plugin 与 Preset 编写能力和主题，官方插件与你写的插件用的是同一套接口。
+    details: 用 Plugin 与 Preset 扩展功能与主题，官方插件与第三方插件共享同一套公开接口。
     link: /plugins/
     linkText: 浏览官方插件
 ---

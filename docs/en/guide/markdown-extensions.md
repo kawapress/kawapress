@@ -381,7 +381,7 @@ const price = toCurrency(19.9)
 //    ^?
 ```
 
-Only blocks marked with `twoslash` are analysed; every other block is highlighted as usual. The analysis happens at build time, and the popup styles load only on the pages that use them, so pages without Twoslash code blocks download nothing extra.
+Only blocks marked with `twoslash` are analyzed; every other block is highlighted as usual. The analysis happens at build time, and the popup styles load only on the pages that use them, so pages without Twoslash code blocks download nothing extra.
 
 ### Import Code Snippets {#import-code-snippets}
 

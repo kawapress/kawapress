@@ -28,7 +28,7 @@
   <a href="https://github.com/kawapress/kawapress/blob/main/README.md">English</a>
 </p>
 
-使用 KawaPress 时遇到任何问题，欢迎到 [提交 Issue](https://github.com/kawapress/kawapress/issues) 反馈，一起参与本项目的早期建设。
+使用 KawaPress 时遇到任何问题，欢迎[提交 Issue](https://github.com/kawapress/kawapress/issues) 反馈，一起参与项目的早期建设。
 
 ## 为什么选择 KawaPress？
 
@@ -36,7 +36,7 @@ KawaPress 会把 Markdown 编译成预渲染的 Vue 网站。它保留了文档�
 
 - **开发时也执行真实 SSR**：每次首次请求都会在服务端渲染。只在 SSR 中出现的问题，不必等到构建或上线后才发现。
 - **默认体验完整**：内置 nagi（凪）预设，包含响应式文档布局、深浅色模式、本地搜索、代码高亮、Twoslash、代码组和多语言导航等常用能力。
-- **从头到尾使用 Vue**：Markdown 会变成 Vue 组件，页面跳转交给 Vue Router；需要交互时，也可以自然地使用普通 Vue SFC。
+- **从头到尾使用 Vue**：Markdown 会编译为 Vue 组件，页面跳转由内置轻量路由处理；需要交互时，也可以自然地使用普通 Vue SFC。
 - **面向 AI 的文档产物**：nagi 默认生成每页 `.md`、各语言的 `llms.txt` 与 `llms-full.txt`，并提供复制正文和链接的操作。
 - **统一的扩展模型**：Generator Plugin、Runtime Plugin 与 Preset 分别覆盖生成阶段、Vue 运行时和能力组合，不依赖主题私有入口。
 
@@ -123,8 +123,8 @@ pnpm exec kawapress build
 KawaPress 把扩展边界分得很清楚：
 
 - **Generator Plugin** 负责配置、Markdown、页面数据、Vite 与构建产物；
-- **Runtime Plugin** 在 SSR 和浏览器中扩展真实的 Vue App 与 Vue Router；
-- **Preset** 把配置和一组插件组合成可以直接使用的产品体验，例如 nagi。
+- **Runtime Plugin** 在 SSR 和浏览器中扩展真实的 Vue App 与站内路由；
+- **Preset** 把配置和一组插件组合成开箱即用的完整体验，例如 nagi。
 
 一个逻辑插件只需要安装一次，同时可以提供生成侧和运行侧能力。更多内容请查看[插件体系](https://kawapress.dev/plugins/plugin-system)。
 
@@ -136,7 +136,7 @@ KawaPress 把扩展边界分得很清楚：
 - [Markdown 语法扩展](https://kawapress.dev/guide/markdown-extensions)
 - [国际化](https://kawapress.dev/guide/internationalization)
 - [插件体系](https://kawapress.dev/plugins/plugin-system)
-- [官方插件总览](https://kawapress.dev/plugins/overview)
+- [插件市场](https://kawapress.dev/plugins/)
 - [主题开发](https://kawapress.dev/plugins/theme-development)
 - [插件开发](https://kawapress.dev/plugins/plugin-development)
 

@@ -44,7 +44,7 @@ If that port is taken, pick another one with `--port`:
 kawapress preview --port 5000
 ```
 
-The preview server honours the configured `base` as well. It serves `dist/` under that path and redirects `/` to it, which lets you check how a subpath deployment behaves before you upload anything.
+The preview server honors the configured `base` as well. It serves `dist/` under that path and redirects `/` to it, which lets you check how a subpath deployment behaves before you upload anything.
 
 ## Set the Public Base Path {#set-the-public-base-path}
 

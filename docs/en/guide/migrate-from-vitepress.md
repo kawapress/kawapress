@@ -157,7 +157,7 @@ This table maps top-level VitePress `defineConfig()` options to KawaPress:
 | `markdown.toc` | Renamed / different shape | Included in `nagi()` by default (`@kawapress/plugin-toc`); pass `tocPlugin({ level: [2, 3, 4] })` in `plugins` to customize heading levels |
 | `markdown.gfmAlerts`, `markdown.container`, `markdown.emoji` | Renamed / different shape | Included in `nagi()` by default (`@kawapress/plugin-github-alerts`, `@kawapress/plugin-container`, `@kawapress/plugin-emoji`) |
 | `markdown.config` | Renamed / different shape | Use `api.markdown((md) => { ... })` in a Generator Plugin |
-| `vite` | Renamed / different shape | Use `api.vite((config) => { ... })` in a Generator Plugin |
+| `vite` | Same | Supported at the top level via `vite`, or via `api.vite((config) => { ... })` in a Generator Plugin |
 | `transformPageData`, `transformHead`, `buildEnd` | Renamed / different shape | Use `api.pageData()`, `api.pageArtifact()`, and `api.buildArtifacts()` in a Generator Plugin |
 | `postRender`, `transformHtml` | Not available | No full-page HTML string post-processing hook |
 | `outDir`, `assetsDir`, `cacheDir` | Not available | Build output is always written to `dist/`, with assets under `dist/assets/` |
@@ -302,7 +302,7 @@ If a loader reads the global site configuration, replace `globalThis.VITEPRESS_C
 
 ### `createMarkdownRenderer()` {#create-markdown-renderer}
 
-If you use VitePress's `createMarkdownRenderer()` only to render demo sources at build time, import the same-named function from `@kawapress/plugin-shiki` instead. Shiki grammar options such as `languages` keep working, and the renderer supports `renderAsync()`. See [Rendering Markdown at build time](/plugins/plugin-development#markdown-renderer).
+If you use VitePress's `createMarkdownRenderer()` only to render demo sources at build time, import the same-named function from `@kawapress/plugin-shiki` instead. Shiki grammar options such as `languages` keep working, and the renderer supports `renderAsync()`. See [Rendering Markdown at build time](/en/plugins/plugin-development#markdown-renderer).
 
 ### `withBase()` {#with-base}
 
@@ -327,9 +327,9 @@ When you need to strip the base prefix from a URL path, use `withoutBase(path, s
 The following features are not available in KawaPress:
 
 - **Team page components (`VPTeamMembers`, etc.)**: KawaPress does not include built-in team components; build team sections with regular Vue components or UnoCSS utilities.
-- **Dynamic route generation (`[pkg].paths.ts`)**: Pages come from Markdown files on disk (with optional `rewrites`), without parameterized virtual-page loaders.
+- **File-based dynamic routes (`[pkg].paths.ts`)**: File-level `[pkg].paths.ts` route loaders are not provided; to generate parameterized pages from data, use [`api.pages()`](/en/plugins/plugin-development#pages) in a Generator Plugin.
 - **Versioned documentation**: Built-in multi-version management and version switching are not included.
-- **Blog, archives, and RSS**: Built-in blog layouts and RSS generation are not included, though page indexes can be built with `createContentLoader()`.
+- **Built-in blog layouts and archives**: Dedicated blog themes and archive views are not built in, though post indexes can be created with `createContentLoader()`. For RSS, Atom, and JSON Feed generation, use [`@kawapress/plugin-feed`](/en/plugins/feed).
 - **Per-page `prev` / `next` frontmatter**: Previous and next links always follow the active sidebar.
 - **`::: raw` style isolation container**: Not included.
 - **Carbon Ads integration**: Not built into nagi; mount custom components through a Runtime Plugin and an outlet such as `doc.toc`.

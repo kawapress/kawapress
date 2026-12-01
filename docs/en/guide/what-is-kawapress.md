@@ -20,8 +20,6 @@ You write content in Markdown. KawaPress compiles it into Vue pages, applies a t
 
   nagi also provides `home` and `page` layouts. KawaPress can be used for project introductions, guides, and other static content when pages and routes are known at build time.
 
-  KawaPress 0.1 does not include a blog system, CMS content layer, or dynamic routes.
-
 ## Developer Experience {#developer-experience}
 
 KawaPress keeps Markdown authoring simple while retaining the development model of a Vue application.

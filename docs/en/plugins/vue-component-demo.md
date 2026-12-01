@@ -1,13 +1,13 @@
 ---
 title: Component Demo
-description: Write component demos as standalone .vue files and show them rendered live with highlighted source; with the Component API plugin, get a props controls panel too.
+description: Write component demos as standalone .vue files, render them live with highlighted source, and generate interactive props controls when paired with the Component API plugin.
 ---
 
 # Component Demo
 
-Almost every page of a component library's docs is "result + source": first how the component looks, then how to write it. Demo code written straight into Markdown gets no type hints in the editor and cannot be reused elsewhere.
+Almost every page of a component library's docs follows the same pattern: live preview plus source code. Writing demo code directly inside Markdown means losing editor type hints and making examples hard to reuse or maintain.
 
-`@kawapress/plugin-vue-component-demo` lets you write each demo as a standalone `.vue` file, renders it for real on the page, and shows its source below, highlighted like the site's code blocks. Demos go through server rendering like any page content; they are not iframes and not an online editor.
+`@kawapress/plugin-vue-component-demo` lets you author each demo as a standalone `.vue` single-file component, renders it live on the page, and displays its highlighted source underneath using the site's standard code block styling. Demos are server-rendered alongside the rest of the page—no iframes and no heavy in-browser editor.
 
 ## Install {#install}
 
@@ -26,7 +26,7 @@ export default nagi({
 
 ## Show a demo {#show-a-demo}
 
-A demo is an ordinary Vue single-file component:
+A demo is a regular Vue single-file component:
 
 ```vue
 <script setup lang="ts">
@@ -42,31 +42,31 @@ import KButton from '../KButton.vue'
 </template>
 ```
 
-Reference it from Markdown with the `ComponentDemo` tag:
+Reference it in Markdown with the `<ComponentDemo>` tag:
 
 ```md
 <ComponentDemo
   src="../../components/examples/demos/ButtonSizes.vue"
   title="Sizes"
-  description="Buttons come in `small`, `medium` and `large`."
+  description="Buttons come in `small`, `medium`, and `large`."
 />
 ```
 
-The result:
+Rendered result:
 
 <ComponentDemo
   src="../../components/examples/demos/ButtonSizes.vue"
   title="Sizes"
-  description="Buttons come in `small`, `medium` and `large`."
+  description="Buttons come in `small`, `medium`, and `large`."
 />
 
-The source starts collapsed: **Show source** reveals it and **Copy source** copies the whole file. A demo is a real component, so state and events work as usual:
+The source code starts collapsed: click **Show source** to inspect it or **Copy source** to copy the full file. Because each demo is a real Vue component, reactive state and events work normally:
 
 <ComponentDemo src="../../components/examples/demos/ButtonCounter.vue" title="Counter" />
 
 ## Props controls {#controls}
 
-With the [Component API](/en/plugins/vue-component-meta) plugin also installed, swap `src` for `component` and point it at the component itself to get a playground with controls:
+When the [Component API](/en/plugins/vue-component-meta) plugin is also installed, replace `src` with `component` pointing at the component file itself to generate an interactive playground with controls:
 
 ```md
 <ComponentDemo
@@ -80,30 +80,30 @@ With the [Component API](/en/plugins/vue-component-meta) plugin also installed, 
   props='{"label":"Submit"}'
 />
 
-- Each control is inferred by the Component API plugin from the prop's type: a switch for booleans, a number input for numbers, options for literal unions, a JSON input for objects and arrays. Props that cannot be edited, such as functions, are left out.
-- The source snippet below the playground follows the controls, lists only props that differ from their defaults, and can be copied.
-- Events the component emits go to the event log, which keeps the latest 20.
-- When the component changes its own prop through an `update:xxx` event, as with `v-model`, the controls follow.
-- **Reset** restores the initial values.
+- Controls are inferred automatically from each prop's TypeScript type: switches for booleans, numeric inputs for numbers, select options for literal unions, and JSON inputs for objects and arrays. Non-editable props such as functions are omitted.
+- The code snippet below the playground updates live as you tweak values, showing only props that differ from their defaults so it stays clean and copy-ready.
+- Emitted events are recorded in the event log (keeping the most recent 20 entries).
+- When the component updates its own prop via an `update:xxx` event (such as `v-model`), the controls stay in sync automatically.
+- Click **Reset** to restore the initial prop values.
 
-Initial values come from the `props` attribute, then from the prop defaults; otherwise the prop is not passed. Give required props without a default a value in `props`, which is a JSON object.
+Initial values come from the `props` attribute first and then from prop defaults; otherwise, the prop is omitted. Provide values via `props` (as a JSON object) for any required props without defaults.
 
-The playground shows the component itself, so the snippet always matches the result. To show a particular combination, write a demo file and use `src`.
+The playground renders the component directly so the generated snippet always matches the live preview. To showcase custom compositions or multi-component layouts, author a standalone demo file and use `src`.
 
 ## Attributes {#attributes}
 
 | Attribute | Description |
 | --- | --- |
-| `src` | The demo file, relative to the current Markdown file, or a Vite alias such as `@/demos/Basic.vue`. |
-| `component` | A component file, shown as a playground with controls. Needs the Component API plugin; use either this or `src`. |
-| `props` | With `component`: the initial values, as a JSON object. |
-| `title` | Title, with inline Markdown. |
-| `description` | Description, with inline Markdown. |
-| `client-only` | Render the demo in the browser only, see below. |
+| `src` | Path to the demo `.vue` file, relative to the current Markdown file, or a Vite alias such as `@/demos/Basic.vue`. |
+| `component` | Path to a component `.vue` file to render as an interactive playground with controls. Requires the Component API plugin; mutually exclusive with `src`. |
+| `props` | Used with `component` to pass initial prop values as a JSON object. |
+| `title` | Optional title; supports inline Markdown. |
+| `description` | Optional description; supports inline Markdown. |
+| `client-only` | Render the demo exclusively in the browser; see below. |
 
-## Render in the browser only {#client-only}
+## Client-only rendering {#client-only}
 
-Demos are also rendered on the server. A demo that uses browser APIs such as `window` or `document` needs `client-only`: the server outputs a placeholder and the demo renders after the page loads.
+Demos are server-rendered by default. If a demo relies on browser-only APIs such as `window` or `document`, add `client-only` so the server emits a placeholder and the demo mounts in the browser:
 
 ```md
 <ComponentDemo src="../../components/examples/demos/ViewportWidth.vue" client-only />
@@ -111,24 +111,24 @@ Demos are also rendered on the server. A demo that uses browser APIs such as `wi
 
 <ComponentDemo src="../../components/examples/demos/ViewportWidth.vue" title="Viewport width" client-only />
 
-## While editing {#editing}
+## Hot updates during development {#editing}
 
-In the dev server, editing a demo file hot-updates both the rendered demo and the expanded source, without a page reload and keeping the demo's state.
+Editing a demo file while the dev server is running hot-updates both the live preview and the expanded source code—without reloading the page or losing component state.
 
-## Output for AI tools {#ai-output}
+## AI-ready output {#ai-output}
 
-In the page `.md` and in `llms-full.txt`, each demo becomes its title, description and full source as a code block, without the rendered result.
+In per-page `.md` files and `llms-full.txt`, each demo is emitted as its title, description, and full source code block without rendered DOM markup.
 
 ## Options {#options}
 
 | Option | Description |
 | --- | --- |
-| `tag` | The tag name in Markdown. Default `ComponentDemo`. |
-| `expandSource` | Start with the source expanded. Default `false`. |
-| `labels`, `localeLabels` | Override the button text. `labels` applies to every language, `localeLabels` per language. |
+| `tag` | Custom tag name in Markdown. Defaults to `ComponentDemo`. |
+| `expandSource` | Whether the source block starts expanded. Defaults to `false`. |
+| `labels`, `localeLabels` | Override button text. `labels` applies globally; `localeLabels` overrides per locale. |
 
 ## Notes {#notes}
 
-- A demo is an ordinary component on the page with no style isolation. Keep a demo's own styles `scoped`.
-- The tag must be a paragraph of its own, not in the middle of text.
-- A relative `src` is resolved from the page's source file.
+- Demos render as regular Vue components on the page without style isolation; keep demo-specific styles `scoped`.
+- The `<ComponentDemo>` tag must be placed as a standalone block, not inline within a paragraph.
+- Relative `src` paths resolve against the current page's source file.

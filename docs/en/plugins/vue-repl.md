@@ -1,17 +1,17 @@
 ---
 title: Vue REPL
-description: Embed editable, runnable Vue examples in your docs. @vue/repl only loads after the reader clicks Run, so the first screen stays fast, and every example opens in the Vue Playground with one click.
+description: Embed editable, runnable Vue examples directly in your docs. @vue/repl loads on demand when readers click Run to keep initial page loads fast, with one-click Vue Playground links.
 ---
 
 # Vue REPL
 
-In tutorials and component library docs, the thing readers most want is to change one line and see what happens. `@kawapress/plugin-vue-repl` turns a code block into an example that can be edited and run. It is built on the official [`@vue/repl`](https://github.com/vuejs/repl), the same one that powers [play.vuejs.org](https://play.vuejs.org).
+In tutorials and component library docs, readers often want to tweak a line of code and see what changes right away. `@kawapress/plugin-vue-repl` turns a fenced code block into an editable, live-runnable Vue playground backed by the official [`@vue/repl`](https://github.com/vuejs/repl)—the same engine powering [play.vuejs.org](https://play.vuejs.org).
 
-The REPL is not small, so it does not download with the page. The page first shows an ordinary highlighted code block. When the reader clicks Run, the editor and the preview load in place.
+Because the REPL bundle is sizable, it never loads up front. Each page renders a lightweight syntax-highlighted code block first, and loads the interactive editor and preview in place only after the reader clicks **Run**.
 
 ## Write an example {#write-an-example}
 
-Add `repl` after the language of a `vue` code block:
+Add `repl` after the `vue` language identifier:
 
 ````md
 ```vue repl
@@ -29,7 +29,7 @@ const count = ref(0)
 ```
 ````
 
-This is the result. Click Run to try it:
+Try it below by clicking **Run**:
 
 ```vue repl
 <script setup>
@@ -45,9 +45,9 @@ const count = ref(0)
 </template>
 ```
 
-`vue` blocks without `repl` are not affected and stay ordinary code blocks.
+Standard `vue` code blocks without `repl` are untouched and render normally.
 
-The content of the block becomes `App.vue`. To use another file name, write `[file name]` after it, the same way you name a tab in a code group (`code-group`):
+By default, the code block becomes `App.vue`. To specify a different filename, append `[filename]`—the same syntax used for code group tabs:
 
 ````md
 ```vue repl [Counter.vue]
@@ -57,7 +57,7 @@ The content of the block becomes `App.vue`. To use another file name, write `[fi
 
 ## Multiple files {#multiple-files}
 
-When an example needs `.ts`, `.js` or `.css` files, put the consecutive code blocks in a `::: repl` container and name each block with `[file name]`. The first `.vue` file is the entry:
+When an example spans additional `.ts`, `.js`, or `.css` files, wrap consecutive code blocks inside a `::: repl` container and label each block with `[filename]`. The first `.vue` file serves as the entry point:
 
 ````md
 ::: repl
@@ -87,11 +87,11 @@ button {
 :::
 ````
 
-A container only accepts code blocks, in `vue`, `ts`, `js`, `css` or `json`. Blocks inside it do not need to repeat `repl`. File names must be unique in one container, and there must be at least one `.vue` file.
+A `::: repl` container accepts only fenced code blocks in `vue`, `ts`, `js`, `css`, or `json`. Blocks inside the container do not need to repeat `repl`. Filenames must be unique within a container, and at least one `.vue` file is required.
 
 ## Height {#height}
 
-An example is 480 pixels high by default. Write `{height=600}` in the info string of the code block to give one example another height:
+Examples default to a height of 480px. Override the height for an individual block with `{height=600}` in the info string:
 
 ````md
 ```vue repl {height=300}
@@ -99,17 +99,17 @@ An example is 480 pixels high by default. Write `{height=600}` in the info strin
 ```
 ````
 
-For a container, write `::: repl {height=600}`.
+For multi-file containers, write `::: repl {height=600}`.
 
 ## Open in Vue Playground {#playground}
 
-Every example has an "Open in Vue Playground" link under it. It opens [play.vuejs.org](https://play.vuejs.org) with the code already in place, so readers can keep editing and share it there.
+Every example includes an **Open in Vue Playground** link underneath that opens [play.vuejs.org](https://play.vuejs.org) preloaded with the code, letting readers experiment further or share a link.
 
-The link is built at build time, so it works before anyone clicks Run. If you configure `importMap`, it travels with the link, but the Playground does not load your `previewStyles`.
+Links are generated at build time and work before clicking **Run**. Any configured `importMap` is forwarded to the Playground, though `previewStyles` are not.
 
-## Use your component library in examples {#component-library}
+## Using your component library {#component-library}
 
-Examples for a component library need `import { MyButton } from 'my-ui'` to work. Use `importMap` to tell the REPL where the package loads from, and `previewStyles` to add the library's stylesheet to the preview:
+To let examples run `import { MyButton } from 'my-ui'`, map the package URL in `importMap` and load its stylesheet via `previewStyles`:
 
 ```ts
 import vueReplPlugin from '@kawapress/plugin-vue-repl'
@@ -131,7 +131,7 @@ export default nagi({
 })
 ```
 
-Now an example can write:
+Examples can then import your library directly:
 
 ````md
 ```vue repl
@@ -145,7 +145,7 @@ import { MyButton } from 'my-ui'
 ```
 ````
 
-`importMap` is the browser's [standard import map](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/script/type/importmap). Its values must be ES module URLs that a browser can load directly. If your library depends on Vue, make it treat `vue` as external instead of bundling Vue into its own file, otherwise the preview ends up with two copies of Vue.
+`importMap` follows the browser's [standard import map](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/script/type/importmap) format, and values must point to browser-loadable ES module URLs. If your library depends on Vue, be sure to mark `vue` as external when bundling—otherwise the preview ends up loading two instances of Vue.
 
 ## Options {#options}
 
@@ -171,34 +171,34 @@ export default nagi({
 
 | Option | Description |
 | --- | --- |
-| `importMap` | Extra import map that puts your own packages, such as a component library, into the REPL. It has `imports` and `scopes`. |
-| `previewStyles` | URLs of extra stylesheets loaded inside the preview, for example a component library's CSS. |
-| `editor` | `codemirror` (default) or `monaco`. CodeMirror is lighter. Monaco has completion and type hints, but it is heavier and downloads type declarations from a CDN. |
-| `eager` | `false` by default, so nothing loads until Run is clicked. With `true`, an example loads and runs as soon as it scrolls near the viewport. |
-| `labels` | Override the texts for every language. |
-| `localeLabels` | Override the texts for one language. The key is the locale name in `locales`. |
+| `importMap` | Additional import map (`imports` and `scopes`) for loading custom packages such as a component library inside the REPL. |
+| `previewStyles` | Stylesheet URLs loaded inside the preview iframe (for example, your component library's CSS). |
+| `editor` | Editor engine: `codemirror` (default) or `monaco`. CodeMirror is lightweight; Monaco offers autocompletion and type hints but is heavier and fetches type definitions from a CDN. |
+| `eager` | Defaults to `false`, loading only when **Run** is clicked. When `true`, examples load and run automatically as they approach the viewport. |
+| `labels` | Override UI labels across all locales. |
+| `localeLabels` | Override UI labels for specific locales, keyed by locale name from `locales`. |
 
-The texts you can override are `region`, `run`, `loading`, `playground` and `failed`. Chinese and English are built in, and other languages fall back to English.
+Overridable label keys are `region`, `run`, `loading`, `playground`, and `failed`. Chinese and English are built in; other languages fall back to English.
 
-## Light and dark {#theme}
+## Light and dark mode {#theme}
 
-The editor and the preview follow the site's light or dark mode and change as soon as it switches.
+Both the editor and preview automatically follow the site's light or dark appearance and update immediately on theme switch.
 
 ## Styles {#styles}
 
-The plugin's styles live in the `kawa.plugin` layer and only read the shared `--kawa-*` variables. To fine-tune them, override these class names:
+All plugin styles live in `@layer kawa.plugin` and read only shared `--kawa-*` CSS tokens. Override these classes to customize appearance:
 
-| Class name | Element |
+| Class | Element |
 | --- | --- |
-| `.kawa-vue-repl` | The whole example block |
-| `.kawa-vue-repl__source` | The code shown before Run is clicked |
-| `.kawa-vue-repl__stage` | The area that holds the REPL after it loads |
-| `.kawa-vue-repl__bar` | The bottom row with the button and the link |
-| `.kawa-vue-repl__run` | The Run button |
+| `.kawa-vue-repl` | Outer example container |
+| `.kawa-vue-repl__source` | Static code block shown before **Run** is clicked |
+| `.kawa-vue-repl__stage` | Container holding the mounted REPL |
+| `.kawa-vue-repl__bar` | Bottom toolbar with the Run button and Playground link |
+| `.kawa-vue-repl__run` | **Run** button |
 
 ## Install {#install}
 
-The nagi preset does not include this plugin. Install it separately:
+This plugin is not included in the `nagi` preset. Install it separately:
 
 ::: code-group
 ```sh [npm]
@@ -225,12 +225,12 @@ export default nagi({
 })
 ```
 
-Adding it to `plugins` is enough. KawaPress loads the components and styles it needs automatically, and pages without an example download nothing.
+Adding it to `plugins` is all that's needed. KawaPress loads the required components and styles automatically, and pages without REPL examples incur zero extra asset downloads.
 
 ## Limitations {#limitations}
 
-- The Vue runtime and compiler in the preview load from a CDN (jsDelivr), so readers need network access. If loading fails, a message appears next to the button and clicking it again retries.
-- The preview runs in an iframe. Example code that reaches into the parent page is not guaranteed to work.
-- Only Vue is supported. React and other frameworks are out of scope.
-- There is no online saving or short-link sharing. Use "Open in Vue Playground" to share.
-- The plugin relies on the public API of `@vue/repl`. Its version is pinned to a 4.7 minor range, and upgrades ship with new releases of this plugin.
+- The preview's Vue runtime and compiler load from jsDelivr CDN, so readers need network access. If loading fails, an error notice appears beside the button and clicking again retries.
+- Previews run inside an isolated iframe; code attempting to access the parent window is not guaranteed to work.
+- Supports Vue only (React and other frameworks are out of scope).
+- Online saving and short-link sharing are not built in; use **Open in Vue Playground** to share snippets.
+- Built on the public API of `@vue/repl` (pinned to the 4.7 minor range); upgrades ship with new releases of this plugin.
