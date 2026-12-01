@@ -23,7 +23,7 @@ VitePress 提供了不少实用的扩展入口。你可以在配置中调整 Mar
 
 功能只改 Markdown 时，这并不麻烦。等它还要生成数据、注册组件、导入样式和处理浏览器交互，插件作者就得自己把这些代码接起来，使用者也要照着说明，在配置和主题入口里分别安装。
 
-所以，真正缺少的不是另一个 Hook，而是一种能告诉框架“这些代码都属于同一个插件”的办法。
+所以，真正缺少的不是另一个 Hook，而是一种能告诉框架「这些代码都属于同一个插件」的机制。
 
 ## KawaPress 插件规范定义 {#the-kawapress-plugin-contract}
 
@@ -111,7 +111,7 @@ export default nagi({
 })
 ```
 
-这里没有一个拥有特殊权限的“官方主题层”。nagi 的界面由 Runtime Plugin 安装，它组合的每项能力也都是普通 Plugin。官方自己使用的，就是第三方可以使用的公开入口。
+这里没有一个拥有特殊权限的「官方主题层」。nagi 的界面由 Runtime Plugin 安装，它组合的每项能力也都是普通 Plugin。官方使用的正是向所有第三方开放的同一套公开接口。
 
 ## 在 Preset 上继续添加插件 {#add-plugins-to-a-preset}
 
@@ -132,7 +132,7 @@ Preset 内置的 Plugin 会先加入，你在 `plugins` 中填写的内容随后
 
 ## 替换 Preset 内置的插件 {#replace-a-preset-plugin}
 
-想改变 Preset 已经包含的某个插件，就在 `plugins` 里放一个同名的插件。它会顶替 Preset 里的那一个，并留在原来的位置上执行。插件名就是插件对象的 `name`，官方插件使用包名。下面把 nagi 的代码高亮换成加载了自定义 grammar 的版本：
+如果需要替换 Preset 已内置的某个插件，只需在 `plugins` 数组中放入一个同名插件。它会取代 Preset 中的原插件，并保持在原来的执行位置。插件名由插件对象的 `name` 字段决定，官方插件均使用其 npm 包名。下面的示例将 nagi 内置的代码高亮替换为加载了自定义语法高亮规则的版本：
 
 ```ts
 import { shikiPlugin } from '@kawapress/plugin-shiki'
@@ -146,13 +146,13 @@ export default nagi({
 })
 ```
 
-替换后只有你传入的选项生效，Preset 原来给这个插件的选项不会合并进来。nagi 给代码高亮的唯一额外选项是 `twoslash: true`；用到 Twoslash 时把它一起写上。明暗两套 GitHub 主题是插件自己的默认值，不需要重复。
+替换后仅你传入的新选项生效，Preset 原本传递给该插件的选项不会被自动合并。nagi 为代码高亮额外开启的唯一选项是 `twoslash: true`，如果需要使用 Twoslash，请记得一并写上；明暗双色 GitHub 主题属于插件自身的默认值，无需重复配置。
 
-同一个名字只能出现一次。两个同名插件同时生效会让同一项能力执行两遍，KawaPress 在加载配置时直接报错。
+同一个插件名只能出现一次。如果同时存在两个同名插件，会导致同一能力重复执行，KawaPress 会在加载配置时直接报错。
 
-KawaPress 不使用数字优先级，也不在背后猜测插件依赖。配置文件展示的顺序，就是能力实际组合的顺序。
+KawaPress 不使用数字优先级，也不在背后隐式推断插件依赖。配置文件中书写的顺序，就是各项能力实际组合与执行的顺序。
 
-如果要设计完全不同的界面，可以不使用 Preset，直接从 `defineConfig()` 开始：
+如果你希望完全定制站点的页面架构，可以跳过 Preset，直接从 `defineConfig()` 开始：
 
 ```ts
 import { defineConfig } from 'kawapress'
@@ -167,8 +167,8 @@ export default defineConfig({
 })
 ```
 
-自定义主题 Plugin 需要注册 KawaPress 渲染页面所需的布局组件。更换 Preset，就是更换最外层的配置函数；配置中没有另一份需要叠加维护的 `presets` 列表。
+自定义主题 Plugin 需要注册 KawaPress 渲染页面所需的全局布局组件。切换 Preset 只需更换最外层的配置函数，无需维护额外的 `presets` 列表。
 
 ## 开始编写插件 {#start-writing-a-plugin}
 
-本篇解释了 KawaPress 为什么这样组织插件。实际编写时，请阅读[插件开发](/plugins/plugin-development)。那里按扩展位置列出了六个生成侧方法与两个运行侧方法，并给出可以直接参考的代码。
+本文介绍了 KawaPress 插件体系的设计思路。准备动手开发时，请继续阅读[插件开发](/plugins/plugin-development)——那里按扩展点系统梳理了生成侧与运行侧的全部 API，并附有可直接参考的完整示例。

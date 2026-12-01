@@ -7,7 +7,7 @@ description: 使用目录和 locales 配置组织多语言文档站。
 
 KawaPress 根据 URL 选择语言。把默认语言放在根目录，其他语言放进各自的子目录。使用默认 nagi 界面时，站点会自动显示语言切换菜单。
 
-## 放置不同语言的页面 {#add-pages-for-each-language}
+## 按目录组织多语言页面 {#add-pages-for-each-language}
 
 下面的站点以中文为默认语言，并提供英文：
 
@@ -141,7 +141,7 @@ export default nagi({
 })
 ```
 
-链接只需要写默认语言的路径。helper 会为英文侧边栏自动加上 `/en`。
+链接只需填写默认语言的路径，该辅助函数会自动为英文侧边栏补全 `/en` 前缀。
 
 ## 顶部导航与分区侧边栏 {#top-navigation-and-sections}
 
@@ -167,14 +167,14 @@ export default nagi({
 | 字段 | 说明 |
 | --- | --- |
 | `text` | 链接上显示的文字。 |
-| `link` | 点击后打开的页面，写不带语言前缀以外的站点路径，例如 `/guide/getting-started`。 |
+| `link` | 点击后打开的页面路径（不含站点 `base`），例如 `/guide/getting-started`。 |
 | `activeMatch` | 可选。路径前缀，当前页面在这个前缀之下时，这一项会高亮。不写时只在 `link` 本身这一页高亮。 |
 
 上面的「指南」写了 `activeMatch: '/guide'`，所以读者在 `/guide/` 下的任何页面，这一项都是高亮的，而不只是在「快速开始」这一页。
 
 窄屏幕上，这些链接不会挤在顶部，而是出现在点开菜单按钮后展开的区域里，排在语言列表前面。
 
-### 让每个分区有自己的侧边栏 {#sidebar-per-section}
+### 为每个分区配置独立侧边栏 {#sidebar-per-section}
 
 `sidebar` 可以写成「路径前缀 → 侧边栏」的对象，当前页面在哪个前缀之下，就显示哪个侧边栏：
 
@@ -298,7 +298,7 @@ export default nagi({
 })
 ```
 
-### 每种语言各写各的 {#per-locale-navigation}
+### 按语言独立配置导航 {#per-locale-navigation}
 
 `nav` 和 `sidebar` 都是主题配置，所以每种语言可以覆盖它们。把链接指向各自语言下的页面即可：
 

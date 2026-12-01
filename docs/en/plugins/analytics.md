@@ -1,35 +1,33 @@
 ---
 title: Analytics
-description: Add Google Analytics, Plausible, Umami and Cloudflare Web Analytics with one plugin, with in-site navigation counted correctly.
+description: Integrate Google Analytics, Plausible, Umami, and Cloudflare Web Analytics through a single config, with accurate tracking across SPA-style in-site navigation.
 ---
 
 # Analytics
 
-Once a site is live you want to know how many people read which pages. This plugin puts the common services behind one config. It writes the analytics scripts into your pages and covers the one thing single-page apps tend to miss: moving between pages inside the site does not reload the document, so some services never see those page views.
+Once a site goes live, you want to know how readers discover and navigate your pages. `@kawapress/plugin-analytics` brings the most common analytics providers behind one unified config—injecting the required scripts while ensuring client-side route transitions are counted accurately.
 
-Four services are supported:
+Four providers are supported:
 
 - Google Analytics (GA4)
 - Plausible
 - Umami
 - Cloudflare Web Analytics
 
-## Enable the plugin {#enable-the-plugin}
+## Install and enable {#enable-the-plugin}
 
 ::: code-group
+```sh [npm]
+npm install --save-dev @kawapress/plugin-analytics
+```
 
 ```sh [pnpm]
 pnpm add --save-dev @kawapress/plugin-analytics
 ```
 
-```sh [npm]
-npm install --save-dev @kawapress/plugin-analytics
-```
-
-```sh [yarn]
+```sh [Yarn]
 yarn add --dev @kawapress/plugin-analytics
 ```
-
 :::
 
 ```ts
@@ -46,33 +44,33 @@ export default nagi({
 })
 ```
 
-At least one service is required, otherwise the build fails. You can configure several; each one reports on its own.
+At least one provider must be configured; otherwise, the build fails. You can enable multiple providers simultaneously, and each reports independently.
 
 ## Options {#options}
 
 | Option | Description |
 | --- | --- |
 | `google.id` | GA4 measurement ID, starting with `G-`. |
-| `plausible.domain` | The domain registered in Plausible, without protocol or path. |
-| `plausible.src` | Script URL, `https://plausible.io/js/script.js` by default. Change it when you self-host. |
-| `umami.websiteId` | Website ID from the Umami dashboard. |
-| `umami.src` | Script URL. Umami has no shared official address, so it is required. |
-| `cloudflare.token` | Site token of Cloudflare Web Analytics. |
-| `dev` | `false` by default. Set it to `true` to inject the scripts during `kawapress dev` too. |
+| `plausible.domain` | Domain registered in Plausible, without protocol or path. |
+| `plausible.src` | Script URL (defaults to `https://plausible.io/js/script.js`). Override when self-hosting. |
+| `umami.websiteId` | Website ID from your Umami dashboard. |
+| `umami.src` | Script URL (required because Umami has no single official host). |
+| `cloudflare.token` | Site token from Cloudflare Web Analytics. |
+| `dev` | Defaults to `false`. Set to `true` to inject analytics scripts during `kawapress dev` as well. |
 
-Options are checked when the config is read. If `google.id` does not start with `G-`, or `umami.src` is missing, the build fails and names the option. Universal Analytics (`UA-` IDs) no longer runs and is not supported.
+Options are validated when loading config—invalid values (such as a `google.id` not starting with `G-` or a missing `umami.src`) fail the build and name the offending option. Universal Analytics (`UA-` IDs) has been retired and is not supported.
 
-## The services {#services}
+## Providers {#services}
 
 ### Google Analytics {#google}
 
-Copy the measurement ID that starts with `G-` from **Admin → Data streams** in Google Analytics:
+Copy your `G-` measurement ID from **Admin → Data streams** in Google Analytics:
 
 ```ts
 analyticsPlugin({ google: { id: 'G-XXXXXXX' } })
 ```
 
-The plugin turns gtag's `send_page_view` off and sends one `page_view` itself every time a page is shown, with `page_location` and `page_title`. The first load takes the same path, so a visit is counted once and never twice.
+The plugin disables gtag's automatic `send_page_view` and explicitly dispatches a `page_view` event (with `page_location` and `page_title`) on every page display—including the initial load—so each visit is counted exactly once.
 
 ### Plausible {#plausible}
 
@@ -80,7 +78,7 @@ The plugin turns gtag's `send_page_view` off and sends one `page_view` itself ev
 analyticsPlugin({ plausible: { domain: 'example.com' } })
 ```
 
-A self-hosted Plausible needs its own script address:
+For self-hosted Plausible instances, specify your custom script URL:
 
 ```ts
 analyticsPlugin({
@@ -88,7 +86,7 @@ analyticsPlugin({
 })
 ```
 
-The Plausible script watches the browser history itself, so in-site navigation needs nothing more.
+Plausible's script monitors browser History API transitions natively, so in-site navigation works automatically.
 
 ### Umami {#umami}
 
@@ -101,7 +99,7 @@ analyticsPlugin({
 })
 ```
 
-The Umami script also handles in-site navigation by itself.
+Umami's script also tracks in-site navigation automatically.
 
 ### Cloudflare Web Analytics {#cloudflare}
 
@@ -109,26 +107,26 @@ The Umami script also handles in-site navigation by itself.
 analyticsPlugin({ cloudflare: { token: 'your-site-token' } })
 ```
 
-The plugin writes `"spa": true` into the beacon config, so Cloudflare counts in-site navigation as new page views.
+The plugin writes `"spa": true` into the beacon configuration so Cloudflare records client-side route transitions as page views.
 
 ## Behavior during development {#development}
 
-By default only pages made by `kawapress build` carry the analytics scripts. `kawapress dev` injects nothing, so local work never pollutes your numbers.
+By default, only production builds (`kawapress build`) include analytics scripts; `kawapress dev` injects nothing so local browsing never pollutes your metrics.
 
-To check the setup while developing, set `dev: true`:
+To test your analytics integration locally, enable `dev: true`:
 
 ```ts
 analyticsPlugin({ google: { id: 'G-XXXXXXX' }, dev: true })
 ```
 
-## What happens in the browser {#what-happens-in-the-browser}
+## Runtime behavior {#what-happens-in-the-browser}
 
-- Every script loads with `async` or `defer`, so rendering is never blocked.
-- With only Plausible, Umami or Cloudflare configured, the plugin adds no analytics code to the page bundle. Only Google registers a small route hook that sends `page_view`.
-- A change of only the query string or the hash does not count as another page view.
+- All scripts load with `async` or `defer` and never block rendering.
+- When using only Plausible, Umami, or Cloudflare, zero runtime JavaScript is added to your client bundle. Only Google Analytics registers a tiny router hook to report `page_view` events.
+- Changing only the query string or URL hash does not trigger an extra page view.
 
 ## Limitations {#limitations}
 
-- The plugin shows no cookie consent banner and has no consent management. If your site must follow local privacy laws, handle that yourself and do not enable a service before the reader agrees.
-- There is no API for custom events yet.
-- The scripts are third-party scripts. When a reader's browser blocks them, the page still works; the visit is just not counted.
+- Does not include a cookie banner or consent management. If local privacy laws apply to your site, manage consent separately before enabling tracking providers.
+- No custom event tracking API is provided yet.
+- Analytics scripts are third-party resources; if a reader's browser or blocker stops them, the page continues working normally without counting the visit.

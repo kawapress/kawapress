@@ -1,35 +1,33 @@
 ---
 title: 网站统计
-description: 用一个插件接入 Google Analytics、Plausible、Umami 与 Cloudflare Web Analytics，站内跳转也会被正确统计。
+description: 通过一份统一配置接入 Google Analytics、Plausible、Umami 与 Cloudflare Web Analytics，自动兼容单页站内跳转统计。
 ---
 
 # 网站统计
 
-站点上线后，总要知道有多少人读了哪些页面。统计插件把几种常见服务放进同一份配置：它在页面里写入统计脚本，并补上单页应用最容易漏掉的一环——站内跳转不会刷新页面，部分服务因此收不到页面浏览。
+站点上线后，通常需要了解访问量和热门页面。`@kawapress/plugin-analytics` 将常用的网站统计服务整合进同一份配置中，负责注入统计脚本，并补齐单页应用最容易遗漏的环节——站内无刷新跳转时的页面浏览（page view）上报。
 
-目前支持四种服务：
+目前支持以下四种服务：
 
 - Google Analytics（GA4）
 - Plausible
 - Umami
 - Cloudflare Web Analytics
 
-## 启用插件 {#enable-the-plugin}
+## 安装与启用 {#enable-the-plugin}
 
 ::: code-group
+```sh [npm]
+npm install --save-dev @kawapress/plugin-analytics
+```
 
 ```sh [pnpm]
 pnpm add --save-dev @kawapress/plugin-analytics
 ```
 
-```sh [npm]
-npm install --save-dev @kawapress/plugin-analytics
-```
-
-```sh [yarn]
+```sh [Yarn]
 yarn add --dev @kawapress/plugin-analytics
 ```
-
 :::
 
 ```ts
@@ -46,33 +44,33 @@ export default nagi({
 })
 ```
 
-至少要配置一个服务，否则构建会报错。可以同时配置多个，各自独立上报。
+至少需要配置一项统计服务，否则构建会直接报错。你也可以同时配置多个服务，它们会各自独立上报。
 
-## 选项 {#options}
+## 配置选项 {#options}
 
 | 选项 | 说明 |
 | --- | --- |
-| `google.id` | GA4 的衡量 ID，以 `G-` 开头。 |
-| `plausible.domain` | 在 Plausible 中登记的域名，不带协议和路径。 |
-| `plausible.src` | 脚本地址，默认 `https://plausible.io/js/script.js`。自托管时改成自己的地址。 |
-| `umami.websiteId` | Umami 控制台里的网站 ID。 |
-| `umami.src` | 脚本地址。Umami 没有统一的官方地址，所以必填。 |
-| `cloudflare.token` | Cloudflare Web Analytics 的站点 token。 |
-| `dev` | 默认 `false`。设为 `true` 时，`kawapress dev` 也会注入脚本。 |
+| `google.id` | GA4 衡量 ID，以 `G-` 开头。 |
+| `plausible.domain` | 在 Plausible 中登记的域名，不含协议头与路径。 |
+| `plausible.src` | 统计脚本地址，默认 `https://plausible.io/js/script.js`；自托管时替换为自己的地址。 |
+| `umami.websiteId` | Umami 控制台中的网站 ID。 |
+| `umami.src` | 统计脚本地址。由于 Umami 没有统一的官方托管地址，该项为必填。 |
+| `cloudflare.token` | Cloudflare Web Analytics 站点 token。 |
+| `dev` | 默认 `false`。设为 `true` 时，在 `kawapress dev` 开发服务器中也会注入脚本。 |
 
-选项在读取配置时就会检查。例如 `google.id` 不是 `G-` 开头，或 `umami.src` 缺失，构建会直接报错，并指出是哪一项。Universal Analytics（`UA-` 开头）已经停止服务，不受支持。
+所有选项都会在读取配置阶段完成校验。例如 `google.id` 未以 `G-` 开头，或缺少 `umami.src`，构建会直接报错并指出具体配置项。Universal Analytics（`UA-` 开头）已停止服务，不再支持。
 
-## 各个服务 {#services}
+## 各统计服务配置 {#services}
 
 ### Google Analytics {#google}
 
-在 Google Analytics 的 **管理 → 数据流** 里复制以 `G-` 开头的衡量 ID：
+前往 Google Analytics 的 **管理 → 数据流** 复制以 `G-` 开头的衡量 ID：
 
 ```ts
 analyticsPlugin({ google: { id: 'G-XXXXXXX' } })
 ```
 
-插件把 gtag 的 `send_page_view` 关闭，改由站点在每次页面显示时发送一次 `page_view`，带上 `page_location` 和 `page_title`。首次加载也走同一条路径，所以每次浏览只会记一次，不会重复。
+插件会关闭 gtag 默认的 `send_page_view`，改由 KawaPress 在每次页面展示时主动上报一次 `page_view`（附带 `page_location` 与 `page_title`）。首次访问与后续站内跳转均走同一路径，确保每次浏览只统计一次，不会重复上报。
 
 ### Plausible {#plausible}
 
@@ -80,7 +78,7 @@ analyticsPlugin({ google: { id: 'G-XXXXXXX' } })
 analyticsPlugin({ plausible: { domain: 'example.com' } })
 ```
 
-自托管的 Plausible 需要改写脚本地址：
+使用自托管 Plausible 时，需要同时指定 `src`：
 
 ```ts
 analyticsPlugin({
@@ -88,7 +86,7 @@ analyticsPlugin({
 })
 ```
 
-Plausible 的脚本会自己监听浏览器的历史记录，站内跳转无需额外处理。
+Plausible 官方脚本内置了对浏览器 History API 的监听，站内跳转无需额外处理。
 
 ### Umami {#umami}
 
@@ -101,7 +99,7 @@ analyticsPlugin({
 })
 ```
 
-Umami 的脚本同样自己处理站内跳转。
+Umami 脚本同样会自动追踪站内路由跳转。
 
 ### Cloudflare Web Analytics {#cloudflare}
 
@@ -109,26 +107,26 @@ Umami 的脚本同样自己处理站内跳转。
 analyticsPlugin({ cloudflare: { token: '你的站点 token' } })
 ```
 
-插件会在信标配置中写入 `"spa": true`，让 Cloudflare 把站内跳转算作新的页面浏览。
+插件会在 Beacon 配置中自动写入 `"spa": true`，让 Cloudflare 将站内无刷新跳转计为新的页面浏览。
 
-## 开发时的行为 {#development}
+## 开发模式行为 {#development}
 
-默认只有 `kawapress build` 生成的页面带有统计脚本。运行 `kawapress dev` 时不注入任何脚本，本地调试不会污染统计数据。
+默认情况下，仅 `kawapress build` 生成的生产页面会包含统计脚本；运行 `kawapress dev` 时不会注入任何脚本，避免本地调试污染线上统计数据。
 
-想在开发时验证接入是否正确，设置 `dev: true`：
+如果需要在开发模式下验证统计上报，可临时开启 `dev: true`：
 
 ```ts
 analyticsPlugin({ google: { id: 'G-XXXXXXX' }, dev: true })
 ```
 
-## 运行时的行为 {#what-happens-in-the-browser}
+## 浏览器运行时行为 {#what-happens-in-the-browser}
 
-- 所有脚本都带 `async` 或 `defer`，不阻塞页面渲染。
-- 只配置了 Plausible、Umami 或 Cloudflare 时，这个插件不会向页面包加入任何统计代码。只有配置了 Google，才会注册一个很小的路由钩子，用来发送 `page_view`。
-- 只改变地址里的查询参数或 hash，不会再计一次页面浏览。
+- 所有外部统计脚本均附带 `async` 或 `defer` 属性，不会阻塞页面渲染。
+- 如果仅配置了 Plausible、Umami 或 Cloudflare，插件不会向客户端打包任何额外运行时代码；只有启用 Google Analytics 时，才会注册一个轻量的路由钩子用于发送 `page_view`。
+- 仅改变 URL 的查询参数或 hash 锚点，不会重复计入页面浏览。
 
 ## 注意事项 {#limitations}
 
-- 插件不提供 Cookie 同意弹窗，也不内置同意管理。需要遵守当地隐私法规的站点，请自行处理，并在读者同意之前不要启用相应的服务。
-- 暂时没有自定义事件的 API。
-- 统计脚本是第三方脚本。读者的浏览器拦截它们时，页面仍然正常，只是不会计入统计。
+- 插件不内置 Cookie 同意弹窗或隐私合规管理。若站点需要遵守当地隐私法规（如 GDPR），请自行处理授权流程，在获得用户同意前不要启用对应统计服务。
+- 暂未提供自定义事件上报 API。
+- 统计脚本属于第三方资源，当读者的浏览器或广告拦截插件屏蔽它们时，页面正文仍会正常展示，仅不计入统计。

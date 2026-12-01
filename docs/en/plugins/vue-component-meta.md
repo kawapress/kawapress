@@ -1,13 +1,13 @@
 ---
 title: Component API
-description: Read props, events, slots and exposed members from Vue component source at build time, render them as API tables that stay in sync, and feed the controls of component demos.
+description: Extract props, events, slots, and exposed members from Vue component source at build time, rendering API tables that stay in sync and powering interactive demo controls.
 ---
 
 # Component API
 
-In a component library's docs, the API tables take the most effort and go stale the fastest: a component gains a prop and the table is forgotten.
+Hand-written API tables are the most tedious—and fastest-decaying—part of component library docs: a component gains or changes a prop, and the table is easily forgotten.
 
-`@kawapress/plugin-vue-component-meta` reads component source at build time with [vue-component-meta](https://github.com/vuejs/language-tools/tree/master/packages/component-meta) and renders props, events, slots and exposed members as tables. It works through the TypeScript type checker, so imported types, `withDefaults` values and JSDoc all come through. When the component changes, so do the tables.
+`@kawapress/plugin-vue-component-meta` analyzes Vue component source at build time using [vue-component-meta](https://github.com/vuejs/language-tools/tree/master/packages/component-meta) and renders props, events, slots, and exposed members (`defineExpose`) as structured tables. Powered by the TypeScript type checker, it resolves imported types, `withDefaults` values, and JSDoc comments automatically—whenever your component changes, the API tables stay in sync.
 
 ## Install {#install}
 
@@ -15,7 +15,7 @@ In a component library's docs, the API tables take the most effort and go stale 
 npm install --save-dev @kawapress/plugin-vue-component-meta typescript
 ```
 
-TypeScript 6 is a peer dependency. The native TypeScript 7 does not have the JavaScript API the checker needs yet.
+TypeScript 6 is a peer dependency. TypeScript 7's native implementation does not yet expose the JavaScript API required by the type checker and is not currently supported.
 
 ```ts
 import vueComponentMetaPlugin from '@kawapress/plugin-vue-component-meta'
@@ -28,27 +28,27 @@ export default nagi({
 
 ## Render API tables {#render-tables}
 
-Write a `ComponentApi` tag in Markdown, with `src` pointing to the component file:
+Place a `<ComponentApi>` tag in Markdown with `src` pointing to the component file:
 
 ```md
 <ComponentApi src="../../components/examples/KButton.vue" />
 ```
 
-`src` is relative to the current Markdown file, or a Vite alias such as `@/components/Button.vue`. Here are the tables of an example button on this site:
+`src` resolves relative to the current Markdown file and also supports Vite aliases such as `@/components/Button.vue`. Below are the generated tables for this site's sample button component:
 
 <ComponentApi src="../../components/examples/KButton.vue" />
 
-Add `only` to render one table: `props`, `events`, `slots` or `exposed`.
+Pass `only` to render a single table (`props`, `events`, `slots`, or `exposed`):
 
 ```md
 <ComponentApi src="../../components/examples/KButton.vue" only="events" />
 ```
 
-Empty tables are left out.
+Tables with no entries are omitted automatically.
 
-## Describe with JSDoc {#jsdoc}
+## Documenting with JSDoc {#jsdoc}
 
-Descriptions come from JSDoc on the component's types:
+Table descriptions are extracted from JSDoc comments on the component's type definitions:
 
 ```ts
 export interface KButtonProps {
@@ -58,69 +58,69 @@ export interface KButtonProps {
    */
   size?: 'small' | 'medium' | 'large'
   /**
-   * The old rounded switch; use the theme tokens instead.
+   * Legacy rounded switch; use theme tokens instead.
    * @deprecated removed in 0.2.0
    */
   rounded?: boolean
 }
 ```
 
-- `@deprecated`: strikes through the name and shows the note.
-- `@since`: shows the version note.
-- `@ignore`: keeps the prop out of the table and out of the demo controls.
-- `@control`: picks the control in the demo controls, see [Control inference](#controls).
+- `@deprecated`: strikes through the member name and displays the deprecation note.
+- `@since`: displays the version badge.
+- `@ignore`: excludes the prop from both the API table and Component Demo controls.
+- `@control`: overrides the inferred input control in demo playgrounds; see [Control inference](#controls).
 
-Write event descriptions right above each event in the `defineEmits` type; both the property form and the call-signature form work:
+Write event descriptions directly above each event in the `defineEmits` type—both property syntax and call-signature syntax are supported:
 
 ```ts
 const emit = defineEmits<{
-  /** Fired on click, with the number of presses so far. */
+  /** Fired on click, with the cumulative number of clicks. */
   press: [times: number]
 }>()
 ```
 
 ## Control inference {#controls}
 
-Each prop gets a control from its type. The controls of [Component Demo](/en/plugins/vue-component-demo#controls) use it to build their inputs:
+Each prop's TypeScript type is automatically mapped to an input control used by the [Component Demo](/en/plugins/vue-component-demo#controls) playground:
 
 | Type | Control |
 | --- | --- |
 | `boolean` | switch |
 | `number` | number input |
 | `string` | text input |
-| literal union such as `'small' \| 'large'` | options |
-| object, array, `string \| number` and similar | JSON input |
+| literal union (e.g., `'small' \| 'large'`) | options |
+| object, array, `string \| number`, etc. | JSON input |
 | function, `VNode`, component | no control |
 
-The JSDoc tags `@control text`, `number`, `boolean`, `json` or `none` override the inferred control.
+Override the inferred control with `@control text`, `number`, `boolean`, `json`, or `none`.
 
-## Use the data elsewhere {#data}
+## Using component metadata directly {#data}
 
-Other plugins and page components can import a component's description directly:
+Other plugins and page components can import a component's extracted metadata directly using the `?component-doc` query:
 
 ```ts
 import type { ComponentDoc } from '@kawapress/plugin-vue-component-meta'
 import doc from './Button.vue?component-doc'
 ```
 
-The default export of `?component-doc` is a `ComponentDoc` with `name`, `description`, `props`, `events`, `slots` and `exposed`. It is generated as static JSON at build time, and the type checker never reaches the browser.
+The default export of `?component-doc` is a `ComponentDoc` object containing `name`, `description`, `props`, `events`, `slots`, and `exposed`. It is compiled into static JSON at build time, so the TypeScript checker is never bundled for the browser.
 
-## Output for AI tools {#ai-output}
+## AI-ready output {#ai-output}
 
-In the page `.md` and in `llms-full.txt`, `ComponentApi` becomes Markdown tables with the same content.
+In per-page `.md` files and `llms-full.txt`, `<ComponentApi>` renders as equivalent standard Markdown tables.
 
 ## Options {#options}
 
 | Option | Description |
 | --- | --- |
-| `tsconfig` | The tsconfig used to check components, relative to the site root. By default, the nearest `tsconfig.json` above each component, or a built-in minimal config when there is none. |
-| `ignoreTypes` | Type names that are not expanded, such as large DOM types; the table shows just the name. |
-| `tag` | The tag name in Markdown. Default `ComponentApi`. |
-| `labels`, `localeLabels` | Override the table text. `labels` applies to every language, `localeLabels` per language. |
+| `tsconfig` | Path to the `tsconfig.json` used to analyze components, relative to the site root. Defaults to the nearest `tsconfig.json` above each component, falling back to a minimal built-in config. |
+| `ignoreTypes` | Type names that should not be expanded (such as large DOM types); the table displays only the type name. |
+| `tag` | Custom tag name in Markdown. Defaults to `ComponentApi`. |
+| `labels`, `localeLabels` | Override table labels. `labels` applies globally; `localeLabels` overrides per locale. |
 
-## Limits {#limits}
+## Limitations {#limits}
 
-- The first component analysis loads TypeScript: about 0.3 seconds and 300 MB of memory. Only pages that use `ComponentApi` or demo controls pay for it.
-- `vue` must be resolvable from the component's folder, since the types of `defineProps` and the other macros come from it. Otherwise the tables are empty and the build warns.
-- When the checker cannot read the props of a generic component (`<script setup generic="T">`), the table shows a notice and the build warns.
-- A relative `src` is resolved against the page path after `rewrites`.
+- Initializing TypeScript for the first component analysis takes roughly 0.3 seconds and 300 MB of memory. Only pages using `<ComponentApi>` or demo controls incur this cost.
+- `vue` must be resolvable from the component's directory so macro types like `defineProps` can be resolved; otherwise, tables render empty and the build logs a warning.
+- If the type checker cannot extract props from a generic component (`<script setup generic="T">`), the table displays a notice and the build logs a warning.
+- Relative `src` paths are resolved against the page path after `rewrites`.

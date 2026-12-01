@@ -206,4 +206,4 @@ export default {
 
 A Loader result must be lossless standard JSON: `null`, booleans, finite numbers, strings, arrays, and plain objects. Do not return `undefined`, `Date`, `Map`, `Set`, functions, class instances, circular references, or Vue refs. KawaPress reports the Loader file and exact property instead of allowing `JSON.stringify()` to silently discard data.
 
-A Data Loader supplies data to an existing page. It does not create routes and is not a Content Layer; Markdown files still define the pages that can be visited.
+A Data Loader supplies data to an existing page. It does not create routes and is not a Content Layer; pages are still defined by Markdown files (or by plugins using `api.pages()`).

@@ -237,7 +237,7 @@ export const pluginSidebars = defineLocalizedSidebars({
         },
         {
           text: {
-            zhCN: 'Vue 演练场',
+            zhCN: 'Vue REPL',
             en: 'Vue REPL',
           },
           link: '/plugins/vue-repl',

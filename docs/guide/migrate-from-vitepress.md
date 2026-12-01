@@ -7,7 +7,7 @@ description: 将现有的 VitePress 文档站迁移到 KawaPress：保留 Markdo
 
 如果你已经有一个用 VitePress 搭建的文档站，这篇指南会带你一步步搬到 KawaPress。
 
-## 什么不变，什么要改 {#what-stays-the-same}
+## 哪些保持不变，哪些需要调整 {#what-stays-the-same}
 
 大多数站点的 Markdown 正文不需要改动：Frontmatter、自定义容器、代码组、代码行高亮、`<<<` 代码片段、`<!--@include-->`、`[[toc]]`、`:tada:` 表情和 `<Badge>` 的写法都保持原样。
 
@@ -157,7 +157,7 @@ export default defineConfig({
 | `markdown.toc` | 改名 / 形态不同 | nagi 默认内置 `@kawapress/plugin-toc`；需要修改标题级别时在 `plugins` 中传入 `tocPlugin({ level: [2, 3, 4] })` |
 | `markdown.gfmAlerts`、`markdown.container`、`markdown.emoji` | 改名 / 形态不同 | nagi 默认内置 `@kawapress/plugin-github-alerts`、`@kawapress/plugin-container` 和 `@kawapress/plugin-emoji` |
 | `markdown.config` | 改名 / 形态不同 | 在 Generator Plugin 中使用 `api.markdown((md) => { ... })` |
-| `vite` | 改名 / 形态不同 | 在 Generator Plugin 中使用 `api.vite((config) => { ... })` |
+| `vite` | 相同 | 支持顶层 `vite` 字段，或在 Generator Plugin 中使用 `api.vite((config) => { ... })` |
 | `transformPageData`、`transformHead`、`buildEnd` | 改名 / 形态不同 | 在 Generator Plugin 中分别使用 `api.pageData()`、`api.pageArtifact()` 和 `api.buildArtifacts()` |
 | `postRender`、`transformHtml` | 暂不支持 | 无整页 HTML 字符串后处理钩子 |
 | `outDir`、`assetsDir`、`cacheDir` | 暂不支持 | 构建产物固定输出到 `dist/`，静态资源位于 `dist/assets/` |
@@ -327,9 +327,9 @@ const site = useSite()
 以下功能目前不在 KawaPress 中提供：
 
 - **团队展示页组件（`VPTeamMembers` 等）**：KawaPress 不内置团队卡片组件，可以使用普通 Vue 组件配合 UnoCSS 工具类编写。
-- **动态路由生成（`[pkg].paths.ts`）**：页面全部来自磁盘上的 Markdown 文件（配合 `rewrites` 改写路径），不提供按参数批量生成虚拟页面的路由加载器。
+- **文件级动态路由（`[pkg].paths.ts`）**：暂不提供文件级的 `[pkg].paths.ts` 动态路由加载器；如需按数据批量生成页面，可在插件中使用生成侧的 [`api.pages()`](/plugins/plugin-development#pages)。
 - **多版本文档切换**：未内置版本管理与切换功能。
-- **博客、归档与 RSS**：未内置博客布局与 RSS 生成器，文章列表仍可通过 `createContentLoader()` 自行汇总。
+- **内置博客布局与归档页**：未内置博客主题与归档页面，文章列表可通过 `createContentLoader()` 自行汇总；RSS / Atom / JSON Feed 订阅源可安装官方插件 [`@kawapress/plugin-feed`](/plugins/feed)。
 - **单页覆盖上下篇链接**：上下篇导航固定按当前侧边栏顺序生成。
 - **`::: raw` 样式隔离容器**：未内置 `::: raw` 容器。
 - **Carbon Ads 广告位**：nagi 未内置广告配置，需要展示内容时可通过 Runtime Plugin 挂入 `doc.toc` 等 Outlet。

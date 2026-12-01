@@ -1,17 +1,17 @@
 ---
 title: Vue REPL
-description: 在文档里嵌入可编辑、可运行的 Vue 示例，点击「运行」才加载 @vue/repl，不影响页面首屏，并能一键在 Vue Playground 中打开。
+description: 在文档中嵌入可编辑、可实时运行的 Vue 代码示例，点击「运行」后才按需加载 @vue/repl 以保障首屏速度，并支持一键在 Vue Playground 中打开。
 ---
 
 # Vue REPL
 
-教程和组件库文档里，读者最想做的事是「改一行，看看会怎样」。`@kawapress/plugin-vue-repl` 把一个代码块变成可以编辑、可以运行的示例，背后是 Vue 官方的 [`@vue/repl`](https://github.com/vuejs/repl)，和 [play.vuejs.org](https://play.vuejs.org) 用的是同一套。
+阅读教程或组件库文档时，开发者最常想做的事往往是「随手改几行代码，看看效果如何」。`@kawapress/plugin-vue-repl` 能将普通代码块变成可编辑、可运行的交互式示例，底层基于 Vue 官方的 [`@vue/repl`](https://github.com/vuejs/repl)，与 [play.vuejs.org](https://play.vuejs.org) 采用同一套引擎。
 
-REPL 本身不小，所以它不会随页面一起下载。页面先显示一个普通的高亮代码块，读者点了「运行」，编辑器和预览才在原位置加载出来。
+由于 REPL 体积较大，它不会随首屏一同加载。页面初始只渲染一个普通的高亮代码块；直到读者点击「运行」，编辑器和预览区才会在原位按需加载。
 
-## 写一个示例 {#write-an-example}
+## 编写一个示例 {#write-an-example}
 
-在 `vue` 代码块的语言处加上 `repl`：
+只需在 `vue` 代码块的语言标识后加上 `repl`：
 
 ````md
 ```vue repl
@@ -29,7 +29,7 @@ const count = ref(0)
 ```
 ````
 
-效果如下，点击「运行」试试：
+渲染效果如下，点击「运行」即可体验：
 
 ```vue repl
 <script setup>
@@ -45,9 +45,9 @@ const count = ref(0)
 </template>
 ```
 
-没有写 `repl` 的 `vue` 代码块不受影响，仍然是普通代码块。
+未标注 `repl` 的普通 `vue` 代码块不受任何影响，仍按常规代码块渲染。
 
-代码块里的内容会作为 `App.vue`。想换个文件名，在后面写 `[文件名]`，和代码组（`code-group`）里给标签命名是同一种写法：
+代码块内容默认作为 `App.vue`。如需自定义文件名，可以在后面添加 `[文件名]`，写法与代码组（`code-group`）的标签命名完全一致：
 
 ````md
 ```vue repl [Counter.vue]
@@ -55,9 +55,9 @@ const count = ref(0)
 ```
 ````
 
-## 多个文件 {#multiple-files}
+## 多文件示例 {#multiple-files}
 
-示例里需要拆出 `.ts`、`.js` 或 `.css` 文件时，把连续的代码块放进 `::: repl` 容器，每个代码块用 `[文件名]` 命名。第一个 `.vue` 文件是入口：
+当示例需要拆分出 `.ts`、`.js` 或 `.css` 等多个文件时，可将连续的代码块放进 `::: repl` 容器中，并用 `[文件名]` 分别为每个文件命名。容器内的第一个 `.vue` 文件会自动作为入口文件：
 
 ````md
 ::: repl
@@ -87,11 +87,11 @@ button {
 :::
 ````
 
-容器里只能放代码块，语言可以是 `vue`、`ts`、`js`、`css` 或 `json`。容器里的代码块不必再写 `repl`。同一个容器里文件名不能重复，也至少要有一个 `.vue` 文件。
+`::: repl` 容器内只允许放置代码块，支持 `vue`、`ts`、`js`、`css` 和 `json` 五种语言，且内部代码块无需重复写 `repl`。同一容器内的文件名不可重复，并且至少包含一个 `.vue` 文件。
 
-## 高度 {#height}
+## 自定义高度 {#height}
 
-示例区域默认高 480 像素。在代码块的信息里写 `{height=600}`，单个示例就换成别的高度：
+示例区域的默认高度为 480px。如需为单个示例调整高度，可在代码块信息串中指定 `{height=600}`：
 
 ````md
 ```vue repl {height=300}
@@ -99,17 +99,17 @@ button {
 ```
 ````
 
-容器的写法是 `::: repl {height=600}`。
+多文件容器同样支持该写法：`::: repl {height=600}`。
 
 ## 在 Vue Playground 中打开 {#playground}
 
-每个示例下面都有「在 Vue Playground 中打开」链接，点开后代码已经在 [play.vuejs.org](https://play.vuejs.org) 里了，读者可以在那里继续改、分享。
+每个示例底部都附带「在 Vue Playground 中打开」链接。点击后即可直接带着当前代码跳转到 [play.vuejs.org](https://play.vuejs.org)，方便读者继续调试或分享。
 
-链接在构建时就生成好了，不需要先点「运行」。如果配置了 `importMap`，它也会一起带过去，但 Playground 不会加载你的 `previewStyles`。
+该链接在构建阶段即已生成，无需先点击「运行」就能直接使用。如果配置了 `importMap`，它也会一并带入 Playground，但 `previewStyles` 不会被带过去。
 
-## 让示例用上你的组件库 {#component-library}
+## 在示例中引入你的组件库 {#component-library}
 
-组件库的示例需要 `import { MyButton } from 'my-ui'` 能工作。用 `importMap` 告诉 REPL 这个包从哪里加载，用 `previewStyles` 给预览加上组件库的样式：
+组件库文档往往需要在示例中直接写 `import { MyButton } from 'my-ui'`。只需通过 `importMap` 声明包的加载地址，并用 `previewStyles` 引入组件库样式表即可：
 
 ```ts
 import vueReplPlugin from '@kawapress/plugin-vue-repl'
@@ -131,7 +131,7 @@ export default nagi({
 })
 ```
 
-这样示例里就可以写：
+配置完成后，就可以在示例中直接使用你的组件库：
 
 ````md
 ```vue repl
@@ -145,9 +145,9 @@ import { MyButton } from 'my-ui'
 ```
 ````
 
-`importMap` 的写法是浏览器的[标准 import map](https://developer.mozilla.org/zh-CN/docs/Web/HTML/Element/script/type/importmap)，值必须是浏览器能直接加载的 ES 模块地址。组件库如果依赖 Vue，请让它把 `vue` 当成外部依赖，不要把 Vue 打进自己的文件里，否则预览里会出现两份 Vue。
+`importMap` 遵循浏览器的[标准 Import Map](https://developer.mozilla.org/zh-CN/docs/Web/HTML/Element/script/type/importmap) 规范，其中的值必须是浏览器可直接加载的 ES 模块 URL。如果你的组件库依赖 Vue，打包时请务必将 `vue` 设为外部依赖（external），避免预览环境中出现两份 Vue 实例。
 
-## 配置 {#options}
+## 配置选项 {#options}
 
 ```ts
 import vueReplPlugin from '@kawapress/plugin-vue-repl'
@@ -171,34 +171,34 @@ export default nagi({
 
 | 选项 | 说明 |
 | --- | --- |
-| `importMap` | 额外的 import map，把组件库等自己的包加进 REPL。有 `imports` 和 `scopes` 两部分。 |
-| `previewStyles` | 预览里额外加载的样式表地址，例如组件库的 CSS。 |
-| `editor` | 编辑器，`codemirror`（默认）或 `monaco`。CodeMirror 更轻；Monaco 有补全和类型提示，但更重，还会从 CDN 下载类型声明。 |
-| `eager` | 默认 `false`，点击「运行」才加载。设为 `true` 后，示例滚动到视口附近就自动加载并运行。 |
-| `labels` | 覆盖所有语言的文字。 |
-| `localeLabels` | 只覆盖某一种语言的文字，键是 `locales` 里的语言名。 |
+| `importMap` | 附加的 Import Map，用于在 REPL 中引入组件库等自定义依赖，支持 `imports` 与 `scopes`。 |
+| `previewStyles` | 预览 iframe 中额外加载的样式表 URL 列表，例如组件库 CSS。 |
+| `editor` | 编辑器内核，可选 `codemirror`（默认）或 `monaco`。CodeMirror 更轻快；Monaco 提供代码补全与类型提示，但体积较大且会从 CDN 拉取类型声明。 |
+| `eager` | 默认 `false`，点击「运行」后才加载 REPL。设为 `true` 时，示例滚动至视口附近即自动加载并运行。 |
+| `labels` | 覆盖所有语言的界面文案。 |
+| `localeLabels` | 按语言覆盖界面文案，键为站点 `locales` 中的语言键。 |
 
-可以覆盖的文字有 `region`、`run`、`loading`、`playground`、`failed`。内置中文和英文，其他语言回退英文。
+支持覆盖的文案键包括 `region`、`run`、`loading`、`playground` 和 `failed`。插件内置中文和英文两套文案，其他语言默认回退为英文。
 
-## 明暗模式 {#theme}
+## 深浅色模式 {#theme}
 
-编辑器和预览都会跟随站点的明暗模式，切换时立刻变化。
+编辑器与预览区域都会自动跟随站点的深浅色外观，切换主题时立即同步更新。
 
-## 样式 {#styles}
+## 样式自定义 {#styles}
 
-插件的样式放在 `kawa.plugin` 样式层，只读取公共的 `--kawa-*` 变量。需要微调时，覆盖这些类名：
+插件样式全部位于 `@layer kawa.plugin` 层，且仅读取公共的 `--kawa-*` 变量。如需微调外观，直接覆盖以下类名即可：
 
-| 类名 | 对应的元素 |
+| 类名 | 对应元素 |
 | --- | --- |
-| `.kawa-vue-repl` | 整个示例块 |
-| `.kawa-vue-repl__source` | 点击前显示的代码 |
-| `.kawa-vue-repl__stage` | 加载后放 REPL 的区域 |
-| `.kawa-vue-repl__bar` | 底部放按钮和链接的一栏 |
+| `.kawa-vue-repl` | 整个示例块容器 |
+| `.kawa-vue-repl__source` | 点击运行前展示的静态代码块 |
+| `.kawa-vue-repl__stage` | 加载完成后承载 REPL 的区域 |
+| `.kawa-vue-repl__bar` | 底部操作栏（包含运行按钮与 Playground 链接） |
 | `.kawa-vue-repl__run` | 「运行」按钮 |
 
-## 安装 {#install}
+## 安装与启用 {#install}
 
-nagi 预设没有内置这个插件，需要单独安装：
+nagi 预设未内置该插件，需要单独安装：
 
 ::: code-group
 ```sh [npm]
@@ -225,12 +225,12 @@ export default nagi({
 })
 ```
 
-加入 `plugins` 就够了。需要用到的组件和样式，KawaPress 会自动加载；页面里没有示例时，什么都不会下载。
+将其加入 `plugins` 数组即可生效。KawaPress 会自动按需加载所需的组件与样式，未包含 REPL 示例的页面不会产生任何额外的资源请求。
 
 ## 注意事项 {#limitations}
 
-- 预览里的 Vue 和编译器从 CDN（jsDelivr）加载，读者需要能访问网络。加载失败时按钮旁会提示，可以再点一次重试。
-- 预览运行在 iframe 里，示例代码访问父页面的行为不保证可用。
-- 只支持 Vue。React 等其他框架不在范围内。
-- 不提供在线保存和短链接分享；要分享请用「在 Vue Playground 中打开」。
-- 插件依赖 `@vue/repl` 的公开接口，版本锁在 4.7 的次版本范围内，升级会随本插件的新版本发布。
+- 预览环境所需的 Vue 运行时与编译器从 CDN（jsDelivr）加载，需要读者具备正常网络访问条件。若加载失败，按钮旁会展示提示，再次点击即可重试。
+- 预览运行在独立的 iframe 中，不保证示例代码能直接访问父页面上下文。
+- 仅支持 Vue，不包含 React 或其他前端框架。
+- 不提供在线代码保存或短链分享功能，如需分享请使用「在 Vue Playground 中打开」。
+- 插件基于 `@vue/repl` 的公开接口构建，依赖版本锁定在 4.7 次版本范围内，后续升级将随本插件新版本一并发布。

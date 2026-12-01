@@ -1,23 +1,23 @@
 ---
 title: OpenAPI 集成
-description: 从 OpenAPI 3.x 规格生成 HTTP API 参考：以示例报文为主的接口页、资源地图、Arazzo 旅程、Mock 试一试与版本变更页。
+description: 根据 OpenAPI 3.x 规范生成 HTTP API 参考文档：支持报文即文档的接口页、资源地图、Arazzo 接口旅程、内置 Mock 试一试与版本变更页。
 ---
 
 # OpenAPI 集成
 
-HTTP API 的参考文档常见三个问题：字段说明和示例报文分在两处，读者要来回对照；每个接口都是孤立的卡片，调用顺序得自己拼；接口改了什么，只能去翻更新日志。
+阅读 HTTP API 参考文档时，开发者常常遇到三个困扰：字段说明与示例报文分散在不同区域，需要反复对照；每个接口都像孤立的卡片，调用先后顺序只能自己摸索；接口做了哪些改动，往往要翻遍更新日志才能确认。
 
-`@kawapress/plugin-openapi` 在构建时读 OpenAPI 3.0 / 3.1 规格，直接生成参考页面，不需要先生成再提交 `.md` 文件：
+`@kawapress/plugin-openapi` 会在构建时读取 OpenAPI 3.0 / 3.1 规范文件，直接生成结构化的参考页面，无需提前生成再提交大量 `.md` 文件：
 
-- **报文即文档**：请求体和响应以示例 JSON 为主视图，类型与约束贴在每行末尾，点一行看完整说明；字段表与 TypeScript 是同一份数据的另两种视图。
-- **资源地图**：总览页是「资源 × 动作」矩阵，API 能做什么、不能做什么一眼可见。
-- **旅程**：读 [Arazzo](https://spec.openapis.org/arazzo/latest.html) 工作流，把多个接口连成一条流程，标出值在步骤之间的流向，还能在 Mock 里一键跑通。
-- **试一试**：默认在浏览器里按 schema 校验请求并返回示例响应，不需要服务器，也没有跨域问题。
-- **版本变更**：每个版本存一份快照，自动列出破坏性、新增、弃用的变化，字段旁标出从哪个版本开始有。
+- **报文即文档**：请求体与响应体默认以示例 JSON 为主视图，每行末尾直接标注类型与约束，点击任意行即可展开完整说明；同时支持一键切换为字段表或 TypeScript 类型声明。
+- **资源地图**：总览页以「资源 × 动作」矩阵呈现接口全貌，API 支持哪些操作、不支持哪些操作一目了然。
+- **接口旅程**：解析 [Arazzo](https://spec.openapis.org/arazzo/latest.html) 工作流，将多个接口串联成完整业务流程，高亮字段在步骤之间的流转关系，并支持在 Mock 模式下逐步骤演示跑通。
+- **试一试**：默认在浏览器内依据 schema 校验请求并返回示例响应，无需连接真实后端，也没有跨域困扰。
+- **版本变更**：为每个版本保留一份快照，自动汇总破坏性变更、新增内容与弃用项，并在字段旁标注引入版本。
 
-本站的[示例 API](/openapi-demo/)（一家虚构咖啡店的接口）就是这个插件生成的。
+本站的[示例 API](/openapi-demo/)（一家虚构咖啡店的接口）就是由该插件生成的。
 
-## 安装 {#install}
+## 安装与配置 {#install}
 
 ```sh
 npm install --save-dev @kawapress/plugin-openapi
@@ -37,68 +37,68 @@ export default nagi({
 })
 ```
 
-得到这些页面：
+配置完成后，插件会自动生成以下页面：
 
 ```text
-/openapi/                            资源地图：资源 × 动作矩阵、旅程、模型
-/openapi/orders/                     资源页：该资源下的接口
-/openapi/orders/create-order         接口详情（路径取 operationId 的 kebab-case）
-/openapi/webhooks/order-paid         Webhook 详情
-/openapi/models/Order                模型详情，列出用到它的接口
-/openapi/journeys/order-and-pay      旅程
-/openapi/changes                     版本变更（至少两份快照时才有）
+/openapi/                            资源地图：「资源 × 动作」矩阵、旅程与数据模型
+/openapi/orders/                     资源页：该资源下的全部接口
+/openapi/orders/create-order         接口详情页（路径由 operationId 转为 kebab-case）
+/openapi/webhooks/order-paid         Webhook 详情页
+/openapi/models/Order                模型详情页，并列出引用它的所有接口
+/openapi/journeys/order-and-pay      接口旅程页
+/openapi/changes                     版本变更页（存在两份及以上快照时生成）
 ```
 
-资源就是接口的第一个 tag，没有 tag 时用路径的第一段。每个语言都有一份，例如 `/en/openapi/`；页面上的固定文字内置中英文，规格本身的文字所有语言共用。
+资源名称默认取自接口的第一个 tag；如果未设置 tag，则取路径的第一段。插件会为每个语言分别生成一份页面（例如 `/en/openapi/`）；页面上的内置文案支持中英文自动切换，而规范文件本身的描述文案则在各语言间共用。
 
-这些页面是普通 Markdown 页面：搜索、站点地图、`llms.txt` 和页面的 `.md` 都自动有。自动侧边栏按路径字母排序，想要「资源 → 接口」两层导航时在 `themeConfig.sidebar` 里手写。
+这些页面与普通 Markdown 页面一致，会自动接入站内搜索、站点地图、`llms.txt` 以及每页的 `.md` 输出。自动侧边栏仅按路径字母顺序排列；如需「资源 → 接口」两级结构，可以在 `themeConfig.sidebar` 中手动编排。
 
-## 选项 {#options}
+## 配置选项 {#options}
 
 ```ts
 interface OpenApiPluginOptions {
-  /** OpenAPI 3.0 / 3.1 文档，JSON 或 YAML，相对站点根目录。 */
+  /** OpenAPI 3.0 / 3.1 规范文件路径（JSON 或 YAML），相对于站点根目录。 */
   spec: string
-  /** Arazzo 1.x 工作流文件。 */
+  /** Arazzo 1.x 工作流文件路径。 */
   workflows?: string | string[]
-  /** 页面挂载路径，默认 `openapi/`。 */
+  /** API 页面挂载的路由前缀，默认 `openapi/`。 */
   route?: string
-  /** 只为这些 locale 生成页面，默认全部。 */
+  /** 仅针对指定的 locale 生成页面，默认覆盖全部语言。 */
   locales?: string[]
-  /** 快照目录，默认 `openapi-snapshots`。 */
+  /** 快照存放目录，默认 `openapi-snapshots`。 */
   snapshotDir?: string
-  /** 「试一试」：默认只有 Mock；给 `server` 时可以发往真实服务器；`false` 关闭。 */
+  /** 「试一试」面板配置：默认仅启用 Mock；传入 `server` 后可向真实服务器发送请求；传 `false` 关闭。 */
   tryIt?: false | { server?: string }
-  /** 代码示例的语言与顺序，默认 `['curl', 'javascript', 'python']`。 */
+  /** 代码示例的语言与排列顺序，默认 `['curl', 'javascript', 'python']`。 */
   samples?: ('curl' | 'javascript' | 'python')[]
 }
 ```
 
-规格里的 `$ref` 只能指向文档自身（`#/components/...`）。拆成多个文件的规格先用 `redocly bundle` 之类的工具打包成一个文件。
+规范中的 `$ref` 仅支持指向当前文档内部（`#/components/...`）。如果你的规范拆分为多个文件，请先使用 `redocly bundle` 等工具将其合并为单个文件。
 
-## 接口页 {#operation-page}
+## 接口详情页 {#operation-page}
 
-每个接口一页，从上到下是：方法与路径（可以复制 curl、打开「试一试」）、说明、参数、请求体、响应、代码示例。
+每个接口拥有独立页面，自上而下依次展示：HTTP 方法与路径（支持一键复制 curl 命令及打开「试一试」）、接口说明、请求参数、请求体、响应体以及多语言代码示例。
 
-请求体和响应默认是报文视图：
+请求体与响应体默认以报文视图呈现：
 
-- 示例取自规格的 `example` / `examples`；没有写示例时按 schema 生成一个，并在报文上方注明。构建时会汇总提示哪些接口缺示例。
-- 每行末尾的灰字是类型与约束，`必填` 标红；字段弃用时整行划掉；有 since 的字段带版本标记。
-- 点击（或用键盘回车）任意一行，展开它的路径、类型、约束、默认值与说明。
-- 数组只显示第一项，其余折叠成「还有 N 项」。
+- 示例数据取自规范中的 `example` / `examples`；若未提供示例，插件会根据 schema 自动生成并在报文上方注明，构建结束时还会汇总提示缺少示例的接口。
+- 每行末尾的灰色文字展示字段类型与约束，`必填` 字段标红，已弃用字段带删除线，带有引入版本的字段会显示版本标记。
+- 点击任意一行（或聚焦后按回车键），即可展开该字段的完整路径、类型、约束条件、默认值与详细说明。
+- 数组默认展示第一项，其余项折叠为「还有 N 项」。
 
-右上角可以切换到字段表（按路径展开嵌套字段，命名模型第一次出现时展开、之后只链到模型页）或 TypeScript 声明。
+点击右上角可随时切换为**字段表**视图（按路径展开嵌套字段，命名模型首次出现时就地展开，后续出现时链接至对应模型页）或 **TypeScript 声明**视图。
 
 ## 试一试 {#try-it}
 
-「试一试」面板里可以改路径参数、查询参数和请求体，然后发送：
+在「试一试」面板中，读者可以直接修改路径参数、查询参数和请求体并发送测试：
 
-- **Mock**（默认）：在浏览器里按 schema 校验请求，逐条列出必填、类型、取值范围、长度等问题；通过时返回第一个 2xx 响应的示例。不发送任何网络请求。
-- **服务器**：配置了 `tryIt: { server: 'https://sandbox.example.com' }` 时出现，请求会真的发往这个地址。令牌只保存在当前页面里，跨域由目标服务器负责。
+- **Mock 模式（默认）**：完全在浏览器本地按 schema 校验请求，逐条指出必填项缺失、类型不符、取值越界或长度不合规范等问题；校验通过后直接返回第一个 2xx 响应的示例报文，不发起任何网络请求。
+- **真实服务器模式**：配置 `tryIt: { server: 'https://sandbox.example.com' }` 后启用，请求会真实发送到该地址。鉴权令牌仅保存在当前页面内存中，跨域策略需由目标服务器自行配置。
 
-## 旅程 {#journeys}
+## 接口旅程 {#journeys}
 
-真实的集成很少只调一个接口。在 `workflows` 里列出 Arazzo 1.x 文件，每个 workflow 生成一个旅程页：
+真实业务接入很少只调用单个接口。通过在 `workflows` 中配置 Arazzo 1.x 工作流文件，插件会为每个 workflow 生成专属的旅程页：
 
 ```yaml
 workflows:
@@ -118,13 +118,13 @@ workflows:
                 quantity: 2
 ```
 
-旅程页按步骤展示每个接口的请求和响应。`$steps.<步骤>.outputs.<名字>` 引用的值会在产出它的响应和使用它的请求里用同一种颜色标出，下方写明「← 第 1 步的 itemId」；`$inputs` 的值用虚线框标出。「在 Mock 中跑通」按顺序点亮每一步，不发请求。
+旅程页按调用顺序逐步呈现每个接口的请求与响应。通过 `$steps.<步骤>.outputs.<名称>` 引用的字段会在产出它的响应与使用它的请求中以相同颜色高亮，并在下方标注来源（如「← 第 1 步的 itemId」）；`$inputs` 传入的值则以虚线框标识。点击「在 Mock 中跑通」即可按顺序逐步点亮整个流程，全程不发起真实请求。
 
-步骤可以用 `operationId`（也可以写成 `$sourceDescriptions.<名字>.<operationId>`）或 `operationPath` 指向接口；调用其他 workflow 的步骤暂不支持。找不到接口、或引用了后面步骤的输出时，构建报错。
+每个步骤可通过 `operationId`（支持 `$sourceDescriptions.<名称>.<operationId>` 写法）或 `operationPath` 指向目标接口；暂不支持调用其他 workflow 的嵌套步骤。若引用了不存在的接口，或误引用了后续步骤的输出，构建时会直接报错。
 
-## 在文章里引用 {#references}
+## 在文章中引用 {#references}
 
-指南文章里可以直接引用接口和模型：
+在普通指南文档中，你可以直接行内引用或卡片式嵌入接口与模型：
 
 ```md
 先调用 :api{op=createOrder} 创建订单，金额用 :api{schema=Money} 表示。
@@ -136,27 +136,27 @@ workflows:
 
 <OpenApiOperation op="createOrder" />
 
-- `:api{op=<operationId>}`、`:api{schema=<模型名>}`、`:api{journey=<workflowId>}` 是行内引用，悬停时显示说明。
-- `<OpenApiOperation op="..." />` 是接口卡片，默认列出请求体的必填字段；`fields="store_id,pickup_at"` 指定要列的字段。
-- `<OpenApiSchema name="..." />` 嵌入一个模型的报文视图。
+- `:api{op=<operationId>}`、`:api{schema=<模型名>}`、`:api{journey=<workflowId>}` 用于行内引用，鼠标悬停时显示概要说明。
+- `<OpenApiOperation op="..." />` 用于嵌入接口卡片，默认列出请求体的必填字段；可通过 `fields="store_id,pickup_at"` 指定要展示的字段。
+- `<OpenApiSchema name="..." />` 用于直接嵌入某个数据模型的报文视图。
 
-引用不存在的接口、模型或旅程时构建失败，并指出是哪个页面。规格改动后，开发服务器里的页面跟着更新。
+如果引用了不存在的接口、模型或旅程，构建会直接失败并指出出错页面。在开发服务器中修改 OpenAPI 规范文件后，相关页面也会自动热更新。
 
-## 版本变更 {#changes}
+## 版本变更与快照 {#changes}
 
-插件把每个版本 API 的「形状」存成一份快照：每个接口的参数、请求字段、响应状态和字段的类型与是否必填，不包括说明文字，所以只改文案不算 API 变化。
+插件可以将每个版本 API 的结构「形状」保存为快照，记录各接口的参数、请求字段、响应状态码，以及字段的类型和必填属性。快照不包含描述性文案，因此仅修改说明文字不会被判定为 API 变更。
 
 ```sh
 npx kawapress-openapi snapshot --spec ./openapi.yaml
 ```
 
-在发布新版本（改完 `info.version`）后运行，快照写进 `openapi-snapshots/<版本>.json`，随代码一起提交。该版本已有快照时不会覆盖，需要覆盖时加 `--force`。
+每次发布新版本（更新 `info.version`）后执行该命令，快照会写入 `openapi-snapshots/<版本>.json`，随代码一并提交即可。若对应版本已有快照，默认不会覆盖，如需覆盖请加上 `--force`。
 
-有两份以上快照时生成变更页，按版本倒序分组列出：
+当目录中存在两份及以上快照时，插件会自动生成版本变更页，按版本号倒序将改动归入四类：
 
-- **破坏性**：删除接口、字段或响应状态，字段类型改变，请求新增必填项，可选变必填；
-- **新增**：新接口、新的可选请求字段、新的响应字段或状态；
-- **弃用**：接口或字段新标了 `deprecated`；
-- **兼容改动**：必填变可选等其他变化。
+- **破坏性变更**：删除接口、字段或响应状态码，修改字段类型，新增请求必填项，或将可选字段改为必填；
+- **新增内容**：新增接口、新增可选请求字段、新增响应字段或状态码；
+- **弃用项**：接口或字段新标记为 `deprecated`；
+- **兼容改动**：必填字段改为可选等向后兼容的变化。
 
-字段没有写 `x-since` 时，插件用它最早出现的快照版本作为 since，显示在报文视图和资源地图上。当前规格与最新快照不一致时，构建会在控制台提示。
+对于未手动声明 `x-since` 的字段，插件会自动取其最早出现的快照版本作为引入版本，并标注在报文视图与资源地图中。若当前规范与最新快照存在差异，构建时会在控制台打印提示。
