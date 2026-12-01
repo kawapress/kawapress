@@ -1,0 +1,74 @@
+arazzo: 1.0.1
+info:
+  title: 示例博客 API 旅程
+  version: 1.0.0
+sourceDescriptions:
+  - name: blog
+    url: ./blog.zh.yaml
+    type: openapi
+workflows:
+  - workflowId: publishPostWithCover
+    summary: 发布一篇带封面的文章
+    description: |
+      发布一篇带封面的文章要按固定顺序调用四个接口。每一步都要用到前面返回的东西：
+      先是文章的 `id`，再是图片的 `id`，最后拿到可以分享的公开 `url`。
+    inputs:
+      type: object
+      properties:
+        title:
+          type: string
+          description: 文章标题。
+        coverSource:
+          type: string
+          description: 封面图片的下载地址。
+    steps:
+      - stepId: createDraft
+        description: 先把文章建成草稿，读者暂时看不到。
+        operationId: createPost
+        requestBody:
+          contentType: application/json
+          payload:
+            title: $inputs.title
+            body_markdown: 我的第一篇文章。
+        successCriteria:
+          - condition: $statusCode == 201
+        outputs:
+          postId: $response.body#/id
+      - stepId: importCover
+        description: 导入封面图。文章通过 id 引用图片，所以图片要先存在。
+        operationId: createImage
+        requestBody:
+          contentType: application/json
+          payload:
+            source_url: $inputs.coverSource
+            alt: 河面上的一只纸船
+        successCriteria:
+          - condition: $statusCode == 201
+        outputs:
+          imageId: $response.body#/id
+      - stepId: setCover
+        description: 用前两步拿到的两个 id，把图片设为草稿的封面。
+        operationId: updatePost
+        parameters:
+          - name: post_id
+            in: path
+            value: $steps.createDraft.outputs.postId
+        requestBody:
+          contentType: application/json
+          payload:
+            cover_image_id: $steps.importCover.outputs.imageId
+        successCriteria:
+          - condition: $statusCode == 200
+      - stepId: publish
+        description: 发布草稿，响应里有公开地址。
+        operationId: publishPost
+        parameters:
+          - name: post_id
+            in: path
+            value: $steps.createDraft.outputs.postId
+        successCriteria:
+          - condition: $statusCode == 200
+        outputs:
+          url: $response.body#/url
+    outputs:
+      url: $steps.publish.outputs.url

@@ -1,0 +1,75 @@
+arazzo: 1.0.1
+info:
+  title: Sample Blog API journeys
+  version: 1.0.0
+sourceDescriptions:
+  - name: blog
+    url: ./blog.yaml
+    type: openapi
+workflows:
+  - workflowId: publishPostWithCover
+    summary: Publish a post with a cover image
+    description: |
+      A post with a cover takes four calls in a fixed order. Each call needs
+      something the previous one returned: the post's `id`, then the image's
+      `id`, and at the end you get the public `url` to share.
+    inputs:
+      type: object
+      properties:
+        title:
+          type: string
+          description: The post's title.
+        coverSource:
+          type: string
+          description: Where the cover image can be downloaded.
+    steps:
+      - stepId: createDraft
+        description: Create the post as a draft. Readers cannot see it yet.
+        operationId: createPost
+        requestBody:
+          contentType: application/json
+          payload:
+            title: $inputs.title
+            body_markdown: My first post.
+        successCriteria:
+          - condition: $statusCode == 201
+        outputs:
+          postId: $response.body#/id
+      - stepId: importCover
+        description: Import the cover image. Posts reference images by id, so the image has to exist first.
+        operationId: createImage
+        requestBody:
+          contentType: application/json
+          payload:
+            source_url: $inputs.coverSource
+            alt: A paper boat on a river
+        successCriteria:
+          - condition: $statusCode == 201
+        outputs:
+          imageId: $response.body#/id
+      - stepId: setCover
+        description: Put the image on the draft, using both ids.
+        operationId: updatePost
+        parameters:
+          - name: post_id
+            in: path
+            value: $steps.createDraft.outputs.postId
+        requestBody:
+          contentType: application/json
+          payload:
+            cover_image_id: $steps.importCover.outputs.imageId
+        successCriteria:
+          - condition: $statusCode == 200
+      - stepId: publish
+        description: Publish the draft. The response has the public URL.
+        operationId: publishPost
+        parameters:
+          - name: post_id
+            in: path
+            value: $steps.createDraft.outputs.postId
+        successCriteria:
+          - condition: $statusCode == 200
+        outputs:
+          url: $response.body#/url
+    outputs:
+      url: $steps.publish.outputs.url
