@@ -1,9 +1,9 @@
 ---
 title: Official Plugins
-description: The official plugin overview has moved into the plugin market.
+description: The official plugin overview has moved to the Plugin Market.
 search: false
 ---
 
 # Official Plugins
 
-This page has moved into the [Plugin Market](/en/plugins/): every official plugin, which ones nagi includes and how to install them are listed there.
+This page has moved to the [Plugin Market](/en/plugins/), where you can browse all official plugins, see which ones are included in `nagi`, and copy install commands.

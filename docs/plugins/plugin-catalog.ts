@@ -28,8 +28,8 @@ export const categoryLabels: Record<PluginCategory, { zhCN: string, en: string }
   search: { zhCN: '搜索', en: 'Search' },
   content: { zhCN: '内容与 SEO', en: 'Content & SEO' },
   page: { zhCN: '页面增强', en: 'Page enhancements' },
-  vue: { zhCN: 'Vue 组件开发', en: 'Vue component docs' },
-  integration: { zhCN: '集成服务', en: 'Integrations' },
+  vue: { zhCN: 'Vue 组件文档', en: 'Vue component docs' },
+  integration: { zhCN: '第三方集成', en: 'Integrations' },
 }
 
 export const pluginCatalog: Record<string, PluginCatalogEntry> = {
@@ -37,63 +37,63 @@ export const pluginCatalog: Record<string, PluginCatalogEntry> = {
     category: 'search',
     docs: '/plugins/algolia-search',
     description: {
-      zhCN: '接入 Algolia DocSearch 云端搜索，按需加载，支持多语言过滤。',
-      en: 'Algolia DocSearch, loaded on demand, with per-language filtering.',
+      zhCN: '接入 Algolia DocSearch 云端搜索，按需加载脚本并自动按当前语言过滤结果。',
+      en: 'Algolia DocSearch loaded on demand, with automatic per-language facet filtering.',
     },
   },
   '@kawapress/plugin-analytics': {
     category: 'integration',
     docs: '/plugins/analytics',
     description: {
-      zhCN: '一份配置接入 Google Analytics、Plausible、Umami 与 Cloudflare 统计，站内跳转也能统计到。',
-      en: 'Google Analytics, Plausible, Umami and Cloudflare in one config, with in-site navigation counted.',
+      zhCN: '通过一份配置接入 Google Analytics、Plausible、Umami 与 Cloudflare 统计，兼容站内跳转。',
+      en: 'Google Analytics, Plausible, Umami, and Cloudflare in one config, with SPA navigation tracking.',
     },
   },
   '@kawapress/plugin-badge': {
     category: 'markdown',
     docs: '/guide/markdown-extensions#badges',
     description: {
-      zhCN: '行内徽标组件 `<Badge>`，标记状态和版本。',
-      en: 'The inline `<Badge>` component for status and version marks.',
+      zhCN: '行内徽标组件 `<Badge>`，用于标注版本、状态与提示标签。',
+      en: 'Inline `<Badge>` component for version, status, and notice labels.',
     },
   },
   '@kawapress/plugin-code-block': {
     category: 'code',
     docs: '/guide/markdown-extensions#code-blocks',
     description: {
-      zhCN: '代码块的语言标签、复制按钮和可选行号。',
-      en: 'Language labels, a copy button and optional line numbers for code blocks.',
+      zhCN: '为代码块添加语言标签、一键复制按钮与可选行号。',
+      en: 'Language labels, copy buttons, and optional line numbers for code blocks.',
     },
   },
   '@kawapress/plugin-code-group': {
     category: 'code',
     docs: '/guide/markdown-extensions#code-blocks',
     description: {
-      zhCN: '把几个代码块合成带标签页的一组。',
-      en: 'Groups several code blocks into tabs.',
+      zhCN: '将多个代码块合并为带标签页切换的代码组。',
+      en: 'Group multiple code blocks into tabbed views.',
     },
   },
   '@kawapress/plugin-comments': {
     category: 'integration',
     docs: '/plugins/comments',
     description: {
-      zhCN: '用 GitHub Discussions 给每篇文档开评论区。',
-      en: 'A comment thread for every page, backed by GitHub Discussions.',
+      zhCN: '基于 Giscus 与 GitHub Discussions 为每篇文档嵌入轻量评论区。',
+      en: 'Lightweight page comment threads powered by Giscus and GitHub Discussions.',
     },
   },
   '@kawapress/plugin-container': {
     category: 'markdown',
     docs: '/guide/markdown-extensions#custom-containers',
     description: {
-      zhCN: '`info`、`tip`、`warning`、`danger` 与可折叠的 `details` 容器。',
-      en: '`info`, `tip`, `warning`, `danger` and collapsible `details` containers.',
+      zhCN: '提供 `info`、`tip`、`warning`、`danger` 与可折叠的 `details` 自定义容器。',
+      en: '`info`, `tip`, `warning`, `danger`, and collapsible `details` containers.',
     },
   },
   '@kawapress/plugin-emoji': {
     category: 'markdown',
     docs: '/guide/markdown-extensions#emoji',
     description: {
-      zhCN: '`:tada:` 等 GitHub 风格的 Emoji 短代码。',
+      zhCN: '支持 `:tada:` 等 GitHub 风格的 Emoji 短代码。',
       en: 'GitHub-style emoji shortcodes such as `:tada:`.',
     },
   },
@@ -101,150 +101,150 @@ export const pluginCatalog: Record<string, PluginCatalogEntry> = {
     category: 'content',
     docs: '/plugins/feed',
     description: {
-      zhCN: '为博客和更新日志生成 RSS、Atom 与 JSON Feed，并加上自动发现链接。',
-      en: 'RSS, Atom and JSON Feed for blogs and changelogs, with autodiscovery links.',
+      zhCN: '为博客与更新日志生成 RSS、Atom 和 JSON Feed，并自动注入订阅发现链接。',
+      en: 'Generate RSS, Atom, and JSON Feed files for blogs and changelogs with autodiscovery links.',
     },
   },
   '@kawapress/plugin-file-tree': {
     category: 'markdown',
     docs: '/plugins/file-tree',
     description: {
-      zhCN: '用缩进写目录结构，渲染成带文件图标、可折叠的文件树，不需要客户端 JS。',
-      en: 'Indented text becomes a folding file tree with file icons, and no client JS.',
+      zhCN: '用缩进编写目录结构，构建时渲染为带文件图标、可折叠的文件树，零客户端 JS 开销。',
+      en: 'Turn indented text into collapsible file trees with icons at build time—zero client JS.',
     },
   },
   '@kawapress/plugin-github-alerts': {
     category: 'markdown',
     docs: '/guide/markdown-extensions#github-alerts',
     description: {
-      zhCN: 'GitHub 风格的提示块 `> [!NOTE]`。',
-      en: 'GitHub-style alerts written as `> [!NOTE]`.',
+      zhCN: '支持 GitHub 风格的提示块语法（`> [!NOTE]` 等）。',
+      en: 'GitHub-style callout alerts written as `> [!NOTE]`.',
     },
   },
   '@kawapress/plugin-image-zoom': {
     category: 'page',
     docs: '/plugins/image-zoom',
     description: {
-      zhCN: '点击正文图片放大查看。',
-      en: 'Click an image in the page to zoom in.',
+      zhCN: '点击正文中的图片即可放大查看细节，支持单图或整页关闭。',
+      en: 'Click Markdown images to view full-size, with per-image and per-page opt-outs.',
     },
   },
   '@kawapress/plugin-last-updated': {
     category: 'content',
     docs: '/plugins/last-updated',
     description: {
-      zhCN: '页面底部的「最后更新于」和「编辑此页」。',
-      en: '"Last updated" and "Edit this page" at the bottom of each page.',
+      zhCN: '在文档底部展示基于 Git 历史的「最后更新于」与「编辑此页」链接。',
+      en: 'Git-based "Last updated" timestamps and "Edit this page" links at the bottom of each page.',
     },
   },
   '@kawapress/plugin-llms': {
     category: 'content',
     docs: '/guide/ai-ready-documentation',
     description: {
-      zhCN: '为每页生成 Markdown，输出 `llms.txt` 与 `llms-full.txt`，并提供复制页面按钮。',
-      en: 'Per-page Markdown, `llms.txt` and `llms-full.txt`, plus a copy-page button.',
+      zhCN: '为每页生成纯 Markdown，输出 `llms.txt` 与 `llms-full.txt`，并提供页面复制按钮。',
+      en: 'Per-page Markdown, `llms.txt` and `llms-full.txt` outputs, plus a copy-page action.',
     },
   },
   '@kawapress/plugin-mathjax': {
     category: 'markdown',
     docs: '/guide/markdown-extensions#math-equations',
     description: {
-      zhCN: '构建时把 `$…$` 和 `$$…$$` 渲染成数学公式。',
-      en: 'Renders `$…$` and `$$…$$` as math at build time.',
+      zhCN: '在构建时将 `$…$` 和 `$$…$$` 预渲染为 SVG 数学公式。',
+      en: 'Pre-render `$…$` and `$$…$$` math equations to SVG at build time.',
     },
   },
   '@kawapress/plugin-mermaid': {
     category: 'markdown',
     docs: '/plugins/mermaid',
     description: {
-      zhCN: '用文字画流程图、时序图等，支持缩放与图码切换。',
-      en: 'Flowcharts, sequence diagrams and more from text, with zoom and a code view.',
+      zhCN: '用纯文本编写流程图、时序图等图表，构建时渲染为 SVG，支持缩放与视图切换。',
+      en: 'Author flowcharts and sequence diagrams in text, pre-rendered to SVG with zoom and view toggles.',
     },
   },
   '@kawapress/plugin-og-image': {
     category: 'content',
     docs: '/plugins/og-image',
     description: {
-      zhCN: '构建时为每个页面生成社交分享卡片图，模板是一个 Vue 组件。',
-      en: 'A social card image for every page at build time, from a Vue component template.',
+      zhCN: '构建时为每页自动生成社交分享卡片图，支持使用 Vue 组件自定义模板。',
+      en: 'Generate social share cards for every page at build time using a Vue component template.',
     },
   },
   '@kawapress/plugin-search': {
     category: 'search',
     description: {
-      zhCN: '本地全文搜索，首次打开搜索时才加载索引。',
-      en: 'Local full-text search; the index loads the first time search opens.',
+      zhCN: '内置本地全文搜索，仅在首次打开搜索弹窗时按需加载索引。',
+      en: 'Built-in local full-text search with lazy index loading on first open.',
     },
   },
   '@kawapress/plugin-shiki': {
     category: 'code',
     docs: '/guide/markdown-extensions#code-blocks',
     description: {
-      zhCN: '明暗双主题代码高亮、行高亮、diff 标记与 Twoslash 类型提示。',
-      en: 'Light and dark highlighting, line highlights, diff marks and Twoslash type hints.',
+      zhCN: '支持明暗双主题代码高亮、行高亮、diff 标记与 Twoslash 类型提示。',
+      en: 'Dual-theme syntax highlighting, line highlights, diff markers, and Twoslash type hints.',
     },
   },
   '@kawapress/plugin-sitemap': {
     category: 'content',
     docs: '/plugins/sitemap',
     description: {
-      zhCN: '生成 `sitemap.xml`，支持多语言备选与最后更新时间。',
-      en: '`sitemap.xml` with language alternates and last-modified dates.',
+      zhCN: '自动生成 `sitemap.xml`，支持多语言 hreflang 关联与基于 Git 的最后修改时间。',
+      en: 'Generate `sitemap.xml` with multilingual alternates and Git-based last-modified dates.',
     },
   },
   '@kawapress/plugin-toc': {
     category: 'markdown',
     docs: '/guide/markdown-extensions#table-of-contents',
     description: {
-      zhCN: '把 `[[toc]]` 渲染成当前页面的章节目录。',
-      en: 'Renders `[[toc]]` as the table of contents of the page.',
+      zhCN: '将 `[[toc]]` 渲染为当前页面的章节目录。',
+      en: 'Render `[[toc]]` as an inline table of contents for the current page.',
     },
   },
   '@kawapress/plugin-vue-repl': {
     category: 'vue',
     docs: '/plugins/vue-repl',
     description: {
-      zhCN: '在文档里嵌入 `@vue/repl`，读者可以直接编辑并运行 Vue 代码；点击运行前不加载编辑器。',
-      en: 'Embeds `@vue/repl` so readers can edit and run Vue code; the editor loads only on Run.',
+      zhCN: '嵌入可编辑、可运行的 Vue 示例，点击运行后才按需加载 `@vue/repl`。',
+      en: 'Embed editable, runnable Vue examples powered by `@vue/repl`, loaded on demand on Run.',
     },
   },
   '@kawapress/plugin-vue-component-demo': {
     category: 'vue',
     docs: '/plugins/vue-component-demo',
     description: {
-      zhCN: '用独立的 .vue 文件写组件示例，页面上展示真实渲染的效果和高亮源码；配合组件 API 插件还有属性调节面板。',
-      en: 'Demos written as standalone .vue files, rendered live with highlighted source; with the Component API plugin, a props controls panel too.',
+      zhCN: '将组件示例编写为独立 `.vue` 文件，展示真实渲染效果与高亮源码；配合组件 API 插件可生成属性调节面板。',
+      en: 'Author live component demos as standalone `.vue` files with highlighted source, plus interactive prop controls with Component API.',
     },
   },
   '@kawapress/plugin-vue-component-meta': {
     category: 'vue',
     docs: '/plugins/vue-component-meta',
     description: {
-      zhCN: '从组件源码读出 Props、事件、插槽与组件实例公开接口，渲染成随源码更新的 API 表格。',
-      en: 'Reads props, events, slots and exposed members from component source into API tables that stay in sync.',
+      zhCN: '从 Vue 组件源码自动提取 Props、事件、插槽与暴露成员，生成始终与源码同步的 API 表格。',
+      en: 'Extract props, events, slots, and exposed members from Vue component source into synced API tables.',
     },
   },
   '@kawapress/plugin-typedoc': {
     category: 'code',
     docs: '/plugins/typedoc',
     description: {
-      zhCN: '集成 TypeDoc，从 TypeScript 源码生成类型参考页面：按用途分组、示例经类型检查、自动记录 API 变更，并能生成给 Agent 用的 Skill。',
-      en: 'TypeDoc integration that generates TypeScript reference pages from source: grouped by task, type-checked examples, automatic API change pages and an Agent Skill.',
+      zhCN: '集成 TypeDoc，从 TypeScript 源码生成按用途分组的 API 参考、类型检查示例、版本变更页与 Agent Skill。',
+      en: 'TypeDoc integration for task-grouped TypeScript API docs, type-checked examples, versioned changelogs, and an Agent Skill.',
     },
   },
   '@kawapress/plugin-openapi': {
     category: 'code',
     docs: '/plugins/openapi',
     description: {
-      zhCN: '从 OpenAPI 3.x 规格生成 HTTP API 参考：示例报文即文档、资源地图、Arazzo 旅程、Mock 试一试与版本变更页。',
-      en: 'HTTP API reference from OpenAPI 3.x: example-first payloads, a resource map, Arazzo journeys, mock try-it and API change pages.',
+      zhCN: '从 OpenAPI 3.x 规范生成 HTTP API 参考：报文即文档、资源地图、Arazzo 旅程、Mock 试一试与版本变更页。',
+      en: 'Generate HTTP API docs from OpenAPI 3.x: payload-first views, a resource map, Arazzo journeys, mock Try it, and API changelogs.',
     },
   },
   '@kawapress/plugin-unocss': {
     category: 'page',
     description: {
-      zhCN: '接入 UnoCSS，在 Markdown 里直接写工具类。',
-      en: 'UnoCSS, so Markdown can use utility classes.',
+      zhCN: '集成 UnoCSS，让你在 Markdown 与组件中直接使用原子化工具类。',
+      en: 'UnoCSS integration for utility classes directly in Markdown and Vue components.',
     },
   },
 }

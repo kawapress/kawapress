@@ -111,8 +111,8 @@
   margin-top: 0.5rem;
 }
 
-/* Prose links only; a plugin card that is a link draws its own look. */
-.nagi-doc a:not(.kawa-api-signature a) {
+/* Prose links only: heading anchors and links a plugin styles itself (`.kawa-*`) keep their own look. */
+.nagi-doc a:not(.header-anchor, [class*="kawa-"], .kawa-api-signature a) {
   margin-inline: 0.25rem;
   color: var(--nagi-c-brand-1);
   font-weight: 500;
@@ -121,7 +121,7 @@
   transition: color 0.25s;
 }
 
-.nagi-doc a:not(.kawa-api-signature a):hover {
+.nagi-doc a:not(.header-anchor, [class*="kawa-"], .kawa-api-signature a):hover {
   color: var(--nagi-c-brand-2);
 }
 
@@ -129,20 +129,21 @@
   font-weight: 600;
 }
 
-.nagi-doc :where(ul, ol) {
+/* Prose lists only: a list a plugin styles itself (`.kawa-*`) keeps its own layout. */
+.nagi-doc :where(ul, ol):not([class*="kawa-"]) {
   margin: 1rem 0;
   padding-left: 1.25rem;
 }
 
-.nagi-doc ul {
+.nagi-doc ul:not([class*="kawa-"]) {
   list-style: disc;
 }
 
-.nagi-doc ol {
+.nagi-doc ol:not([class*="kawa-"]) {
   list-style: decimal;
 }
 
-.nagi-doc li + li {
+.nagi-doc :where(ul, ol):not([class*="kawa-"]) > li + li {
   margin-top: 0.5rem;
 }
 

@@ -57,7 +57,7 @@ The final order is: prepended plugin content, the theme's default content, appen
 | :--- | :--- | :--- |
 | **Theme** | <ul><li>Provide global `Layout.vue` and `NotFound.vue`</li><li>Wrap the content it draws in `<KawaOutlet>`</li><li>Define design tokens (CSS variables via `--kawa-*`)</li></ul> | <ul><li>Hardcode business logic (e.g. search dialogs or comment systems)</li><li>Invade Markdown compilation</li></ul> |
 | **Plugin** | <ul><li>Implement self-contained logic and UI components</li><li>Add components with `api.prependToOutlet()` or `api.appendToOutlet()`</li><li>Scope default styles in `@layer kawa.plugin` using `--kawa-*` tokens</li></ul> | <ul><li>Assume specific container widths or theme-specific DOM structure</li><li>Override theme global styles or read theme-private tokens (e.g. `--nagi-*`)</li></ul> |
-| **Core** | <ul><li>Create Vue app and station client-side router</li><li>Render Markdown to `<RouterView />`</li><li>Automatically mount `doc.under-title` after the first H1</li><li>Validate outlet registrations and dispatch items in order</li></ul> | <ul><li>Hardcode topbars, sidebars, or default layouts</li><li>Take away visual layout control from the theme</li></ul> |
+| **Core** | <ul><li>Create the Vue app and built-in client router</li><li>Render Markdown content into `<RouterView />`</li><li>Automatically mount `doc.under-title` after the first H1</li><li>Validate outlet registrations and dispatch items in order</li></ul> | <ul><li>Hardcode topbars, sidebars, or default layouts</li><li>Take away visual layout control from the theme</li></ul> |
 
 ## Two Required Components {#kawapress-requires-two-components}
 

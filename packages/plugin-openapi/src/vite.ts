@@ -19,6 +19,7 @@ import {
   createSchemaTable,
 } from './data/components'
 import { escapeHtml } from './data/text'
+import { localeKeyOf, sourceOf } from './options'
 import { labelsForLanguage } from './render/labels'
 import { createOpenApiLinks, withBaseLinks } from './render/routes'
 import { COMPONENT_MODULE } from './tag'
@@ -29,8 +30,8 @@ export interface OpenApiVitePluginOptions {
   /** Site base, for links in the HTML. */
   base: () => string
   markdown: () => MarkdownExit | undefined
-  /** The `lang` of the locale whose pages have the given URL prefix. */
-  languageOf: (prefix: string) => string | undefined
+  /** The `lang` of a locale key. */
+  languageOf: (locale: string) => string | undefined
   /** Absolute path of the module that default-exports the component of a kind. */
   component: (kind: string) => string
 }
@@ -68,14 +69,15 @@ export function createOpenApiVitePlugin(config: OpenApiVitePluginOptions): Plugi
       for (const file of service.watchedFiles()) {
         this.addWatchFile(file)
       }
-      const api = await service.get()
+      const locale = localeKeyOf(prefix)
+      const api = await service.get(locale)
       const options = config.options()
       const pageLinks = createOpenApiLinks(api.model, prefix, options.route)
       const markdown = config.markdown()
       const context: DataContext = {
         api,
         schemas: createSchemaTable(api),
-        labels: labelsForLanguage(config.languageOf(prefix)),
+        labels: labelsForLanguage(config.languageOf(locale)),
         pageLinks,
         links: withBaseLinks(pageLinks, path => withBase(path, config.base())),
         highlight: async (code, lang) => (await markdown?.options.highlight?.(code, lang, '', {})) || `<pre><code>${escapeHtml(code)}</code></pre>`,
@@ -85,7 +87,7 @@ export function createOpenApiVitePlugin(config: OpenApiVitePluginOptions): Plugi
       const operationOf = (attribute: string) => {
         const name = query.get(attribute) ?? ''
         const operation = api.model.operations.find(item => item.id === name)
-        return operation ?? fail(`there is no operation "${name}" in ${options.spec}. Known operations: ${api.model.operations.slice(0, 8).map(item => item.id).join(', ')}${api.model.operations.length > 8 ? ', …' : ''}.`)
+        return operation ?? fail(`there is no operation "${name}" in ${sourceOf(options, locale).spec}. Known operations: ${api.model.operations.slice(0, 8).map(item => item.id).join(', ')}${api.model.operations.length > 8 ? ', …' : ''}.`)
       }
 
       let data: unknown

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { JourneyData } from '../data/components'
 import { onBeforeUnmount, shallowRef } from 'vue'
+import KawaOpenApiPath from './KawaOpenApiPath.vue'
 import KawaOpenApiPayload from './KawaOpenApiPayload.vue'
 
 const props = defineProps<{
@@ -64,7 +65,7 @@ function markClass(mark: number): string {
         <div class="kawa-openapi-journey__card">
           <div class="kawa-openapi-journey__head">
             <span :class="`kawa-openapi-method kawa-openapi-method--${step.method.toLowerCase()}`">{{ step.method }}</span>
-            <code>{{ step.path }}</code>
+            <code><KawaOpenApiPath :path="step.path" /></code>
             <a :href="step.href" class="kawa-openapi-journey__title">{{ step.title }}</a>
             <span class="kawa-openapi-journey__spacer" />
             <span class="kawa-openapi-journey__state">

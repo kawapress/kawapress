@@ -171,4 +171,4 @@ The custom theme Plugin must register the layout components KawaPress needs to r
 
 ## Start Writing a Plugin {#start-writing-a-plugin}
 
-This page explains why KawaPress organizes plugins this way. When you write one, read [Plugin Development](/en/plugins/plugin-development). It lists the six generator methods and two runtime methods by extension point, with code you can use as a reference.
+This page explains why KawaPress organizes plugins this way. When you are ready to build one, read [Plugin Development](/en/plugins/plugin-development)—it covers every generator and runtime API by extension point, complete with working code examples.

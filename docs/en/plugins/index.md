@@ -1,6 +1,6 @@
 ---
 title: Plugin Market
-description: Every official KawaPress plugin, filterable by category with one-click install commands, plus the way to community plugins.
+description: Browse every official KawaPress plugin, filter by category, copy install commands with one click, and discover community plugins.
 outline: false
 ---
 
@@ -11,7 +11,7 @@ import { data } from '../../plugins/plugins.data.ts'
 
 # Plugin Market
 
-KawaPress splits its features into small plugins, and each plugin does one thing. Plugins marked "Included in nagi" already come with a site created with `kawapress/nagi`. Install the others first, then add them to `plugins` in `kawapress.config.ts`:
+KawaPress splits features into small, focused plugins so you can compose only what you need. Plugins marked **Included in nagi** are already built into sites using `kawapress/nagi`; for all others, install the package and add it to `plugins` in `kawapress.config.ts`:
 
 ```ts
 import mermaidPlugin from '@kawapress/plugin-mermaid'
@@ -26,8 +26,8 @@ export default nagi({
 
 ## Community Plugins {#community-plugins}
 
-Community plugins are named `kawapress-plugin-<name>` or `@scope/kawapress-plugin-<name>` and add `kawapress-plugin` to `keywords` in `package.json`. That keyword finds them on npm:
+Community plugins follow the naming convention `kawapress-plugin-<name>` or `@scope/kawapress-plugin-<name>` and include `kawapress-plugin` in `package.json` `keywords`. Browse them on npm using that keyword:
 
 <p><a class="plugin-market-community" href="https://www.npmjs.com/search?q=keywords%3Akawapress-plugin" target="_blank" rel="noreferrer">Browse community plugins on npm →</a></p>
 
-Want to write one? Start with [Plugin Development](/en/plugins/plugin-development).
+Want to build your own? Start with [Plugin Development](/en/plugins/plugin-development).

@@ -7,9 +7,9 @@ description: 在页面开头设置标题、描述、布局和其他页面数据�
 
 Frontmatter 是写在 Markdown 文件最开头的一小段设置。它不会显示在正文里，可以设置标题、描述、布局，或保存自己的数据。
 
-## 写 Frontmatter {#write-frontmatter}
+## 编写 Frontmatter {#write-frontmatter}
 
-最常用的是 YAML。用三条横线包住数据，并且放在页面任何内容之前：
+最常用的格式是 YAML：用三条短横线包裹配置块，并置于 Markdown 文件的最开头：
 
 ```md
 ---
@@ -33,9 +33,9 @@ description: 用几分钟创建第一个 KawaPress 站点。
 
 这些内容会跟随页面一起使用，所以请只写简单的数据：文字、数字、`true` 或 `false`、`null`、列表和普通对象。
 
-## 使用自己的数据 {#use-your-own-data}
+## 自定义页面数据 {#use-your-own-data}
 
-除了下面会用到的字段，你还可以保存自己的页面数据。通过 `usePageData()` 读取当前页面：
+除了内置字段外，你还可以在 Frontmatter 中保存任意自定义数据，并在页面中通过 `usePageData()` 读取：
 
 ```md
 ---
@@ -53,11 +53,11 @@ const page = usePageData()
 
 `usePageData()` 会在站内跳转时更新。它只读取正在打开的这一页。
 
-## 检查 frontmatter {#check-frontmatter}
+## 校验 Frontmatter {#check-frontmatter}
 
-frontmatter 是手写的，很容易写错一个字母，或者把 `false` 写成 `"no"`。KawaPress 会在构建时帮你检查每一页：它知道 KawaPress 自己、主题和每个已安装插件会读哪些字段，以及这些字段应该怎么写。
+Frontmatter 往往是手工编写的，很容易拼错字段名，或者把布尔值 `false` 误写成字符串 `"no"`。KawaPress 会在构建时自动校验每一页：它知晓核心框架、主题以及每个已安装插件所读取的全部字段及其预期类型。
 
-比如下面这一页把 `sidebar` 写成了文字，又把 `title` 拼错了：
+例如，下面这一页把 `sidebar` 写成了文本，还拼错了 `title`：
 
 ```md
 ---
@@ -66,35 +66,35 @@ sidebar: no
 ---
 ```
 
-运行 `kawapress build` 时会看到：
+运行 `kawapress build` 时会输出如下提示：
 
 ```
 /guide/intro.md:3 `sidebar` must be true or false, got the string "no" (rule from @kawapress/preset-nagi)
 KawaPress: /guide/intro.md:2 unknown frontmatter key `titel`; did you mean `title`?
 ```
 
-每一行都写明了文件、行号、哪个字段、期望怎么写，以及这条规则来自哪个包。
+每一行都会清晰标明文件路径、行号、字段名、期望类型以及规则来源包。
 
-- **写错类型的字段会让构建失败**，所有页面的问题会一次性列出来，改完再构建就好。
-- **不认识的字段照常允许**，你可以放心保存自己的数据。只有当它和某个已知字段只差一两个字母时，KawaPress 才会提醒你“是不是想写某某”。这只是提醒，不会让构建失败。
-- **`kawapress dev` 只打印提醒**，不会打断你写作。打开或修改一页时，它的问题会立刻出现在终端里。
+- **类型错误的字段会让构建失败**：所有页面的问题会一次性汇总列出，方便集中修复后重新构建。
+- **自定义字段照常放行**：你可以放心添加自己的业务字段。只有当未知字段与某个已知字段仅差一两个字母时，KawaPress 才会提示「是不是想写某某」，这仅作为提醒，不会中断构建。
+- **`kawapress dev` 仅输出提醒**：不会打断写作流程；打开或保存页面时，相关问题会即时打印在终端里。
 
-想让构建在有问题时也继续，或者完全关闭检查：
+如果希望构建在遇到问题时继续执行，或彻底关闭校验，可以这样配置：
 
 ```ts
 import { nagi } from 'kawapress/nagi'
 
 export default nagi({
-  frontmatter: { level: 'warn' }, // 只打印问题，不让构建失败
-  // frontmatter: false,          // 不检查
+  frontmatter: { level: 'warn' }, // 只打印警告，不中断构建
+  // frontmatter: false,          // 关闭校验
 })
 ```
 
-### 给自己的字段加上规则 {#add-rules-for-your-own-fields}
+### 为自定义字段添加校验规则 {#add-rules-for-your-own-fields}
 
-你自己的字段也可以交给 KawaPress 检查。在 `frontmatter.schema` 里写下规则，它会和主题、插件的规则一起检查每一页。
+你也可以将自定义字段纳入 KawaPress 的统一校验。只需在 `frontmatter.schema` 中声明规则，它们就会与主题、插件的规则一并检查每个页面。
 
-规则用 [Zod](https://zod.dev) 来写（`npm i zod`）。KawaPress 自己、nagi 和官方插件也都用 Zod 描述各自的字段：
+规则推荐使用 [Zod](https://zod.dev) 编写（`npm i zod`），KawaPress 核心、nagi 及官方插件均采用 Zod：
 
 ```ts
 import { nagi } from 'kawapress/nagi'
@@ -109,7 +109,7 @@ export default nagi({
 })
 ```
 
-规则没提到的字段不受影响。没写 `.optional()` 的字段，每一页都必须有，所以只给真正每页都要填的字段去掉它。`.describe()` 里的文字会成为编辑器里的提示。
+规则中未提及的字段不受影响。省略 `.optional()` 意味着该字段在全站每一页都必填，因此仅对确实每页都需要填写的字段省略它。`.describe()` 中的说明文字会自动进入编辑器提示。
 
 用惯了 [Valibot](https://valibot.dev) 或 [ArkType](https://arktype.io) 也没问题：任何遵循 [Standard Schema](https://standardschema.dev) 的库都能放进 `schema`。
 
@@ -145,7 +145,7 @@ titleTemplate: '%s · KawaPress 指南'
 ---
 ```
 
-上面的浏览器标签标题是“配置站点 · KawaPress 指南”。页面标题也会用于站内搜索。
+上面的浏览器标签标题会显示为「配置站点 · KawaPress 指南」。页面标题也会用于站内搜索。
 
 没写 `description` 的页面会使用站点配置里的 `description`；多语言站点中，当前语言自己的 `description` 优先于全站的：
 
@@ -180,9 +180,9 @@ head:
 
 读取页面数据时，这一项就是 `page.head`。
 
-## Nagi 页面布局 {#nagi-page-layout}
+## nagi 页面布局 {#nagi-page-layout}
 
-使用默认界面 nagi 时，`layout` 用来选择页面的样式和导航结构：
+使用默认主题 nagi 时，`layout` 用于选择页面的排版结构与导航栏样式：
 
 ```md
 ---
@@ -190,13 +190,13 @@ layout: home
 ---
 ```
 
-| 值 | 结果 |
+| 值 | 效果 |
 | --- | --- |
-| `doc` | 默认值。显示文档布局。 |
-| `home` | 落地页布局，可使用 `hero` 和 `features`。 |
-| `page` | 空白页面布局，只保留导航栏和页脚。正文由站点自己排版，不套用 `.nagi-doc` 文档样式或正文内边距。 |
-| 其他名字 | 自定义布局，见下文。 |
-| `false` | 不要任何 nagi 外框，只渲染页面本身。适合嵌在 iframe 里的页面。 |
+| `doc` | 默认值，标准文档布局。 |
+| `home` | 首页落地页布局，支持配置 `hero` 和 `features`。 |
+| `page` | 空白页面布局，仅保留顶部导航栏和页脚；正文区域由站点自行排版，不套用 `.nagi-doc` 样式或内边距。 |
+| 其他名称 | 自定义布局，详见下文。 |
+| `false` | 不渲染任何 nagi 外框，仅输出页面本身，适合嵌入 iframe 等独立场景。 |
 
 ### 自定义布局 {#custom-layout}
 

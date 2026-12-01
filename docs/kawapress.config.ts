@@ -51,8 +51,14 @@ export default nagi({
     }),
     // A sample API to show what the OpenAPI plugin renders; the plugin's own test fixtures.
     openapiPlugin({
-      spec: '../packages/plugin-openapi/fixtures/coffee.yaml',
-      workflows: '../packages/plugin-openapi/fixtures/order-flow.arazzo.yaml',
+      spec: {
+        root: '../packages/plugin-openapi/fixtures/coffee.zh.yaml',
+        en: '../packages/plugin-openapi/fixtures/coffee.yaml',
+      },
+      workflows: {
+        root: '../packages/plugin-openapi/fixtures/order-flow.zh.arazzo.yaml',
+        en: '../packages/plugin-openapi/fixtures/order-flow.arazzo.yaml',
+      },
       snapshotDir: '../packages/plugin-openapi/fixtures/snapshots',
       route: 'openapi-demo/',
     }),

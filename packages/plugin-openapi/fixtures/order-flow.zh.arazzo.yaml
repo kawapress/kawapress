@@ -1,0 +1,64 @@
+arazzo: 1.0.1
+info:
+  title: Kawa 咖啡旅程
+  version: 1.0.0
+sourceDescriptions:
+  - name: coffee
+    url: ./coffee.zh.yaml
+    type: openapi
+workflows:
+  - workflowId: orderAndPay
+    summary: 下单并支付
+    description: 从挑选饮品到收到支付成功的通知。
+    inputs:
+      type: object
+      properties:
+        storeId:
+          type: string
+          description: 顾客取餐的门店。
+    steps:
+      - stepId: pickDrink
+        description: 找到顾客想要的饮品。
+        operationId: $sourceDescriptions.coffee.listMenuItems
+        parameters:
+          - name: category
+            in: query
+            value: coffee
+        successCriteria:
+          - condition: $statusCode == 200
+        outputs:
+          itemId: $response.body#/data/0/id
+      - stepId: createOrder
+        description: 在顾客选的门店点两杯。
+        operationId: createOrder
+        requestBody:
+          contentType: application/json
+          payload:
+            store_id: $inputs.storeId
+            items:
+              - menu_item_id: $steps.pickDrink.outputs.itemId
+                quantity: 2
+        successCriteria:
+          - condition: $statusCode == 201
+        outputs:
+          orderId: $response.body#/id
+      - stepId: pay
+        description: 用微信支付付款。
+        operationPath: '{$sourceDescriptions.coffee.url}#/paths/~1payments/post'
+        requestBody:
+          contentType: application/json
+          payload:
+            order_id: $steps.createOrder.outputs.orderId
+            method: wechat
+        successCriteria:
+          - condition: $statusCode == 201
+        outputs:
+          paymentId: $response.body#/id
+      - stepId: paid
+        description: 你的 Webhook 收到通知。
+        operationId: orderPaid
+        requestBody:
+          payload:
+            order_id: $steps.createOrder.outputs.orderId
+            payment_id: $steps.pay.outputs.paymentId
+            paid_at: '2026-12-01T08:21:44+08:00'

@@ -1,11 +1,11 @@
 ---
 title: Feed
-description: Generate RSS, Atom and JSON Feed for blogs and changelogs with @kawapress/plugin-feed, including autodiscovery links.
+description: Generate RSS 2.0, Atom, and JSON Feed files for blogs and changelogs with @kawapress/plugin-feed, complete with autodiscovery links.
 ---
 
 # Feed
 
-Blogs, changelogs and weekly notes need a way for readers to subscribe. `@kawapress/plugin-feed` generates RSS 2.0, Atom and JSON Feed files at build time, and adds autodiscovery links to the `<head>` of every page so browsers and feed readers can find them.
+Blogs, changelogs, and release notes benefit from syndication so readers can follow updates in their favorite reader. `@kawapress/plugin-feed` generates RSS 2.0, Atom, and JSON Feed files at build time and injects `<link rel="alternate">` autodiscovery tags into `<head>`.
 
 ## Install {#install}
 
@@ -23,9 +23,9 @@ yarn add --dev @kawapress/plugin-feed
 ```
 :::
 
-## Enable the Feed {#enable-feed}
+## Enable the feed {#enable-feed}
 
-Add the plugin to `kawapress.config.ts` with a `hostname` and the pages to include:
+Add the plugin to `kawapress.config.ts` with your site's `hostname` and the pages to include:
 
 ```ts
 import feed from '@kawapress/plugin-feed'
@@ -41,13 +41,13 @@ export default defineConfig({
 })
 ```
 
-`hostname` is the absolute address of the site. It must start with `http://` or `https://`, and the plugin throws right away when it is missing or invalid. The site `base` is appended automatically, so you do not need to write it twice.
+`hostname` must be an absolute URL starting with `http://` or `https://`; missing or invalid values fail the build immediately. The site's `base` path is appended automatically, so do not include it in `hostname`.
 
-`include` is a list of globs relative to `srcDir`. It is required and decides which pages enter the feeds. The plugin never includes the whole site by default. Use `exclude` for pages that should stay out.
+`include` is required and accepts glob patterns relative to `srcDir` specifying which pages belong in the feed—the plugin never includes your entire site by default. Use `exclude` to omit specific pages.
 
-## Post Frontmatter {#frontmatter}
+## Post frontmatter {#frontmatter}
 
-Feed entries come from page frontmatter:
+Feed entries are populated from page frontmatter:
 
 ```md
 ---
@@ -61,32 +61,32 @@ image: /images/0.9-cover.png
 
 | Field | Description |
 | --- | --- |
-| `title` | The entry title, which is the page title. |
-| `date` | Required. The publication time. Entries are sorted by it, newest first. |
-| `description` | The entry summary. Without it, the plain text of the first paragraph is used, up to 300 characters. |
-| `author` | An author name, or `{ name, email, link }`. It wins over the plugin's `author` option. |
-| `image` | A cover image. A site path is turned into an absolute address with `hostname` and `base`. |
-| `feed` | Set it to `false` to keep this page out of the feeds. |
+| `title` | Entry title (uses the page title). |
+| `date` | Required. Publication date; entries are sorted newest first. |
+| `description` | Entry summary. Defaults to the plain text of the first paragraph (up to 300 characters). |
+| `author` | Author name or `{ name, email, link }`. Overrides the plugin's `author` default. |
+| `image` | Cover image. Site-relative paths resolve into absolute URLs using `hostname` and `base`. |
+| `feed` | Set to `false` to exclude the page from all feeds. |
 
-`date` must be a quoted string. An unquoted YAML date is parsed as a `Date` object, but KawaPress page data accepts only values that can be serialized to JSON, so the build fails.
+`date` must be a quoted string. Unquoted YAML dates parse as JavaScript `Date` objects, which are rejected because KawaPress page data allows only JSON-serializable values.
 
-A page that matches `include` but has no parsable `date` stays out of the feeds. The build lists these pages in a warning. A blog index page usually has no `date`, so exclude it, for example with `exclude: ['blog/index.md']`.
+Pages matching `include` without a valid `date` are skipped and listed in a build warning. Blog index pages typically lack a publication date, so exclude them explicitly (for example, `exclude: ['blog/index.md']`).
 
-Feeds contain the summary only, not the full article.
+Feeds include entry summaries only, not full article bodies.
 
-## Output Files {#output}
+## Output files {#output}
 
-The build writes three files to the root of the output directory:
+Building writes three files to the root of the output directory:
 
-| Format | File |
+| Format | Filename |
 | --- | --- |
 | RSS 2.0 | `feed.xml` |
 | Atom | `atom.xml` |
 | JSON Feed | `feed.json` |
 
-After deployment, the feed address looks like `https://example.com/feed.xml`, or `https://example.com/handbook/feed.xml` when the site sets a `base`.
+Once deployed, feeds are available at URLs such as `https://example.com/feed.xml` (or `https://example.com/handbook/feed.xml` when `base` is configured).
 
-Use `formats` to choose which ones to write. The file names are fixed:
+Use `formats` to emit only a subset of formats (filenames stay fixed):
 
 ```ts
 feed({
@@ -96,19 +96,19 @@ feed({
 })
 ```
 
-Each feed holds at most `limit` entries, 20 by default, sorted by `date` from newest to oldest.
+Each feed contains up to `limit` entries (20 by default), sorted newest first by `date`.
 
-A locale gets feeds, and autodiscovery links on its pages, as soon as one of its pages matches `include`. If none of those pages has a `date`, its feeds have no entries and the build prints a warning. When no page matches `include` at all, the plugin prints a warning and writes no file. If `public/` already contains a file with the same name, the build fails instead of overwriting it.
+Any locale with pages matching `include` receives generated feeds and autodiscovery links; if none of those matched pages has a valid `date`, empty feeds are emitted with a warning. If no pages match `include` across the site, the plugin logs a warning and writes no files. If a file with the same name already exists in `public/`, the build fails rather than overwriting it.
 
 ## Autodiscovery {#autodiscovery}
 
-The plugin adds three `<link rel="alternate">` tags to the `<head>` of the page, with the types `application/rss+xml`, `application/atom+xml` and `application/feed+json`. `href` is the full address with `hostname` and `base`, and `title` is the feed title.
+The plugin injects three `<link rel="alternate">` tags into `<head>` with MIME types `application/rss+xml`, `application/atom+xml`, and `application/feed+json`. Each `href` uses the full absolute URL (`hostname` + `base`), and `title` matches the feed title.
 
-Only pages of a locale that has feeds get these links.
+Only pages belonging to a locale with generated feeds receive these tags.
 
-## Feed Information {#metadata}
+## Feed metadata {#metadata}
 
-`title` and `description` default to the values of the site, or of the locale when the site has several locales. Override them with the options of the same name, and use `copyright` for a copyright notice:
+`title` and `description` inherit from the site config (or the current locale's config on multilingual sites). Override them directly, and optionally provide `copyright` and a default `author`:
 
 ```ts
 feed({
@@ -121,11 +121,11 @@ feed({
 })
 ```
 
-`author` is the default author. Pages that do not set `author` in frontmatter use it.
+`author` serves as the fallback for posts that omit `author` in frontmatter.
 
-## Multiple Locales {#multiple-locales}
+## Multiple locales {#multiple-locales}
 
-Each locale gets its own set of files. The default locale (`root`) writes to the root directory, and other locales write to a folder named after the locale key, such as `en/feed.xml`. `include` is relative to `srcDir`, so it has to cover the folder of every locale:
+Each locale receives its own set of feed files: the default locale (`root`) writes to the output root, while other locales write under their locale directory (such as `en/feed.xml`). Because `include` resolves relative to `srcDir`, cover every locale's post directory:
 
 ```ts
 feed({
@@ -135,11 +135,11 @@ feed({
 })
 ```
 
-Files are written for a locale only when it has matching pages. The `language` of a feed comes from the `lang` field in the `locales` configuration.
+Feeds are emitted only for locales with matching pages, and each feed's `language` is taken from the locale's `lang` setting.
 
-## Transform Items {#transform-items}
+## Transforming items {#transform-items}
 
-`transformItems` receives all entries of one locale before the files are written. It can add, remove, or change entries. When it returns `undefined`, the original entries are kept. `locale` in the second argument is the locale key, and it is `root` for the default locale:
+`transformItems` receives all entries for a given locale right before writing, letting you filter, reorder, or modify them. Returning `undefined` keeps the original list. The second argument provides `locale` (`'root'` for the default locale):
 
 ```ts
 feed({
@@ -151,10 +151,10 @@ feed({
 })
 ```
 
-Each entry has `title`, `link` and `date`, and optionally `id`, `description`, `image` and `authors`. `link` and `image` are absolute addresses.
+Each item includes `title`, `link`, and `date`, plus optional `id`, `description`, `image`, and `authors`. Both `link` and `image` are absolute URLs.
 
 ## Limitations {#limitations}
 
-- The plugin does not provide a blog list page, an archive, or pagination. Build those pages in your site with `createContentLoader()`.
-- Feeds do not contain the full article. Generation happens before prerendering, when the final HTML is not available, and rendering Markdown without components would drop the content of Vue components.
-- JSON Feed uses the version 1.0 format.
+- Does not generate blog index pages, archives, or pagination—build those with `createContentLoader()`.
+- Outputs summaries rather than full article HTML: feeds are generated before HTML prerendering, and rendering raw Markdown outside Vue would lose Vue component output.
+- JSON Feed follows version 1.0.

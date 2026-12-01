@@ -1,0 +1,511 @@
+openapi: 3.1.0
+info:
+  title: Kawa 咖啡 API
+  version: 2.3.0
+  summary: 提前点咖啡、在线付款，做好了会通知你。
+  description: |
+    一家连锁咖啡店的示例 API。每个请求都要带上从开发者控制台拿到的
+    Bearer 令牌。
+servers:
+  - url: https://api.kawa-coffee.example/v2
+    description: 生产环境
+security:
+  - bearerAuth: []
+tags:
+  - name: 菜单
+    x-slug: menu
+    description: 饮品，以及每款饮品可选的口味。
+  - name: 订单
+    x-slug: orders
+    description: 订单是顾客请某一家门店制作的饮品。
+  - name: 支付
+    x-slug: payments
+    description: 一笔支付结清一个订单。
+  - name: 门店
+    x-slug: stores
+    description: 各门店的营业时间和忙碌程度。
+paths:
+  /menu-items:
+    get:
+      tags: [菜单]
+      operationId: listMenuItems
+      summary: 列出饮品
+      description: 菜单上的饮品，可按分类筛选。
+      parameters:
+        - name: category
+          in: query
+          description: 只返回这个分类的饮品。
+          schema:
+            type: string
+            enum: [coffee, tea, seasonal]
+          example: coffee
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: 一页饮品。
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/MenuItem'
+                  next_cursor:
+                    type: [string, 'null']
+                    description: 作为 `cursor` 传入即可取下一页；最后一页为 null。
+              example:
+                data:
+                  - id: mi_oat_latte
+                    name: 燕麦拿铁
+                    category: coffee
+                    price: {amount: 3200, currency: CNY}
+                  - id: mi_cold_brew
+                    name: 冷萃咖啡
+                    category: coffee
+                    price: {amount: 2800, currency: CNY}
+                next_cursor: null
+  /menu-items/{itemId}:
+    get:
+      tags: [菜单]
+      operationId: getMenuItem
+      summary: 获取一款饮品
+      parameters:
+        - name: itemId
+          in: path
+          required: true
+          schema: {type: string}
+          example: mi_oat_latte
+      responses:
+        '200':
+          description: 这款饮品。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MenuItem'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /orders:
+    get:
+      tags: [订单]
+      operationId: listOrders
+      summary: 列出订单
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/OrderStatus'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: 订单，最新的在前。
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Order'
+    post:
+      tags: [订单]
+      operationId: createOrder
+      summary: 创建订单
+      description: |
+        在一家门店创建一个待支付的订单。响应里的 `pay_url` 15 分钟内有效，
+        过期后订单会被取消。
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          description: 用同一个键重复请求，订单只会创建一次。
+          schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrderRequest'
+            example:
+              store_id: st_shanghai_01
+              items:
+                - menu_item_id: mi_oat_latte
+                  quantity: 2
+                  options: {milk: oat, size: grande}
+              pickup_at: '2026-12-01T08:30:00+08:00'
+              note: 少冰
+      responses:
+        '201':
+          description: 待支付的订单。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+              example:
+                id: ord_8f2k1
+                status: pending_payment
+                store_id: st_shanghai_01
+                total: {amount: 6400, currency: CNY}
+                items:
+                  - menu_item_id: mi_oat_latte
+                    quantity: 2
+                    options: {milk: oat, size: grande}
+                pay_url: https://pay.kawa-coffee.example/p/ord_8f2k1
+                created_at: '2026-11-30T23:41:07+08:00'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '409':
+          description: 门店已打烊。
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: https://errors.kawa-coffee.example/store-closed
+                title: 门店已打烊
+                detail: 上海陆家嘴店 07:00 开门。
+  /orders/{orderId}:
+    parameters:
+      - $ref: '#/components/parameters/OrderId'
+    get:
+      tags: [订单]
+      operationId: getOrder
+      summary: 获取订单
+      responses:
+        '200':
+          description: 这个订单。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [订单]
+      operationId: updateOrder
+      summary: 修改订单
+      description: 只有待支付的订单可以修改。
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                note:
+                  type: string
+                  maxLength: 140
+                pickup_at:
+                  type: string
+                  format: date-time
+      responses:
+        '200':
+          description: 修改后的订单。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+  /orders/{orderId}/cancel:
+    parameters:
+      - $ref: '#/components/parameters/OrderId'
+    post:
+      tags: [订单]
+      operationId: cancelOrder
+      summary: 取消订单
+      responses:
+        '200':
+          description: 已取消的订单。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+  /payments:
+    post:
+      tags: [支付]
+      operationId: createPayment
+      summary: 支付订单
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [order_id, method]
+              properties:
+                order_id:
+                  type: string
+                  description: 要支付的订单。
+                method:
+                  type: string
+                  enum: [wechat, alipay, card]
+            example:
+              order_id: ord_8f2k1
+              method: wechat
+      responses:
+        '201':
+          description: 这笔支付。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+  /payments/{paymentId}:
+    get:
+      tags: [支付]
+      operationId: getPayment
+      summary: 获取支付
+      parameters:
+        - name: paymentId
+          in: path
+          required: true
+          schema: {type: string}
+          example: pay_3qx9
+      responses:
+        '200':
+          description: 这笔支付。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+  /stores:
+    get:
+      tags: [门店]
+      operationId: listStores
+      summary: 列出门店
+      security: []
+      responses:
+        '200':
+          description: 全部门店。
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Store'
+  /stores/{storeId}/queue:
+    get:
+      tags: [门店]
+      operationId: getStoreQueue
+      summary: 查看门店忙碌程度
+      security: []
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema: {type: string}
+          example: st_shanghai_01
+      responses:
+        '200':
+          description: 排队中的杯数和预计等待时间。
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [cups, wait_minutes]
+                properties:
+                  cups:
+                    type: integer
+                    minimum: 0
+                  wait_minutes:
+                    type: integer
+                    minimum: 0
+webhooks:
+  order.paid:
+    post:
+      operationId: orderPaid
+      summary: 订单已支付
+      description: 支付成功时发送到你的 Webhook 地址。请在 5 秒内返回 2xx。
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [order_id, payment_id]
+              properties:
+                order_id: {type: string}
+                payment_id: {type: string}
+                paid_at: {type: string, format: date-time}
+      responses:
+        '204':
+          description: 已收到。
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: 从开发者控制台获取的令牌。
+  parameters:
+    Limit:
+      name: limit
+      in: query
+      description: 返回多少条结果。
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    OrderId:
+      name: orderId
+      in: path
+      required: true
+      schema: {type: string}
+      example: ord_8f2k1
+  responses:
+    NotFound:
+      description: 没有这个 id 对应的资源。
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    InvalidRequest:
+      description: 请求不符合 schema。
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: https://errors.kawa-coffee.example/invalid-request
+            title: 请求无效
+            errors:
+              - field: items[0].quantity
+                message: 不能超过 10
+  schemas:
+    Money:
+      type: object
+      description: 以货币最小单位表示的金额。
+      required: [amount, currency]
+      properties:
+        amount:
+          type: integer
+          description: 金额，单位为分（1/100 元）。
+          minimum: 0
+        currency:
+          type: string
+          description: ISO 4217 货币代码。
+          enum: [CNY]
+    MenuItem:
+      type: object
+      description: 菜单上的一款饮品。
+      required: [id, name, category, price]
+      properties:
+        id: {type: string, example: mi_oat_latte}
+        name: {type: string, example: Oat latte}
+        category:
+          type: string
+          enum: [coffee, tea, seasonal]
+        price:
+          $ref: '#/components/schemas/Money'
+    OrderStatus:
+      type: string
+      description: 订单当前所处的阶段。
+      enum: [pending_payment, paid, ready, cancelled]
+    LineItem:
+      type: object
+      description: 订单中的一款饮品及其选项。
+      required: [menu_item_id, quantity]
+      properties:
+        menu_item_id:
+          type: string
+          description: 来自 `GET /menu-items` 的饮品 id。
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 10
+          default: 1
+          description: 这款饮品的杯数。更大的订单请拆成多项。
+        options:
+          type: object
+          description: 这款饮品的可选项。
+          properties:
+            milk:
+              type: string
+              enum: [whole, skim, oat]
+              description: 燕麦奶加 3 元。
+            size:
+              type: string
+              enum: [tall, grande, venti]
+              default: grande
+    CreateOrderRequest:
+      type: object
+      required: [store_id, items]
+      properties:
+        store_id:
+          type: string
+          description: 来自 `GET /stores` 的门店 id。门店打烊时返回 409。
+        items:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/LineItem'
+        pickup_at:
+          type: string
+          format: date-time
+          description: 顾客取餐时间；至少在 10 分钟之后，且在营业时间内。
+        pickup_time:
+          type: string
+          deprecated: true
+          description: 请改用 `pickup_at`；3.0 中移除。
+        note:
+          type: string
+          maxLength: 140
+          description: 给咖啡师的备注。
+    Order:
+      type: object
+      required: [id, status, store_id, total, items, created_at]
+      properties:
+        id:
+          type: string
+          readOnly: true
+          description: 以 `ord_` 开头。
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+        store_id: {type: string}
+        total:
+          $ref: '#/components/schemas/Money'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LineItem'
+        pay_url:
+          type: string
+          format: uri
+          description: 顾客付款的地址；15 分钟内有效。
+        created_at:
+          type: string
+          format: date-time
+    Payment:
+      type: object
+      required: [id, order_id, status]
+      properties:
+        id: {type: string, example: pay_3qx9}
+        order_id: {type: string, example: ord_8f2k1}
+        status:
+          type: string
+          enum: [pending, succeeded, failed]
+          example: succeeded
+        amount:
+          $ref: '#/components/schemas/Money'
+    Store:
+      type: object
+      required: [id, name, open]
+      properties:
+        id: {type: string, example: st_shanghai_01}
+        name: {type: string, example: 上海陆家嘴店}
+        open: {type: boolean}
+        opens_at: {type: string, format: time, example: '07:00:00'}
+    Problem:
+      type: object
+      description: RFC 9457 问题详情。
+      required: [type, title]
+      properties:
+        type: {type: string, format: uri}
+        title: {type: string}
+        detail: {type: string}
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              field: {type: string}
+              message: {type: string}

@@ -43,7 +43,9 @@ export default defineConfig({
 /openapi/orders/                       资源页：该资源下的接口，一行一个
 /openapi/orders/create-order           接口详情
 /openapi/webhooks/order-paid           Webhook 详情
+/openapi/models/                       模型目录（有模型时才有），标题即侧边栏分组名
 /openapi/models/Order                  模型详情，反向列出用到它的接口
+/openapi/journeys/                     旅程目录（有旅程时才有），标题即侧边栏分组名
 /openapi/journeys/order-and-pay        旅程
 /openapi/changes                       版本变更（有快照时才有）
 ```
@@ -52,10 +54,10 @@ export default defineConfig({
 
 ```ts
 interface OpenApiPluginOptions {
-  /** OpenAPI 3.0 / 3.1 文档，JSON 或 YAML，相对站点根目录。 */
-  spec: string
-  /** Arazzo 1.x 工作流文件，相对站点根目录。 */
-  workflows?: string | string[]
+  /** OpenAPI 3.0 / 3.1 文档，JSON 或 YAML，相对站点根目录；可按 locale 分别给出。 */
+  spec: string | Record<string, string>
+  /** Arazzo 1.x 工作流文件，相对站点根目录；可按 locale 分别给出。 */
+  workflows?: string | string[] | Record<string, string | string[]>
   /** 页面挂载路径，默认 `openapi/`。每个 locale 在自己的前缀下各一份。 */
   route?: string
   /** 只为这些 locale 生成页面，默认全部。 */
@@ -147,7 +149,9 @@ interface OpenApiResponse {
 - **模型页**（`<route>models/<Name>`）：description、报文视图与字段表、TypeScript；`## 用到它的接口` 反向列表。
 - **旅程页**（`<route>journeys/<slug>`）：workflow 的 summary、description、输入；步骤组件；来源文件。
 - **变更页**（`<route>changes`）：见下文。
-- 页面上的固定文字内置中英文，其他语言回退英文；规格本身只有一种语言，所有 locale 共用。
+- 页面上的固定文字内置中英文，其他语言回退英文。
+- 规格文案按 locale：`spec`、`workflows` 给单个值时所有 locale 共用；给 `{ [localeKey]: ... }` 时各 locale 读自己那份，键必须是站点的 locale 键，`spec` 必须有 `root`，没列出的 locale 用 `root` 那份。各 locale 的规格是同一套 API 的译本，只翻译文案；构建时把每个非 `root` 规格的快照形状与 `root` 比较，不一致时提示一行（不失败）。快照只记录形状，所有 locale 共用一个快照目录，`snapshot` 命令对 `root` 的规格执行。翻译后的 tag 名靠 `x-slug` 保持各 locale 路由一致。
+- 模型按来源（规格加工作流文件）缓存：读同一组文件的 locale 共用一次解析。
 - nagi 自动侧边栏只按路径字母排序，站点想要「资源 → 接口」两层导航时在 `themeConfig.sidebar` 里手写；插件导出 `openapiSidebar()` 帮助函数不在本期范围。
 
 ### 报文视图

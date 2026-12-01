@@ -240,7 +240,7 @@ Root-level `<script>`, `<script setup>`, and `<style>` blocks still take part in
 ::: warning Automatic conversion may have limitations
 KawaPress can read only the content a component renders on the server. It cannot infer the meaning behind an interaction. Content that appears only in the browser, is drawn on a Canvas, or requires user interaction does not automatically become complete Markdown.
 
-For tabs, diagrams, and interactive demos, open the corresponding `.md` file and check the result. If the automatic output does not work as standalone reading, provide the content explicitly with `SsgMarkdown` as shown below. The component should also follow the [SSR compatibility guidelines](/guide/ssr-compatibility).
+For tabs, diagrams, and interactive demos, open the corresponding `.md` file and check the result. If the automatic output does not work as standalone reading, provide the content explicitly with `SsgMarkdown` as shown below. The component should also follow the [SSR compatibility guidelines](/en/guide/ssr-compatibility).
 :::
 
 ## Provide Markdown for a Complex Component {#provide-markdown-for-a-complex-component}

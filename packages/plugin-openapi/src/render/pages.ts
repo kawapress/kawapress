@@ -43,14 +43,10 @@ export function renderOverviewPage(api: LoadedApi, { labels, links }: PageContex
   sections.push(facts.join(' · '))
   sections.push(`## ${labels.resources}`, tag('map'))
   if (model.workflows.length) {
-    sections.push(`## ${labels.journeys}`, model.workflows.map(workflow => (
-      `- [${workflow.summary || workflow.id}](${links.journey(workflow.id)})${workflow.description ? ` — ${inline(firstLine(workflow.description))}` : ''}`
-    )).join('\n'))
+    sections.push(`## ${labels.journeys}`, journeyList(model, links))
   }
   if (model.schemas.length) {
-    sections.push(`## ${labels.models}`, model.schemas.map(entry => (
-      `- [\`${entry.name}\`](${links.model(entry.name)})${entry.schema.description ? ` — ${inline(firstLine(entry.schema.description))}` : ''}`
-    )).join('\n'))
+    sections.push(`## ${labels.models}`, modelList(model, links))
   }
   if (api.snapshots.length > 1) {
     sections.push(`[${labels.changes}](${links.changes})`)
@@ -62,6 +58,34 @@ export function renderOverviewPage(api: LoadedApi, { labels, links }: PageContex
       ...(model.info.summary || model.info.description ? { description: plain(firstLine(model.info.summary || model.info.description)) } : {}),
     },
   }
+}
+
+/** Index of the journeys folder, which also names that folder in the sidebar. */
+export function renderJourneysPage(model: OpenApiModel, { labels, links }: PageContext): PluginPageContent {
+  return {
+    markdown: `# ${labels.journeys}\n\n${journeyList(model, links)}\n`,
+    frontmatter: { title: labels.journeys },
+  }
+}
+
+/** Index of the models folder, which also names that folder in the sidebar. */
+export function renderModelsPage(model: OpenApiModel, { labels, links }: PageContext): PluginPageContent {
+  return {
+    markdown: `# ${labels.models}\n\n${modelList(model, links)}\n`,
+    frontmatter: { title: labels.models },
+  }
+}
+
+function journeyList(model: OpenApiModel, links: OpenApiLinks): string {
+  return model.workflows.map(workflow => (
+    `- [${workflow.summary || workflow.id}](${links.journey(workflow.id)})${workflow.description ? ` — ${inline(firstLine(workflow.description))}` : ''}`
+  )).join('\n')
+}
+
+function modelList(model: OpenApiModel, links: OpenApiLinks): string {
+  return model.schemas.map(entry => (
+    `- [\`${entry.name}\`](${links.model(entry.name)})${entry.schema.description ? ` — ${inline(firstLine(entry.schema.description))}` : ''}`
+  )).join('\n')
 }
 
 /** One resource: its description, then a line per operation. */

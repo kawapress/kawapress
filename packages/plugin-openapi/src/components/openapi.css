@@ -125,7 +125,7 @@
   .kawa-openapi-endpoint__path {
     min-width: 0;
     font-size: 0.9375rem;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     background: none;
     padding: 0;
   }
@@ -179,7 +179,7 @@
 
   .kawa-openapi-try textarea { resize: vertical; }
   .kawa-openapi-try__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
-  .kawa-openapi-try__target { font-size: 0.8125rem; color: var(--kawa-c-text-2); background: none; overflow-wrap: anywhere; }
+  .kawa-openapi-try__target { font-size: 0.8125rem; color: var(--kawa-c-text-2); background: none; overflow-wrap: break-word; }
 
   .kawa-openapi-try__output {
     padding: 0.5rem 0.75rem;
@@ -388,7 +388,7 @@
 
   .kawa-openapi-map__cell + .kawa-openapi-map__cell { margin-top: 0.625rem; }
   .kawa-openapi-map__cell .kawa-openapi-badge { margin: 0; }
-  .kawa-openapi-map__path { font: 0.75rem var(--kawa-font-mono); overflow-wrap: anywhere; }
+  .kawa-openapi-map__path { font: 0.75rem var(--kawa-font-mono); overflow-wrap: break-word; }
   .kawa-openapi-map__cell:hover .kawa-openapi-map__path { color: var(--kawa-c-brand); }
   .kawa-openapi-map__cell.is-deprecated .kawa-openapi-map__path { text-decoration: line-through; }
   .kawa-openapi-map__gap { color: var(--kawa-c-text-3); }
@@ -450,8 +450,9 @@
   }
 
   .kawa-openapi-journey__head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-  .kawa-openapi-journey__head code { background: none; padding: 0; overflow-wrap: anywhere; }
-  .kawa-openapi-journey__title { font-weight: 600; text-decoration: none; }
+  .kawa-openapi-journey__head code { background: none; padding: 0; overflow-wrap: break-word; }
+  .kawa-openapi-journey__title { font-weight: 600; color: var(--kawa-c-brand); text-decoration: none; }
+  .kawa-openapi-journey__title:hover { text-decoration: underline; }
   .kawa-openapi-journey__spacer { flex: 1; }
   .kawa-openapi-journey__state { font: 0.75rem var(--kawa-font-mono); color: var(--kawa-c-text-3); }
   .kawa-openapi-journey__step.is-done .kawa-openapi-journey__state { color: var(--kawa-c-success); }
@@ -482,7 +483,8 @@
 
   .kawa-openapi-card__head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.375rem; }
   .kawa-openapi-card__head code { background: none; padding: 0; }
-  .kawa-openapi-card__title { font-weight: 600; text-decoration: none; }
+  .kawa-openapi-card__title { font-weight: 600; color: var(--kawa-c-brand); text-decoration: none; }
+  .kawa-openapi-card__title:hover { text-decoration: underline; }
   .kawa-openapi-card__summary { color: var(--kawa-c-text-2); margin-bottom: 0.375rem; }
   .kawa-openapi-card__summary :where(p) { margin: 0; }
 
@@ -496,7 +498,7 @@
 
   .kawa-openapi-card__name { font-family: var(--kawa-font-mono); }
   .kawa-openapi-card__note { color: var(--kawa-c-text-2); text-align: end; }
-  .kawa-openapi-card__more { display: inline-block; margin-top: 0.375rem; font-size: 0.8125rem; }
+  .kawa-openapi-card__more { display: inline-block; margin-top: 0.375rem; font-size: 0.8125rem; color: var(--kawa-c-brand); }
 
   .kawa-openapi-ref {
     position: relative;
