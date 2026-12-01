@@ -46,7 +46,7 @@ export default defineConfig({
 /openapi/models/                       模型目录（有模型时才有），标题即侧边栏分组名
 /openapi/models/Order                  模型详情，反向列出用到它的接口
 /openapi/journeys/                     旅程目录（有旅程时才有），标题即侧边栏分组名
-/openapi/journeys/order-and-pay        旅程
+/openapi/journeys/publish-post-with-cover 旅程
 /openapi/changes                       版本变更（有快照时才有）
 ```
 
@@ -177,8 +177,15 @@ interface OpenApiResponse {
 
 - 读 `workflows` 里每个文件的 `workflows`。步骤的 `operationId` 可以写成 `$sourceDescriptions.<name>.<operationId>`，取最后一段；也支持 `operationPath`（`{$sourceDescriptions.x.url}#/paths/~1orders/post`）。找不到接口时报错指出文件、workflow 与 step。
 - 运行时表达式只解析展示需要的部分：`$inputs.<name>`、`$steps.<id>.outputs.<name>`（含字符串里的 `{$...}` 嵌入写法）、步骤 outputs 的 `$response.body#/<pointer>`、`$statusCode`。
-- **流向**：每个被引用的 `$steps.<id>.outputs.<name>` 分配一种颜色。产出步骤的响应示例里，指针指向的值用该颜色标出；消费步骤的请求里，表达式替换成那个示例值并用同色标出，下方一行「← 第 N 步 <output>」。`$inputs` 用中性色标出。
-- **Mock 跑通**：按钮按顺序把每一步标成运行中、完成，显示示例状态码；纯展示，不发请求，尊重 `prefers-reduced-motion`。
+- **旅程是读者亲手走一遍的调试台**，不是静态流程图。全部在浏览器里 Mock，不发请求；服务端渲染的初始状态固定为「什么都没发，第 1 步是当前步」。
+  - **逐步发送**：工具栏有「发送第 N 步」「一口气跑完」「重来」与进度；当前步展开，已完成的步骤折叠成一行摘要（首个输出的值），可再展开。
+  - **你手里的值**：侧栏列出 `$inputs`（可编辑）与每个带指针的 step output。每个 output 一种颜色，值拿到时落进面板（有动画，尊重 `prefers-reduced-motion`）；请求里引用它的位置用同色标出，响应里被取走的值描边。还没拿到的值在请求里标红「还没有」。
+  - **调用记录**：「你的服务 ↔ API」两条泳道，按顺序列出请求与状态码。
+  - **Mock 响应**：取第一个 2xx 响应的示例，把请求体顶层同名的非对象字段合并进去（改标题后响应里的标题跟着变）。请求体先按 schema 校验，不通过时返回 422/400 示例并列出问题。
+  - **改输入**：清空进度与已拿到的值，提示重放。
+  - **跳步**：未到的步骤可以提前展开并发送。缺少前面步骤的值时，路径参数缺失优先返回 404 示例，否则 422/400，再否则第一个 4xx；没有示例时说明规格里没有；同时说明缺的是哪一步的什么值。
+  - **带走代码**：全部完成后显示摘要与整个流程的 curl（jq 取值）/ JavaScript（fetch）代码，变量传递与页面一致，可复制。
+  - 输入的默认值依次取 Arazzo 输入 schema 的 `default`/`example`、对应参数的 example、它所填位置的请求示例值。
 - 资源地图与侧边栏用的旅程标题取 workflow 的 `summary`，没有时用 `workflowId`；slug 是 `workflowId` 的 kebab-case。
 
 ## 文章里引用
@@ -231,9 +238,10 @@ interface OpenApiResponse {
 
 ## 验收
 
-- 文档站用一份示例规格（Kawa 咖啡）与 Arazzo 文件挂在 `/openapi-demo/`，中英文页面都在，并出现在搜索与 llms 输出中。
+- 文档站用一份示例规格（示例博客 API，`docs/examples/blog-api/`，中英文各一份）与 Arazzo 文件挂在 `/openapi-demo/`，规格的 `info.description` 写「怎么读这个示例」，中英文页面都在，并出现在搜索与 llms 输出中。
 - 接口页报文视图点开字段有说明，三种视图可切换；响应标签切换；代码示例有高亮；Mock 试一试对缺字段返回 400，对合法请求返回示例。
-- 旅程页标出值的流向，Mock 跑通依次亮起。
-- 提交两份快照，变更页正确列出破坏性、新增、弃用；报文视图显示推导出的 since。
+- 旅程页可以逐步发送、跳步看到错误、改输入重放，完成后导出代码。
+- 插件说明页按教程组织，每一步链接到示例里对应的页面。
+- 提交三份快照（1.0 / 1.1 / 2.0），变更页正确列出破坏性、新增、弃用；报文视图显示推导出的 since。
 - 插件说明页用 `:api{op=…}` 与 `<OpenApiOperation>` 引用示例接口。
 - 生产构建与 E2E 无 hydration 警告和控制台错误。

@@ -197,7 +197,7 @@ export interface OpenApiWorkflow {
   description: string
   /** Absolute path of the Arazzo file. */
   file: string
-  inputs: { name: string, type: string, description: string }[]
+  inputs: { name: string, type: string, description: string, example?: unknown }[]
   steps: WorkflowStep[]
 }
 

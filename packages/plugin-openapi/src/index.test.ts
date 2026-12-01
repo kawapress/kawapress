@@ -274,15 +274,18 @@ describe('component data', () => {
     const context = await dataContext()
     const journey = buildJourneyData(context.api.model.workflows[0], context)
     const [pick, order, pay, paid] = journey.steps
-    expect(pick.parameters).toEqual([{ name: 'category', in: 'query', value: 'coffee' }])
-    const itemMark = pick.response!.lines.find(line => line.value === '"mi_oat_latte"')!.mark
-    expect(itemMark).toBe(0)
-    expect(order.request!.lines.find(line => line.key === 'menu_item_id')).toMatchObject({ value: '"mi_oat_latte"', mark: 0 })
-    expect(order.request!.lines.find(line => line.key === 'store_id')).toMatchObject({ value: '"$inputs.storeId"', mark: -1 })
-    expect(order.flows.map(flow => flow.text)).toEqual(['← itemId from step 1', '← input storeId'])
-    expect(pay.request!.lines.find(line => line.key === 'order_id')).toMatchObject({ value: '"ord_8f2k1"', mark: 1 })
-    expect(paid.request!.lines.find(line => line.key === 'payment_id')).toMatchObject({ value: '"pay_3qx9"', mark: 2 })
+    expect(journey.inputs).toMatchObject([{ name: 'storeId' }])
+    expect(pick.parameters).toEqual([{ name: 'category', in: 'query', value: { kind: 'literal', value: 'coffee' } }])
+    expect(pick.outputs).toEqual([{ key: 'pickDrink.itemId', name: 'itemId', pointer: '/data/0/id' }])
+    expect(order.needs).toEqual(['pickDrink.itemId'])
+    expect(pay.needs).toEqual(['createOrder.orderId'])
+    expect(paid.needs).toEqual(['createOrder.orderId', 'pay.paymentId'])
+    expect(journey.marks).toMatchObject({ 'pickDrink.itemId': 0, 'createOrder.orderId': 1, 'pay.paymentId': 2 })
+    expect(order.status).toBe('201')
+    expect(order.errors.map(error => error.status)).toEqual(['400', '409'])
+    expect(order.rule).toBeDefined()
     expect(paid).toMatchObject({ webhook: true, method: 'HOOK', status: '204' })
+    expect(journey.markdown).toContain('itemId')
   })
 
   it('lays out the resource map by action', async () => {

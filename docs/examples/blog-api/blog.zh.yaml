@@ -5,24 +5,34 @@ info:
   summary: 一个虚构的博客 API，用来演示 KawaPress OpenAPI 插件生成的页面。
   description: |
     这是一个示例，不是真实的服务。它只有三种资源：文章、图片和评论。
+    每个请求都要带上令牌：`Authorization: Bearer <token>`；所有错误的格式都一样，见 `Error` 模型。
 
-    每个请求都要带上令牌：`Authorization: Bearer <token>`。所有错误的格式都一样，见 `Error` 模型。
+    **怎么读这个示例**：本站的这一组页面全部由 OpenAPI 插件从一份规格文件生成。建议按下面的顺序看：
+
+    1. **下面的资源地图**：一行一种资源，一列一种动作，先看清这个 API 能做什么。带版本徽标的是后来加的功能。
+    2. **「创建草稿」接口页**：请求体以示例 JSON 展开，类型和约束写在行尾，点任意一行看完整说明；右上角可以切换成字段表或 TypeScript。
+    3. **同一页的「试一试」**：把 `title` 删掉再发送，会在浏览器里按 schema 校验并列出问题，不会发出真实请求。
+    4. **「发布一篇带封面的文章」旅程**：亲手一步步发送四个请求，看上一步响应里的 `id` 怎样成为下一步请求的参数；跳过某一步会得到对应的错误；走完可以把整个流程复制成代码。
+    5. **API 变更页**：比较 1.0、1.1、2.0 三个快照，列出破坏性变更、新增和弃用。
 servers:
   - url: https://api.example.com/v2
 security:
   - bearerAuth: []
 tags:
-  - name: Posts
+  - name: 文章
+    x-slug: posts
     description: 撰写、修改和发布文章。文章一开始是草稿，发布后读者才能看到。
-  - name: Images
+  - name: 图片
+    x-slug: images
     description: 用作文章封面的图片。图片先从一个 URL 导入，之后用它的 id 引用。
-  - name: Comments
+  - name: 评论
+    x-slug: comments
     description: 读者在已发布文章下的评论。
 paths:
   /posts:
     get:
       operationId: listPosts
-      tags: [Posts]
+      tags: [文章]
       summary: 列出文章
       description: 最新的在前。按游标分页：把上一页响应里的 `next_cursor` 传回来，就得到下一页。
       parameters:
@@ -50,7 +60,7 @@ paths:
           $ref: '#/components/responses/Unauthorized'
     post:
       operationId: createPost
-      tags: [Posts]
+      tags: [文章]
       summary: 创建草稿
       description: 创建一篇 `draft` 状态的文章。发布之前读者看不到它。
       requestBody:
@@ -97,7 +107,7 @@ paths:
       - $ref: '#/components/parameters/PostId'
     get:
       operationId: getPost
-      tags: [Posts]
+      tags: [文章]
       summary: 获取文章
       responses:
         '200':
@@ -110,7 +120,7 @@ paths:
           $ref: '#/components/responses/NotFound'
     patch:
       operationId: updatePost
-      tags: [Posts]
+      tags: [文章]
       summary: 修改文章
       description: 只修改请求里带上的字段。传 `cover_image_id` 设置封面，传 `null` 去掉封面。
       requestBody:
@@ -152,7 +162,7 @@ paths:
           $ref: '#/components/responses/ValidationFailed'
     delete:
       operationId: deletePost
-      tags: [Posts]
+      tags: [文章]
       summary: 删除文章
       description: 删除文章和它的全部评论，无法恢复。
       responses:
@@ -165,7 +175,7 @@ paths:
       - $ref: '#/components/parameters/PostId'
     post:
       operationId: publishPost
-      tags: [Posts]
+      tags: [文章]
       summary: 发布文章
       description: |
         让草稿对读者可见，并给它一个公开的 `url`。
@@ -211,7 +221,7 @@ paths:
   /images:
     post:
       operationId: createImage
-      tags: [Images]
+      tags: [图片]
       summary: 导入图片
       description: 下载 `source_url` 处的图片并保存一份。返回的 `id` 可以用作文章的 `cover_image_id`。
       requestBody:
@@ -243,7 +253,7 @@ paths:
       - $ref: '#/components/parameters/PostId'
     get:
       operationId: listComments
-      tags: [Comments]
+      tags: [评论]
       summary: 列出评论
       description: 最早的在前。
       parameters:
@@ -260,7 +270,7 @@ paths:
           $ref: '#/components/responses/NotFound'
     post:
       operationId: createComment
-      tags: [Comments]
+      tags: [评论]
       summary: 发表评论
       description: 只有已发布的文章能评论。
       requestBody:
