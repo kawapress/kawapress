@@ -6,6 +6,13 @@ minimumReleaseAgeExclude:
 
 shellEmulator: true
 
+# `kawapress` 把 nagi 作为正式依赖并通过 `kawapress/nagi` 重新导出，
+# nagi 与它组合的插件又把 `kawapress` 声明为 peer 依赖。pnpm 计算 `-r`
+# 执行顺序时把 peer 与 dev 依赖也算作边，因此这个设计内的环会在每次 `-r`
+# 命令时告警。各包没有构建脚本，执行顺序无影响；生产依赖（dependencies）
+# 的环由 scripts/release/publish.test.ts 守住。
+ignoreWorkspaceCycles: true
+
 trustPolicy: no-downgrade
 # VitePress 1.x 依赖 vite ^5.4.14，5.4.21 由 provenance 发布，
 # 与更早版本的 trusted publisher 证据不同，被信任策略判为降级。
