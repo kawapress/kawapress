@@ -9,6 +9,11 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 ### 新增
 
 - **plugin-llms、preset-nagi**：`llms.txt` 按侧边栏分组。侧边栏的每个分组是一个标题，组内页面顺序与侧边栏相同；已列出页面目录下的页面（例如模块页下的 API 符号页）紧跟在它后面，其余页面归入「其他」。每个一级目录另有自己的 `<目录>/llms-full.txt`，在 `llms.txt` 末尾连同页数一起列出。不使用 nagi 的站点可以用新的 `sections()` 选项分组。
+- **plugin-openapi**：`spec` 与 `workflows` 可以按语言分别指定（`{ root: './api.zh.yaml', en: './api.yaml' }`），每种语言显示自己的说明文案；没有单独指定的语言使用 `root` 那份，某种语言的规格与 `root` 结构不一致时构建会给出提示。`journeys/` 与 `models/` 目录新增列表页，侧边栏里这两个分组的名字也随页面语言显示。
+
+### 修复
+
+- **preset-nagi**：正文的列表与链接样式不再作用于插件自己定样式的列表和链接（`.kawa-*` class）以及标题锚点。`#` 锚点回到标题左侧，不再压在第一个字上；OpenAPI 旅程的步骤序号也与时间线对齐了。
 
 ## [2026-12-01] - plugin-openapi 0.1.0
 
