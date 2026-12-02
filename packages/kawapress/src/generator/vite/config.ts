@@ -76,7 +76,10 @@ export function createBaseViteConfig(
       dedupe: ['vue'],
     },
     ssr: {
-      noExternal: ['vue', /^@vue\//],
+      // KawaPress and its official packages hold Vue SFCs and CSS, which only
+      // Vite can load, so the server bundle always inlines them. Their published
+      // `.js` modules would otherwise be left to Node like any compiled package.
+      noExternal: ['vue', /^@vue\//, KAWAPRESS_PACKAGE_NAME, /^@kawapress\//],
       resolve: {
         conditions: ['module'],
       },

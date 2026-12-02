@@ -49,9 +49,11 @@ async function loadUserConfig(
     resolve: {
       conditions: ['module'],
     },
-    ssr: {
-      noExternal: ['kawapress', /^@kawapress\//],
-    },
+    // No `ssr.noExternal`: Vite inlines a dependency whose entry is TypeScript
+    // source (the workspace, or a plugin that ships its sources) and leaves a
+    // compiled one to Node. A published KawaPress package is compiled, so the
+    // config then shares the modules the CLI already loaded instead of
+    // transforming them all again.
   })
   const dependencies = [
     configPath,
