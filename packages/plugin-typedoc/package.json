@@ -64,7 +64,7 @@
     "registry": "https://registry.npmjs.org/"
   },
   "peerDependencies": {
-    "kawapress": "workspace:>=0.9.0 <0.10.0",
+    "kawapress": "workspace:>=0.9.0 <0.11.0",
     "markdown-exit": "catalog:markdown",
     "typedoc": "^0.28.0",
     "typescript": "^6.0.0",

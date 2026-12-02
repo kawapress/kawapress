@@ -549,7 +549,7 @@ importers:
   packages/plugin-badge:
     dependencies:
       kawapress:
-        specifier: workspace:>=0.8.3 <0.10.0
+        specifier: workspace:>=0.8.3 <0.11.0
         version: link:../kawapress
     devDependencies:
       vue:
@@ -559,7 +559,7 @@ importers:
   packages/plugin-code-block:
     dependencies:
       kawapress:
-        specifier: workspace:>=0.8.3 <0.10.0
+        specifier: workspace:>=0.8.3 <0.11.0
         version: link:../kawapress
     devDependencies:
       happy-dom:
@@ -575,7 +575,7 @@ importers:
         specifier: catalog:markdown
         version: 1.0.2(markdown-it@14.3.0)
       kawapress:
-        specifier: workspace:>=0.8.3 <0.10.0
+        specifier: workspace:>=0.8.3 <0.11.0
         version: link:../kawapress
     devDependencies:
       markdown-exit:
@@ -610,7 +610,7 @@ importers:
         specifier: catalog:markdown
         version: 1.0.2(markdown-it@14.3.0)
       kawapress:
-        specifier: workspace:>=0.8.3 <0.10.0
+        specifier: workspace:>=0.8.3 <0.11.0
         version: link:../kawapress
     devDependencies:
       markdown-exit:
@@ -623,7 +623,7 @@ importers:
         specifier: catalog:markdown
         version: 3.0.1
       kawapress:
-        specifier: workspace:>=0.8.3 <0.10.0
+        specifier: workspace:>=0.8.3 <0.11.0
         version: link:../kawapress
       markdown-it-emoji:
         specifier: catalog:markdown
@@ -670,7 +670,7 @@ importers:
         specifier: catalog:node
         version: 1.2.17
       kawapress:
-        specifier: workspace:>=0.8.3 <0.10.0
+        specifier: workspace:>=0.8.3 <0.11.0
         version: link:../kawapress
     devDependencies:
       markdown-exit:
@@ -683,7 +683,7 @@ importers:
         specifier: catalog:markdown
         version: 1.0.3(markdown-it@14.3.0)
       kawapress:
-        specifier: workspace:>=0.8.3 <0.10.0
+        specifier: workspace:>=0.8.3 <0.11.0
         version: link:../kawapress
     devDependencies:
       markdown-exit:
@@ -693,7 +693,7 @@ importers:
   packages/plugin-image-zoom:
     dependencies:
       kawapress:
-        specifier: workspace:>=0.8.3 <0.10.0
+        specifier: workspace:>=0.10.0 <0.11.0
         version: link:../kawapress
       zod:
         specifier: catalog:node
@@ -771,7 +771,7 @@ importers:
         specifier: catalog:markdown
         version: 1.1.1(markdown-it@14.3.0)
       kawapress:
-        specifier: workspace:>=0.8.3 <0.10.0
+        specifier: workspace:>=0.8.3 <0.11.0
         version: link:../kawapress
       markdown-exit:
         specifier: catalog:markdown
@@ -780,7 +780,7 @@ importers:
   packages/plugin-mermaid:
     dependencies:
       kawapress:
-        specifier: workspace:>=0.8.3 <0.10.0
+        specifier: workspace:>=0.8.3 <0.11.0
         version: link:../kawapress
       pele:
         specifier: catalog:frontend
@@ -931,7 +931,7 @@ importers:
         specifier: catalog:frontend
         version: 5.2.2(vue@3.5.41(typescript@6.0.3))
       kawapress:
-        specifier: workspace:>=0.8.3 <0.10.0
+        specifier: workspace:>=0.8.3 <0.11.0
         version: link:../kawapress
       mdast-util-from-markdown:
         specifier: catalog:markdown
@@ -984,7 +984,7 @@ importers:
   packages/plugin-toc:
     dependencies:
       kawapress:
-        specifier: workspace:>=0.8.3 <0.10.0
+        specifier: workspace:>=0.8.3 <0.11.0
         version: link:../kawapress
       markdown-exit:
         specifier: catalog:markdown
@@ -1050,7 +1050,7 @@ importers:
   packages/plugin-vue-component-demo:
     dependencies:
       kawapress:
-        specifier: workspace:>=0.8.3 <0.10.0
+        specifier: workspace:>=0.8.3 <0.11.0
         version: link:../kawapress
     devDependencies:
       happy-dom:
@@ -1100,7 +1100,7 @@ importers:
         specifier: catalog:frontend
         version: 4.7.2
       kawapress:
-        specifier: workspace:>=0.8.3 <0.10.0
+        specifier: workspace:>=0.8.3 <0.11.0
         version: link:../kawapress
     devDependencies:
       happy-dom:
