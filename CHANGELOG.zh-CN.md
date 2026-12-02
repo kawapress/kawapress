@@ -6,6 +6,10 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ## [Unreleased]
 
+### 变更
+
+- **构建与 dev 启动更快。** 发布的包在 TypeScript 源码旁附带编译好的 JavaScript，CLI 与站点配置不再在每次启动时转译。plugin-llms 生成每页的 Markdown 镜像时不再渲染主题布局，nagi 的侧边栏链接不再每个都是一个组件，plugin-shiki 只在有代码块需要 Twoslash 时才加载其检查器。500 页站点冷构建从 28.4 s 降到 13.5 s，50 页站点 dev 启动从 3.1 s 降到 2.4 s（`bench/results/2026-12-02-4a7be6d.md`）。页面渲染结果不变。
+
 ## [0.10.0] - 2026-12-02
 
 发布：`kawapress` 0.10.0、`create-kawapress` 0.10.0、`@kawapress/preset-nagi` 0.10.0，`@kawapress/plugin-llms`、`plugin-last-updated`、`plugin-search`、`plugin-sitemap` 0.10.0，`@kawapress/plugin-comments`、`plugin-image-zoom` 0.9.0，`@kawapress/plugin-feed` 0.3.0，`@kawapress/plugin-og-image`、`plugin-openapi` 0.2.0，`@kawapress/plugin-shiki` 0.8.6，`@kawapress/plugin-typedoc` 0.1.1；`@kawapress/plugin-algolia-search`、`plugin-badge`、`plugin-code-block`、`plugin-code-group`、`plugin-container`、`plugin-emoji`、`plugin-github-alerts`、`plugin-mathjax`、`plugin-mermaid`、`plugin-toc`、`plugin-unocss` 0.8.5 与 `@kawapress/plugin-analytics`、`plugin-file-tree`、`plugin-vue-component-demo`、`plugin-vue-component-meta`、`plugin-vue-repl` 0.1.2 只把 `kawapress` 兼容范围放宽到 `<0.11.0`。
