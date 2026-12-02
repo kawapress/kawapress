@@ -1,7 +1,7 @@
 {
   "name": "@kawapress/plugin-shiki",
   "type": "module",
-  "version": "0.8.5",
+  "version": "0.8.6",
   "description": "Shiki and Twoslash plugin for KawaPress",
   "license": "MIT",
   "homepage": "https://kawapress.dev/",
@@ -47,7 +47,7 @@
     "registry": "https://registry.npmjs.org/"
   },
   "peerDependencies": {
-    "kawapress": "workspace:>=0.8.3 <0.10.0",
+    "kawapress": "workspace:>=0.8.3 <0.11.0",
     "vue": "catalog:frontend"
   },
   "dependencies": {

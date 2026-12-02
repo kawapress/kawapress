@@ -1,7 +1,7 @@
 {
   "name": "@kawapress/plugin-mathjax",
   "type": "module",
-  "version": "0.8.4",
+  "version": "0.8.5",
   "description": "Build-time MathJax rendering for KawaPress",
   "license": "MIT",
   "homepage": "https://kawapress.dev/",
@@ -42,7 +42,7 @@
     "registry": "https://registry.npmjs.org/"
   },
   "peerDependencies": {
-    "kawapress": "workspace:>=0.8.3 <0.10.0"
+    "kawapress": "workspace:>=0.8.3 <0.11.0"
   },
   "dependencies": {
     "@mdit/plugin-mathjax": "catalog:markdown",

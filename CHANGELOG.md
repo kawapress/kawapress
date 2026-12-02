@@ -6,8 +6,18 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-02
+
+Published: `kawapress` 0.10.0, `create-kawapress` 0.10.0, `@kawapress/preset-nagi` 0.10.0, `@kawapress/plugin-llms`, `plugin-last-updated`, `plugin-search`, `plugin-sitemap` 0.10.0, `@kawapress/plugin-comments`, `plugin-image-zoom` 0.9.0, `@kawapress/plugin-feed` 0.3.0, `@kawapress/plugin-og-image`, `plugin-openapi` 0.2.0, `@kawapress/plugin-shiki` 0.8.6, `@kawapress/plugin-typedoc` 0.1.1; `@kawapress/plugin-algolia-search`, `plugin-badge`, `plugin-code-block`, `plugin-code-group`, `plugin-container`, `plugin-emoji`, `plugin-github-alerts`, `plugin-mathjax`, `plugin-mermaid`, `plugin-toc`, `plugin-unocss` 0.8.5 and `@kawapress/plugin-analytics`, `plugin-file-tree`, `plugin-vue-component-demo`, `plugin-vue-component-meta`, `plugin-vue-repl` 0.1.2 only widen their `kawapress` range to `<0.11.0`.
+
+### Breaking changes
+
+- **`kawapress build` checks frontmatter and fails on mistakes.** KawaPress, nagi and the official plugins describe the frontmatter fields they read, and every page is checked against those rules. A wrong type or a misspelled field (`titel`) is reported with the file and line, and the build fails. *Site authors*: fix the reported fields, or set `frontmatter: { level: 'warn' }` to only print them, or `frontmatter: false` to turn the check off. `kawapress dev` only prints warnings. See the Frontmatter guide.
+- **Plugins**: the comments, feed, image-zoom, last-updated, llms, og-image, search and sitemap plugins need `kawapress` 0.10.
+
 ### Added
 
+- **Frontmatter rules and an editor schema.** Plugins and themes register the fields they read with `api.frontmatter(schema)` (a Zod object or any Standard Schema), sites add their own rules with `frontmatter.schema`, and `kawapress dev` and `build` merge every rule into `node_modules/.kawapress/frontmatter.schema.json` for editors and other tools.
 - **plugin-llms, preset-nagi**: `llms.txt` is grouped by the sidebar. Each sidebar group is a heading with its pages in sidebar order, pages under a listed page (such as API symbol pages under their module) stay next to it, and the rest go under "Other". Every top-level folder also gets its own `<folder>/llms-full.txt`, listed with page counts at the end of `llms.txt`. Sites without nagi can group pages with the new `sections()` option.
 - **plugin-openapi**: `spec` and `workflows` accept one file per locale (`{ root: './api.zh.yaml', en: './api.yaml' }`), so each language shows its own descriptions; locales without their own entry use `root`, and the build warns when a locale's spec differs in shape from the `root` one. The `journeys/` and `models/` folders get index pages, which also name those folders in the sidebar in the page's language.
 
@@ -18,6 +28,7 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 ### Fixed
 
+- **plugin-typedoc**: the `<ApiSignature>` card is one frame with three bands: a header link with the symbol name, the signature on the code background, and the summary. nagi's prose link styles no longer underline the name, and the signature no longer gets a second frame.
 - **plugin-shiki**: a code block in any language Shiki bundles is highlighted even when the language is not in `langs`; the grammar loads the first time a block uses it. Before, languages such as `python` fell back to plain text, including the Python samples of plugin-openapi.
 - **kawapress**: the browser bundle no longer carries the Markdown parser. Runtime plugins import `defineRuntimePlugin` from the `kawapress` entry, which also exports the Markdown renderer, and the bundler kept markdown-exit with its dependencies in every page's app chunk. The package now declares which of its files have side effects, so the unused parts drop out: the app chunk of a 50-page site goes from 105 KB to 58 KB gzip.
 - **plugin-typedoc**: a dev server starts reading the API as soon as it starts, and keeps the result in `node_modules/.cache/kawapress-typedoc/`, so a restart without source changes skips the analysis. On the docs site the first page after a restart opens in about 5 s instead of 12 s. Builds always read the sources.
@@ -401,7 +412,8 @@ What changes for each kind of user:
 - The CSS target is a browser that supports `light-dark()`, so theme override tokens no longer lose their colors in production builds.
 - A release no longer fails when a version is already on npm.
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-12-01-openapi...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/kawapress/kawapress/compare/v2026-12-01-openapi...v0.10.0
 [2026-12-01]: https://github.com/kawapress/kawapress/compare/v2026-11-30-typedoc...v2026-12-01-openapi
 [2026-11-30]: https://github.com/kawapress/kawapress/compare/v0.9.1...v2026-11-30-typedoc
 [0.9.1]: https://github.com/kawapress/kawapress/compare/v0.9.0...v0.9.1

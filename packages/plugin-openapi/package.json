@@ -1,7 +1,7 @@
 {
   "name": "@kawapress/plugin-openapi",
   "type": "module",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "HTTP API reference pages for KawaPress from OpenAPI 3.x: example-first payload views, a resource map, Arazzo journeys, mock try-it and API change pages",
   "license": "MIT",
   "homepage": "https://kawapress.dev/",
@@ -49,7 +49,7 @@
     "registry": "https://registry.npmjs.org/"
   },
   "peerDependencies": {
-    "kawapress": "workspace:>=0.9.0 <0.10.0",
+    "kawapress": "workspace:>=0.9.0 <0.11.0",
     "markdown-exit": "catalog:markdown",
     "vite": "catalog:node",
     "vue": "catalog:frontend"

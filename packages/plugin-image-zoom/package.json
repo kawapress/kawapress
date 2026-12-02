@@ -1,7 +1,7 @@
 {
   "name": "@kawapress/plugin-image-zoom",
   "type": "module",
-  "version": "0.8.4",
+  "version": "0.9.0",
   "description": "Click-to-zoom images for KawaPress Markdown content",
   "license": "MIT",
   "homepage": "https://kawapress.dev/",
@@ -42,7 +42,7 @@
     "registry": "https://registry.npmjs.org/"
   },
   "peerDependencies": {
-    "kawapress": "workspace:>=0.8.3 <0.10.0",
+    "kawapress": "workspace:>=0.10.0 <0.11.0",
     "markdown-exit": "catalog:markdown",
     "vite": "catalog:node"
   },

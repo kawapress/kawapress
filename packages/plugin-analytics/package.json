@@ -1,7 +1,7 @@
 {
   "name": "@kawapress/plugin-analytics",
   "type": "module",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Web analytics for KawaPress: Google Analytics, Plausible, Umami and Cloudflare Web Analytics, with in-site navigation counted",
   "license": "MIT",
   "homepage": "https://kawapress.dev/",
@@ -42,7 +42,7 @@
     "registry": "https://registry.npmjs.org/"
   },
   "peerDependencies": {
-    "kawapress": "workspace:>=0.8.3 <0.10.0",
+    "kawapress": "workspace:>=0.8.3 <0.11.0",
     "vite": "catalog:node"
   },
   "devDependencies": {

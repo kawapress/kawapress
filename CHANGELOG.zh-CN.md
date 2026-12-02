@@ -6,8 +6,18 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-02
+
+发布：`kawapress` 0.10.0、`create-kawapress` 0.10.0、`@kawapress/preset-nagi` 0.10.0，`@kawapress/plugin-llms`、`plugin-last-updated`、`plugin-search`、`plugin-sitemap` 0.10.0，`@kawapress/plugin-comments`、`plugin-image-zoom` 0.9.0，`@kawapress/plugin-feed` 0.3.0，`@kawapress/plugin-og-image`、`plugin-openapi` 0.2.0，`@kawapress/plugin-shiki` 0.8.6，`@kawapress/plugin-typedoc` 0.1.1；`@kawapress/plugin-algolia-search`、`plugin-badge`、`plugin-code-block`、`plugin-code-group`、`plugin-container`、`plugin-emoji`、`plugin-github-alerts`、`plugin-mathjax`、`plugin-mermaid`、`plugin-toc`、`plugin-unocss` 0.8.5 与 `@kawapress/plugin-analytics`、`plugin-file-tree`、`plugin-vue-component-demo`、`plugin-vue-component-meta`、`plugin-vue-repl` 0.1.2 只把 `kawapress` 兼容范围放宽到 `<0.11.0`。
+
+### 破坏性变更
+
+- **`kawapress build` 会检查 frontmatter，写错时构建失败。** KawaPress、nagi 和各官方插件描述了自己读取的 frontmatter 字段，每个页面都按这些规则检查。类型不对或字段名拼错（`titel`）时会报告文件与行号，构建失败。*站点作者*：按提示改正，或设置 `frontmatter: { level: 'warn' }` 只打印问题，或 `frontmatter: false` 关闭检查。`kawapress dev` 只打印警告。见《Frontmatter》指南。
+- **插件**：comments、feed、image-zoom、last-updated、llms、og-image、search 与 sitemap 插件需要 `kawapress` 0.10。
+
 ### 新增
 
+- **Frontmatter 规则与编辑器 Schema。** 插件与主题用 `api.frontmatter(schema)`（Zod 对象或任何 Standard Schema）登记自己读取的字段，站点用 `frontmatter.schema` 加上自己的规则，`kawapress dev` 与 `build` 把所有规则合并成 `node_modules/.kawapress/frontmatter.schema.json`，供编辑器和其他工具读取。
 - **plugin-llms、preset-nagi**：`llms.txt` 按侧边栏分组。侧边栏的每个分组是一个标题，组内页面顺序与侧边栏相同；已列出页面目录下的页面（例如模块页下的 API 符号页）紧跟在它后面，其余页面归入「其他」。每个一级目录另有自己的 `<目录>/llms-full.txt`，在 `llms.txt` 末尾连同页数一起列出。不使用 nagi 的站点可以用新的 `sections()` 选项分组。
 - **plugin-openapi**：`spec` 与 `workflows` 可以按语言分别指定（`{ root: './api.zh.yaml', en: './api.yaml' }`），每种语言显示自己的说明文案；没有单独指定的语言使用 `root` 那份，某种语言的规格与 `root` 结构不一致时构建会给出提示。`journeys/` 与 `models/` 目录新增列表页，侧边栏里这两个分组的名字也随页面语言显示。
 
@@ -18,6 +28,7 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ### 修复
 
+- **plugin-typedoc**：`<ApiSignature>` 卡片改为一个边框里的三段：带符号名的标题链接、代码背景上的签名、摘要。符号名不再被 nagi 的正文链接样式加上下划线，签名也不再多套一层边框。
 - **plugin-shiki**：Shiki 自带的任何语言都会高亮，即使不在 `langs` 里；语法在第一次用到时加载。此前 `python` 等语言会退回纯文本，plugin-openapi 的 Python 代码示例也因此没有高亮。
 - **kawapress**：浏览器端的包不再带上 Markdown 解析器。运行时插件从 `kawapress` 入口导入 `defineRuntimePlugin`，而这个入口同时导出了 Markdown 渲染器，打包时 markdown-exit 及其依赖因此留在了每个页面的 app chunk 里。现在包声明了哪些文件有副作用，用不到的部分会被去掉：50 页站点的 app chunk 从 105 KB 降到 58 KB（gzip）。
 - **plugin-typedoc**：开发服务器一启动就开始读取 API，并把结果存进 `node_modules/.cache/kawapress-typedoc/`，源码没变时重启会跳过分析。文档站重启后第一个页面从约 12 秒降到约 5 秒打开。构建总是重新读取源码。
@@ -401,7 +412,8 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 - CSS 目标浏览器改为原生支持 `light-dark()` 的版本，主题覆盖 Token 不再在生产构建中丢失颜色。
 - 发布时某个版本已经在 npm 上，不再让整次发布失败。
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-12-01-openapi...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/kawapress/kawapress/compare/v2026-12-01-openapi...v0.10.0
 [2026-12-01]: https://github.com/kawapress/kawapress/compare/v2026-11-30-typedoc...v2026-12-01-openapi
 [2026-11-30]: https://github.com/kawapress/kawapress/compare/v0.9.1...v2026-11-30-typedoc
 [0.9.1]: https://github.com/kawapress/kawapress/compare/v0.9.0...v0.9.1
