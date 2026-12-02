@@ -103,11 +103,30 @@ Runtime Plugin 从 `kawapress` 根入口导入 `defineRuntimePlugin`，根入口
 
 E2E 检查 docs 首页首屏 JS（HTML 引用的脚本与 modulepreload）的 gzip 体积不超过 85 KB，防止生成侧依赖再次进入浏览器。
 
-## 三、不做的事
+### 2.10 LLMS 的 Markdown 渲染只渲染页面本身
 
-- 不优化 CLI 与配置加载（约 800 ms）。它主要来自 Jiti 与 Vite `runnerImport` 的冷启动，需要单独测量后再设计。
+SSG-MD 只需要页面正文，却曾在主题 Layout 里渲染整页，每页都带一份列出全站页面的侧边栏，再解析整份 HTML 找正文根节点；500 页时约占 31 s 构建中的 9 s。
 
-## 四、验收
+- 服务端入口的 `render(url, { pageOnly: true })` 以 RouterView 为根组件渲染当前页，不经过 Root 与 Layout；plugin-llms 的 SSG-MD 使用它。
+- SSG-MD 环境打成单个文件：构建产物导入器带缓存破坏查询加载 `render.mjs`，若有 chunk 反向导入 `../render.mjs` 会得到第二份 app，注入键与渲染中的 app 不一致。
+
+### 2.11 侧边栏普通链接不是组件
+
+每页都渲染整棵侧边栏，每个条目曾是带 5 个 computed 与 1 个 watch 的 SidebarItem 组件实例，500 页时预渲染约 5 s。
+
+- SidebarItemList 原地渲染普通链接，只有分组（可折叠、有展开状态）是 SidebarItem 组件。
+
+### 2.12 Twoslash 检查器按需加载
+
+twoslash-vue 会加载 TypeScript 编译器，约 0.35 s，且在没有 Twoslash 代码块的站点也每次启动都付出。
+
+- 渲染器与 transformer 工厂来自 `@shikijs/twoslash/core`；twoslash-vue 在第一个可能触发 Twoslash 的代码块出现时才 `require()`：默认显式触发时是 meta 含 `twoslash` 的代码块，自定义 `filter` 或 `explicitTrigger` 时是第一个代码块。
+
+### 2.13 发布包携带编译后的 Node 侧模块
+
+见 `core-product` 工程约定：发布时每个 `.ts` 模块旁生成同导出的 `.js`，CLI 与站点配置在已发布安装里由 Node 直接加载，不再经过 Jiti 与 `runnerImport()` 的转换。
+
+## 三、验收
 
 第一轮（2.1 至 2.3）已完成：docs 首页 `entry-client` 从 155 KB 降到 98 KB gzip，dev 首个页面请求从 1.4 s 降到约 0.7 s。
 
