@@ -117,9 +117,49 @@ export function cacheKey(html: string, fontsDigest: string): string {
     .digest('hex')
 }
 
+const DATA_SRC_RE = /\bsrc="(data:[^"]*)"/gi
+const DATA_SRC_PLACEHOLDER = 'kawapress-og-image-data:'
+
+interface ElementNode {
+  props?: { src?: unknown, children?: unknown }
+}
+
+/**
+ * Parses card HTML into satori's node tree. satori-html's parser slows down
+ * sharply on long attribute values: an inlined 80 KB logo took ~370 ms per
+ * card. Data URLs are swapped for short placeholders before parsing and put
+ * back into the tree afterwards.
+ */
+export function parseCardHtml(html: string): unknown {
+  const dataUrls: string[] = []
+  const short = html.replace(DATA_SRC_RE, (_match, url: string) => {
+    dataUrls.push(url)
+    return `src="${DATA_SRC_PLACEHOLDER}${dataUrls.length - 1}"`
+  })
+  const tree = decodeTextNodes(parseHtml(short))
+  if (dataUrls.length > 0) {
+    restoreDataUrls(tree, dataUrls)
+  }
+  return tree
+}
+
+function restoreDataUrls(node: unknown, dataUrls: readonly string[]): void {
+  const props = (node as ElementNode | null)?.props
+  if (!props) {
+    return
+  }
+  if (typeof props.src === 'string' && props.src.startsWith(DATA_SRC_PLACEHOLDER)) {
+    props.src = dataUrls[Number(props.src.slice(DATA_SRC_PLACEHOLDER.length))]
+  }
+  const { children } = props
+  for (const child of Array.isArray(children) ? children : [children]) {
+    restoreDataUrls(child, dataUrls)
+  }
+}
+
 export async function renderPng(html: string, fonts: readonly SatoriFont[]): Promise<Uint8Array> {
   // satori-html returns a satori-compatible node tree; its type is looser than satori's.
-  const node = decodeTextNodes(parseHtml(html)) as unknown as Parameters<typeof satori>[0]
+  const node = parseCardHtml(html) as Parameters<typeof satori>[0]
   const svg = await satori(node, {
     width: OG_IMAGE_WIDTH,
     height: OG_IMAGE_HEIGHT,
