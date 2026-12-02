@@ -176,3 +176,12 @@ docs 首页首屏 JS 为 63.6 KB gzip（`app` 62.7 KB、页面表 0.7 KB、入�
 - docs 首页 `entry-client` 的 gzip 体积低于 95 KB。
 - dev 首个页面请求在 docs 站点低于 700 ms。
 - 全部 lint、typecheck、单元测试、构建和两种 base 的 E2E 通过。
+
+第三轮（2.10 至 2.13）结果（`bench/results/2026-12-02-4a7be6d.md` 与同口径的 `2026-12-02-4a7be6d-kawapress-0.10.0.md`，各工具从 npm 安装，Node 24，3 次中位数）：
+
+| 指标 | KawaPress 0.10.0 | KawaPress 本轮 | VitePress | Vuesho |
+|---|---|---|---|---|
+| 50 页冷构建 | 4.46 s | 3.50 s | 4.62 s | 3.92 s |
+| 500 页冷构建 | 28.37 s | 13.47 s | 26.03 s | 24.70 s |
+| 50 页 dev 就绪 | 3.11 s | 2.42 s | 2.43 s | 5.90 s |
+| 500 页 dev 就绪 | 2.88 s | 2.69 s | 4.73 s | 6.93 s |
