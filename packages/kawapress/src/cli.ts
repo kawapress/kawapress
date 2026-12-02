@@ -1,12 +1,16 @@
+import { createRequire } from 'node:module'
 import { performance } from 'node:perf_hooks'
 import process from 'node:process'
 import { defineCommand, runMain } from 'citty'
-import { version } from '../package.json'
 import { parsePort } from './cli/parse-port'
 import {
   ensureProductionNodeEnv,
   warnAboutReplacedNodeEnv,
 } from './server/build-node-env'
+
+// Read at runtime: a JSON module import needs an import attribute in plain Node,
+// and the published CLI runs as compiled JavaScript without a loader.
+const { version } = createRequire(import.meta.url)('../package.json') as { version: string }
 
 const dev = defineCommand({
   meta: { name: 'dev', description: 'Start the dev server' },

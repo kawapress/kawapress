@@ -1,5 +1,5 @@
 /**
- * Deterministic fixture content shared by the KawaPress and VitePress sites.
+ * Deterministic fixture content shared by every benchmark site.
  *
  * Only Markdown that both generators understand is used: frontmatter, headings,
  * paragraphs, lists, tables, fenced code blocks and relative links.

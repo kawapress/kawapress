@@ -1,7 +1,7 @@
 import type { FixturePage } from './fixture.ts'
 import type { LighthouseScore } from './measure-lighthouse.ts'
 import type { PageSizeResult } from './measure-size.ts'
-import type { BenchReport, DevMeasurement, Measurement, PageLoads, SizeResult } from './report.ts'
+import type { BenchReport, DevMeasurement, Measurement, PageLoads, PerTool, SizeResult } from './report.ts'
 import type { SiteKind, SitePaths } from './sites.ts'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
@@ -11,6 +11,7 @@ import { consola } from 'consola'
 import { parseArgs, USAGE } from './args.ts'
 import { readEnvironment, readToolVersions } from './environment.ts'
 import { createFixture, HOME_HERO_NAME } from './fixture.ts'
+import { installTools } from './install.ts'
 import { measureColdBuild } from './measure-build.ts'
 import { measureDevReady } from './measure-dev.ts'
 import { measureLighthouse } from './measure-lighthouse.ts'
@@ -24,7 +25,7 @@ import {
   reportFileBaseName,
   summarizeRuns,
 } from './report.ts'
-import { SITE_KINDS, SITE_LABELS, writeSites } from './sites.ts'
+import { SITE_LABELS, writeSites } from './sites.ts'
 
 interface SiteMeasurement {
   build: Measurement
@@ -123,8 +124,8 @@ async function measureSite(
   return measurement
 }
 
-function byKind<T>(entries: readonly (readonly [SiteKind, T])[]): Record<SiteKind, T> {
-  return Object.fromEntries(entries) as Record<SiteKind, T>
+function byKind<T>(entries: readonly (readonly [SiteKind, T])[]): PerTool<T> {
+  return Object.fromEntries(entries) as PerTool<T>
 }
 
 async function main(): Promise<void> {
@@ -139,15 +140,22 @@ async function main(): Promise<void> {
   const sitesRoot = join(repoRoot, 'bench/.sites')
   const resultsRoot = join(repoRoot, 'bench/results')
 
+  const installs = await installTools(options.tools, {
+    installRoot: sitesRoot,
+    kawapress: options.kawapress,
+    repoRoot,
+    log,
+  })
+
   const results: SizeResult[] = []
   for (const size of options.sizes) {
     const fixture = createFixture(size)
-    const sites = await writeSites(fixture, sitesRoot)
-    log(`wrote ${size} guide pages into ${join(sitesRoot, String(size))}`)
+    const sites = await writeSites(fixture, installs)
+    log(`wrote ${size} guide pages for ${options.tools.map(kind => SITE_LABELS[kind]).join(', ')}`)
 
     const measurements: [SiteKind, SiteMeasurement][] = []
-    for (const kind of SITE_KINDS) {
-      measurements.push([kind, await measureSite(sites[kind], {
+    for (const kind of options.tools) {
+      measurements.push([kind, await measureSite(sites[kind]!, {
         runs: options.runs,
         lighthouse: options.lighthouse,
         startPage: fixture.pages[0]!,
@@ -172,11 +180,16 @@ async function main(): Promise<void> {
   const report: BenchReport = {
     generatedAt: new Date().toISOString(),
     environment: readEnvironment(),
-    tools: readToolVersions({ repoRoot, lighthouse: options.lighthouse }),
+    tools: readToolVersions({
+      repoRoot,
+      lighthouse: options.lighthouse,
+      installs: options.tools.map(kind => installs[kind]!),
+    }),
     settings: {
       sizes: options.sizes,
       runs: options.runs,
       lighthouse: options.lighthouse,
+      tools: options.tools,
     },
     results,
   }

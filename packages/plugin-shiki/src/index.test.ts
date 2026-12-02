@@ -55,6 +55,19 @@ const highlight = 7 // [!code highlight]
     expect(visitedClasses).toEqual([['line', 'highlighted', 'warning']])
   })
 
+  it('runs Twoslash only on blocks that ask for it, before and after it loads', async () => {
+    const markdown = await createMarkdown({ twoslash: true })
+    const plain = '```ts\nconst answer = 42\n```'
+
+    const before = markdown.render(plain)
+    const twoslash = markdown.render('```ts twoslash\nconst answer = 42\n```')
+    const after = markdown.render(plain)
+
+    expect(before).not.toContain('twoslash')
+    expect(twoslash).toContain('class="shiki shiki-themes github-light github-dark twoslash lsp')
+    expect(after).toBe(before)
+  })
+
   it('keeps v-pre on ordinary blocks after rendering Twoslash', async () => {
     const markdown = await createMarkdown({ twoslash: true })
 

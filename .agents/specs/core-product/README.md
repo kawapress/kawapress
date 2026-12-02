@@ -851,8 +851,11 @@ docs
 - Vue 代码使用 Composition API、`<script setup>` 与 TypeScript。
 - 依赖版本通过具名 pnpm catalogs 管理，禁止裸 `catalog:`。
 - 版本号：`kawapress`、`create-kawapress`、`@kawapress/preset-nagi` 是核心版本组，同号同发；其余插件各自独立计版本、有改动才发布。插件对 `kawapress` 的 peer 写成明确的比较范围（如 `workspace:>=0.8.3 <0.10.0`），只在用到新核心 API 时提高下限；`release:prepare` 校验版本组、peer 范围，并提醒改了源码却没升版本的包。更新日志保留根目录中英文两份，按发布分节并列出本次各包版本，不设分包 CHANGELOG。
-- 0.1 官方包直接发布 TypeScript、Vue SFC 与 CSS 源码，不执行独立的 package build；CLI 源码入口由 Jiti 加载，站点配置及其 Generator Plugin 模块图由 Vite `runnerImport()` 加载并收集本地配置依赖，网站运行侧源码由 Vite 加载。
-- 源码发布包使用标准 package exports：`types`、`import` 与 `default` 均指向源码，不使用自定义 `source` condition，也不使用旧式 `module` 字段或 condition。
+- 仓库内的官方包只有 TypeScript、Vue SFC 与 CSS 源码，不执行独立的 package build；工作区里 CLI 源码入口由 Jiti 加载，站点配置及其 Generator Plugin 模块图由 Vite `runnerImport()` 加载并收集本地配置依赖，网站运行侧源码由 Vite 加载。
+- 发布时由 `scripts/release` 在暂存副本里把每个包 `src` 下的 `.ts` 模块（测试除外）逐文件编译成同目录、同导出的 `.js` 孪生文件，相对导入补全为显式 `.js`；Vue SFC 与 CSS 仍发布源码。理由：Node 侧每次 `dev`/`build` 冷启动都要由 Jiti 和 `runnerImport()` 重新转换核心与插件源码，约占 0.4–0.7 s。孪生文件与源码同目录，`import.meta.url` 算出的路径（`.vue` 文件、浏览器入口）不变；Vite 解析无扩展名导入时 `.js` 优先于 `.ts`，所以浏览器与 SSR 对同一模块只加载一份。
+- 已发布包的 exports 中 `import` 与 `default` 指向 `.js` 孪生文件，`types` 仍指向 `.ts` 源码；不使用自定义 `source` condition，也不使用旧式 `module` 字段或 condition。仓库中的 `package.json` 一律指向源码，改写只发生在发布暂存副本里。
+- CLI 的 bin 先找编译后的 `src/cli.js`，不存在（工作区）时才用 Jiti 加载 `src/cli.ts`。加载站点配置时不再把 `kawapress` 与 `@kawapress/*` 强制设为 `ssr.noExternal`，交给 Vite 默认规则：入口是 TypeScript 的依赖（工作区、发布源码的插件）内联，已编译的交给 Node，与 CLI 共用同一份模块。站点自身的 SSR 构建仍把 `kawapress` 与 `@kawapress/*` 列入 `ssr.noExternal`，因为它们的 `.js` 模块会导入只有 Vite 能加载的 Vue SFC。
+- benchmark 安装发布暂存后打出的 tarball 来测量 KawaPress，与 VitePress、Vuesho 从 npm 安装的方式一致，测到的是用户实际安装的形态。
 - 第三方插件可以发布源码或预编译产物；KawaPress 不要求插件声明 `source` condition。预编译包将 `types` 指向声明文件，并将 `import`、`default` 指向 ESM 产物。
 - KawaPress 不在 TypeScript、Vitest 或 Vite 中启用自定义 `source` condition。Vite 的 SSR plugin pipeline 单独使用 `module` condition，确保进入 Module Runner 的 Vue 依赖选择 ESM 入口；否则 dev SSR 会把 `@vue/server-renderer` 的 CommonJS 入口与 top-level await 放入同一执行图并触发 `ERR_AMBIGUOUS_MODULE_SYNTAX`。这是 SSR 依赖解析约束，不是插件 package exports 约定。
 - Runtime Plugin 静态导入的 Vue SFC 与 CSS 由用户站点的 Vite 自动打包；用户不需要单独导入主题或插件 CSS。

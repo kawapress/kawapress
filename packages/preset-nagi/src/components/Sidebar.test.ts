@@ -34,8 +34,8 @@ vi.mock('./OsScroll.vue', () => ({
   },
 }))
 
-vi.mock('./SidebarItem.vue', () => ({
-  default: { name: 'SidebarItemStub' },
+vi.mock('./SidebarItemList.vue', () => ({
+  default: { name: 'SidebarItemListStub', render: () => null },
 }))
 
 let app: App<Element> | undefined

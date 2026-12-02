@@ -6,6 +6,10 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Changed
+
+- **Faster builds and dev start.** The published packages now carry compiled JavaScript next to their TypeScript sources, so the CLI and the site config load without being transpiled on every start. plugin-llms renders each page's Markdown mirror without the theme layout, nagi renders sidebar links without a component per link, and plugin-shiki loads the Twoslash checker only when a code block asks for it. On a 500-page site the cold build went from 28.4 s to 13.5 s, and dev start of a 50-page site from 3.1 s to 2.4 s (`bench/results/2026-12-02-4a7be6d.md`). Pages render the same.
+
 ## [0.10.0] - 2026-12-02
 
 Published: `kawapress` 0.10.0, `create-kawapress` 0.10.0, `@kawapress/preset-nagi` 0.10.0, `@kawapress/plugin-llms`, `plugin-last-updated`, `plugin-search`, `plugin-sitemap` 0.10.0, `@kawapress/plugin-comments`, `plugin-image-zoom` 0.9.0, `@kawapress/plugin-feed` 0.3.0, `@kawapress/plugin-og-image`, `plugin-openapi` 0.2.0, `@kawapress/plugin-shiki` 0.8.6, `@kawapress/plugin-typedoc` 0.1.1; `@kawapress/plugin-algolia-search`, `plugin-badge`, `plugin-code-block`, `plugin-code-group`, `plugin-container`, `plugin-emoji`, `plugin-github-alerts`, `plugin-mathjax`, `plugin-mermaid`, `plugin-toc`, `plugin-unocss` 0.8.5 and `@kawapress/plugin-analytics`, `plugin-file-tree`, `plugin-vue-component-demo`, `plugin-vue-component-meta`, `plugin-vue-repl` 0.1.2 only widen their `kawapress` range to `<0.11.0`.

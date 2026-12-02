@@ -7,6 +7,8 @@ describe('parseArgs', () => {
       sizes: [50, 500, 2000],
       runs: 3,
       lighthouse: false,
+      tools: ['kawapress', 'vitepress', 'vuesho'],
+      kawapress: { kind: 'local' },
     })
   })
 
@@ -15,6 +17,8 @@ describe('parseArgs', () => {
       sizes: [50, 500],
       runs: 5,
       lighthouse: true,
+      tools: ['kawapress', 'vitepress', 'vuesho'],
+      kawapress: { kind: 'local' },
     })
   })
 
@@ -23,10 +27,24 @@ describe('parseArgs', () => {
       sizes: [50, 500],
       runs: 1,
       lighthouse: false,
+      tools: ['kawapress', 'vitepress', 'vuesho'],
+      kawapress: { kind: 'local' },
     })
   })
 
+  it('reads the compared tools, keeping KawaPress and the report order', () => {
+    expect(parseArgs(['--tools', 'vuesho,vitepress']).tools).toEqual(['kawapress', 'vitepress', 'vuesho'])
+    expect(parseArgs(['--tools=vitepress']).tools).toEqual(['kawapress', 'vitepress'])
+  })
+
+  it('installs a KawaPress release from npm when a version is given', () => {
+    expect(parseArgs(['--kawapress', '0.10.0']).kawapress).toEqual({ kind: 'npm', version: '0.10.0' })
+    expect(parseArgs(['--kawapress=local']).kawapress).toEqual({ kind: 'local' })
+  })
+
   it('explains how to fix invalid values', () => {
+    expect(() => parseArgs(['--tools', 'vuepress'])).toThrowError(/got `vuepress`/)
+    expect(() => parseArgs(['--kawapress', 'latest'])).toThrowError(/released version/)
     expect(() => parseArgs(['--sizes', '1'])).toThrowError(/at least|between 3 and 10000/)
     expect(() => parseArgs(['--runs', '0'])).toThrowError(/positive integer/)
     expect(() => parseArgs(['--sizes'])).toThrowError(/needs a value/)

@@ -1,4 +1,4 @@
-import type { App, Plugin } from 'vue'
+import type { App, Component, Plugin } from 'vue'
 import type { OutletRegistry } from '../core/outlet'
 import type { PageTable } from '../core/page-manifest'
 import type { Router } from '../core/router'
@@ -19,6 +19,11 @@ export interface CreateKawapressAppOptions {
    * the browser of a build hands over the chunk files its page table names.
    */
   pages: PageTable
+  /**
+   * Root component of the app. Defaults to {@link Root}, which renders the
+   * theme `Layout` and the site head.
+   */
+  root?: Component
 }
 
 export interface KawapressApp {
@@ -32,10 +37,10 @@ export interface KawapressApp {
 }
 
 export async function createKawapressApp(
-  { head, pages }: CreateKawapressAppOptions,
+  { head, pages, root = Root }: CreateKawapressAppOptions,
 ): Promise<KawapressApp> {
   const { router, start, adoptRequestedUrl } = createAppRouter(pages)
-  const app = createSSRApp(Root)
+  const app = createSSRApp(root)
   app.provide(routerKey, router)
   app.use(head)
   // Plugin setup runs before the app is touched, so the collected outlets are

@@ -141,6 +141,11 @@ function installSsgMarkdownEnvironment(config: InlineConfig): void {
         input: SSG_MD_ENTRY_ID,
         output: {
           entryFileNames: SSG_MD_ENTRY_FILE,
+          // One file: the build artifact importer loads the entry with a
+          // cache-busting query, and a chunk importing `../render.mjs` back
+          // would get a second copy of the app, with injection keys that do
+          // not match the ones the rendering app provides.
+          codeSplitting: false,
         },
       },
     },

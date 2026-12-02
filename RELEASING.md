@@ -7,6 +7,8 @@ KawaPress 有 26 个公开包，分两类：
 
 一次发布由 `scripts/release.mjs` 把全部包打包、校验，然后只发布「npm 上还没有这个版本」的包，其余的原样跳过，按依赖顺序发布。所以要发哪个包，只需要提高它自己的版本号。
 
+打包前，脚本在临时暂存副本里把每个包 `src` 下的 TypeScript 模块编译成同目录的 `.js`，并把 `package.json` 里 exports 的 `import`/`default` 指向它们（`types` 仍指向源码）。仓库本身不会出现这些 `.js`，也不需要手动构建；规则见 `.agents/specs/core-product/` 的工程约定。
+
 真正的发布在 GitHub Actions 里跑，走 npm 的 trusted publishing（OIDC）：工作流不需要、也不应该保存任何 npm token，npm 从 GitHub 的短期身份令牌里认出「这是 `kawapress/kawapress` 的 `release.yml`，跑在 `npm` 环境里」，然后才允许发布，并自动带上 provenance（来源证明）。推送 `v*` tag 之后全程自动，不需要人工介入。
 
 发布成功后，同一个工作流还会把带 `@kawapress/` 前缀的包镜像到 GitHub Packages（`npm.pkg.github.com`），这样仓库页面右侧的 Packages 列表里能看到它们。认证用工作流自带的 `GITHUB_TOKEN`（job 权限 `packages: write`），不需要额外配置任何 token。GitHub 要求包的 scope 和仓库所有者同名，所以不带 scope 的 `kawapress` 和 `create-kawapress` 不会出现在那里。镜像只用来展示，用户仍然从 npmjs.com 安装；已经存在的版本会被跳过，重跑是安全的。

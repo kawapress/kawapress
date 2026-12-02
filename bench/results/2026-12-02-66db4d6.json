@@ -1,0 +1,447 @@
+{
+  "generatedAt": "2026-12-02T13:31:23.868Z",
+  "environment": {
+    "cpuModel": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cores": 4,
+    "memoryGiB": 16,
+    "os": "Linux 6.18.44-fc-v1098 (x64)",
+    "nodeVersion": "v22.23.5"
+  },
+  "tools": {
+    "kawapressVersion": "0.10.0",
+    "kawapressGitSha": "66db4d6-dirty",
+    "vitepressVersion": "1.6.4"
+  },
+  "settings": {
+    "sizes": [
+      50,
+      500
+    ],
+    "runs": 3,
+    "lighthouse": false
+  },
+  "results": [
+    {
+      "size": 50,
+      "build": {
+        "kawapress": {
+          "runsMs": [
+            5379.701167,
+            5525.129256999999,
+            6327.540955999999
+          ],
+          "medianMs": 5525.129256999999
+        },
+        "vitepress": {
+          "runsMs": [
+            6058.248129,
+            5894.816845999994,
+            5418.953302000002
+          ],
+          "medianMs": 5894.816845999994
+        }
+      },
+      "dev": {
+        "kawapress": {
+          "contentVisible": {
+            "runsMs": [
+              3947.8721960000003,
+              3304.668850000002,
+              3314.69269
+            ],
+            "medianMs": 3314.69269
+          },
+          "firstHtml": {
+            "runsMs": [
+              3827.0605140000007,
+              3231.909592,
+              3261.043325999999
+            ],
+            "medianMs": 3261.043325999999
+          }
+        },
+        "vitepress": {
+          "contentVisible": {
+            "runsMs": [
+              2368.1928800000023,
+              2390.576111000002,
+              2671.711482999999
+            ],
+            "medianMs": 2390.576111000002
+          },
+          "firstHtml": {
+            "runsMs": [
+              1038.916710000005,
+              1040.108140999997,
+              1321.027492000001
+            ],
+            "medianMs": 1040.108140999997
+          }
+        }
+      },
+      "browser": {
+        "kawapress": {
+          "hydration": {
+            "runsMs": [
+              115.89999999999418,
+              93.89999999999418,
+              110.19999999999709
+            ],
+            "medianMs": 110.19999999999709
+          },
+          "clientNavigation": {
+            "runsMs": [
+              13.799999999988358,
+              11.10000000000582,
+              13.5
+            ],
+            "medianMs": 13.5
+          }
+        },
+        "vitepress": {
+          "hydration": {
+            "runsMs": [
+              353.1000000000058,
+              314.8999999999942,
+              320.19999999998254
+            ],
+            "medianMs": 320.19999999998254
+          },
+          "clientNavigation": {
+            "runsMs": [
+              27.39999999999418,
+              28.39999999999418,
+              24.099999999976717
+            ],
+            "medianMs": 27.39999999999418
+          }
+        }
+      },
+      "assets": {
+        "kawapress": {
+          "home": {
+            "page": "/",
+            "html": {
+              "files": 1,
+              "raw": 7069,
+              "gzip": 2402,
+              "brotli": 1961
+            },
+            "js": {
+              "files": 4,
+              "raw": 167105,
+              "gzip": 59867,
+              "brotli": 53300
+            },
+            "css": {
+              "files": 1,
+              "raw": 83479,
+              "gzip": 14748,
+              "brotli": 13120
+            },
+            "firstPaint": {
+              "files": 6,
+              "raw": 257653,
+              "gzip": 77017,
+              "brotli": 68381
+            }
+          },
+          "guide": {
+            "page": "/guide/page-0001",
+            "html": {
+              "files": 1,
+              "raw": 29543,
+              "gzip": 5341,
+              "brotli": 4394
+            },
+            "js": {
+              "files": 4,
+              "raw": 176801,
+              "gzip": 61311,
+              "brotli": 54481
+            },
+            "css": {
+              "files": 1,
+              "raw": 83479,
+              "gzip": 14748,
+              "brotli": 13120
+            },
+            "firstPaint": {
+              "files": 6,
+              "raw": 289823,
+              "gzip": 81400,
+              "brotli": 71995
+            }
+          }
+        },
+        "vitepress": {
+          "home": {
+            "page": "/",
+            "html": {
+              "files": 1,
+              "raw": 12965,
+              "gzip": 3389,
+              "brotli": 2683
+            },
+            "js": {
+              "files": 4,
+              "raw": 169057,
+              "gzip": 61555,
+              "brotli": 54957
+            },
+            "css": {
+              "files": 2,
+              "raw": 112811,
+              "gzip": 20210,
+              "brotli": 17396
+            },
+            "firstPaint": {
+              "files": 7,
+              "raw": 294833,
+              "gzip": 85154,
+              "brotli": 75036
+            }
+          },
+          "guide": {
+            "page": "/guide/page-0001",
+            "html": {
+              "files": 1,
+              "raw": 36962,
+              "gzip": 5418,
+              "brotli": 4382
+            },
+            "js": {
+              "files": 4,
+              "raw": 168150,
+              "gzip": 61096,
+              "brotli": 54577
+            },
+            "css": {
+              "files": 2,
+              "raw": 112811,
+              "gzip": 20210,
+              "brotli": 17396
+            },
+            "firstPaint": {
+              "files": 7,
+              "raw": 317923,
+              "gzip": 86724,
+              "brotli": 76355
+            }
+          }
+        }
+      }
+    },
+    {
+      "size": 500,
+      "build": {
+        "kawapress": {
+          "runsMs": [
+            33922.12289600001,
+            30628.077812000003,
+            34657.558445999995
+          ],
+          "medianMs": 33922.12289600001
+        },
+        "vitepress": {
+          "runsMs": [
+            30669.656959999993,
+            26378.044370999996,
+            27997.602389000007
+          ],
+          "medianMs": 27997.602389000007
+        }
+      },
+      "dev": {
+        "kawapress": {
+          "contentVisible": {
+            "runsMs": [
+              3677.574557999993,
+              3556.3098870000103,
+              3141.922169999976
+            ],
+            "medianMs": 3556.3098870000103
+          },
+          "firstHtml": {
+            "runsMs": [
+              3584.1948869999906,
+              3497.5097360000073,
+              3098.2468749999825
+            ],
+            "medianMs": 3497.5097360000073
+          }
+        },
+        "vitepress": {
+          "contentVisible": {
+            "runsMs": [
+              5251.908911999955,
+              4942.638677999959,
+              4515.023434999981
+            ],
+            "medianMs": 4942.638677999959
+          },
+          "firstHtml": {
+            "runsMs": [
+              3785.469006999978,
+              3617.5786539999535,
+              3174.312386000005
+            ],
+            "medianMs": 3617.5786539999535
+          }
+        }
+      },
+      "browser": {
+        "kawapress": {
+          "hydration": {
+            "runsMs": [
+              148.20000000001164,
+              165.19999999998254,
+              152.40000000002328
+            ],
+            "medianMs": 152.40000000002328
+          },
+          "clientNavigation": {
+            "runsMs": [
+              18.79999999998836,
+              21,
+              19.70000000001164
+            ],
+            "medianMs": 19.70000000001164
+          }
+        },
+        "vitepress": {
+          "hydration": {
+            "runsMs": [
+              774.7999999999884,
+              666,
+              734.8000000000466
+            ],
+            "medianMs": 734.8000000000466
+          },
+          "clientNavigation": {
+            "runsMs": [
+              37.90000000002328,
+              37.699999999953434,
+              35.800000000046566
+            ],
+            "medianMs": 37.699999999953434
+          }
+        }
+      },
+      "assets": {
+        "kawapress": {
+          "home": {
+            "page": "/",
+            "html": {
+              "files": 1,
+              "raw": 7070,
+              "gzip": 2404,
+              "brotli": 1960
+            },
+            "js": {
+              "files": 4,
+              "raw": 207413,
+              "gzip": 68203,
+              "brotli": 58537
+            },
+            "css": {
+              "files": 1,
+              "raw": 83479,
+              "gzip": 14748,
+              "brotli": 13120
+            },
+            "firstPaint": {
+              "files": 6,
+              "raw": 297962,
+              "gzip": 85355,
+              "brotli": 73617
+            }
+          },
+          "guide": {
+            "page": "/guide/page-0001",
+            "html": {
+              "files": 1,
+              "raw": 113625,
+              "gzip": 9306,
+              "brotli": 6761
+            },
+            "js": {
+              "files": 4,
+              "raw": 217109,
+              "gzip": 69659,
+              "brotli": 59722
+            },
+            "css": {
+              "files": 1,
+              "raw": 83479,
+              "gzip": 14748,
+              "brotli": 13120
+            },
+            "firstPaint": {
+              "files": 6,
+              "raw": 414213,
+              "gzip": 93713,
+              "brotli": 79603
+            }
+          }
+        },
+        "vitepress": {
+          "home": {
+            "page": "/",
+            "html": {
+              "files": 1,
+              "raw": 59681,
+              "gzip": 11395,
+              "brotli": 7953
+            },
+            "js": {
+              "files": 4,
+              "raw": 169058,
+              "gzip": 61557,
+              "brotli": 54962
+            },
+            "css": {
+              "files": 2,
+              "raw": 112811,
+              "gzip": 20210,
+              "brotli": 17396
+            },
+            "firstPaint": {
+              "files": 7,
+              "raw": 341550,
+              "gzip": 93162,
+              "brotli": 80311
+            }
+          },
+          "guide": {
+            "page": "/guide/page-0001",
+            "html": {
+              "files": 1,
+              "raw": 231139,
+              "gzip": 17384,
+              "brotli": 12180
+            },
+            "js": {
+              "files": 4,
+              "raw": 168150,
+              "gzip": 61097,
+              "brotli": 54581
+            },
+            "css": {
+              "files": 2,
+              "raw": 112811,
+              "gzip": 20210,
+              "brotli": 17396
+            },
+            "firstPaint": {
+              "files": 7,
+              "raw": 512100,
+              "gzip": 98691,
+              "brotli": 84157
+            }
+          }
+        }
+      }
+    }
+  ]
+}

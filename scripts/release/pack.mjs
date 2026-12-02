@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 
 import { expectedCatalogRange, expectedWorkspaceRange, readCatalogs } from './catalogs.mjs'
+import { compileStagedPackage } from './compile.mjs'
 import {
   manifestDependencyFields,
   publishedDependencyFields,
@@ -19,7 +20,8 @@ import { logStep, logSuccess, pathExists, readJson, run, writeJson } from './run
 
 /**
  * Copies the workspace into a temporary directory so the tarballs come out correct
- * without touching the real tree. Packages keep their own version; a bootstrap passes
+ * without touching the real tree, and compiles each package's TypeScript there
+ * (see compile.mjs). Packages keep their own version; a bootstrap passes
  * `versionOverride` to pin every package to a placeholder version instead.
  */
 export async function copyReleaseWorkspace(packages, versionOverride) {
@@ -52,6 +54,7 @@ export async function copyReleaseWorkspace(packages, versionOverride) {
     }
 
     await addMissingReadmes(stagedPackageDir)
+    await compileStagedPackage(stagedPackageDir)
   }
 
   return stagingDir
