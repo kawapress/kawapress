@@ -14,9 +14,12 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 ### Changed
 
 - **plugin-openapi**: journey pages are now something readers walk through instead of a diagram to look at. Each step is sent by the reader (mocked in the browser), a "values in hand" panel collects the inputs and every step output with one colour per value, and a call log shows the requests so far. Inputs can be edited and replayed, a later step can be sent early to see the 4xx example and which earlier value is missing, request bodies are checked against the schema, and the finished flow can be copied as curl or JavaScript. The journey's `.md` output is unchanged in content.
+- **preset-nagi**: prose links have no underline until hovered, and a small arrow after each link says where it goes: `↗` for a link that leaves the site, `→` for another page of the site. Links within the page, mail links and linked images have no arrow.
 
 ### Fixed
 
+- **plugin-shiki**: a code block in any language Shiki bundles is highlighted even when the language is not in `langs`; the grammar loads the first time a block uses it. Before, languages such as `python` fell back to plain text, including the Python samples of plugin-openapi.
+- **plugin-openapi**: the keyboard focus ring of a tab is a whole rounded ring instead of being cut off by the scrolling tab strip.
 - **preset-nagi**: prose list and link styles no longer apply to lists and links that a plugin styles itself (`.kawa-*` classes) or to heading anchors. The `#` anchor sits left of the heading again instead of over its first character.
 
 ## [2026-12-01] - plugin-openapi 0.1.0

@@ -111,18 +111,61 @@
   margin-top: 0.5rem;
 }
 
-/* Prose links only: heading anchors and links a plugin styles itself (`.kawa-*`) keep their own look. */
+/*
+ * Prose links only: heading anchors and links a plugin styles itself (`.kawa-*`)
+ * keep their own look. A link shows no underline until it is hovered, and a
+ * small arrow after it says where it goes: `↗` leaves the site (opens a new
+ * tab), `→` opens another page of the site. Jumps within the page, mail links
+ * and linked images carry no arrow, since nothing is navigated away from.
+ */
 .nagi-doc a:not(.header-anchor, [class*="kawa-"], .kawa-api-signature a) {
+  --nagi-link-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E");
   margin-inline: 0.25rem;
   color: var(--nagi-c-brand-1);
   font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 0.125rem;
-  transition: color 0.25s;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.25em;
+  transition: color 0.25s, text-decoration-color 0.25s;
+}
+
+.nagi-doc a:not(.header-anchor, [class*="kawa-"], .kawa-api-signature a):is([target="_blank"], [href*="://"], [href^="//"]) {
+  --nagi-link-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M8 7h9v9'/%3E%3C/svg%3E");
 }
 
 .nagi-doc a:not(.header-anchor, [class*="kawa-"], .kawa-api-signature a):hover {
   color: var(--nagi-c-brand-2);
+  text-decoration-color: currentColor;
+}
+
+.nagi-doc a:not(.header-anchor, [class*="kawa-"], .kawa-api-signature a, [href^="#"], [href^="mailto:"], [href^="tel:"]):not(:has(img, svg))::after {
+  content: "";
+  display: inline-block;
+  width: 0.75em;
+  height: 0.75em;
+  margin-inline-start: 0.1875em;
+  vertical-align: -0.0625em;
+  background: currentColor;
+  opacity: 0.65;
+  -webkit-mask: var(--nagi-link-arrow) center / contain no-repeat;
+  mask: var(--nagi-link-arrow) center / contain no-repeat;
+  transition: opacity 0.25s, transform 0.25s;
+}
+
+.nagi-doc a:not(.header-anchor, [class*="kawa-"], .kawa-api-signature a):hover::after {
+  opacity: 1;
+  transform: translateX(0.125em);
+}
+
+.nagi-doc a:not(.header-anchor, [class*="kawa-"], .kawa-api-signature a):is([target="_blank"], [href*="://"], [href^="//"]):hover::after {
+  transform: translate(0.125em, -0.125em);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nagi-doc a:not(.header-anchor, [class*="kawa-"], .kawa-api-signature a)::after {
+    transition: none;
+  }
 }
 
 .nagi-doc strong {

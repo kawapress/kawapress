@@ -444,6 +444,7 @@ Core 在 `<head>` 最前面声明层级顺序，dev 与构建一致：
 - UnoCSS 生成的工具类不进任何层，因为它们写在站点作者的模板里，属于站点 CSS。
 - 插件选择器只基于自己的 `.kawa-*` class 以及 ARIA 和原生属性（如 `[aria-selected="true"]`、`[open]`），不限定在某个主题的容器（如 `.nagi-doc`）内。不引入 `data-kawa-part` 一类新属性，不提供界面替换适配器。
 - 主题的正文排版（列表缩进与符号、链接颜色与下划线等）只作用于 Markdown 自己产出的元素：带 `.kawa-*` class 的列表与链接由插件自己定外观，主题规则用 `:not([class*="kawa-"])` 跳过它们，否则 `kawa.theme` 层会盖掉插件的布局。插件也因此要为自己带 class 的链接写明颜色。
+- nagi 正文链接默认无下划线，hover 时出现；链接后跟一个小箭头：外链（`target="_blank"` 或带协议的地址）用 `↗`，站内其他页面用 `→`；页内锚点、`mailto:`/`tel:` 与包着图片的链接不加箭头。
 - 主题在外层包裹 Outlet 时，插件可能在某些页面不渲染内容（例如 `llms: false`），主题可用 `:empty` 隐藏空容器。
 - 站点 CSS 的最低目标是原生支持 `light-dark()` 的浏览器：Chrome 与 Edge 123、Firefox 120、Safari 17.5。KawaPress 的基础 Vite 配置把 `build.cssTarget` 固定为这组版本，压缩时不把 `light-dark()` 改写成依赖 `color-scheme` 的辅助变量，主题覆盖 Token 时不必在同一规则里声明 `color-scheme`。JavaScript 沿用 Vite 默认目标。
 

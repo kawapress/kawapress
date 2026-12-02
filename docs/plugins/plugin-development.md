@@ -660,7 +660,7 @@ const markdown = await createMarkdownRenderer({
 const html = await markdown.renderAsync('```vue\n<Button />\n```')
 ```
 
-它输出与文档页相同的 Shiki 双主题 HTML，`languages` 接受额外的 Shiki grammar 注册；也可以用 `langs` 指定语言列表。Core 的 `kawapress` 包另提供不带高亮的 `createMarkdownRenderer({ highlight })`，方便接入其它高亮器。这个渲染器只渲染传入的 Markdown，不执行站点插件或生成页面。
+它输出与文档页相同的 Shiki 双主题 HTML，`languages` 接受额外的 Shiki grammar 注册；也可以用 `langs` 指定预加载的语言列表。不在列表里但 Shiki 自带的语言（如 `python`、`go`）会在第一次用到时自动加载。Core 的 `kawapress` 包另提供不带高亮的 `createMarkdownRenderer({ highlight })`，方便接入其它高亮器。这个渲染器只渲染传入的 Markdown，不执行站点插件或生成页面。
 
 ## 运行侧插件（Runtime Plugin） {#runtime-plugin}
 

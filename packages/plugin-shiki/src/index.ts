@@ -14,7 +14,7 @@ import {
 import { createTransformerFactory } from '@shikijs/twoslash'
 import { addPageComponent, createMarkdownRenderer as createCoreMarkdownRenderer, definePlugin } from 'kawapress'
 import { useRuntimeDependencies } from 'kawapress/generator'
-import { createHighlighter } from 'shiki'
+import { bundledLanguagesInfo, createHighlighter } from 'shiki'
 import { createTwoslasher } from 'twoslash-vue'
 import { rendererFloatingVue, TWOSLASH_MENU_TAG } from './renderer-floating-vue'
 
@@ -290,6 +290,7 @@ function highlightCode(
 ): string {
   const langName = (lang || 'txt').toLowerCase()
   const loaded = highlighter.getLoadedLanguages().includes(langName)
+    || loadBundledLanguage(highlighter, langName)
   const commonOptions = {
     lang: loaded ? langName : 'txt',
     transformers,
@@ -310,6 +311,25 @@ function highlightCode(
 
   declareTwoslashMenu(env, html)
   return html
+}
+
+/**
+ * Loads a grammar Shiki bundles the first time a block uses it, so a site never
+ * lists `python` or `go` up front. Markdown renders synchronously, so the grammar
+ * module is required synchronously (Node ≥ 22.12 can `require()` ES modules).
+ */
+function loadBundledLanguage(highlighter: Highlighter, name: string): boolean {
+  const info = bundledLanguagesInfo.find(language => language.id === name || language.aliases?.includes(name))
+  if (!info) {
+    return false
+  }
+  try {
+    highlighter.loadLanguageSync(require(`@shikijs/langs/${info.id}`).default)
+    return highlighter.getLoadedLanguages().includes(name)
+  }
+  catch {
+    return false
+  }
 }
 
 /**
