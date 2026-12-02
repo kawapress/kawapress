@@ -6,6 +6,10 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-02
+
+Published: `kawapress`, `create-kawapress`, `@kawapress/preset-nagi` 0.10.1, `@kawapress/plugin-last-updated`, `plugin-llms`, `plugin-search`, `plugin-sitemap` 0.10.1, `@kawapress/plugin-comments`, `plugin-image-zoom` 0.9.1, `@kawapress/plugin-feed` 0.3.1, `@kawapress/plugin-og-image`, `plugin-openapi` 0.2.1, `@kawapress/plugin-typedoc` 0.1.2, `@kawapress/plugin-shiki` 0.8.7, `@kawapress/plugin-algolia-search`, `plugin-badge`, `plugin-code-block`, `plugin-code-group`, `plugin-container`, `plugin-emoji`, `plugin-github-alerts`, `plugin-mathjax`, `plugin-mermaid`, `plugin-toc`, `plugin-unocss` 0.8.6 and `@kawapress/plugin-analytics`, `plugin-file-tree`, `plugin-vue-component-demo`, `plugin-vue-component-meta`, `plugin-vue-repl` 0.1.3. Every package is republished because every package now ships compiled modules.
+
 ### Changed
 
 - **Faster builds and dev start.** The published packages now carry compiled JavaScript next to their TypeScript sources, so the CLI and the site config load without being transpiled on every start. plugin-llms renders each page's Markdown mirror without the theme layout, nagi renders sidebar links without a component per link, and plugin-shiki loads the Twoslash checker only when a code block asks for it. On a 500-page site the cold build went from 28.4 s to 13.5 s, and dev start of a 50-page site from 3.1 s to 2.4 s (`bench/results/2026-12-02-4a7be6d.md`). Pages render the same.
@@ -416,7 +420,8 @@ What changes for each kind of user:
 - The CSS target is a browser that supports `light-dark()`, so theme override tokens no longer lose their colors in production builds.
 - A release no longer fails when a version is already on npm.
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.1...HEAD
+[0.10.1]: https://github.com/kawapress/kawapress/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/kawapress/kawapress/compare/v2026-12-01-openapi...v0.10.0
 [2026-12-01]: https://github.com/kawapress/kawapress/compare/v2026-11-30-typedoc...v2026-12-01-openapi
 [2026-11-30]: https://github.com/kawapress/kawapress/compare/v0.9.1...v2026-11-30-typedoc

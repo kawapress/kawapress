@@ -6,6 +6,10 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-02
+
+发布：`kawapress`、`create-kawapress`、`@kawapress/preset-nagi` 0.10.1，`@kawapress/plugin-last-updated`、`plugin-llms`、`plugin-search`、`plugin-sitemap` 0.10.1，`@kawapress/plugin-comments`、`plugin-image-zoom` 0.9.1，`@kawapress/plugin-feed` 0.3.1，`@kawapress/plugin-og-image`、`plugin-openapi` 0.2.1，`@kawapress/plugin-typedoc` 0.1.2，`@kawapress/plugin-shiki` 0.8.7，`@kawapress/plugin-algolia-search`、`plugin-badge`、`plugin-code-block`、`plugin-code-group`、`plugin-container`、`plugin-emoji`、`plugin-github-alerts`、`plugin-mathjax`、`plugin-mermaid`、`plugin-toc`、`plugin-unocss` 0.8.6 与 `@kawapress/plugin-analytics`、`plugin-file-tree`、`plugin-vue-component-demo`、`plugin-vue-component-meta`、`plugin-vue-repl` 0.1.3。所有包都改为附带编译后的模块，因此全部重新发布。
+
 ### 变更
 
 - **构建与 dev 启动更快。** 发布的包在 TypeScript 源码旁附带编译好的 JavaScript，CLI 与站点配置不再在每次启动时转译。plugin-llms 生成每页的 Markdown 镜像时不再渲染主题布局，nagi 的侧边栏链接不再每个都是一个组件，plugin-shiki 只在有代码块需要 Twoslash 时才加载其检查器。500 页站点冷构建从 28.4 s 降到 13.5 s，50 页站点 dev 启动从 3.1 s 降到 2.4 s（`bench/results/2026-12-02-4a7be6d.md`）。页面渲染结果不变。
@@ -416,7 +420,8 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 - CSS 目标浏览器改为原生支持 `light-dark()` 的版本，主题覆盖 Token 不再在生产构建中丢失颜色。
 - 发布时某个版本已经在 npm 上，不再让整次发布失败。
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.1...HEAD
+[0.10.1]: https://github.com/kawapress/kawapress/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/kawapress/kawapress/compare/v2026-12-01-openapi...v0.10.0
 [2026-12-01]: https://github.com/kawapress/kawapress/compare/v2026-11-30-typedoc...v2026-12-01-openapi
 [2026-11-30]: https://github.com/kawapress/kawapress/compare/v0.9.1...v2026-11-30-typedoc

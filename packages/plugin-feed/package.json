@@ -1,7 +1,7 @@
 {
   "name": "@kawapress/plugin-feed",
   "type": "module",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "RSS, Atom and JSON Feed output for KawaPress",
   "license": "MIT",
   "homepage": "https://kawapress.dev/",
