@@ -1,6 +1,6 @@
 import type {
   TransformerTwoslashOptions,
-} from '@shikijs/twoslash'
+} from '@shikijs/twoslash/core'
 import type { KawaPressPlugin, PageComponentEnv } from 'kawapress'
 import type { LanguageRegistration, ShikiTransformer } from 'shiki'
 import { createRequire } from 'node:module'
@@ -11,11 +11,10 @@ import {
   transformerNotationFocus,
   transformerNotationHighlight,
 } from '@shikijs/transformers'
-import { createTransformerFactory } from '@shikijs/twoslash'
+import { createTransformerFactory } from '@shikijs/twoslash/core'
 import { addPageComponent, createMarkdownRenderer as createCoreMarkdownRenderer, definePlugin } from 'kawapress'
 import { useRuntimeDependencies } from 'kawapress/generator'
 import { bundledLanguagesInfo, createHighlighter } from 'shiki'
-import { createTwoslasher } from 'twoslash-vue'
 import { rendererFloatingVue, TWOSLASH_MENU_TAG } from './renderer-floating-vue'
 
 export type TwoslashOptions = Omit<
@@ -252,28 +251,71 @@ function createVPreTransformer(): ShikiTransformer {
   }
 }
 
+/**
+ * Hooks the lazy Twoslash transformer forwards. `postprocess` is its own: it
+ * escapes the Twoslash output for the Vue template.
+ */
+const TRANSFORMER_HOOKS = ['preprocess', 'tokens', 'span', 'line', 'code', 'pre', 'root'] as const
+/** Twoslash's own trigger for `explicitTrigger: true`. */
+const TWOSLASH_TRIGGER_RE = /\btwoslash\b/
+
+interface HookContext { options: { meta?: { __raw?: string } } }
+type TransformerHook = (this: HookContext, ...args: unknown[]) => unknown
+
+/**
+ * Twoslash runs the TypeScript compiler, and loading it takes a few hundred
+ * milliseconds of every `dev` and `build`, also on sites that never write a
+ * Twoslash block. The checker is therefore loaded the first time a code block
+ * can trigger it. With the default explicit trigger that is a block whose meta
+ * says `twoslash`; with a custom `filter` or `explicitTrigger` every block may,
+ * so the first block loads it. Until then no block can have Twoslash output,
+ * which is exactly what the real transformer would produce as well.
+ */
 function createTwoslashTransformer(
   options: TwoslashOptions,
 ): ShikiTransformer {
-  const transformer = createTransformerFactory(
-    createTwoslasher(options.twoslashOptions),
-    rendererFloatingVue(),
-  )({
-    langs: TWOSLASH_LANGS,
-    ...options,
-    explicitTrigger: options.explicitTrigger ?? true,
-  })
-
-  return {
-    ...transformer,
-    name: 'kawapress:twoslash',
-    postprocess(html) {
-      if (hasTwoslashMeta(this.meta)) {
-        return html.replaceAll('{', '&#123;')
-      }
-      return html
-    },
+  let transformer: ShikiTransformer | undefined
+  const mayTrigger = (meta: { __raw?: string } | undefined): boolean => (
+    options.filter !== undefined
+    || options.explicitTrigger !== undefined
+    || TWOSLASH_TRIGGER_RE.test(meta?.__raw ?? '')
+  )
+  const load = (): ShikiTransformer => {
+    transformer ??= createTransformerFactory(
+      createTwoslasher(options.twoslashOptions),
+      rendererFloatingVue(),
+    )({
+      langs: TWOSLASH_LANGS,
+      ...options,
+      explicitTrigger: options.explicitTrigger ?? true,
+    })
+    return transformer
   }
+
+  const lazy: ShikiTransformer = { name: 'kawapress:twoslash' }
+  for (const hook of TRANSFORMER_HOOKS) {
+    (lazy as Record<string, TransformerHook>)[hook] = function (this: HookContext, ...args: unknown[]) {
+      if (hook === 'preprocess' && transformer === undefined && mayTrigger(this.options.meta)) {
+        load()
+      }
+      const real = transformer?.[hook] as TransformerHook | undefined
+      return real?.apply(this, args)
+    }
+  }
+
+  lazy.postprocess = function (html) {
+    if (hasTwoslashMeta(this.meta)) {
+      return html.replaceAll('{', '&#123;')
+    }
+    return html
+  }
+  return lazy
+}
+
+/** `twoslash-vue` loads TypeScript, so it is required only once a block needs it. */
+function createTwoslasher(options: TwoslashOptions['twoslashOptions']) {
+  const { createTwoslasher } = require('twoslash-vue') as typeof import('twoslash-vue')
+  return createTwoslasher(options)
 }
 
 function highlightCode(

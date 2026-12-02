@@ -1,8 +1,9 @@
 import type {
   RendererRichOptions,
   TwoslashRenderer,
-} from '@shikijs/twoslash'
-import { rendererRich } from '@shikijs/twoslash'
+} from '@shikijs/twoslash/core'
+// The core entry: the package root also loads TypeScript, see createTwoslashTransformer().
+import { rendererRich } from '@shikijs/twoslash/core'
 import { fromMarkdown } from 'mdast-util-from-markdown'
 import { gfmFromMarkdown } from 'mdast-util-gfm'
 import { defaultHandlers, toHast } from 'mdast-util-to-hast'
