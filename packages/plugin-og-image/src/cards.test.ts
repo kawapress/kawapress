@@ -7,7 +7,7 @@ import { html as parseHtml } from 'satori-html'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { formatMissingGlyphWarning, renderCard } from './cards'
 import { loadFonts } from './fonts'
-import { decodeTextNodes, inlineLocalImages, stripComments, textContent } from './render'
+import { decodeTextNodes, inlineLocalImages, parseCardHtml, stripComments, textContent } from './render'
 
 const temporaryDirectories: string[] = []
 
@@ -173,5 +173,22 @@ describe('template HTML preparation', () => {
   it('fails with a clear message for a missing image', async () => {
     const directory = await createDirectory()
     await expect(inlineLocalImages('<img src="/missing.png">', [directory])).rejects.toThrow('"/missing.png"')
+  })
+})
+
+describe('parseCardHtml', () => {
+  it('builds the same tree as satori-html with data URLs kept in place', () => {
+    const logo = `data:image/png;base64,${'A'.repeat(64)}`
+    const icon = 'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4='
+    const html = `<div style="display:flex"><img src="${logo}" width="64"><p>A &amp; B<img src="${icon}"></p><img src="https://example.com/x.png"></div>`
+    expect(parseCardHtml(html)).toEqual(decodeTextNodes(parseHtml(html)))
+  })
+
+  it('parses a card with a large inlined image quickly', () => {
+    const html = `<div style="display:flex"><img src="data:image/png;base64,${'A'.repeat(120_000)}"><h1>Title</h1></div>`
+    const start = performance.now()
+    parseCardHtml(html)
+    // satori-html alone takes several hundred milliseconds on this input.
+    expect(performance.now() - start).toBeLessThan(100)
   })
 })
