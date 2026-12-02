@@ -650,7 +650,7 @@ const markdown = await createMarkdownRenderer({
 const html = await markdown.renderAsync('```vue\n<Button />\n```')
 ```
 
-It produces the same dual-theme Shiki HTML as documentation pages. `languages` accepts additional Shiki grammar registrations, while `langs` selects the preloaded language list. Any other language Shiki bundles, such as `python` or `go`, loads the first time a code block uses it. Core also exports `createMarkdownRenderer({ highlight })` from `kawapress` for other highlighters. This renderer only renders the supplied Markdown; it does not run site plugins or create a page.
+It produces the same dual-theme Shiki HTML as documentation pages. `languages` registers additional Shiki grammars, and `langs` specifies languages to preload; any other language bundled with Shiki (such as `python` or `go`) loads automatically on first use. Core also exports `createMarkdownRenderer({ highlight })` from `kawapress` for custom highlighters. This renderer only converts the supplied Markdown without running site plugins or creating pages.
 
 ## Runtime Plugins {#runtime-plugin}
 

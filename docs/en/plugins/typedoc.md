@@ -271,7 +271,9 @@ New strings are added with an empty `text`. When the English source changes, `or
 
 ## Development experience {#dev}
 
-When you edit TypeScript source while the dev server is running, both the API pages and `<ApiSignature>` blocks update automatically. Each edit triggers a fresh analysis; if analysis fails, the previous valid output stays in place and the error is reported in the terminal. The initial analysis runs lazily when the page list is first requested—for large packages this can take a few seconds, during which the first dev server request waits.
+When you edit TypeScript source while the dev server is running, both the API pages and `<ApiSignature>` blocks update automatically. Each edit triggers a fresh analysis; if analysis fails, the previous valid output stays in place and the error is reported in the terminal.
+
+The dev server starts the initial analysis in the background immediately on startup (without waiting for the first page request) and caches the resulting model alongside source file metadata in `node_modules/.cache/kawapress-typedoc/model.json`. Subsequent dev server restarts reuse the cache whenever your sources, options, and relevant package versions are unchanged. Production builds always run a fresh analysis.
 
 ## Limitations {#limits}
 

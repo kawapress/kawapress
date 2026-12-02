@@ -1,6 +1,6 @@
 ---
 title: OpenAPI
-description: Generate HTTP API reference docs from OpenAPI 3.x specs with example-first operation pages, a resource map, Arazzo journeys readers can walk through, mock "Try it", and versioned API change pages.
+description: Generate HTTP API reference docs from OpenAPI 3.x specs with example-first operation pages, a resource map, interactive Arazzo journeys, mock "Try it", and versioned API change pages.
 ---
 
 # OpenAPI
@@ -9,9 +9,9 @@ HTTP API references often suffer from three common issues: field tables live sep
 
 `@kawapress/plugin-openapi` reads an OpenAPI 3.0 or 3.1 specification at build time and generates structured reference pages directly, with no generated `.md` files to check into source control.
 
-This page goes from one spec file to API docs a reader can actually get started with, one step at a time. Every step can be seen in this site's **[sample blog API](/en/openapi-demo/)**: it has just three resources (posts, images and comments), and its spec files are on [GitHub](https://github.com/kawapress/kawapress/tree/main/docs/examples/blog-api). Keep the sample open as you read.
+This guide walks step by step from a single spec file to an interactive API reference readers can immediately put to use. Every step is live in this site's **[sample blog API](/en/openapi-demo/)**—a compact API with just three resources (posts, images, and comments) whose source specs live on [GitHub](https://github.com/kawapress/kawapress/tree/main/docs/examples/blog-api). Keep it open alongside this guide as you read.
 
-## Step 1: Install and point at your spec {#install}
+## Step 1: Install and point to your spec {#install}
 
 ```sh
 npm install --save-dev @kawapress/plugin-openapi
@@ -45,15 +45,15 @@ This generates the following pages:
 /openapi/changes                             API changes (generated with two or more snapshots)
 ```
 
-See it in the sample: [resource map](/en/openapi-demo/) · [posts resource](/en/openapi-demo/posts/) · [Post model](/en/openapi-demo/models/Post) · [webhook](/en/openapi-demo/webhooks/post-published)
+In the sample: [resource map](/en/openapi-demo/) · [posts resource](/en/openapi-demo/posts/) · [Post model](/en/openapi-demo/models/Post) · [webhook](/en/openapi-demo/webhooks/post-published)
 
-Each operation's resource is derived from its first tag, or its first path segment if it has no tags. Every locale receives its own copy (such as `/en/openapi/`), and built-in UI labels follow the locale in Chinese or English.
+Each operation's resource is derived from its first tag, or its first path segment if it has no tags. Every locale receives its own copy (such as `/en/openapi/`), and built-in UI labels adapt automatically between Chinese and English.
 
 Because these are standard Markdown pages, they work automatically with search, the sitemap, `llms.txt`, and per-page `.md` files. The automatic sidebar sorts alphabetically by path; if you want a two-level "resource → operation" hierarchy, configure it manually in `themeConfig.sidebar`.
 
-The text at the top of the resource map is the spec's `info.description`. The sample uses it for a short "how to read this example" guide; your API can point readers the right way there too.
+The introductory copy at the top of the resource map comes from `info.description` in your spec. The sample uses it for a brief orientation guide—a handy place to point readers in the right direction for your own API as well.
 
-## Step 2: Let example payloads be the docs {#operation-page}
+## Step 2: Make example payloads the documentation {#operation-page}
 
 Each operation gets a dedicated page laid out from top to bottom: HTTP method and path (with one-click curl copy and "Try it"), description, parameters, request body, responses, and code samples.
 
@@ -66,26 +66,26 @@ Request and response bodies open in the payload view by default:
 
 Use the view switcher in the top-right corner to toggle to the **field list** (nested paths, where named models expand on first appearance and link to their model page thereafter) or **TypeScript declarations**.
 
-See it in the sample:
+In the sample:
 
-- [Create a draft](/en/openapi-demo/posts/create-post): the spec has full examples. `title` is marked required in the request body; click its line to see the length limits.
-- [Get a post](/en/openapi-demo/posts/get-post): `cover` in the response carries a version badge (added in 1.1.0), and the deprecated `excerpt` is struck through.
-- [List posts](/en/openapi-demo/posts/list-posts): the spec has no response example, so the payload is synthesized from the schema and says so.
+- [Create a draft](/en/openapi-demo/posts/create-post): uses full spec examples; `title` is marked required in the request body—click its line to inspect length limits.
+- [Get a post](/en/openapi-demo/posts/get-post): `cover` in the response carries a version badge (`Since 1.1.0`), while the deprecated `excerpt` field is struck through.
+- [List posts](/en/openapi-demo/posts/list-posts): has no response example in the spec, so the payload is synthesized from the schema and labeled accordingly.
 
-## Step 3: Let readers try it {#try-it}
+## Step 3: Let readers try requests {#try-it}
 
 The "Try it" panel lets readers edit path parameters, query parameters, and request bodies, then send a request:
 
 - **Mock** (default): validates the request against the schema right in the browser, listing every issue with required fields, types, ranges, or lengths. Valid requests return the example from the first 2xx response without making any network calls.
 - **Server**: enabled when you set `tryIt: { server: 'https://sandbox.example.com' }`, sending live requests to that URL. Auth tokens remain in page memory only; CORS headers must be configured by the target server.
 
-See it in the sample: open "Try it" on [Create a draft](/en/openapi-demo/posts/create-post), delete `title` and send. The panel reports the missing required field; set it to an empty string and it reports the length instead.
+In the sample: open **Try it** on [Create a draft](/en/openapi-demo/posts/create-post), remove `title`, and click **Send** to see the missing required field error; set it to an empty string to see the minimum length validation instead.
 
-## Step 4: Show the call order with journeys {#journeys}
+## Step 4: Explain call order with journeys {#journeys}
 
-Real integrations rarely stop at a single endpoint. What readers want to know is which call comes first, which comes next, and where a value from one response goes in the next request. Write that down as an Arazzo 1.x workflow, pass it in `workflows`, and the plugin generates a journey page for each workflow.
+Real integrations rarely stop at a single endpoint. Readers need to know which request comes first, which follows next, and how values returned from one response feed into subsequent requests. Describe that sequence in an Arazzo 1.x workflow file and pass it via `workflows` to generate an interactive journey page for each workflow.
 
-Publishing a post with a cover image in the sample takes four calls: create a draft → import the cover → set it as the cover → publish. Here are the first three:
+In the sample, publishing a post with a cover image takes four calls: create a draft → import the cover image → attach it as the cover → publish. Here are the first three steps:
 
 ```yaml
 workflows:
@@ -124,17 +124,17 @@ workflows:
             cover_image_id: $steps.importCover.outputs.imageId
 ```
 
-A journey page is not a static diagram. It is a console where readers walk the flow themselves, all mocked in the browser with no real requests:
+A journey page is not a static diagram—it is a hands-on console where readers walk through the flow themselves, mocked entirely in the browser with no network calls:
 
-- **Send step by step**: the reader clicks "Send step N" and sees a real-shaped request and response for each step, or uses "Run all steps" to watch the whole thing.
-- **Values in hand**: a side panel lists the `inputs` and every value the steps' `outputs` pick out. When a value arrives it lands in the panel, and one colour marks where it sits in the response and where later requests use it. Requests show values not received yet in red.
-- **Change an input and run again**: `inputs` are editable, for example a different title. Editing clears the progress, and the responses carry the new value when sent again.
-- **Skip ahead and see what happens**: later steps can be opened and sent early. Without a value from an earlier step, the reader gets the operation's 4xx example from the spec and a note naming the missing value and the step it comes from. Request bodies are also checked against the schema.
-- **Take the code with you**: after the last step, the whole flow can be copied as curl or JavaScript, passing values between calls just like the page does.
+- **Step-by-step execution**: click **Send step N** to inspect realistic requests and responses one step at a time, or click **Run all steps** to play through the entire sequence.
+- **Values in hand**: the side panel tracks `inputs` and every output extracted from previous steps. Once a value arrives, it populates the panel and shares a matching highlight color between the producing response and consuming requests; missing values are highlighted in red as "not yet".
+- **Edit inputs and replay**: `inputs` are editable inline (for instance, changing the post title). Editing clears progress and replays responses using the updated values.
+- **Skip ahead to see failure modes**: later steps can be expanded and sent out of order. When a prerequisite value is missing, the console returns the operation's 4xx example from the spec along with a note identifying which earlier step produces the missing value; request bodies are validated against the schema as well.
+- **Copy runnable code**: after finishing the flow, copy the entire multi-step sequence as curl or JavaScript, wired up with the exact same variable passing shown on the page.
 
-See it in the sample: [Publish a post with a cover image](/en/openapi-demo/journeys/publish-post-with-cover). Open step 3 and press "Try it now" first to see what happens without a `postId`, then walk the flow from step 1.
+In the sample: open [Publish a post with a cover image](/en/openapi-demo/journeys/publish-post-with-cover). Try expanding step 3 and clicking **Try it now** first to see what happens without a `postId`, then walk through the flow starting from step 1.
 
-A step can target an operation via `operationId` (including `$sourceDescriptions.<name>.<operationId>`) or `operationPath`. Nested steps that invoke another workflow are not yet supported. Referencing an unknown operation or an output from a later step fails the build. The journey page's `.md` output is a step-by-step text version, handy for AI assistants.
+A step can target an operation via `operationId` (including `$sourceDescriptions.<name>.<operationId>`) or `operationPath`. Nested steps that invoke another workflow are not yet supported. Referencing an unknown operation or an output from a later step fails the build. Each journey's `.md` output renders as a clean step-by-step text walkthrough for AI assistants.
 
 ## Step 5: Reference the API from guides {#references}
 
@@ -175,11 +175,11 @@ Once two or more snapshots exist, the changes page lists differences newest vers
 
 If a field omits `x-since`, the plugin infers its introduction version from the earliest snapshot containing it and displays it in both the payload view and the resource map. The build warns in the console whenever the current spec differs from the latest snapshot.
 
-See it in the sample: [API changes](/en/openapi-demo/changes). The sample has three snapshots. 1.1 added images and covers and deprecated `cover_url`; 2.0 removed `cover_url` and switched paging from `page` to `cursor`, so those show up as breaking changes.
+In the sample: [API changes](/en/openapi-demo/changes). The sample ships three snapshots (1.0, 1.1, and 2.0): 1.1 added images and covers while deprecating `cover_url`; 2.0 removed `cover_url` and switched pagination from `page` to `cursor`, both surfaced under breaking changes.
 
 ## Multiple languages {#i18n}
 
-With a single `spec` file, every locale shares the same spec, so descriptions read the same in every language. To give each language its own prose, pass one spec per locale; `workflows` works the same way:
+With a single `spec` file, all locales share the same descriptions. To localize operation prose per language, pass a locale map to `spec` (and similarly to `workflows`):
 
 ```ts
 openapiPlugin({
@@ -194,9 +194,9 @@ openapiPlugin({
 })
 ```
 
-- Keys are the locale keys from the site's `locales`, and `root` is required. Locales without their own entry use the `root` one.
-- The specs of different locales should be translations of one API: the same operations, fields and types, with only `summary`, `description` and other prose translated. The build warns when a locale's spec differs in shape from the `root` one.
-- Page paths come from tag names and operationIds. When you translate tag names, give each tag an `x-slug` so every locale keeps the same paths and switching languages stays on the same operation:
+- Keys match your site's `locales` config and must include `root`; any omitted locale falls back to `root`.
+- Localized specs should translate the same underlying API—keeping operations, fields, and types identical while translating `summary`, `description`, and other prose. The build logs a warning if a locale spec diverges structurally from `root`.
+- Page routes derive from tag names and `operationId`. When translating tag names, add `x-slug` to each tag so URLs stay identical across locales and language switching lands on the exact same operation:
 
 ```yaml
 tags:
@@ -205,15 +205,15 @@ tags:
     description: 撰写、修改和发布文章。
 ```
 
-Snapshots record shape only, so all locales share them; run the snapshot command against the `root` spec. The sample blog API is set up this way: switch to 简体中文 and [the same operation page](/openapi-demo/posts/create-post) shows Chinese descriptions at the same path.
+Because snapshots capture structure only, all locales share one snapshot set—run the snapshot command against your `root` spec. The sample blog API uses this setup: switching to 简体中文 keeps the URL structure intact while displaying Chinese descriptions on [the same operation page](/openapi-demo/posts/create-post).
 
 ## Options {#options}
 
 ```ts
 interface OpenApiPluginOptions {
-  /** OpenAPI 3.0 / 3.1 specification file (JSON or YAML), relative to the site root; or one per locale. */
+  /** OpenAPI 3.0 / 3.1 specification file (JSON or YAML), relative to the site root, or a per-locale map. */
   spec: string | Record<string, string>
-  /** Arazzo 1.x workflow file(s); or one set per locale. */
+  /** Arazzo 1.x workflow file(s), or a per-locale map. */
   workflows?: string | string[] | Record<string, string | string[]>
   /** Route prefix where pages are mounted. Defaults to `openapi/`. */
   route?: string
