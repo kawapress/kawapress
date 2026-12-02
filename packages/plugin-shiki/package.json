@@ -51,6 +51,7 @@
     "vue": "catalog:frontend"
   },
   "dependencies": {
+    "@shikijs/langs": "catalog:markdown",
     "@shikijs/transformers": "catalog:markdown",
     "@shikijs/twoslash": "catalog:markdown",
     "floating-vue": "catalog:frontend",

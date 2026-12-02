@@ -118,6 +118,15 @@ const answer = 42
     expect(plain).not.toContain('color:#D73A49')
   })
 
+  it('loads a bundled grammar the first time a page uses it', async () => {
+    const markdown = await createMarkdown({ theme: 'github-light' })
+    const html = markdown.render('```py\nimport os\n```')
+    const unknown = markdown.render('```not-a-language\nimport os\n```')
+
+    expect(html).toContain('<span style="color:#D73A49">import</span>')
+    expect(unknown).not.toContain('color:#D73A49')
+  })
+
   it('recognizes notation through each language grammar', async () => {
     const markdown = await createMarkdown()
 

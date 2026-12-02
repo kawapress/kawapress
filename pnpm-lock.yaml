@@ -99,6 +99,9 @@ catalogs:
     '@mdit/plugin-mathjax':
       specifier: 1.1.1
       version: 1.1.1
+    '@shikijs/langs':
+      specifier: ^4.4.3
+      version: 4.4.3
     '@shikijs/transformers':
       specifier: ^4.4.3
       version: 4.4.3
@@ -915,6 +918,9 @@ importers:
 
   packages/plugin-shiki:
     dependencies:
+      '@shikijs/langs':
+        specifier: catalog:markdown
+        version: 4.4.3
       '@shikijs/transformers':
         specifier: catalog:markdown
         version: 4.4.3

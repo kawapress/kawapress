@@ -592,7 +592,7 @@ describe('syntax highlighting', () => {
   it('falls back to plain text for unknown languages', async () => {
     const { code } = await compileMarkdownToVue(
       mdWithShiki,
-      '```cobol\nMOVE X TO Y\n```\n',
+      '```not-a-language\nMOVE X TO Y\n```\n',
       '/x',
     )
     expect(code).toContain('MOVE X TO Y')
