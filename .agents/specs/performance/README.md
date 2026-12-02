@@ -97,6 +97,12 @@ overlayscrollbars 约 9 KB gzip，每页都加载。
 - 首屏体积：HTML 与首屏 JS 一起计算，因为 VitePress 把页面清单内联在 HTML 中。
 - `bench/results/` 中早于本口径的结果不与之后的结果直接比较。
 
+### 2.9 Core 包声明副作用文件
+
+Runtime Plugin 从 `kawapress` 根入口导入 `defineRuntimePlugin`，根入口同时导出 Markdown 渲染器等生成侧能力。`kawapress` 的 `package.json` 用 `sideEffects` 只把 CSS 与 Vue 文件标为有副作用，打包器因此能丢掉浏览器用不到的模块及其依赖（markdown-exit 不声明 `sideEffects`，一旦被导入就整包保留）。Core 源码中的模块不在顶层执行有副作用的代码；入口文件除外，打包器始终保留入口。
+
+E2E 检查 docs 首页首屏 JS（HTML 引用的脚本与 modulepreload）的 gzip 体积不超过 85 KB，防止生成侧依赖再次进入浏览器。
+
 ## 三、不做的事
 
 - 不优化 CLI 与配置加载（约 800 ms）。它主要来自 Jiti 与 Vite `runnerImport` 的冷启动，需要单独测量后再设计。

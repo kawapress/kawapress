@@ -20,6 +20,10 @@
     "vite",
     "vue"
   ],
+  "sideEffects": [
+    "**/*.css",
+    "**/*.vue"
+  ],
   "exports": {
     ".": {
       "types": "./src/index.ts",

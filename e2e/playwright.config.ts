@@ -37,8 +37,8 @@ export default defineConfig({
     {
       command: `pnpm --dir ../docs build && pnpm --dir ../docs preview --port ${previewPort}`,
       url: `${previewOrigin}${sitePath('/')}`,
-      // The build runs before the preview server starts. It takes about three
-      // minutes on CI, most of it rendering Open Graph cards, so leave room.
+      // The build runs before the preview server starts and takes about a
+      // minute on CI; the timeout leaves room for slower runners.
       timeout: 360_000,
       // Always start a fresh server: a leftover server may serve another
       // checkout or another base.
