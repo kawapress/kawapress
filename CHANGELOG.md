@@ -19,6 +19,7 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 ### Fixed
 
 - **plugin-shiki**: a code block in any language Shiki bundles is highlighted even when the language is not in `langs`; the grammar loads the first time a block uses it. Before, languages such as `python` fell back to plain text, including the Python samples of plugin-openapi.
+- **kawapress**: the browser bundle no longer carries the Markdown parser. Runtime plugins import `defineRuntimePlugin` from the `kawapress` entry, which also exports the Markdown renderer, and the bundler kept markdown-exit with its dependencies in every page's app chunk. The package now declares which of its files have side effects, so the unused parts drop out: the app chunk of a 50-page site goes from 105 KB to 58 KB gzip.
 - **plugin-og-image**: cards whose template shows a local image, such as the site logo, render about 15 times faster. Each card used to spend most of its time parsing the inlined image; the docs site now renders its 132 cards in 8 s instead of 131 s.
 - **plugin-openapi**: the keyboard focus ring of a tab is a whole rounded ring instead of being cut off by the scrolling tab strip.
 - **preset-nagi**: prose list and link styles no longer apply to lists and links that a plugin styles itself (`.kawa-*` classes) or to heading anchors. The `#` anchor sits left of the heading again instead of over its first character.
