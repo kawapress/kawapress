@@ -105,6 +105,17 @@ export function typedocPlugin(options: TypedocPluginOptions): TypedocPlugin {
       api.vite((viteConfig) => {
         viteConfig.plugins = [
           ...(viteConfig.plugins ?? []),
+          {
+            // The API pages need the model, and the first page request of a dev server
+            // lists every page. Reading the sources takes seconds, so it starts as soon
+            // as the server does instead of waiting for that request. A failure is
+            // reported by the request that needs the model, which reads it again.
+            name: `${PLUGIN_NAME}:warm-up`,
+            apply: 'serve',
+            configureServer() {
+              service.get('dev').catch(() => {})
+            },
+          },
           createComponentsVitePlugin({
             service,
             options: getResolved,
