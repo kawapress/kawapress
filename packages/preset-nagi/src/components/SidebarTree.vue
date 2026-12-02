@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { SidebarItem as SidebarItemData } from '../sidebar'
-import SidebarItem from './SidebarItem.vue'
+import SidebarItemList from './SidebarItemList.vue'
 
 defineProps<{
   items: readonly SidebarItemData[]
@@ -14,12 +14,6 @@ const emit = defineEmits<{
 
 <template>
   <ul class="nagi-sidebar__items">
-    <SidebarItem
-      v-for="item in items"
-      :key="item.link ?? item.text"
-      :item="item"
-      :active-path="activePath"
-      @navigate="emit('navigate')"
-    />
+    <SidebarItemList :items="items" :active-path="activePath" @navigate="emit('navigate')" />
   </ul>
 </template>

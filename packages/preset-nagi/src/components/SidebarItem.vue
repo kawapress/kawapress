@@ -3,6 +3,7 @@ import type { SidebarItem } from '../sidebar'
 import { useSite, withBase } from 'kawapress/client'
 import { computed, shallowRef, useId, watch } from 'vue'
 import { hasActiveSidebarLink, isSidebarLinkActive } from '../sidebar'
+import SidebarItemList from './SidebarItemList.vue'
 
 const props = defineProps<{
   item: SidebarItem
@@ -89,13 +90,7 @@ function toggle(): void {
 
     <!-- Closed groups stay in the HTML, so their links are still crawlable. -->
     <ul v-if="hasItems" v-show="!isCollapsible || isOpen" :id="itemsId" class="nagi-sidebar-item__items">
-      <SidebarItem
-        v-for="(child, index) in item.items"
-        :key="child.link ?? `${child.text}-${index}`"
-        :item="child"
-        :active-path="activePath"
-        @navigate="emit('navigate')"
-      />
+      <SidebarItemList :items="item.items!" :active-path="activePath" @navigate="emit('navigate')" />
     </ul>
   </li>
 </template>
