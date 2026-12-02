@@ -20,6 +20,7 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 - **plugin-shiki**：Shiki 自带的任何语言都会高亮，即使不在 `langs` 里；语法在第一次用到时加载。此前 `python` 等语言会退回纯文本，plugin-openapi 的 Python 代码示例也因此没有高亮。
 - **kawapress**：浏览器端的包不再带上 Markdown 解析器。运行时插件从 `kawapress` 入口导入 `defineRuntimePlugin`，而这个入口同时导出了 Markdown 渲染器，打包时 markdown-exit 及其依赖因此留在了每个页面的 app chunk 里。现在包声明了哪些文件有副作用，用不到的部分会被去掉：50 页站点的 app chunk 从 105 KB 降到 58 KB（gzip）。
+- **plugin-typedoc**：开发服务器一启动就开始读取 API，并把结果存进 `node_modules/.cache/kawapress-typedoc/`，源码没变时重启会跳过分析。文档站重启后第一个页面从约 12 秒降到约 5 秒打开。构建总是重新读取源码。
 - **plugin-og-image**：模板里用了本地图片（例如站点 logo）的卡片渲染快了约 15 倍。此前每张卡片的大部分时间花在解析内联的图片上；文档站的 132 张卡片从 131 秒降到 8 秒。
 - **plugin-openapi**：标签页的键盘焦点框是完整的圆角框，不再被可滚动的标签条截断。
 - **preset-nagi**：正文的列表与链接样式不再作用于插件自己定样式的列表和链接（`.kawa-*` class）以及标题锚点。`#` 锚点回到标题左侧，不再压在第一个字上。
