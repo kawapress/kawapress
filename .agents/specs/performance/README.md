@@ -95,6 +95,8 @@ overlayscrollbars 约 9 KB gzip，每页都加载。
 
 - dev 就绪：从启动命令到浏览器把首页内容真正显示出来（无头浏览器打开首页，等待正文元素可见），而不是第一个 HTTP 响应。VitePress dev 首个响应只是空壳 HTML，按首个响应计时对两边不公平。
 - 首屏体积：HTML 与首屏 JS 一起计算，因为 VitePress 把页面清单内联在 HTML 中。
+- 每个工具都从 npm 安装到各自的目录（KawaPress 用发布暂存打出的 tarball，或 `--kawapress <版本>` 指定的已发布版本），所有工具跑在运行基准的同一个 Node 上；Vuesho 要求 Node 24 及以上。
+- 对比对象为 VitePress 与 Vuesho。Vuesho 使用 `create-vuesho` 的 `recommendedPreset()`，不含其 OG 图片插件，因为另外两边都不生成 OG 图片。
 - `bench/results/` 中早于本口径的结果不与之后的结果直接比较。
 
 ### 2.9 Core 包声明副作用文件

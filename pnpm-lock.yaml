@@ -280,9 +280,6 @@ importers:
       consola:
         specifier: catalog:node
         version: 3.4.2
-      kawapress:
-        specifier: workspace:*
-        version: link:../packages/kawapress
       lighthouse:
         specifier: catalog:bench
         version: 12.8.2

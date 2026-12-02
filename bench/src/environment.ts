@@ -1,3 +1,4 @@
+import type { ToolInstall } from './install.ts'
 import type { EnvironmentInfo, ToolVersions } from './report.ts'
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
@@ -22,11 +23,14 @@ export function readEnvironment(): EnvironmentInfo {
 export function readToolVersions(options: {
   repoRoot: string
   lighthouse: boolean
+  installs: readonly ToolInstall[]
 }): ToolVersions {
   return {
-    kawapressVersion: readPackageVersion('kawapress'),
+    generators: Object.fromEntries(options.installs.map(install => [
+      install.kind,
+      { version: install.version, source: install.source },
+    ])),
     kawapressGitSha: readGitSha(options.repoRoot),
-    vitepressVersion: readPackageVersion('vitepress'),
     ...(options.lighthouse
       ? { lighthouseVersion: readPackageVersion('lighthouse') }
       : {}),

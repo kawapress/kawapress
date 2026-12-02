@@ -1,7 +1,7 @@
 import type { LighthouseScore } from './measure-lighthouse.ts'
 import type { AssetSize, PageSizeResult } from './measure-size.ts'
 import type { SiteKind } from './sites.ts'
-import { SITE_KINDS, SITE_LABELS } from './sites.ts'
+import { SITE_LABELS } from './sites.ts'
 
 export interface EnvironmentInfo {
   cpuModel: string
@@ -11,10 +11,17 @@ export interface EnvironmentInfo {
   nodeVersion: string
 }
 
+export interface ToolInfo {
+  version: string
+  /** How the benchmark installed it, for example `npm vitepress@1.6.4`. */
+  source: string
+}
+
 export interface ToolVersions {
-  kawapressVersion: string
+  /** Every compared generator, as installed for this run. */
+  generators: Partial<Record<SiteKind, ToolInfo>>
+  /** Commit of the checkout that ran the benchmark (and that KawaPress was packed from, when local). */
   kawapressGitSha: string
-  vitepressVersion: string
   lighthouseVersion?: string
 }
 
@@ -47,12 +54,15 @@ export interface PageLoads {
 export interface SizeResult {
   /** Number of guide pages; the home page is additional. */
   size: number
-  build: Record<SiteKind, Measurement>
-  dev: Record<SiteKind, DevMeasurement>
-  browser: Record<SiteKind, PageLoads>
-  assets: Record<SiteKind, SizeAssets>
-  lighthouse?: Record<SiteKind, LighthouseScore>
+  build: PerTool<Measurement>
+  dev: PerTool<DevMeasurement>
+  browser: PerTool<PageLoads>
+  assets: PerTool<SizeAssets>
+  lighthouse?: PerTool<LighthouseScore>
 }
+
+/** One value per compared tool; only the tools of `settings.tools` are present. */
+export type PerTool<T> = Partial<Record<SiteKind, T>>
 
 export interface BenchReport {
   generatedAt: string
@@ -62,35 +72,54 @@ export interface BenchReport {
     sizes: number[]
     runs: number
     lighthouse: boolean
+    /** Compared tools in column order; KawaPress first. */
+    tools: SiteKind[]
   }
   results: SizeResult[]
 }
 
-const DEFAULT_CAPABILITIES: { capability: string, kawapress: string, vitepress: string }[] = [
+const DEFAULT_CAPABILITIES: ({ capability: string } & Record<SiteKind, string>)[] = [
   {
     capability: 'Local search',
     kawapress: 'on, built into the preset',
     vitepress: 'on, local provider set in the fixture config',
+    vuesho: 'on, MiniSearch from the recommended preset',
   },
   {
     capability: 'LLM artifacts',
     kawapress: 'on, `llms.txt`, `llms-full.txt` and one `.md` per page',
     vitepress: 'none',
+    vuesho: 'on, `llms.txt`, `llms-full.txt` and one `.md` per page',
   },
   {
     capability: 'Sitemap',
     kawapress: 'off, needs `sitemap.hostname`',
     vitepress: 'off, needs `sitemap.hostname`',
+    vuesho: 'off, needs a base URL',
+  },
+  {
+    capability: 'OG images',
+    kawapress: 'none',
+    vitepress: 'none',
+    vuesho: 'left out: `create-vuesho` adds its OG image plugin, the other sites generate none',
   },
   {
     capability: 'Markdown extras',
     kawapress: 'containers, GitHub alerts, code groups, Shiki with twoslash',
     vitepress: 'containers, code groups, Shiki',
+    vuesho: 'code tabs, Shiki, links checked during the build',
+  },
+  {
+    capability: 'Home page',
+    kawapress: 'hero layout',
+    vitepress: 'hero layout',
+    vuesho: 'plain page with the same title and text, Vuesho has no hero layout',
   },
   {
     capability: 'Theme',
     kawapress: 'nagi preset, overlayscrollbars sidebar',
     vitepress: 'default theme',
+    vuesho: 'default UI, sidebar built from the file tree',
   },
 ]
 
@@ -122,12 +151,12 @@ export function formatBytes(bytes: number): string {
   return `${(bytes / 1024).toFixed(1)} kB`
 }
 
-/** Relative difference of KawaPress against VitePress, in percent. */
-export function formatDelta(kawapress: number, vitepress: number): string {
-  if (vitepress === 0) {
+/** Relative difference of KawaPress against another tool, in percent. */
+export function formatDelta(kawapress: number, other: number): string {
+  if (other === 0) {
     return 'n/a'
   }
-  const percent = ((kawapress - vitepress) / vitepress) * 100
+  const percent = ((kawapress - other) / other) * 100
   const sign = percent > 0 ? '+' : ''
   return `${sign}${percent.toFixed(1)}%`
 }
@@ -168,10 +197,10 @@ function formatAssetSize(size: AssetSize): string {
 
 /**
  * HTML and JS of the guide page, the part of a page that grows with the page count:
- * both generators ship a page manifest next to the page itself.
+ * every generator ships a page manifest next to the page itself.
  */
 function guideHtmlAndJsGzip(result: SizeResult, kind: SiteKind): number {
-  const { html, js } = result.assets[kind].guide
+  const { html, js } = result.assets[kind]!.guide
   return html.gzip + js.gzip
 }
 
@@ -183,17 +212,55 @@ function table(header: readonly string[], rows: readonly (readonly string[])[]):
   ]
 }
 
+/** The tools KawaPress is compared against, in column order. */
+function competitorsOf(tools: readonly SiteKind[]): SiteKind[] {
+  return tools.filter(kind => kind !== 'kawapress')
+}
+
+function comparisonHeader(tools: readonly SiteKind[]): string[] {
+  return [
+    'Metric',
+    ...tools.map(kind => SITE_LABELS[kind]),
+    ...competitorsOf(tools).map(kind => `Δ vs ${SITE_LABELS[kind]}`),
+  ]
+}
+
+/** One row: a cell per tool, then the KawaPress delta against each competitor. */
+function comparisonRow<T>(
+  label: string,
+  tools: readonly SiteKind[],
+  values: PerTool<T>,
+  format: (value: T) => string,
+  deltaOf?: (value: T) => number,
+): string[] {
+  const kawapress = values.kawapress!
+  return [
+    label,
+    ...tools.map(kind => format(values[kind]!)),
+    ...competitorsOf(tools).map(kind => (
+      deltaOf ? formatDelta(deltaOf(kawapress), deltaOf(values[kind]!)) : ''
+    )),
+  ]
+}
+
+function title(tools: readonly SiteKind[]): string {
+  return `# ${tools.map(kind => SITE_LABELS[kind]).join(' vs ')} benchmark`
+}
+
 /**
  * Render the report as Markdown: environment, method, default capabilities,
  * then one comparison table per content size.
  */
 export function formatReport(report: BenchReport): string {
+  const { tools } = report.settings
+  const competitors = competitorsOf(tools)
   const lines: string[] = [
-    '# KawaPress vs VitePress benchmark',
+    title(tools),
     '',
     `Generated at ${report.generatedAt} by \`pnpm bench\` on a single machine.`,
-    'Both sites are written from the same seeded fixture (`bench/src/fixture.ts`), so only the generator differs.',
+    'Every site is written from the same seeded fixture (`bench/src/fixture.ts`), so only the generator differs.',
     'A size is the number of guide pages; the home page is generated in addition to them.',
+    'Every generator is installed from npm into a directory of its own and runs on the Node listed below; KawaPress from this checkout is packed with the release scripts first, so the published files are measured.',
     '',
     '## Machine',
     '',
@@ -203,82 +270,104 @@ export function formatReport(report: BenchReport): string {
       ['RAM', `${report.environment.memoryGiB} GiB`],
       ['OS', report.environment.os],
       ['Node', report.environment.nodeVersion],
-      ['KawaPress', `${report.tools.kawapressVersion} (git ${report.tools.kawapressGitSha})`],
-      ['VitePress', report.tools.vitepressVersion],
+      ...tools.map((kind) => {
+        const info = report.tools.generators[kind]!
+        const sha = kind === 'kawapress' ? `, git ${report.tools.kawapressGitSha}` : ''
+        return [SITE_LABELS[kind], `${info.version} (${info.source}${sha})`]
+      }),
       ['Lighthouse', report.tools.lighthouseVersion ?? 'not run'],
     ]),
     '',
     '## How to read the numbers',
     '',
     '- **Cold build**: build output and Vite caches are deleted before every run. The median of all runs is reported together with every single run.',
-    '- **Dev ready**: the dev server is started, then a headless Chromium opens `/` and the run ends once the home page heading is on screen. The page is retried until the server answers. VitePress dev answers with an empty shell and renders in the browser, so this is the time a reader actually waits. Caches are deleted before every run.',
+    '- **Dev ready**: the dev server is started, then a headless Chromium opens `/` and the run ends once the home page heading is on screen. The page is retried until the server answers. A dev server that answers with an empty shell and renders in the browser, as VitePress does, is measured until the reader sees the page. Caches are deleted before every run.',
     '- **Dev first HTML response**: recorded on the same page load as `Dev ready`, at the moment the HTML document for `/` arrived. It is kept because older reports used it; on its own it flatters tools that send a shell and paint later, so compare `Dev ready`. Reports written before the browser measurement are not comparable with these numbers.',
-    '- **First paint size**: the built home page and one guide page are measured. The HTML document itself plus every module script, module preload and stylesheet it references are counted, and relative imports of those chunks are followed because the browser downloads them too. The document is included because both generators inline data into it, VitePress its page manifest for example. `HTML + JS + CSS` is everything one first paint downloads; the rows below it break that down. Raw, gzip (level 9) and brotli (quality 11).',
-    '- **Hydration done / Client navigation**: measured on the built site, served by each tool\'s own preview command, in a headless Chromium with a fresh context per run. `Hydration done` starts at the document navigation and ends when Vue marks the container as mounted (`__vue_app__`), a mark both tools set inside `app.mount()`, so neither build output is patched. `Client navigation` clicks the sidebar link of the next page and ends when that page\'s heading is on screen; the page itself watches for it per animation frame, and every run navigates three times and reports the median, because a single navigation of a local site is small enough to drown in scheduler noise.',
+    '- **First paint size**: the built home page and one guide page are measured. The HTML document itself plus every module script, module preload and stylesheet it references are counted, and relative imports of those chunks are followed because the browser downloads them too. The document is included because the generators inline data into it, VitePress its page manifest for example. `HTML + JS + CSS` is everything one first paint downloads; the rows below it break that down. Raw, gzip (level 9) and brotli (quality 11).',
+    '- **Hydration done / Client navigation**: measured on the built site, served by each tool\'s own preview command, in a headless Chromium with a fresh context per run. `Hydration done` starts at the document navigation and ends when Vue marks the container as mounted (`__vue_app__`), a mark every tool sets inside `app.mount()`, so no build output is patched. `Client navigation` clicks the sidebar link of the next page and ends when that page\'s heading is on screen; the page itself watches for it per animation frame, and every run navigates three times and reports the median, because a single navigation of a local site is small enough to drown in scheduler noise.',
     '- **Per extra page**: how many bytes one more page adds, taken from the smallest and the largest size of this run: the difference of the guide page\'s HTML and JS, divided by the page difference.',
     '- **Lighthouse**: desktop preset, performance and accessibility of the home page, served by each tool\'s own preview command. Runs only with `--lighthouse`.',
-    '- **Δ**: relative difference of KawaPress against VitePress, of the median duration or of the gzip size for the size rows. Negative means KawaPress is smaller or faster.',
+    ...(competitors.length > 0
+      ? [`- **Δ**: relative difference of KawaPress against ${competitors.map(kind => SITE_LABELS[kind]).join(' and ')}, of the median duration or of the gzip size for the size rows. Negative means KawaPress is smaller or faster.`]
+      : []),
     '',
-    '## What each side enables by default',
+    '## What each tool enables by default',
     '',
-    ...table(['Capability', 'KawaPress', 'VitePress'], DEFAULT_CAPABILITIES.map(item => [
+    ...table(['Capability', ...tools.map(kind => SITE_LABELS[kind])], DEFAULT_CAPABILITIES.map(item => [
       item.capability,
-      item.kawapress,
-      item.vitepress,
+      ...tools.map(kind => item[kind]),
     ])),
     '',
   ]
 
   for (const result of report.results) {
     const runs = report.settings.runs
+    const medianRow = (label: string, values: PerTool<Measurement>) => comparisonRow(
+      `${label}, median of ${runs} ${runs === 1 ? 'run' : 'runs'}`,
+      tools,
+      values,
+      value => formatDuration(value.medianMs),
+      value => value.medianMs,
+    )
+    const allRuns = (label: string, values: PerTool<Measurement>) => comparisonRow(
+      label,
+      tools,
+      values,
+      value => formatRuns(value.runsMs),
+    )
+    const asset = (
+      label: string,
+      page: keyof SizeAssets,
+      pick: (size: PageSizeResult) => AssetSize,
+      withDelta = false,
+    ) => comparisonRow(
+      label,
+      tools,
+      mapTools(tools, result.assets, assets => pick(assets[page])),
+      formatAssetSize,
+      // The delta compares gzip, the number a visitor actually downloads.
+      withDelta ? size => size.gzip : undefined,
+    )
+    const dev = (metric: keyof DevMeasurement) => mapTools(tools, result.dev, value => value[metric])
+    const browser = (metric: keyof PageLoads) => mapTools(tools, result.browser, value => value[metric])
+
     const rows: string[][] = [
-      medianRow('Cold build', result.build, runs),
-      allRunsRow('Cold build, all runs', result.build),
-      medianRow('Dev ready', pickDev(result.dev, 'contentVisible'), runs),
-      allRunsRow('Dev ready, all runs', pickDev(result.dev, 'contentVisible')),
-      medianRow('Dev first HTML response', pickDev(result.dev, 'firstHtml'), runs),
-      allRunsRow('Dev first HTML response, all runs', pickDev(result.dev, 'firstHtml')),
-      medianRow('Hydration done', pickPageLoads(result.browser, 'hydration'), runs),
-      allRunsRow('Hydration done, all runs', pickPageLoads(result.browser, 'hydration')),
-      medianRow('Client navigation', pickPageLoads(result.browser, 'clientNavigation'), runs),
-      allRunsRow('Client navigation, all runs', pickPageLoads(result.browser, 'clientNavigation')),
-      assetRow('Home page first paint, HTML + JS + CSS, raw / gzip / brotli', result.assets, 'home', size => size.firstPaint, true),
-      assetRow('Home page HTML, raw / gzip / brotli', result.assets, 'home', size => size.html),
-      assetRow('Home page JS, raw / gzip / brotli', result.assets, 'home', size => size.js),
-      assetRow('Home page CSS, raw / gzip / brotli', result.assets, 'home', size => size.css),
-      assetRow('Guide page first paint, HTML + JS + CSS, raw / gzip / brotli', result.assets, 'guide', size => size.firstPaint, true),
-      assetRow('Guide page HTML, raw / gzip / brotli', result.assets, 'guide', size => size.html),
-      assetRow('Guide page JS, raw / gzip / brotli', result.assets, 'guide', size => size.js),
-      assetRow('Guide page CSS, raw / gzip / brotli', result.assets, 'guide', size => size.css),
+      medianRow('Cold build', result.build),
+      allRuns('Cold build, all runs', result.build),
+      medianRow('Dev ready', dev('contentVisible')),
+      allRuns('Dev ready, all runs', dev('contentVisible')),
+      medianRow('Dev first HTML response', dev('firstHtml')),
+      allRuns('Dev first HTML response, all runs', dev('firstHtml')),
+      medianRow('Hydration done', browser('hydration')),
+      allRuns('Hydration done, all runs', browser('hydration')),
+      medianRow('Client navigation', browser('clientNavigation')),
+      allRuns('Client navigation, all runs', browser('clientNavigation')),
+      asset('Home page first paint, HTML + JS + CSS, raw / gzip / brotli', 'home', size => size.firstPaint, true),
+      asset('Home page HTML, raw / gzip / brotli', 'home', size => size.html),
+      asset('Home page JS, raw / gzip / brotli', 'home', size => size.js),
+      asset('Home page CSS, raw / gzip / brotli', 'home', size => size.css),
+      asset('Guide page first paint, HTML + JS + CSS, raw / gzip / brotli', 'guide', size => size.firstPaint, true),
+      asset('Guide page HTML, raw / gzip / brotli', 'guide', size => size.html),
+      asset('Guide page JS, raw / gzip / brotli', 'guide', size => size.js),
+      asset('Guide page CSS, raw / gzip / brotli', 'guide', size => size.css),
     ]
 
     if (result.lighthouse) {
       rows.push(
-        [
-          'Lighthouse performance',
-          ...SITE_KINDS.map(kind => String(result.lighthouse![kind].performance)),
-          formatDelta(result.lighthouse.kawapress.performance, result.lighthouse.vitepress.performance),
-        ],
-        [
-          'Lighthouse accessibility',
-          ...SITE_KINDS.map(kind => String(result.lighthouse![kind].accessibility)),
-          formatDelta(result.lighthouse.kawapress.accessibility, result.lighthouse.vitepress.accessibility),
-        ],
+        comparisonRow('Lighthouse performance', tools, result.lighthouse, score => String(score.performance), score => score.performance),
+        comparisonRow('Lighthouse accessibility', tools, result.lighthouse, score => String(score.accessibility), score => score.accessibility),
       )
     }
 
     lines.push(
       `## ${result.size} guide pages (+1 home)`,
       '',
-      ...table(
-        ['Metric', SITE_LABELS.kawapress, SITE_LABELS.vitepress, 'Δ (KawaPress vs VitePress)'],
-        rows,
-      ),
+      ...table(comparisonHeader(tools), rows),
       '',
     )
   }
 
-  const growth = perExtraPageSection(report.results)
+  const growth = perExtraPageSection(report.results, tools)
   if (growth.length > 0) {
     lines.push(
       '## Per extra page',
@@ -293,77 +382,32 @@ export function formatReport(report: BenchReport): string {
   return `${lines.join('\n').trimEnd()}\n`
 }
 
-function medianRow(label: string, values: Record<SiteKind, Measurement>, runs: number): string[] {
-  return [
-    `${label}, median of ${runs} ${runs === 1 ? 'run' : 'runs'}`,
-    formatDuration(values.kawapress.medianMs),
-    formatDuration(values.vitepress.medianMs),
-    formatDelta(values.kawapress.medianMs, values.vitepress.medianMs),
-  ]
+function mapTools<T, U>(tools: readonly SiteKind[], values: PerTool<T>, map: (value: T) => U): PerTool<U> {
+  return Object.fromEntries(tools.map(kind => [kind, map(values[kind]!)])) as PerTool<U>
 }
 
-function allRunsRow(label: string, values: Record<SiteKind, Measurement>): string[] {
-  return [
-    label,
-    formatRuns(values.kawapress.runsMs),
-    formatRuns(values.vitepress.runsMs),
-    '',
-  ]
-}
-
-function pickDev(
-  dev: Record<SiteKind, DevMeasurement>,
-  metric: keyof DevMeasurement,
-): Record<SiteKind, Measurement> {
-  return { kawapress: dev.kawapress[metric], vitepress: dev.vitepress[metric] }
-}
-
-function pickPageLoads(
-  loads: Record<SiteKind, PageLoads>,
-  metric: keyof PageLoads,
-): Record<SiteKind, Measurement> {
-  return { kawapress: loads.kawapress[metric], vitepress: loads.vitepress[metric] }
-}
-
-/** One size row; the delta compares gzip, the number a visitor actually downloads. */
-function assetRow(
-  label: string,
-  assets: Record<SiteKind, SizeAssets>,
-  page: keyof SizeAssets,
-  pick: (size: PageSizeResult) => AssetSize,
-  withDelta = false,
-): string[] {
-  const kawapress = pick(assets.kawapress[page])
-  const vitepress = pick(assets.vitepress[page])
-  return [
-    label,
-    formatAssetSize(kawapress),
-    formatAssetSize(vitepress),
-    withDelta ? formatDelta(kawapress.gzip, vitepress.gzip) : '',
-  ]
-}
-
-function perExtraPageSection(results: readonly SizeResult[]): string[] {
-  const kawapress = perExtraPage(results.map(result => ({
-    size: result.size,
-    bytes: guideHtmlAndJsGzip(result, 'kawapress'),
-  })))
-  const vitepress = perExtraPage(results.map(result => ({
-    size: result.size,
-    bytes: guideHtmlAndJsGzip(result, 'vitepress'),
-  })))
-  if (kawapress === undefined || vitepress === undefined) {
-    return []
+function perExtraPageSection(results: readonly SizeResult[], tools: readonly SiteKind[]): string[] {
+  const growth: PerTool<number> = {}
+  for (const kind of tools) {
+    const bytes = perExtraPage(results.map(result => ({
+      size: result.size,
+      bytes: guideHtmlAndJsGzip(result, kind),
+    })))
+    if (bytes === undefined) {
+      return []
+    }
+    growth[kind] = bytes
   }
 
   const sizes = results.map(result => result.size).sort((left, right) => left - right)
-  return table(['Metric', SITE_LABELS.kawapress, SITE_LABELS.vitepress, 'Δ (KawaPress vs VitePress)'], [
-    [
+  return table(comparisonHeader(tools), [
+    comparisonRow(
       `Guide page HTML + JS, gzip, per extra page (${sizes[0]} → ${sizes[sizes.length - 1]} pages)`,
-      formatByteCount(kawapress),
-      formatByteCount(vitepress),
-      formatDelta(kawapress, vitepress),
-    ],
+      tools,
+      growth,
+      formatByteCount,
+      bytes => bytes,
+    ),
   ])
 }
 
@@ -371,9 +415,14 @@ export function formatReportJson(report: BenchReport): string {
   return `${JSON.stringify(report, null, 2)}\n`
 }
 
-/** File name shared by the Markdown and JSON result, `<date>-<shortsha>`. */
+/**
+ * File name shared by the Markdown and JSON result, `<date>-<shortsha>`, with the
+ * KawaPress release appended when the run measured one from npm.
+ */
 export function reportFileBaseName(report: BenchReport): string {
   const date = report.generatedAt.slice(0, 10)
   const sha = report.tools.kawapressGitSha.replace(/-dirty$/, '') || 'unknown'
-  return `${date}-${sha}`
+  const kawapress = report.tools.generators.kawapress
+  const release = kawapress?.source.startsWith('npm ') ? `-kawapress-${kawapress.version}` : ''
+  return `${date}-${sha}${release}`
 }

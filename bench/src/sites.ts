@@ -1,27 +1,25 @@
 import type { Fixture, FixturePage } from './fixture.ts'
-import { readFileSync } from 'node:fs'
 import { mkdir, rm, writeFile } from 'node:fs/promises'
-import { createRequire } from 'node:module'
-import { dirname, join, resolve } from 'node:path'
+import { join } from 'node:path'
 import process from 'node:process'
 import { GUIDE_DIR, GUIDE_ROUTE_PREFIX } from './fixture.ts'
 
-export type SiteKind = 'kawapress' | 'vitepress'
+export type SiteKind = 'kawapress' | 'vitepress' | 'vuesho'
 
-export const SITE_KINDS: readonly SiteKind[] = ['kawapress', 'vitepress']
+export const SITE_KINDS: readonly SiteKind[] = ['kawapress', 'vitepress', 'vuesho']
 
 export const SITE_LABELS: Record<SiteKind, string> = {
   kawapress: 'KawaPress',
   vitepress: 'VitePress',
+  vuesho: 'Vuesho',
 }
 
-/** Dev server port used by both tools when started without extra arguments. */
+/** Dev server port every tool listens on; KawaPress uses it by default. */
 export const DEV_PORT = 5173
-/** Preview server port used by both tools. */
+/** Preview server port every tool listens on; KawaPress uses it by default. */
 export const PREVIEW_PORT = 4173
 
 const SIDEBAR_GROUP_SIZE = 25
-const GUIDE_HTML_PAGE = 'guide/page-0001.html'
 
 export interface SitePaths {
   kind: SiteKind
@@ -29,6 +27,8 @@ export interface SitePaths {
   root: string
   /** Directory holding the built HTML output. */
   distDir: string
+  /** Everything a build writes, removed before every cold build; contains `distDir`. */
+  outputDirs: string[]
   /** Caches that must be removed to get a cold start. */
   cacheDirs: string[]
   /** Home page HTML file, relative to `distDir`. */
@@ -43,40 +43,32 @@ export interface SitePaths {
   base: string
 }
 
-const require = createRequire(import.meta.url)
-
-function resolvePackageBin(packageName: string): string {
-  const manifestPath = require.resolve(`${packageName}/package.json`)
-  const manifest = JSON.parse(readFileSync(manifestPath, 'utf-8')) as {
-    bin?: string | Record<string, string>
-  }
-  const bin = typeof manifest.bin === 'string' ? manifest.bin : manifest.bin?.[packageName]
-  if (!bin) {
-    throw new Error(
-      `Benchmark: package \`${packageName}\` in ${manifestPath} declares no \`bin\` entry, so the benchmark cannot start it.`,
-    )
-  }
-  return resolve(dirname(manifestPath), bin)
+/** Where a tool was installed and how to start it; see `install.ts`. */
+export interface InstalledTool {
+  /** Directory with the tool's `node_modules`; the sites are written below it. */
+  dir: string
+  /** Absolute path of the tool's CLI script. */
+  bin: string
 }
 
-function defineSitePaths(kind: SiteKind, root: string): SitePaths {
+function defineSitePaths(kind: SiteKind, root: string, bin: string): SitePaths {
   const shared = {
     kind,
     root,
     homeHtml: 'index.html',
-    guideHtml: GUIDE_HTML_PAGE,
+    guideHtml: 'guide/page-0001.html',
     devPort: DEV_PORT,
     previewPort: PREVIEW_PORT,
     base: '/',
     cacheDirs: [join(root, 'node_modules/.vite')],
   }
-  const bin = resolvePackageBin(kind)
   const node = process.execPath
 
   if (kind === 'kawapress') {
     return {
       ...shared,
       distDir: join(root, 'dist'),
+      outputDirs: [join(root, 'dist')],
       buildCommand: [node, bin, 'build'],
       // `kawapress dev` has no port flag yet, so the benchmark uses its default port.
       devCommand: [node, bin, 'dev'],
@@ -85,9 +77,30 @@ function defineSitePaths(kind: SiteKind, root: string): SitePaths {
     }
   }
 
+  if (kind === 'vuesho') {
+    return {
+      ...shared,
+      // Vuesho writes a Nitro output; the static pages are its public directory.
+      distDir: join(root, '.output/public'),
+      // The preview command serves the whole Nitro output, not only its public directory.
+      outputDirs: [join(root, '.output')],
+      guideHtml: 'guide/page-0001/index.html',
+      cacheDirs: [
+        ...shared.cacheDirs,
+        join(root, 'node_modules/.nitro'),
+        join(root, 'node_modules/.vuesho'),
+      ],
+      buildCommand: [node, bin, 'build'],
+      // Vuesho has no `--strictPort`; the measurements check that the port is free first.
+      devCommand: [node, bin, 'dev', '--port', String(DEV_PORT)],
+      previewCommand: [node, bin, 'preview', '--port', String(PREVIEW_PORT)],
+    }
+  }
+
   return {
     ...shared,
     distDir: join(root, '.vitepress/dist'),
+    outputDirs: [join(root, '.vitepress/dist')],
     cacheDirs: [...shared.cacheDirs, join(root, '.vitepress/cache')],
     buildCommand: [node, bin, 'build'],
     devCommand: [node, bin, 'dev', '--port', String(DEV_PORT), '--strictPort'],
@@ -95,30 +108,32 @@ function defineSitePaths(kind: SiteKind, root: string): SitePaths {
   }
 }
 
-export interface BenchSites {
-  kawapress: SitePaths
-  vitepress: SitePaths
+const SITE_WRITERS: Record<SiteKind, (root: string, fixture: Fixture) => Promise<void>> = {
+  kawapress: writeKawapressSite,
+  vitepress: writeVitepressSite,
+  vuesho: writeVueshoSite,
 }
 
 /**
- * Write both sites from one fixture into `sitesRoot`, usually `bench/.sites`.
+ * Write one site per tool from one fixture, into `<tool dir>/<size>`, so every site
+ * resolves its generator from the tool's own install and nothing from this workspace.
  * Existing generated files are removed first, so the content never drifts.
  */
-export async function writeSites(fixture: Fixture, sitesRoot: string): Promise<BenchSites> {
-  const sizeRoot = join(sitesRoot, String(fixture.size))
-  await rm(sizeRoot, { recursive: true, force: true })
-
-  const kawapressRoot = join(sizeRoot, 'kawapress')
-  const vitepressRoot = join(sizeRoot, 'vitepress')
-  await Promise.all([
-    writeKawapressSite(kawapressRoot, fixture),
-    writeVitepressSite(vitepressRoot, fixture),
-  ])
-
-  return {
-    kawapress: defineSitePaths('kawapress', kawapressRoot),
-    vitepress: defineSitePaths('vitepress', vitepressRoot),
+export async function writeSites(
+  fixture: Fixture,
+  tools: Partial<Record<SiteKind, InstalledTool>>,
+): Promise<Partial<Record<SiteKind, SitePaths>>> {
+  const sites: Partial<Record<SiteKind, SitePaths>> = {}
+  for (const kind of SITE_KINDS) {
+    const tool = tools[kind]
+    if (!tool)
+      continue
+    const root = join(tool.dir, String(fixture.size))
+    await rm(root, { recursive: true, force: true })
+    await SITE_WRITERS[kind](root, fixture)
+    sites[kind] = defineSitePaths(kind, root, tool.bin)
   }
+  return sites
 }
 
 async function writeKawapressSite(root: string, fixture: Fixture): Promise<void> {
@@ -163,6 +178,50 @@ async function writeVitepressSite(root: string, fixture: Fixture): Promise<void>
   )
 }
 
+/**
+ * Vuesho reads `content/`, builds its sidebar from the file tree and renders the
+ * frontmatter title as the page heading. The pages therefore leave out their own
+ * `# Title` line, which would otherwise be a second `h1`, and the home page is a
+ * plain page: Vuesho has no hero layout, so it shows the same title and text.
+ * The ingredients are the ones `create-vuesho` writes, without its OG image plugin,
+ * because neither other site generates OG images.
+ */
+async function writeVueshoSite(root: string, fixture: Fixture): Promise<void> {
+  const contentRoot = join(root, 'content')
+  await mkdir(join(contentRoot, GUIDE_DIR), { recursive: true })
+  await writeFile(join(contentRoot, fixture.home.file), toVueshoHome(fixture.home))
+  await Promise.all(fixture.pages.map(page => (
+    writeFile(join(contentRoot, page.file), toVueshoPage(page))
+  )))
+  await writeFile(join(root, 'package.json'), sitePackageJson('bench-vuesho'))
+  await writeFile(
+    join(root, 'vuesho.config.ts'),
+    [
+      `import { createSite, recommendedPreset } from 'vuesho/config'`,
+      `import { defineDocs } from 'vuesho/content'`,
+      '',
+      `export default createSite(defineDocs().toSource())`,
+      `  .plugins(recommendedPreset())`,
+      `  .config({ site: { name: 'Benchmark' } })`,
+      '',
+    ].join('\n'),
+  )
+}
+
+/** The page without the `# Title` line that follows its frontmatter. */
+export function toVueshoPage(page: FixturePage): string {
+  const heading = `\n# ${page.title}\n\n`
+  if (!page.markdown.includes(heading))
+    throw new Error(`Benchmark: fixture page ${page.file} does not start with \`# ${page.title}\`.`)
+  return page.markdown.replace(heading, '\n')
+}
+
+/** The home page with its title and body, without the hero frontmatter only the other themes read. */
+export function toVueshoHome(home: FixturePage): string {
+  const body = home.markdown.replace(/^---\n[\s\S]*?\n---\n/, '')
+  return ['---', `title: ${home.title}`, '---', body].join('\n')
+}
+
 function sitePackageJson(name: string): string {
   return `${JSON.stringify({ name, private: true, type: 'module' }, null, 2)}\n`
 }
@@ -199,7 +258,7 @@ function withIndent(json: string, spaces: number): string {
 /** Remove build output and caches so the next run starts cold. */
 export async function clearBuildState(site: SitePaths): Promise<void> {
   await Promise.all(
-    [site.distDir, ...site.cacheDirs].map(dir => rm(dir, { recursive: true, force: true })),
+    [...site.outputDirs, ...site.cacheDirs].map(dir => rm(dir, { recursive: true, force: true })),
   )
 }
 
