@@ -1,7 +1,7 @@
 {
   "name": "@kawapress/plugin-openapi",
   "type": "module",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "HTTP API reference pages for KawaPress from OpenAPI 3.x: example-first payload views, a resource map, Arazzo journeys, mock try-it and API change pages",
   "license": "MIT",
   "homepage": "https://kawapress.dev/",
