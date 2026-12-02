@@ -5,6 +5,7 @@ import consola from 'consola'
 import { pageModules, pages } from 'virtual:kawapress-pages'
 import { createKawapressApp } from '../app'
 import { getRenderedOutlets } from '../outlet'
+import RouterView from '../router/RouterView'
 
 export { pageModules, pages }
 export { site } from 'virtual:kawapress-site'
@@ -38,9 +39,24 @@ export function getOutletRegistry(): OutletRegistry {
   return latestOutletRegistry
 }
 
-export async function render(url: string): Promise<RenderResult> {
+export interface RenderOptions {
+  /**
+   * Render the page component alone, without the theme `Layout` around it.
+   * For build steps that only read the page body, such as the Markdown mirror
+   * of `@kawapress/plugin-llms`: the layout (a sidebar of every page, for one)
+   * would make each render grow with the size of the site. The result has no
+   * head tags of the site, and its outlets are those the page itself mounted.
+   */
+  pageOnly?: boolean
+}
+
+export async function render(url: string, options: RenderOptions = {}): Promise<RenderResult> {
   const head = createHead()
-  const { app, router, outlets } = await createKawapressApp({ head, pages })
+  const { app, router, outlets } = await createKawapressApp({
+    head,
+    pages,
+    ...(options.pageOnly ? { root: RouterView } : {}),
+  })
   latestOutletRegistry = outlets
 
   app.config.errorHandler = (error) => {

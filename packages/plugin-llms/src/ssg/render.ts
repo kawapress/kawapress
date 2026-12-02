@@ -3,7 +3,12 @@ import type { RenderedPage } from '../artifacts'
 import { renderHtmlToMarkdown } from './html-to-markdown'
 
 export interface SsgMarkdownBundle {
-  render: (routePath: string) => Promise<{
+  /**
+   * `pageOnly` leaves the theme layout out: only the page body becomes
+   * Markdown, and the layout (a sidebar listing every page) would make each
+   * render grow with the size of the site.
+   */
+  render: (routePath: string, options?: { pageOnly?: boolean }) => Promise<{
     html: string
     found: boolean
   }>
@@ -20,7 +25,7 @@ export async function renderMarkdownPages(
     }
 
     try {
-      const rendered = await bundle.render(page.routePath)
+      const rendered = await bundle.render(page.routePath, { pageOnly: true })
       if (!rendered.found) {
         throw new Error('the page router returned not found')
       }
