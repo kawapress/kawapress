@@ -27,7 +27,5 @@ export const ioriFrontmatterSchema = z.object({
   image: z.string().min(1).optional().describe('Cover image: a site path such as `/images/cover.png`, or an absolute URL.'),
   duration: z.string().min(1).optional().describe('Overrides the reading time, such as `35 分钟`.'),
   sidenotes: z.boolean().optional().describe('`false` shows the footnotes of this post at the bottom instead of beside the text.'),
-  now: z.string().min(1).optional().describe('Home page only: what the author is doing now.'),
-  nowLink: z.string().min(1).optional().describe('Home page only: where the `now` line links.'),
   tag: z.string().min(1).optional().describe('Tag page only: the tag it lists. iori sets it on the pages it generates.'),
 })

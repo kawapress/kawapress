@@ -231,22 +231,6 @@
     color: var(--iori-fg-2);
   }
 
-  .iori-now {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 13px;
-    color: var(--iori-fg-2);
-  }
-
-  .iori-now__dot {
-    flex: none;
-    width: 7px;
-    height: 7px;
-    border-radius: 999px;
-    background: var(--iori-accent);
-  }
-
   .iori-projects {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -665,9 +649,6 @@
       animation-delay: 0.21s;
     }
 
-    .iori-now__dot {
-      animation: iori-pulse 2.4s ease-in-out infinite;
-    }
   }
 
   @keyframes iori-enter {
@@ -677,11 +658,6 @@
     }
   }
 
-  @keyframes iori-pulse {
-    50% {
-      opacity: 0.35;
-    }
-  }
 
   @media (max-width: 520px) {
     .iori-main {
