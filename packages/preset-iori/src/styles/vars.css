@@ -17,10 +17,16 @@
     --iori-warning: light-dark(#9a6b12, #e2b86a);
     --iori-danger: light-dark(#b3261e, #f2a49b);
 
+    /*
+     * Apple systems keep PingFang and Songti, so they never download the
+     * LXGW subsets: a browser only fetches a web font that a character needs.
+     * Elsewhere the LXGW fonts come before the system ones.
+     */
     --iori-font-sans:
-      iori-body, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC',
-      'Microsoft YaHei', 'Segoe UI', sans-serif;
-    --iori-font-display: iori-display, var(--iori-font-sans);
+      -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', iori-body, 'Segoe UI',
+      'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+    --iori-font-serif: 'Songti SC', STSong, iori-quote, 'Noto Serif CJK SC', 'Source Han Serif SC', serif;
+    --iori-font-italic: Newsreader, Georgia, 'Times New Roman', serif;
     --iori-font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
 
     --iori-width: 640px;

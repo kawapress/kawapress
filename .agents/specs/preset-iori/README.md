@@ -39,7 +39,7 @@ posts/hello.md      # 文章：frontmatter 至少有 title、date
 ## 视觉与排版
 
 - 单栏，正文宽 640px，居中；行高 1.9；不放背景插画。
-- 字体：正文与界面用霞鹜新晰黑；标题、logo、首页问候、引文、归档水印年份用霞鹜文楷（400 字重，不做伪粗体）；日期等元信息用等宽字体。见“字体”。
+- 字体（2026-12-04 用户确定）：正文、界面与标题都用黑体，Mac/iOS 用系统苹方，其他平台用霞鹜新晰黑；标题、logo、首页问候用 600 字重、略收字距，沿用用户认可的第一版设计稿，不用文楷。引文用宋体：Mac 用系统宋体，其他平台用霞鹜新致宋。归档水印年份用衬线斜体（Newsreader / Georgia）。日期等元信息用等宽字体。见“字体”。
 - 一种强调色（默认朱红，浅色 `#B83E26`、深色 `#F08A65`），只用于链接下划线 hover、年份、脚注号、现在状态点。
 - 深浅色一起设计，`appearance` 默认 `auto`；切换按钮显示当前模式的反向图标。
 - 动效只有两类：页面内容逐段错落入场、列表与卡片 hover 反馈；全部遵守 `prefers-reduced-motion`。
@@ -51,7 +51,7 @@ posts/hello.md      # 文章：frontmatter 至少有 title、date
 
 | layout | 页面 | 内容 |
 | --- | --- | --- |
-| `home` | 首页 | Markdown 正文（问候、简介）、可选的 `now` 状态行、最近 N 篇文章、`projects` 卡片 |
+| `home` | 首页 | Markdown 正文（问候、简介）、最近 N 篇文章、`projects` 卡片 |
 | `post` | 文章 | 标题、日期 · 阅读时长 · 标签、正文、边注、上下篇、讨论与订阅链接 |
 | `posts` | 归档 | 按年分组，类型筛选（文章 / 笔记 / 演讲等），标签入口 |
 | `tags` / `tag` | 标签 | 全部标签及篇数；单个标签下的文章列表 |
@@ -65,7 +65,8 @@ iori 用 `api.pages()` 生成归档页、标签总览与每个标签一页，路
 文章页细节：
 
 - 脚注渲染为边注：宽屏（≥ 1160px）挂在正文右侧留白里、与引用段落顶端对齐，窄屏回到段落下方；文章信息行有“边注”开关，读者的选择存 `localStorage`。
-- 引用块：浅底色（`--iori-soft`）圆角块，左上角压一个大号文楷“（强调色 16% 透明度），正文居中文楷大字；最后一行以 `— ` 开头时作为出处，去掉破折号，以一条强调色短线加小号灰字显示。
+- 引用块：浅底色（`--iori-soft`）圆角块，左上角留出上边距压一个大号宋体“（强调色 16% 透明度），正文居中宋体大字；最后一行以 `— ` 开头时作为出处，去掉破折号，以一条强调色短线加小号灰字显示。
+- 首页不做“现在在做什么”状态行（2026-12-04 用户决定：做不到实时的就不做）。行内代码用朱红色字、浅朱红底。
 - 标题锚点 hover 出现 `#`；代码块、图片带细边框；图片缩放由 `plugin-image-zoom` 提供。
 
 ## 配置
@@ -79,7 +80,7 @@ interface IoriConfig extends KawapressConfig {
   feed?: Partial<FeedPluginOptions> | false      // include 默认 posts.dir 下全部文章
   ogImage?: OgImagePluginOptions | false
   sitemap?: SitemapPluginOptions | false
-  fonts?: IoriFontsOptions | false              // { body, display }；false：只用系统字体栈
+  fonts?: IoriFontsOptions | false              // { body, quote }；false：只用系统字体栈
   codeBlock?: CodeBlockPluginOptions
 }
 ```
@@ -119,8 +120,6 @@ const ioriFrontmatterSchema = z.object({
   image: z.string().optional(),            // 分享卡片与列表封面，与 plugin-feed 同名
   duration: z.string().optional(),         // 覆盖自动计算的阅读时长
   sidenotes: z.boolean().optional(),       // 本篇是否把脚注渲染为边注
-  now: z.string().optional(),              // 仅 home：状态行文字
-  nowLink: z.string().optional(),          // 仅 home：状态行链接
 })
 ```
 
@@ -137,19 +136,20 @@ const ioriFrontmatterSchema = z.object({
 
 性能是硬约束：iori 的默认字体不能让 Lighthouse 分数低于系统字体。
 
-- 默认 `fonts: { body: 'lxgw-neo-xihei', display: 'lxgw-wenkai' }`；`body` 可选 `lxgw-neo-xihei`、`lxgw-wenkai`、`lxgw-neo-zhisong`、`false`（系统字体），`display` 可选 `lxgw-wenkai`、`false`。`fonts: false` 全部用系统字体栈。
-- 构建期按页面子集化，不用整套 unicode-range 切片：在 `pageData` 钩子里取每页文本（正文字体取站点外壳文字、标题、frontmatter 与 Markdown 源；`display` 字体取外壳文字、标题、各级标题、引文、文章标题列表与数字引号），为每页生成只含所用字形的 woff2，带内容哈希、`font-display: swap`，`unicode-range` 等于该页用字，所以不同页的子集可以并存。
+- 默认 `fonts: { body: 'lxgw-neo-xihei', quote: 'lxgw-neo-zhisong' }`；两项都可选 `lxgw-neo-xihei`、`lxgw-wenkai`、`lxgw-neo-zhisong`、`{ file, license }` 或 `false`。`fonts: false` 全部用系统字体栈。
+- 字体栈把苹方、系统宋体放在霞鹜字体之前：`-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', iori-body, …` 与 `'Songti SC', STSong, iori-quote, …`。浏览器只在前面的字体缺字时才下载网络字体，所以 Mac/iOS 不下载任何霞鹜子集，Windows、Android、Linux 才用。
+- 构建期按页面子集化，不用整套 unicode-range 切片：在 `pageData` 钩子里取每页文本（正文字体取站点外壳文字、标题、frontmatter 与 Markdown 源；引文字体只取 `>` 开头的行，页面没有引文就不生成），为每页生成只含所用字形的 woff2，带内容哈希、`font-display: swap`，`unicode-range` 等于该页用字，所以不同页的子集可以并存。
 - 不加 `preload`：实测在真实节流下预加载会和页面 CSS 抢带宽，首次绘制晚约 0.3 秒（devtools 节流 96 分对 98 分）；不预加载时分数与不加载字体完全相同。
 - 客户端路由切页时，页面的 `<style>` 随之替换；已加载过的子集作为 `FontFace` 留在 `document.fonts`，页头等共用文字不会闪回后备字体。
 - dev 下同样按页子集化，子集在内存中由中间件提供；子集与下载的字体都缓存在 `node_modules/.cache/kawapress-iori/fonts`。
 - 字体源文件不随 iori 发布：首次构建从上游 Release 下载并校验哈希，缓存后离线可用。
 - 授权：霞鹜文楷 SIL OFL 1.1；霞鹜新晰黑、新致宋 IPA 字体许可 1.0，子集属于派生程序，构建产物在字体目录写入对应许可文本与上游地址。
 
-真实构建实测（`e2e/fixtures/blog-site`，首页与文章页，各 3 次）：字体 63–75KB，Lantern 模拟 100，devtools 节流 98，CLS 0，与 `fonts: false` 相同。
+真实构建实测（`e2e/fixtures/blog-site`，Linux 无苹方环境，首页与文章页，各 3 次）：字体 29–46KB，Lantern 模拟 100，devtools 节流 98，CLS 0，与 `fonts: false` 相同。
 
 选型实测（3900 字文章、545 个不同汉字，Lighthouse 移动端 3 次中位数，Lantern 模拟 / 真实节流）：系统字体 99 / 100；文楷整套切片 1.4MB，97 / 69；新晰黑整套切片 569KB，90 / 75；文楷按页子集 155KB，100 / 100；新晰黑正文 + 文楷标题按页子集 118KB，100 / 100。
 
-待确认：用户对默认搭配的最终选择；字体源文件改为下载还是放进单独的字体包（文楷 TTF 约 26MB）；跨页共享字形（常用字公共子集 + 每页增量）是否值得做，需在多页导航场景实测后决定。
+待确认：字体源文件改为下载还是放进单独的字体包（文楷 TTF 约 26MB）；跨页共享字形（常用字公共子集 + 每页增量）是否值得做，需在多页导航场景实测后决定。
 
 ## 插件组合
 
@@ -168,3 +168,4 @@ iori 不直接导入任何插件组件；插件界面通过 Outlet 出现。iori
 2. 删除 `hostname` 时构建成功并警告一次；`posts/` 下缺 `date` 的文章构建报错并指明文件。
 3. 浅色、深色、窄屏（390px）三种截图人工核对。
 4. 与 nagi 同时出现在一个 TypeScript 工程里类型检查通过。
+
