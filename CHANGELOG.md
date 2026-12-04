@@ -6,6 +6,10 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.10.2] - 2026-12-05
+
+Published: `kawapress`, `create-kawapress`, `@kawapress/preset-nagi` 0.10.2, and the new `@kawapress/preset-iori` 0.1.0 and `@kawapress/plugin-katex` 0.1.0.
+
 ### Added
 
 - **plugin-katex**: new `@kawapress/plugin-katex` renders `$…$` and `$$…$$` with KaTeX at build time into HTML plus hidden MathML; the browser never runs KaTeX. Its styles and WOFF2 fonts go into the chunk of pages with math only, so other pages load nothing. Delimiter rules match plugin-mathjax; a page with 7 formulas renders in about 2 ms, against about 47 ms with MathJax.
@@ -430,7 +434,8 @@ What changes for each kind of user:
 - The CSS target is a browser that supports `light-dark()`, so theme override tokens no longer lose their colors in production builds.
 - A release no longer fails when a version is already on npm.
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.1...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.2...HEAD
+[0.10.2]: https://github.com/kawapress/kawapress/compare/v0.10.1...v0.10.2
 [0.10.1]: https://github.com/kawapress/kawapress/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/kawapress/kawapress/compare/v2026-12-01-openapi...v0.10.0
 [2026-12-01]: https://github.com/kawapress/kawapress/compare/v2026-11-30-typedoc...v2026-12-01-openapi
