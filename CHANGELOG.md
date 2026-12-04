@@ -10,7 +10,7 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 - **plugin-katex**: new `@kawapress/plugin-katex` renders `$…$` and `$$…$$` with KaTeX at build time into HTML plus hidden MathML; the browser never runs KaTeX. Its styles and WOFF2 fonts go into the chunk of pages with math only, so other pages load nothing. Delimiter rules match plugin-mathjax; a page with 7 formulas renders in about 2 ms, against about 47 ms with MathJax.
 
-- **preset-iori**: new `@kawapress/preset-iori`, a personal blog preset next to nagi. It lists posts on the home page and in a yearly archive filtered by post type, generates tag pages, shows footnotes as sidenotes, and keeps drafts out of lists, feeds and search engines. Its LXGW fonts are subset per page at build time, about 60–80 KB a page, and Lighthouse scores stay the same as with system fonts.
+- **preset-iori**: new `@kawapress/preset-iori`, a personal blog preset next to nagi. It lists posts on the home page and in a yearly archive filtered by post type, generates tag pages, shows footnotes as sidenotes, and keeps drafts out of lists, feeds and search engines. It uses PingFang on Apple systems and LXGW Neo XiHei elsewhere, subset per page at build time to about 30–50 KB, and Lighthouse scores stay the same as with system fonts.
 
 ### Changed
 

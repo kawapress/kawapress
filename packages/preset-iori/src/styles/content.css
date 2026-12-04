@@ -15,9 +15,9 @@
 
   .iori-content :where(h1, h2, h3, h4) {
     position: relative;
-    font-family: var(--iori-font-display);
-    font-weight: 400;
-    line-height: 1.45;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
     text-wrap: balance;
   }
 
@@ -27,7 +27,7 @@
 
   .iori-content :where(h2) {
     margin-top: 24px;
-    font-size: 22px;
+    font-size: 20px;
   }
 
   .iori-content :where(h3) {
@@ -145,7 +145,7 @@
     padding: 36px 32px 28px;
     border-radius: 14px;
     background: var(--iori-soft);
-    font-family: var(--iori-font-display);
+    font-family: var(--iori-font-serif);
     font-size: 21px;
     line-height: 1.7;
     text-align: center;
@@ -157,7 +157,7 @@
     position: absolute;
     top: 2px;
     left: 14px;
-    font-family: var(--iori-font-display);
+    font-family: var(--iori-font-serif);
     font-size: 132px;
     line-height: 1;
     color: color-mix(in oklab, var(--iori-accent) 16%, transparent);

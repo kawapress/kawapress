@@ -79,8 +79,8 @@ test('the fonts are subsets of the characters on the page', async ({ page }) => 
   // Preloads would delay the first paint on slow connections.
   await expect(page.locator('link[rel="preload"][as="font"]')).toHaveCount(0)
   const families = await page.evaluate(() => [...document.fonts].filter(font => font.status === 'loaded').map(font => font.family))
-  expect(families).toEqual(expect.arrayContaining(['iori-body', 'iori-display']))
-  // One body subset and one display subset; the client may ask for each twice, from the cache.
+  expect(families).toEqual(expect.arrayContaining(['iori-body', 'iori-quote']))
+  // One body subset and one quote subset; the client may ask for each twice, from the cache.
   await expect.poll(() => new Set(fonts.map(font => font.url)).size).toBe(2)
   // Subsets, not the whole fonts, which are megabytes each.
   for (const font of fonts) {
