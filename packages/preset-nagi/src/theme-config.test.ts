@@ -54,4 +54,21 @@ describe('nagi theme translations', () => {
   it('allows a site to omit the footer', () => {
     expect(resolveNagiThemeConfig({ footer: false }).footer).toBe(false)
   })
+
+  it('reads the license and the powered-by line from a footer object', () => {
+    const resolved = resolveNagiThemeConfig({ footer: { license: 'CC BY-NC-SA 4.0', poweredBy: false } })
+    expect(resolved.footer).toBe(true)
+    expect(resolved.footerLicenseText).toBe('CC BY-NC-SA 4.0')
+    expect(resolved.footerPoweredByText).toBe('')
+  })
+
+  it('keeps the older footer texts over a footer object', () => {
+    const resolved = resolveNagiThemeConfig({ footer: { license: 'MIT' }, footerLicenseText: 'Apache-2.0' })
+    expect(resolved.footerLicenseText).toBe('Apache-2.0')
+  })
+
+  it('shows the image of a named logo and nothing for a letter mark', () => {
+    expect(resolveNagiThemeConfig({ logo: { text: 'Site', mark: '/mark.svg' } }).logo).toBe('/mark.svg')
+    expect(resolveNagiThemeConfig({ logo: { text: 'Site', mark: { initial: 'S' } } }).logo).toBeUndefined()
+  })
 })
