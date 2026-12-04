@@ -39,7 +39,7 @@ posts/hello.md      # 文章：frontmatter 至少有 title、date
 ## 视觉与排版
 
 - 单栏，正文宽 640px，居中；行高 1.9；不放背景插画。
-- 字体：标题、正文、列表用黑体（默认更纱黑体 SC，见“字体”）；宋体只用于引文和归档页的水印年份（思源宋体 + Newsreader 斜体）；日期等元信息用等宽字体。
+- 字体：正文与界面用霞鹜新晰黑；标题、logo、首页问候、引文、归档水印年份用霞鹜文楷（400 字重，不做伪粗体）；日期等元信息用等宽字体。见“字体”。
 - 一种强调色（默认朱红，浅色 `#B83E26`、深色 `#F08A65`），只用于链接下划线 hover、年份、脚注号、现在状态点。
 - 深浅色一起设计，`appearance` 默认 `auto`；切换按钮显示当前模式的反向图标。
 - 动效只有两类：页面内容逐段错落入场、列表与卡片 hover 反馈；全部遵守 `prefers-reduced-motion`。
@@ -65,7 +65,7 @@ iori 用 `api.pages()` 生成归档页、标签总览与每个标签一页，路
 文章页细节：
 
 - 脚注渲染为边注：宽屏（≥ 1160px）挂在正文右侧留白里、与引用段落顶端对齐，窄屏回到段落下方；文章信息行有“边注”开关，读者的选择存 `localStorage`。
-- 引用块：居中宋体大字；最后一行以 `— ` 开头时作为出处，去掉破折号，以一条强调色短线加小号灰字显示。
+- 引用块：居中文楷大字；最后一行以 `— ` 开头时作为出处，去掉破折号，以一条强调色短线加小号灰字显示。
 - 标题锚点 hover 出现 `#`；代码块、图片带细边框；图片缩放由 `plugin-image-zoom` 提供。
 
 ## 配置
@@ -79,7 +79,7 @@ interface IoriConfig extends KawapressConfig {
   feed?: Partial<FeedPluginOptions> | false      // include 默认 posts.dir 下全部文章
   ogImage?: OgImagePluginOptions | false
   sitemap?: SitemapPluginOptions | false
-  fonts?: IoriFontsOptions | false              // false：只用系统字体栈
+  fonts?: IoriFontsOptions | false              // { body, display }；false：只用系统字体栈
   codeBlock?: CodeBlockPluginOptions
 }
 ```
@@ -107,8 +107,8 @@ interface IoriConfig extends KawapressConfig {
 ```ts
 const ioriFrontmatterSchema = z.object({
   layout: z.union([z.enum(['home', 'post', 'posts', 'tags', 'tag', 'projects', 'page']), z.string().min(1), z.literal(false)]).optional(),
-  date: z.coerce.date().optional(),        // posts.dir 下必填，构建期报错指明文件
-  updated: z.coerce.date().optional(),
+  date: z.union([z.string(), z.date()]).optional(),        // posts.dir 下必填，构建期报错指明文件
+  updated: z.union([z.string(), z.date()]).optional(),
   description: z.string().optional(),
   tags: z.array(z.string()).optional(),
   type: z.string().optional(),             // posts.types 的键，默认 blog
@@ -116,7 +116,7 @@ const ioriFrontmatterSchema = z.object({
   draft: z.boolean().optional(),           // 生产构建排除，dev 显示“草稿”标记
   link: z.string().url().optional(),       // 外链文章：列表直接跳出站
   event: z.string().optional(),            // 演讲场合，显示为 chip
-  cover: z.string().optional(),            // 分享卡片与列表封面
+  image: z.string().optional(),            // 分享卡片与列表封面，与 plugin-feed 同名
   duration: z.string().optional(),         // 覆盖自动计算的阅读时长
   sidenotes: z.boolean().optional(),       // 本篇是否把脚注渲染为边注
   now: z.string().optional(),              // 仅 home：状态行文字
@@ -135,9 +135,17 @@ const ioriFrontmatterSchema = z.object({
 
 ## 字体
 
-`fonts` 选项默认 `{ sans: 'sarasa-gothic-sc', serif: 'source-han-serif' }`：构建期用 cn-font-split 把字体切成按 unicode-range 分片的 woff2，随站点自托管，结果缓存在 `node_modules/.cache/kawapress-iori/fonts`。宋体只用在引文和水印，只切实际出现的字。`fonts: false` 只用系统字体栈。
+性能是硬约束：iori 的默认字体不能让 Lighthouse 分数低于系统字体。
 
-待确认：切片对首次构建耗时的影响需实测，若明显拖慢再请用户决定默认值。
+- 默认 `fonts: { body: 'lxgw-neo-xihei', display: 'lxgw-wenkai' }`；`body` 可选 `lxgw-neo-xihei`、`lxgw-wenkai`、`lxgw-neo-zhisong`、`false`（系统字体），`display` 可选 `lxgw-wenkai`、`false`。`fonts: false` 全部用系统字体栈。
+- 构建期按页面子集化，不用整套 unicode-range 切片：预渲染后取每页最终文本（正文字体取全文，`display` 字体只取标题、logo、问候、引文与年份），为每页生成只含所用字形的 woff2，带内容哈希、`font-display: swap`、首屏字体 `preload`；客户端路由切页时随页面加载对应字体 CSS。
+- dev 下不做子集化，直接用整套切片，结果缓存在 `node_modules/.cache/kawapress-iori/fonts`。
+- 字体源文件不随 iori 发布：首次构建从上游 Release 下载并校验哈希，缓存后离线可用。
+- 授权：霞鹜文楷 SIL OFL 1.1；霞鹜新晰黑、新致宋 IPA 字体许可 1.0，子集属于派生程序，构建产物在字体目录写入对应许可文本与上游地址。
+
+实测依据（3900 字文章、545 个不同汉字，Lighthouse 移动端 3 次中位数，Lantern 模拟 / 真实节流）：系统字体 99 / 100；文楷整套切片 1.4MB，97 / 69；新晰黑整套切片 569KB，90 / 75；文楷按页子集 155KB，100 / 100；新晰黑正文 + 文楷标题按页子集 118KB，100 / 100。
+
+待确认：用户对默认搭配的最终选择；字体源文件改为下载还是放进单独的字体包（文楷 TTF 约 26MB）；跨页共享字形（常用字公共子集 + 每页增量）是否值得做，需在多页导航场景实测后决定。
 
 ## 插件组合
 
