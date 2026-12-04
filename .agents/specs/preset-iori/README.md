@@ -1,0 +1,158 @@
+# iori 博客预设
+
+包名 `@kawapress/preset-iori`，名称写作 iori（庵）。与 nagi 并列的第二个官方 Preset：nagi 做文档站，iori 做极简而有风格的个人博客。
+
+- 工程实施：`.agents/engineering/008-preset-iori/`
+- 设计稿：首页、文章归档、文章页，各有浅色与深色两版（项目内设计画布）
+
+## 目标
+
+装上 iori、写几篇带日期的 Markdown，就得到一个可直接上线的个人博客：首页、按年分组的归档、标签页、项目页、RSS/Atom/JSON 订阅、分享卡片，深浅色都设计过。
+
+非目标：评论、统计、站内搜索、数学公式不默认装，用户按名追加对应插件即可（`plugin-comments`、`plugin-analytics`、`plugin-search`、`plugin-katex` / `plugin-mathjax`）。
+
+## Happy Path
+
+```ts
+// kawapress.config.ts
+import { iori } from '@kawapress/preset-iori'
+
+export default iori({
+  title: '清川',
+  description: '写 Vue 与编译工具的地方',
+  lang: 'zh-CN',
+  hostname: 'https://qingchuan.dev',
+  themeConfig: {
+    logo: { text: '清川', mark: { initial: '清' } },
+    nav: [{ text: '文章', link: '/posts/' }, { text: '关于', link: '/about' }],
+    socialLinks: [{ icon: 'github', link: 'https://github.com/example' }],
+  },
+})
+```
+
+```text
+index.md            # 首页：正文是问候与简介
+about.md            # 普通页
+posts/hello.md      # 文章：frontmatter 至少有 title、date
+```
+
+## 视觉与排版
+
+- 单栏，正文宽 640px，居中；行高 1.9；不放背景插画。
+- 字体：标题、正文、列表用黑体（默认更纱黑体 SC，见“字体”）；宋体只用于引文和归档页的水印年份（思源宋体 + Newsreader 斜体）；日期等元信息用等宽字体。
+- 一种强调色（默认朱红，浅色 `#B83E26`、深色 `#F08A65`），只用于链接下划线 hover、年份、脚注号、现在状态点。
+- 深浅色一起设计，`appearance` 默认 `auto`；切换按钮显示当前模式的反向图标。
+- 动效只有两类：页面内容逐段错落入场、列表与卡片 hover 反馈；全部遵守 `prefers-reduced-motion`。
+- 主题把调色板映射到核心 17 个 `--kawa-*` Token，插件自动继承外观；私有变量前缀 `--iori-`。
+
+## 页面与布局
+
+由 frontmatter `layout` 决定，`posts.dir` 下的页面默认 `post`，其余默认 `page`。
+
+| layout | 页面 | 内容 |
+| --- | --- | --- |
+| `home` | 首页 | Markdown 正文（问候、简介）、可选的 `now` 状态行、最近 N 篇文章、`projects` 卡片 |
+| `post` | 文章 | 标题、日期 · 阅读时长 · 标签、正文、边注、上下篇、讨论与订阅链接 |
+| `posts` | 归档 | 按年分组，类型筛选（文章 / 笔记 / 演讲等），标签入口 |
+| `tags` / `tag` | 标签 | 全部标签及篇数；单个标签下的文章列表 |
+| `projects` | 项目 | `themeConfig.projects` 卡片 |
+| `page` | 普通页 | 只有正文 |
+
+iori 用 `api.pages()` 生成归档页、标签总览与每个标签一页，路径由 `themeConfig.posts.archive`（默认 `/posts/`）、`themeConfig.posts.tags`（默认 `/tags/`）决定，设为 `false` 不生成。站点自己有同路由的 Markdown 文件时以文件为准，iori 不再生成。
+
+列表行：`日期 | 标题 + 标签 chip | 时长 | hover 箭头`，日期与时长等宽数字、时长列固定宽度右对齐；语言（如 `EN`）、类型（笔记、演讲）、演讲场合都以 chip 显示在标题右侧。
+
+文章页细节：
+
+- 脚注渲染为边注：宽屏（≥ 1160px）挂在正文右侧留白里、与引用段落顶端对齐，窄屏回到段落下方；文章信息行有“边注”开关，读者的选择存 `localStorage`。
+- 引用块：居中宋体大字；最后一行以 `— ` 开头时作为出处，去掉破折号，以一条强调色短线加小号灰字显示。
+- 标题锚点 hover 出现 `#`；代码块、图片带细边框；图片缩放由 `plugin-image-zoom` 提供。
+
+## 配置
+
+三层：顶层 Preset 选项只配置默认插件；`themeConfig` 放全站身份与外观；页面内容写在 Markdown 与 frontmatter。
+
+```ts
+interface IoriConfig extends KawapressConfig {
+  /** 站点绝对地址。订阅源、分享卡片、sitemap 需要它；不填时这三者不生成并警告一次。 */
+  hostname?: string
+  feed?: Partial<FeedPluginOptions> | false      // include 默认 posts.dir 下全部文章
+  ogImage?: OgImagePluginOptions | false
+  sitemap?: SitemapPluginOptions | false
+  fonts?: IoriFontsOptions | false              // false：只用系统字体栈
+  codeBlock?: CodeBlockPluginOptions
+}
+```
+
+`themeConfig`（接口合并进 `ThemeConfig`）：
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `logo` | `SiteLogo` | 左上角；`{ text?, mark?: { initial } \| { src, alt? } \| false }`，也接受 nagi 的图片写法 |
+| `nav` | `NavItem[]` | 与 nagi 同一类型 |
+| `socialLinks` | `SocialLink[]` | 与 nagi 同一类型；`rss` 图标指向订阅源 |
+| `appearance` | `'auto' \| 'light' \| 'dark'` | 与 nagi 同一类型 |
+| `footer` | `boolean \| FooterConfig` | `{ license?, since?, poweredBy? }`；与 nagi 共用 |
+| `author` | `{ name, avatar?, link?, email? }` | 也作为订阅源作者 |
+| `accent` | `string \| { light, dark }` | 强调色 |
+| `posts` | `{ dir?, recent?, archive?, tags?, types? }` | 文章目录（默认 `posts`）、首页篇数（默认 4）、生成页路径、类型与显示名（默认 `blog` 文章、`note` 笔记、`talk` 演讲） |
+| `projects` | `{ name, description, link?, icon? }[]` | 首页“在做的事”与项目页共用 |
+| `sidenotes` | `boolean` | 边注默认显示，默认 `true` |
+| `labels` | `Partial<IoriLabels>` | 界面文案，按 `lang` 有中英文默认值 |
+
+与 nagi 共存：`logo`、`nav`、`socialLinks`、`appearance`、`footer` 两个 Preset 同名，类型必须一致，由 `kawapress` 核心统一定义并导出（`SiteLogo`、`NavItem`、`SocialLink`、`FooterConfig`）；nagi 的 `footer` 由 `boolean` 放宽为 `boolean | FooterConfig`，`footerLicenseText` 等旧字段保留为兼容写法。iori 独有字段用不会与插件撞名的名字。
+
+## Frontmatter（Zod）
+
+```ts
+const ioriFrontmatterSchema = z.object({
+  layout: z.union([z.enum(['home', 'post', 'posts', 'tags', 'tag', 'projects', 'page']), z.string().min(1), z.literal(false)]).optional(),
+  date: z.coerce.date().optional(),        // posts.dir 下必填，构建期报错指明文件
+  updated: z.coerce.date().optional(),
+  description: z.string().optional(),
+  tags: z.array(z.string()).optional(),
+  type: z.string().optional(),             // posts.types 的键，默认 blog
+  lang: z.string().optional(),             // 与站点语言不同时列表显示 chip
+  draft: z.boolean().optional(),           // 生产构建排除，dev 显示“草稿”标记
+  link: z.string().url().optional(),       // 外链文章：列表直接跳出站
+  event: z.string().optional(),            // 演讲场合，显示为 chip
+  cover: z.string().optional(),            // 分享卡片与列表封面
+  duration: z.string().optional(),         // 覆盖自动计算的阅读时长
+  sidenotes: z.boolean().optional(),       // 本篇是否把脚注渲染为边注
+  now: z.string().optional(),              // 仅 home：状态行文字
+  nowLink: z.string().optional(),          // 仅 home：状态行链接
+})
+```
+
+## 文章索引
+
+运行侧需要全站文章列表（首页、归档、标签、上下篇）。核心暂无公开的内容查询，iori 先用私有虚拟模块 `virtual:kawapress-iori-posts` 实现，接口按未来 Content Layer 的形状设计，核心提供后平移，用户无感。
+
+- 生成侧用 `listSitePages()` 读 `posts.dir` 下的页面，`onSitePagesChange()` 做热更新；只导出列表需要的字段：`route`、`title`、`date`、`updated`、`description`、`tags`、`type`、`lang`、`link`、`event`、`readingMinutes`、`draft`，不带正文。
+- 排序：日期倒序，同日按标题。生产构建过滤 `draft`。
+- 阅读时长：中文按每分钟 400 字、其他按每分钟 200 词，代码块按一半计，向上取整，最少 1 分钟。
+- 运行侧组合式函数 `usePosts()`（列表）与 `usePost()`（当前文章及上下篇），从 `@kawapress/preset-iori/client` 导出，便于自定义布局复用。
+
+## 字体
+
+`fonts` 选项默认 `{ sans: 'sarasa-gothic-sc', serif: 'source-han-serif' }`：构建期用 cn-font-split 把字体切成按 unicode-range 分片的 woff2，随站点自托管，结果缓存在 `node_modules/.cache/kawapress-iori/fonts`。宋体只用在引文和水印，只切实际出现的字。`fonts: false` 只用系统字体栈。
+
+待确认：切片对首次构建耗时的影响需实测，若明显拖慢再请用户决定默认值。
+
+## 插件组合
+
+| 插件 | iori 默认 | 说明 |
+| --- | --- | --- |
+| shiki（不开 twoslash）、code-block、container、github-alerts、badge、emoji、toc、unocss | 装 | Markdown 管线，与 nagi 相同 |
+| sitemap、feed、og-image | 装（需要 `hostname`） | feed 默认收录 `posts.dir` |
+| image-zoom | 装 | 文章配图 |
+| code-group、search、llms | 不装 | 按名追加 |
+
+iori 不直接导入任何插件组件；插件界面通过 Outlet 出现。iori 渲染的 Outlet：`layout.header`、`layout.header.start`、`layout.header.end`、`layout.footer`、`doc`（文章正文与上下篇，评论等插件后置于此）、核心渲染的 `doc.under-title`。
+
+## 验收
+
+1. `e2e/fixtures/blog` 示例站：首页、归档、标签、文章、项目页在 dev 与 build 下都能访问，控制台无 error、无水合警告。
+2. 删除 `hostname` 时构建成功并警告一次；`posts/` 下缺 `date` 的文章构建报错并指明文件。
+3. 浅色、深色、窄屏（390px）三种截图人工核对。
+4. 与 nagi 同时出现在一个 TypeScript 工程里类型检查通过。

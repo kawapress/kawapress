@@ -7,3 +7,4 @@
 - `005-plugin-pages/`（done）：插件向站点添加页面（`api.pages()`），核心与 nagi、6 个插件同批适配
 - `006-plugin-typedoc/`：TypeDoc 集成插件
 - `007-plugin-openapi/`：OpenAPI 集成插件（含 Arazzo 旅程）
+- `008-preset-iori/`：iori 个人博客预设
