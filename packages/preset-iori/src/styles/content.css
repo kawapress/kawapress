@@ -238,15 +238,24 @@
     display: none;
   }
 
-  @media (min-width: 1160px) {
+  /* Wide screens: each note floats as a card in the right margin, beside the block that cites it. */
+  @media (min-width: 1240px) {
     .iori-sidenotes {
       position: absolute;
-      top: 3px;
+      top: 0;
       left: calc(100% + 40px);
-      width: 196px;
+      width: 232px;
       padding-left: 0;
       border-left: 0;
       font-size: 12.5px;
+    }
+
+    .iori-sidenote {
+      padding: 12px 14px;
+      border: 1px solid var(--iori-line);
+      border-radius: 10px;
+      background: var(--iori-bg);
+      box-shadow: 0 1px 2px light-dark(rgb(29 28 26 / 4%), rgb(0 0 0 / 30%)), 0 6px 20px -10px light-dark(rgb(29 28 26 / 12%), rgb(0 0 0 / 50%));
     }
   }
 
