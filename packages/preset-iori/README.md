@@ -10,7 +10,7 @@ iori (庵), a personal blog preset for KawaPress.
 
 - A quiet single-column blog: a home page with your intro, recent posts and projects; a yearly archive with post types; tag pages; post pages with sidenotes.
 - Generated pages: the archive, the tag overview and one page per tag. Write a Markdown file on the same route to replace one.
-- LXGW fonts subset per page at build time, so a page downloads only the glyphs it uses (about 60–80 KB). Lighthouse scores stay the same as with system fonts.
+- PingFang and Songti on Apple systems; elsewhere LXGW Neo XiHei and Neo ZhiSong, subset per page at build time, so a page downloads only the glyphs it uses (about 30–50 KB). Lighthouse scores stay the same as with system fonts.
 - Drafts show in the dev server and stay out of lists, feeds and search engines in a build.
 - RSS, Atom and JSON feeds, share images and a sitemap once you set `hostname`.
 

@@ -32,10 +32,6 @@ declare module 'kawapress' {
     duration?: string
     /** `false` shows the footnotes of this post at the bottom instead of beside the text. */
     sidenotes?: boolean
-    /** Home page only: what the author is doing now. */
-    now?: string
-    /** Home page only: where the `now` line links. */
-    nowLink?: string
     /** Set by iori on a generated tag page: the tag it lists. */
     tag?: string
   }

@@ -1,4 +1,4 @@
-import type { HeadConfig, KawaPressPlugin, PageData, ResolvedSiteConfig, ThemeConfig } from 'kawapress'
+import type { HeadConfig, KawaPressPlugin, ResolvedSiteConfig, ThemeConfig } from 'kawapress'
 import type { Plugin } from 'vite'
 import type { IoriPost } from './post-entry'
 import { Buffer } from 'node:buffer'
@@ -29,15 +29,21 @@ export type IoriFont
     }
 
 export interface IoriFontsOptions {
-  /** Font of the text and the interface. Default `lxgw-neo-xihei`; `false` uses the system fonts. */
+  /**
+   * Font of the text and the interface where the system has no PingFang.
+   * Default `lxgw-neo-xihei`; `false` uses the system fonts everywhere.
+   */
   body?: IoriFont | false
-  /** Font of titles, the logo, quotes and years. Default `lxgw-wenkai`; `false` uses the body font. */
-  display?: IoriFont | false
+  /**
+   * Font of block quotes where the system has no Songti. Default
+   * `lxgw-neo-zhisong`; `false` uses the system serif fonts.
+   */
+  quote?: IoriFont | false
 }
 
 /** One font face of a page, subset to the characters the page shows. */
 export interface IoriPageFont {
-  /** `iori-body` or `iori-display`. */
+  /** `iori-body` or `iori-quote`. */
   family: string
   /** URL of the WOFF2 file, with the site base. */
   src: string
@@ -88,7 +94,7 @@ const FONT_SOURCES: Record<Exclude<IoriFont, object>, FontSource> = {
 }
 
 export const FONT_ASSET_DIR = 'assets/iori-fonts'
-const DISPLAY_EXTRA = '0123456789“”‘’「」『』—·'
+const QUOTE_EXTRA = '“”‘’「」『』—·'
 
 interface LoadedFont {
   key: string
@@ -98,20 +104,20 @@ interface LoadedFont {
 }
 
 interface Role {
-  family: 'iori-body' | 'iori-display'
+  family: 'iori-body' | 'iori-quote'
   font: IoriFont
 }
 
 /** The fonts of each role after the defaults; `undefined` options mean the defaults. */
 export function resolveFontRoles(options: IoriFontsOptions | undefined): Role[] {
   const body = options?.body === undefined ? 'lxgw-neo-xihei' : options.body
-  const display = options?.display === undefined ? 'lxgw-wenkai' : options.display
+  const quote = options?.quote === undefined ? 'lxgw-neo-zhisong' : options.quote
   const roles: Role[] = []
   if (body !== false) {
     roles.push({ family: 'iori-body', font: body })
   }
-  if (display !== false) {
-    roles.push({ family: 'iori-display', font: display })
+  if (quote !== false) {
+    roles.push({ family: 'iori-quote', font: quote })
   }
   return roles
 }
@@ -249,12 +255,8 @@ function postsText(posts: readonly IoriPost[]): string {
   return posts.flatMap(post => [post.title, post.date, post.description ?? '', post.event ?? '', post.lang ?? '', post.duration ?? '', ...post.tags]).join('\n')
 }
 
-function headingText(source: string): string {
-  return source.split('\n').filter(line => /^\s{0,3}(?:#{1,6}\s|>)/.test(line)).join('\n')
-}
-
-function headersText(headers: PageData['headers']): string {
-  return headers.map(header => `${header.title}\n${headersText(header.children ?? [])}`).join('\n')
+function quoteText(source: string): string {
+  return source.split('\n').filter(line => /^\s{0,3}>/.test(line)).join('\n').trim()
 }
 
 /**
@@ -342,19 +344,14 @@ export function ioriFontsPlugin(options: IoriFontsOptions | undefined): KawaPres
         const neighbours = isPost ? allPosts : []
         const frontmatterText = JSON.stringify(pageData.frontmatter)
         const bodyText = [chrome, pageData.title, pageData.description ?? '', frontmatterText, source, listsPosts ? postsText(allPosts) : '', postsText(neighbours.map(post => ({ ...post, description: undefined, tags: [] })))].join('\n')
-        const displayText = [
-          chrome,
-          pageData.title,
-          headersText(pageData.headers),
-          headingText(source),
-          listsPosts ? allPosts.map(post => post.title).join('\n') : '',
-          typeof pageData.frontmatter.tag === 'string' ? pageData.frontmatter.tag : '',
-          DISPLAY_EXTRA,
-        ].join('\n')
+        const quotes = quoteText(source)
 
         const entries: IoriPageFont[] = []
         for (const role of roles) {
-          const points = codePointsOf(role.family === 'iori-body' ? bodyText : displayText)
+          if (role.family === 'iori-quote' && !quotes) {
+            continue
+          }
+          const points = codePointsOf(role.family === 'iori-body' ? bodyText : `${quotes}\n${QUOTE_EXTRA}`)
           const name = await subset(await fontOf(role.font), role.family, points)
           entries.push({ family: role.family, src: fontUrl(name), unicodeRange: toUnicodeRange(points) })
         }
