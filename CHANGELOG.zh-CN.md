@@ -6,6 +6,10 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ## [Unreleased]
 
+## [0.10.2] - 2026-12-05
+
+发布：`kawapress`、`create-kawapress`、`@kawapress/preset-nagi` 0.10.2，以及新包 `@kawapress/preset-iori` 0.1.0 与 `@kawapress/plugin-katex` 0.1.0。
+
 ### 新增
 
 - **plugin-katex**：新插件 `@kawapress/plugin-katex`，构建时用 KaTeX 把 `$…$` 和 `$$…$$` 渲染为 HTML 与辅助 MathML，浏览器不运行 KaTeX。样式与 WOFF2 字体只进入有公式页面的 chunk，没有公式的页面不加载。定界规则与 plugin-mathjax 相同；同一页面 7 个公式的渲染约 2 ms，MathJax 约 47 ms。
@@ -430,7 +434,8 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 - CSS 目标浏览器改为原生支持 `light-dark()` 的版本，主题覆盖 Token 不再在生产构建中丢失颜色。
 - 发布时某个版本已经在 npm 上，不再让整次发布失败。
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.1...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.2...HEAD
+[0.10.2]: https://github.com/kawapress/kawapress/compare/v0.10.1...v0.10.2
 [0.10.1]: https://github.com/kawapress/kawapress/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/kawapress/kawapress/compare/v2026-12-01-openapi...v0.10.0
 [2026-12-01]: https://github.com/kawapress/kawapress/compare/v2026-11-30-typedoc...v2026-12-01-openapi
