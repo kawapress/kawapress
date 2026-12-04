@@ -96,6 +96,9 @@ catalogs:
     '@mdit/plugin-container':
       specifier: ^1.0.2
       version: 1.0.2
+    '@mdit/plugin-footnote':
+      specifier: 1.3.0
+      version: 1.3.0
     '@mdit/plugin-mathjax':
       specifier: 1.1.1
       version: 1.1.1
@@ -205,6 +208,9 @@ catalogs:
     sitemap:
       specifier: ^9.0.1
       version: 9.0.1
+    subset-font:
+      specifier: ^2.10.0
+      version: 2.10.0
     tinyglobby:
       specifier: ^0.2.17
       version: 0.2.17
@@ -361,6 +367,15 @@ importers:
       '@playwright/test':
         specifier: catalog:test
         version: 1.64.1
+
+  e2e/fixtures/blog-site:
+    devDependencies:
+      '@kawapress/preset-iori':
+        specifier: workspace:*
+        version: link:../../../packages/preset-iori
+      kawapress:
+        specifier: workspace:*
+        version: link:../../../packages/kawapress
 
   e2e/fixtures/plugins-site:
     devDependencies:
@@ -1138,6 +1153,85 @@ importers:
         specifier: catalog:frontend
         version: 3.5.41(typescript@6.0.3)
 
+  packages/preset-iori:
+    dependencies:
+      '@iconify-json/simple-icons':
+        specifier: catalog:node
+        version: 1.2.100
+      '@kawapress/plugin-badge':
+        specifier: workspace:^
+        version: link:../plugin-badge
+      '@kawapress/plugin-code-block':
+        specifier: workspace:^
+        version: link:../plugin-code-block
+      '@kawapress/plugin-container':
+        specifier: workspace:^
+        version: link:../plugin-container
+      '@kawapress/plugin-emoji':
+        specifier: workspace:^
+        version: link:../plugin-emoji
+      '@kawapress/plugin-feed':
+        specifier: workspace:^
+        version: link:../plugin-feed
+      '@kawapress/plugin-github-alerts':
+        specifier: workspace:^
+        version: link:../plugin-github-alerts
+      '@kawapress/plugin-image-zoom':
+        specifier: workspace:^
+        version: link:../plugin-image-zoom
+      '@kawapress/plugin-og-image':
+        specifier: workspace:^
+        version: link:../plugin-og-image
+      '@kawapress/plugin-shiki':
+        specifier: workspace:^
+        version: link:../plugin-shiki
+      '@kawapress/plugin-sitemap':
+        specifier: workspace:^
+        version: link:../plugin-sitemap
+      '@kawapress/plugin-toc':
+        specifier: workspace:^
+        version: link:../plugin-toc
+      '@kawapress/plugin-unocss':
+        specifier: workspace:^
+        version: link:../plugin-unocss
+      '@mdit/plugin-footnote':
+        specifier: catalog:markdown
+        version: 1.3.0
+      '@unhead/vue':
+        specifier: catalog:frontend
+        version: 3.3.2(@oxc-project/types@0.146.0)(esbuild@0.21.5)(lightningcss@1.33.0)(oxc-parser@0.131.0)(rolldown@1.2.5)(rollup@4.65.0)(vite@8.2.2(@types/node@26.2.0)(jiti@2.7.0)(yaml@2.9.0))(vue@3.5.41(typescript@6.0.3))
+      consola:
+        specifier: catalog:node
+        version: 3.4.2
+      gray-matter:
+        specifier: catalog:markdown
+        version: 4.0.3
+      subset-font:
+        specifier: catalog:node
+        version: 2.10.0
+      zod:
+        specifier: catalog:node
+        version: 4.6.7
+    devDependencies:
+      happy-dom:
+        specifier: catalog:dev
+        version: 20.11.6
+      kawapress:
+        specifier: workspace:*
+        version: link:../kawapress
+      markdown-exit:
+        specifier: catalog:markdown
+        version: 1.3.0
+      typescript:
+        specifier: catalog:dev
+        version: 6.0.3
+      vite:
+        specifier: catalog:node
+        version: 8.2.2(@types/node@26.2.0)(jiti@2.7.0)(yaml@2.9.0)
+      vue:
+        specifier: catalog:frontend
+        version: 3.5.41(typescript@6.0.3)
+
   packages/preset-nagi:
     dependencies:
       '@iconify-json/simple-icons':
@@ -1765,6 +1859,15 @@ packages:
       markdown-it:
         optional: true
 
+  '@mdit/helper@1.2.1':
+    resolution: {integrity: sha512-OS++ECXryTqYD3IQFngmYI5Eag8ZftewAmsFnZ8EqBV+YpoTNVFubb9fFgQDkxdNdDT/oh5wtEzcj1Tu1/BLSQ==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      markdown-it: ^15.0.3
+    peerDependenciesMeta:
+      markdown-it:
+        optional: true
+
   '@mdit/plugin-alert@1.0.3':
     resolution: {integrity: sha512-IWMW8EOOa1ukc7YQQoIuZ8mwPUF5yM4qbHm2s+j5QSrPGob7bUKyvFYOQ9QYiW03J4izsf8GzTSwLCtlHkqMEw==}
     engines: {node: '>=22'}
@@ -1788,6 +1891,15 @@ packages:
     engines: {node: '>=22'}
     peerDependencies:
       markdown-it: ^14.2.0
+    peerDependenciesMeta:
+      markdown-it:
+        optional: true
+
+  '@mdit/plugin-footnote@1.3.0':
+    resolution: {integrity: sha512-Fgh1DpVtpg5Sg/Yeamh4xlhpff3vMzFeZX2ypt1g6LRDOitGREFEE7jwZ/IXKsNvVF8fDYX3nKNRGzDVJFm++g==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      markdown-it: ^15.0.3
     peerDependenciesMeta:
       markdown-it:
         optional: true
@@ -3872,6 +3984,9 @@ packages:
   focus-trap@7.8.0:
     resolution: {integrity: sha512-/yNdlIkpWbM0ptxno3ONTuf+2g318kh2ez3KSeZN5dZ8YC6AAmgeWz+GasYYiBJPFaYcSAPeu4GfhUaChzIJXA==}
 
+  fontverter@2.1.0:
+    resolution: {integrity: sha512-UhH5aYymXL1bM8V5CA88V+aUe5Ypxu810AYjepQpdk5mLb8SA3xs+HeSr/vUkhEBL9oLhWCx7ezuge6/mqpT0A==}
+
   format@0.2.2:
     resolution: {integrity: sha512-wzsgA6WOq+09wrU1tsJ09udeR/YZRaeArL9e1wPbFg3GG2yDnC2ldKpxs4xunpFF9DgqCqOIra3bc1HWrJ37Ww==}
     engines: {node: '>=0.4.x'}
@@ -3945,6 +4060,9 @@ packages:
 
   harfbuzzjs@0.10.0:
     resolution: {integrity: sha512-SN8LVwCOzvTq3OPNd0+EAghgXugItz56wst567D1vs7LnnKGWprhi3EG58aVOBwhN8HEbQxL4I9NDWkcXUutRw==}
+
+  harfbuzzjs@1.6.4:
+    resolution: {integrity: sha512-T/PyfhVt1gGR2Tkf5KJUj1DQFkVBXHw552lS1iLEEDhV1Lukb3eq1pk2ov85kgbT2YUiZtJBTak9w+M7YgzUEQ==}
 
   hasown@2.0.4:
     resolution: {integrity: sha512-T2UbfbBEF32wiepXIsMlTW9+dDYC6wMh/t/vYA4tuOMKqWz/n3vr1NFSxQiyP+zk2mXsoMA/i/7qV6LKut1t1A==}
@@ -4604,6 +4722,9 @@ packages:
   pako@0.2.9:
     resolution: {integrity: sha512-NUcwaKxUxWrZLpDG+z/xZaCgQITkA/Dv4V/T6bw7VON6l1Xz/VnrBqrYjZQ12TamKHzITTfOEIYUj48y2KXImA==}
 
+  pako@1.0.11:
+    resolution: {integrity: sha512-4hLB8Py4zZce5s4yd9XzopqwVv/yGNhV1Bl8NTmCq1763HeK2+EwVTv+leGeL13Dnh2wfbqowVPXCIO0z4taYw==}
+
   parse-cache-control@1.0.1:
     resolution: {integrity: sha512-60zvsJReQPX5/QP0Kzfd/VrpjScIQ7SHBW6bFCYfEP+fp0Eppr1SHhIO5nd1PjZtvclzSzES9D/p5nFJurwfWg==}
 
@@ -5001,6 +5122,9 @@ packages:
 
   stubborn-utils@1.0.2:
     resolution: {integrity: sha512-zOh9jPYI+xrNOyisSelgym4tolKTJCQd5GBhK0+0xJvcYDcwlOoxF/rnFKQ2KRZknXSG9jWAp66fwP6AxN9STg==}
+
+  subset-font@2.10.0:
+    resolution: {integrity: sha512-aXgsM9K4JxDzZtCE7YaYsFGDaMwok6mwDi0yyAFelpA5UwX7DAAk/UgDVxIIHBf1mt3aGLf4EWtcetEHMl82Ww==}
 
   super-regex@1.1.0:
     resolution: {integrity: sha512-WHkws2ZflZe41zj6AolvvmaTrWds/VuyeYr9iPVv/oQeaIoVxMKaushfFWpOGDT+GuBrM/sVqF8KUCYQlSSTdQ==}
@@ -5441,6 +5565,10 @@ packages:
       typescript:
         optional: true
 
+  wawoff2@2.0.1:
+    resolution: {integrity: sha512-r0CEmvpH63r4T15ebFqeOjGqU4+EgTx4I510NtK35EMciSdcTxCw3Byy3JnBonz7iyIFZ0AbVo0bbFpEVuhCYA==}
+    hasBin: true
+
   web-worker@1.5.0:
     resolution: {integrity: sha512-RiMReJrTAiA+mBjGONMnjVDP2u3p9R1vkcGz6gDIrOMT3oGuYwX2WRMYI9ipkphSuE5XKEhydbhNEJh4NY9mlw==}
 
@@ -5469,6 +5597,9 @@ packages:
 
   wicked-good-xpath@1.3.0:
     resolution: {integrity: sha512-Gd9+TUn5nXdwj/hFsPVx5cuHHiF5Bwuc30jZ4+ronF1qHK5O7HD0sgmXWSEgwKquT3ClLoKPVbO6qGwVwLzvAw==}
+
+  woff2sfnt-sfnt2woff@1.0.0:
+    resolution: {integrity: sha512-edK4COc1c1EpRfMqCZO1xJOvdUtM5dbVb9iz97rScvnTevqEB3GllnLWCmMVp1MfQBdF1DFg/11I0rSyAdS4qQ==}
 
   word-wrap@1.2.5:
     resolution: {integrity: sha512-BN22B5eaMMI9UMtjrGd5g5eCYPpCPDUy0FJXbYsaT5zYxjFOckS53SQDE3pWkVoWpHXVb3BrYcEN4Twa55B5cA==}
@@ -6127,6 +6258,8 @@ snapshots:
     optionalDependencies:
       markdown-it: 14.3.0
 
+  '@mdit/helper@1.2.1': {}
+
   '@mdit/plugin-alert@1.0.3(markdown-it@14.3.0)':
     dependencies:
       '@types/markdown-it': 14.2.0
@@ -6145,6 +6278,10 @@ snapshots:
       '@types/markdown-it': 14.2.0
     optionalDependencies:
       markdown-it: 14.3.0
+
+  '@mdit/plugin-footnote@1.3.0':
+    dependencies:
+      '@mdit/helper': 1.2.1
 
   '@mdit/plugin-mathjax@1.1.1(markdown-it@14.3.0)':
     dependencies:
@@ -8292,6 +8429,11 @@ snapshots:
     dependencies:
       tabbable: 6.5.1
 
+  fontverter@2.1.0:
+    dependencies:
+      wawoff2: 2.0.1
+      woff2sfnt-sfnt2woff: 1.0.0
+
   format@0.2.2: {}
 
   forwarded-parse@2.1.2: {}
@@ -8366,6 +8508,8 @@ snapshots:
       - utf-8-validate
 
   harfbuzzjs@0.10.0: {}
+
+  harfbuzzjs@1.6.4: {}
 
   hasown@2.0.4:
     dependencies:
@@ -9256,6 +9400,8 @@ snapshots:
 
   pako@0.2.9: {}
 
+  pako@1.0.11: {}
+
   parse-cache-control@1.0.1: {}
 
   parse-css-color@0.2.1:
@@ -9702,6 +9848,12 @@ snapshots:
 
   stubborn-utils@1.0.2: {}
 
+  subset-font@2.10.0:
+    dependencies:
+      fontverter: 2.1.0
+      harfbuzzjs: 1.6.4
+      p-limit: 3.1.0
+
   super-regex@1.1.0:
     dependencies:
       function-timeout: 1.0.2
@@ -10142,6 +10294,10 @@ snapshots:
     optionalDependencies:
       typescript: 6.0.3
 
+  wawoff2@2.0.1:
+    dependencies:
+      argparse: 2.0.1
+
   web-worker@1.5.0: {}
 
   webdriver-bidi-protocol@0.4.1: {}
@@ -10162,6 +10318,10 @@ snapshots:
       stackback: 0.0.2
 
   wicked-good-xpath@1.3.0: {}
+
+  woff2sfnt-sfnt2woff@1.0.0:
+    dependencies:
+      pako: 1.0.11
 
   word-wrap@1.2.5: {}
 

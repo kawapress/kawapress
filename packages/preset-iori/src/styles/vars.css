@@ -1,0 +1,56 @@
+@layer kawa.theme {
+  :root {
+    color-scheme: light dark;
+
+    --iori-bg: light-dark(#fbfaf7, #111110);
+    --iori-fg: light-dark(#1d1c1a, #edece9);
+    --iori-fg-2: light-dark(#64615b, #a3a19b);
+    --iori-fg-3: light-dark(#76726b, #8b8983);
+    --iori-line: light-dark(#e8e5df, #262523);
+    --iori-soft: light-dark(#f2f0eb, #1b1a19);
+    --iori-code-bg: light-dark(#f5f3ee, #181716);
+    --iori-accent-light: #b83e26;
+    --iori-accent-dark: #f08a65;
+    --iori-accent: light-dark(var(--iori-accent-light), var(--iori-accent-dark));
+    --iori-info: light-dark(#2f5e8c, #8db8e0);
+    --iori-success: light-dark(#4f7a3a, #a9c98a);
+    --iori-warning: light-dark(#9a6b12, #e2b86a);
+    --iori-danger: light-dark(#b3261e, #f2a49b);
+
+    --iori-font-sans:
+      iori-body, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC',
+      'Microsoft YaHei', 'Segoe UI', sans-serif;
+    --iori-font-display: iori-display, var(--iori-font-sans);
+    --iori-font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+
+    --iori-width: 640px;
+    --iori-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+    /* The 17 tokens every plugin reads. */
+    --kawa-c-bg: var(--iori-bg);
+    --kawa-c-bg-soft: var(--iori-soft);
+    --kawa-c-bg-elv: var(--iori-bg);
+    --kawa-c-border: var(--iori-line);
+    --kawa-c-divider: var(--iori-line);
+    --kawa-c-text-1: var(--iori-fg);
+    --kawa-c-text-2: var(--iori-fg-2);
+    --kawa-c-text-3: var(--iori-fg-3);
+    --kawa-c-brand: var(--iori-accent);
+    --kawa-c-info: var(--iori-info);
+    --kawa-c-success: var(--iori-success);
+    --kawa-c-warning: var(--iori-warning);
+    --kawa-c-danger: var(--iori-danger);
+    --kawa-font-sans: var(--iori-font-sans);
+    --kawa-font-mono: var(--iori-font-mono);
+    --kawa-radius: 10px;
+    --kawa-shadow-overlay: 0 12px 32px light-dark(rgb(29 28 26 / 0.12), rgb(0 0 0 / 0.5));
+  }
+
+  :root.light {
+    color-scheme: light;
+  }
+
+  :root.dark {
+    color-scheme: dark;
+  }
+}

@@ -1,6 +1,8 @@
 import process from 'node:process'
 import { defineConfig } from '@playwright/test'
 import {
+  blogOrigin,
+  blogPort,
   devOrigin,
   pluginsOrigin,
   pluginsPort,
@@ -91,6 +93,18 @@ export default defineConfig({
         NODE_ENV: 'production',
       },
     },
+    {
+      // A blog on the iori preset; its first build downloads the LXGW fonts.
+      command: `pnpm --dir ./fixtures/blog-site build && pnpm --dir ./fixtures/blog-site preview --port ${blogPort}`,
+      url: `${blogOrigin}${sitePath('/')}`,
+      timeout: 240_000,
+      reuseExistingServer: false,
+      stderr: 'pipe',
+      env: {
+        KAWAPRESS_E2E: '1',
+        NODE_ENV: 'production',
+      },
+    },
   ],
   use: {
     // The code copy spec reads the clipboard back from the page.
@@ -113,6 +127,7 @@ export default defineConfig({
         /nagi-algolia\.spec\.ts/,
         /katex\.spec\.ts/,
         /reference-theme\//,
+        /iori\//,
       ],
     },
     {
@@ -124,6 +139,11 @@ export default defineConfig({
       name: 'plugins-site',
       use: { baseURL: pluginsOrigin },
       testMatch: [/client-only\.spec\.ts/, /comments\.spec\.ts/, /custom-layouts\.spec\.ts/, /teleport\.spec\.ts/, /sidebar-pages\.spec\.ts/, /social-links\.spec\.ts/, /nagi-content-plugins\.spec\.ts/, /nagi-algolia\.spec\.ts/, /katex\.spec\.ts/],
+    },
+    {
+      name: 'iori',
+      use: { baseURL: blogOrigin },
+      testMatch: /iori\/.*\.spec\.ts/,
     },
     {
       name: 'reference-theme',

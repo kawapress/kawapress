@@ -65,7 +65,7 @@ iori 用 `api.pages()` 生成归档页、标签总览与每个标签一页，路
 文章页细节：
 
 - 脚注渲染为边注：宽屏（≥ 1160px）挂在正文右侧留白里、与引用段落顶端对齐，窄屏回到段落下方；文章信息行有“边注”开关，读者的选择存 `localStorage`。
-- 引用块：居中文楷大字；最后一行以 `— ` 开头时作为出处，去掉破折号，以一条强调色短线加小号灰字显示。
+- 引用块：浅底色（`--iori-soft`）圆角块，左上角压一个大号文楷“（强调色 16% 透明度），正文居中文楷大字；最后一行以 `— ` 开头时作为出处，去掉破折号，以一条强调色短线加小号灰字显示。
 - 标题锚点 hover 出现 `#`；代码块、图片带细边框；图片缩放由 `plugin-image-zoom` 提供。
 
 ## 配置
@@ -107,8 +107,8 @@ interface IoriConfig extends KawapressConfig {
 ```ts
 const ioriFrontmatterSchema = z.object({
   layout: z.union([z.enum(['home', 'post', 'posts', 'tags', 'tag', 'projects', 'page']), z.string().min(1), z.literal(false)]).optional(),
-  date: z.union([z.string(), z.date()]).optional(),        // posts.dir 下必填，构建期报错指明文件
-  updated: z.union([z.string(), z.date()]).optional(),
+  date: z.string().optional(),        // 加引号的 "YYYY-MM-DD"，posts.dir 下必填，构建期报错指明文件
+  updated: z.string().optional(),
   description: z.string().optional(),
   tags: z.array(z.string()).optional(),
   type: z.string().optional(),             // posts.types 的键，默认 blog
@@ -138,12 +138,16 @@ const ioriFrontmatterSchema = z.object({
 性能是硬约束：iori 的默认字体不能让 Lighthouse 分数低于系统字体。
 
 - 默认 `fonts: { body: 'lxgw-neo-xihei', display: 'lxgw-wenkai' }`；`body` 可选 `lxgw-neo-xihei`、`lxgw-wenkai`、`lxgw-neo-zhisong`、`false`（系统字体），`display` 可选 `lxgw-wenkai`、`false`。`fonts: false` 全部用系统字体栈。
-- 构建期按页面子集化，不用整套 unicode-range 切片：预渲染后取每页最终文本（正文字体取全文，`display` 字体只取标题、logo、问候、引文与年份），为每页生成只含所用字形的 woff2，带内容哈希、`font-display: swap`、首屏字体 `preload`；客户端路由切页时随页面加载对应字体 CSS。
-- dev 下不做子集化，直接用整套切片，结果缓存在 `node_modules/.cache/kawapress-iori/fonts`。
+- 构建期按页面子集化，不用整套 unicode-range 切片：在 `pageData` 钩子里取每页文本（正文字体取站点外壳文字、标题、frontmatter 与 Markdown 源；`display` 字体取外壳文字、标题、各级标题、引文、文章标题列表与数字引号），为每页生成只含所用字形的 woff2，带内容哈希、`font-display: swap`，`unicode-range` 等于该页用字，所以不同页的子集可以并存。
+- 不加 `preload`：实测在真实节流下预加载会和页面 CSS 抢带宽，首次绘制晚约 0.3 秒（devtools 节流 96 分对 98 分）；不预加载时分数与不加载字体完全相同。
+- 客户端路由切页时，页面的 `<style>` 随之替换；已加载过的子集作为 `FontFace` 留在 `document.fonts`，页头等共用文字不会闪回后备字体。
+- dev 下同样按页子集化，子集在内存中由中间件提供；子集与下载的字体都缓存在 `node_modules/.cache/kawapress-iori/fonts`。
 - 字体源文件不随 iori 发布：首次构建从上游 Release 下载并校验哈希，缓存后离线可用。
 - 授权：霞鹜文楷 SIL OFL 1.1；霞鹜新晰黑、新致宋 IPA 字体许可 1.0，子集属于派生程序，构建产物在字体目录写入对应许可文本与上游地址。
 
-实测依据（3900 字文章、545 个不同汉字，Lighthouse 移动端 3 次中位数，Lantern 模拟 / 真实节流）：系统字体 99 / 100；文楷整套切片 1.4MB，97 / 69；新晰黑整套切片 569KB，90 / 75；文楷按页子集 155KB，100 / 100；新晰黑正文 + 文楷标题按页子集 118KB，100 / 100。
+真实构建实测（`e2e/fixtures/blog-site`，首页与文章页，各 3 次）：字体 63–75KB，Lantern 模拟 100，devtools 节流 98，CLS 0，与 `fonts: false` 相同。
+
+选型实测（3900 字文章、545 个不同汉字，Lighthouse 移动端 3 次中位数，Lantern 模拟 / 真实节流）：系统字体 99 / 100；文楷整套切片 1.4MB，97 / 69；新晰黑整套切片 569KB，90 / 75；文楷按页子集 155KB，100 / 100；新晰黑正文 + 文楷标题按页子集 118KB，100 / 100。
 
 待确认：用户对默认搭配的最终选择；字体源文件改为下载还是放进单独的字体包（文楷 TTF 约 26MB）；跨页共享字形（常用字公共子集 + 每页增量）是否值得做，需在多页导航场景实测后决定。
 
@@ -156,11 +160,11 @@ const ioriFrontmatterSchema = z.object({
 | image-zoom | 装 | 文章配图 |
 | code-group、search、llms | 不装 | 按名追加 |
 
-iori 不直接导入任何插件组件；插件界面通过 Outlet 出现。iori 渲染的 Outlet：`layout.header`、`layout.header.start`、`layout.header.end`、`layout.footer`、`doc`（文章正文与上下篇，评论等插件后置于此）、核心渲染的 `doc.under-title`。
+iori 不直接导入任何插件组件；插件界面通过 Outlet 出现。iori 渲染的 Outlet：`layout.header.start`、`layout.header.end`、`layout.footer`、`doc`（文章正文与上下篇，评论等插件后置于此）、核心渲染的 `doc.under-title`。
 
 ## 验收
 
-1. `e2e/fixtures/blog` 示例站：首页、归档、标签、文章、项目页在 dev 与 build 下都能访问，控制台无 error、无水合警告。
+1. `e2e/fixtures/blog-site` 示例站：首页、归档、标签、文章、项目页在 dev 与 build 下都能访问，控制台无 error、无水合警告。
 2. 删除 `hostname` 时构建成功并警告一次；`posts/` 下缺 `date` 的文章构建报错并指明文件。
 3. 浅色、深色、窄屏（390px）三种截图人工核对。
 4. 与 nagi 同时出现在一个 TypeScript 工程里类型检查通过。

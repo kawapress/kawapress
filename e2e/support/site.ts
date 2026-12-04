@@ -45,3 +45,8 @@ export const pluginsOrigin = `http://localhost:${pluginsPort}`
 export const referencePort = Number(process.env.E2E_REFERENCE_PORT ?? 4175)
 
 export const referenceOrigin = `http://localhost:${referencePort}`
+
+/** The blog fixture site (`e2e/fixtures/blog-site`) runs on the iori preset. */
+export const blogPort = Number(process.env.E2E_BLOG_PORT ?? 4176)
+
+export const blogOrigin = `http://localhost:${blogPort}`

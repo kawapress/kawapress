@@ -1,0 +1,257 @@
+@layer kawa.theme {
+  .iori-content {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    font-size: 16px;
+    line-height: 1.9;
+    overflow-wrap: break-word;
+    text-wrap: pretty;
+  }
+
+  .iori-content > :where(*) {
+    margin: 0;
+  }
+
+  .iori-content :where(h1, h2, h3, h4) {
+    position: relative;
+    font-family: var(--iori-font-display);
+    font-weight: 400;
+    line-height: 1.45;
+    text-wrap: balance;
+  }
+
+  .iori-content :where(h1) {
+    font-size: 30px;
+  }
+
+  .iori-content :where(h2) {
+    margin-top: 24px;
+    font-size: 22px;
+  }
+
+  .iori-content :where(h3) {
+    margin-top: 12px;
+    font-size: 18px;
+  }
+
+  .iori-content :where(h4) {
+    font-size: 16px;
+  }
+
+  .iori-content :where(.header-anchor) {
+    margin-left: 0.3em;
+    color: var(--iori-fg-3);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .iori-content :where(h1, h2, h3, h4):hover .header-anchor,
+  .iori-content :where(.header-anchor):focus-visible {
+    opacity: 1;
+  }
+
+  .iori-content :where(a:not(.header-anchor)) {
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, var(--iori-fg) 22%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+    transition: text-decoration-color 0.2s;
+  }
+
+  .iori-content :where(a:not(.header-anchor)):hover {
+    text-decoration-color: var(--iori-accent);
+  }
+
+  .iori-content :where(strong) {
+    font-weight: 600;
+  }
+
+  .iori-content :where(ul, ol) {
+    padding-left: 1.4em;
+  }
+
+  .iori-content :where(li + li) {
+    margin-top: 4px;
+  }
+
+  .iori-content :where(li)::marker {
+    color: var(--iori-fg-3);
+  }
+
+  .iori-content :where(hr) {
+    width: 64px;
+    height: 1px;
+    margin: 12px auto;
+    border: 0;
+    background: var(--iori-line);
+  }
+
+  .iori-content :where(:not(pre) > code) {
+    padding: 0.15em 0.4em;
+    border-radius: 5px;
+    background: var(--iori-soft);
+    font-family: var(--iori-font-mono);
+    font-size: 0.84em;
+  }
+
+  .iori-content :where(img, video) {
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--iori-line);
+    border-radius: 12px;
+  }
+
+  .iori-content :where(figure) {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .iori-content :where(figcaption) {
+    font-size: 13px;
+    text-align: center;
+    color: var(--iori-fg-3);
+  }
+
+  .iori-content :where(table) {
+    display: block;
+    width: max-content;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  .iori-content :where(th, td) {
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--iori-line);
+    text-align: left;
+  }
+
+  .iori-content :where(th) {
+    font-weight: 600;
+    color: var(--iori-fg-2);
+  }
+
+  /* Quote: a soft card with a large, faint quotation mark. */
+  .iori-content :where(blockquote) {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+    overflow: hidden;
+    padding: 36px 32px 28px;
+    border-radius: 14px;
+    background: var(--iori-soft);
+    font-family: var(--iori-font-display);
+    font-size: 21px;
+    line-height: 1.7;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .iori-content :where(blockquote)::before {
+    content: '“';
+    position: absolute;
+    top: 2px;
+    left: 14px;
+    font-family: var(--iori-font-display);
+    font-size: 132px;
+    line-height: 1;
+    color: color-mix(in oklab, var(--iori-accent) 16%, transparent);
+    pointer-events: none;
+  }
+
+  .iori-content :where(blockquote > *) {
+    position: relative;
+    margin: 0;
+  }
+
+  .iori-content :where(blockquote .iori-quote-source) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--iori-font-sans);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    color: var(--iori-fg-3);
+  }
+
+  .iori-content :where(blockquote .iori-quote-source)::before {
+    content: '';
+    width: 20px;
+    height: 1px;
+    background: var(--iori-accent);
+  }
+
+  /* Footnote references and sidenotes */
+  .iori-fnref {
+    font-family: var(--iori-font-mono);
+    font-size: 11px;
+    line-height: 0;
+  }
+
+  .iori-fnref a {
+    padding: 0 1px;
+    color: var(--iori-accent);
+    text-decoration: none !important;
+  }
+
+  .iori-sn-group {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .iori-sidenotes {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-left: 12px;
+    border-left: 1px solid var(--iori-line);
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--iori-fg-2);
+  }
+
+  .iori-sidenote {
+    display: flex;
+    gap: 6px;
+  }
+
+  .iori-sidenote > :where(p) {
+    margin: 0;
+  }
+
+  .iori-sidenote__num {
+    flex: none;
+    font-family: var(--iori-font-mono);
+    color: var(--iori-accent);
+  }
+
+  .iori-hide-sidenotes .iori-sidenotes {
+    display: none;
+  }
+
+  @media (min-width: 1160px) {
+    .iori-sidenotes {
+      position: absolute;
+      top: 3px;
+      left: calc(100% + 40px);
+      width: 196px;
+      padding-left: 0;
+      border-left: 0;
+      font-size: 12.5px;
+    }
+  }
+
+  @media print {
+    .iori-hide-sidenotes .iori-sidenotes {
+      display: flex;
+    }
+  }
+}
