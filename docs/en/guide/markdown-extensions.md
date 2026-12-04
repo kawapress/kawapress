@@ -451,7 +451,48 @@ If shared Markdown files live inside `srcDir`, exclude them with [`srcExclude`](
 
 ## Math Equations {#math-equations}
 
-Math equations are provided by the optional `@kawapress/plugin-mathjax` package. It generates SVG during the build, so the reader's browser does not need to download or run MathJax.
+Math equations come from an optional plugin, with two engines to choose from. Both render formulas during the build, so the reader's browser never downloads or runs a math engine, and both read the same syntax, so switching engines needs no Markdown changes.
+
+| | `@kawapress/plugin-katex` | `@kawapress/plugin-mathjax` |
+| --- | --- | --- |
+| Output | HTML text, with MathML for screen readers | SVG graphics, with MathML for screen readers |
+| Build speed | Fast, suits sites with many formulas | Slower |
+| Page weight | Smaller formula HTML; pages with math also load about 28 KB of styles and the fonts they use | Larger SVG per formula; no extra fonts |
+| Formula text | Selectable and copyable, scales with the body text | Cannot be selected as text |
+| TeX coverage | [Commands KaTeX supports](https://katex.org/docs/supported), including `mhchem` chemistry | Broader, including packages such as `physics` and `bussproofs`, and automatic numbering with `\label`/`\ref` |
+
+If you are unsure, start with KaTeX and switch to MathJax when you need a command KaTeX lacks or automatic numbering. Add only one of them to a site.
+
+### KaTeX {#katex}
+
+::: code-group
+```sh [npm]
+npm install -D @kawapress/plugin-katex
+```
+
+```sh [pnpm]
+pnpm add -D @kawapress/plugin-katex
+```
+
+```sh [Yarn]
+yarn add -D @kawapress/plugin-katex
+```
+:::
+
+```ts
+import katexPlugin from '@kawapress/plugin-katex'
+import { nagi } from 'kawapress/nagi'
+
+export default nagi({
+  plugins: [
+    katexPlugin(),
+  ],
+})
+```
+
+KaTeX's styles and fonts load only on pages that contain math; other pages are unaffected. Define site-wide macros with `katexPlugin({ macros: { '\\RR': '\\mathbb{R}' } })`, and pass [KaTeX options](https://katex.org/docs/options) such as `strict`, `trust`, `fleqn` and `leqno` directly. A formula with a mistake does not fail the build; its source shows in red where the formula would be.
+
+### MathJax {#mathjax}
 
 ::: code-group
 ```sh [npm]
@@ -467,8 +508,6 @@ yarn add -D @kawapress/plugin-mathjax
 ```
 :::
 
-Add the plugin to the site configuration:
-
 ```ts
 import mathjaxPlugin from '@kawapress/plugin-mathjax'
 import { nagi } from 'kawapress/nagi'
@@ -479,6 +518,10 @@ export default nagi({
   ],
 })
 ```
+
+Pass `mathjaxPlugin({ tex: { ... }, svg: { ... } })` to configure TeX macros, equation numbering, or SVG output.
+
+### Syntax {#math-syntax}
 
 Use one pair of `$` delimiters for inline math. For example, mass-energy equivalence is $E = mc^2$.
 
@@ -500,4 +543,4 @@ $$
 \int_0^1 x^2 \, dx = \frac{1}{3}
 $$
 
-Pandoc-style delimiter rules keep prices such as `$20` and `$30` as ordinary text. Escape a literal dollar sign as `\$` when needed. Pass `mathjaxPlugin({ tex: { ... }, svg: { ... } })` to configure TeX macros, equation numbering, or SVG output.
+Both plugins follow Pandoc-style delimiter rules, so prices such as `$20` and `$30` stay ordinary text. Escape a literal dollar sign as `\$` when needed.

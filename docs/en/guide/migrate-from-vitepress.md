@@ -207,7 +207,7 @@ Most VitePress Markdown syntax works without changes:
 | Emoji shortcodes `:tada:` | Yes | Included via `@kawapress/plugin-emoji` |
 | `<Badge>` component | Yes | Included via `@kawapress/plugin-badge` (`tip`, `info`, `warning`, `danger`) |
 | Vue in Markdown | Yes | Built into Core (`{{ }}`, directives, `<script setup>`, `<style module>`, component imports) |
-| Math equations `$...$`, `$$...$$` | Needs a plugin | Install `@kawapress/plugin-mathjax` and add it to `plugins` |
+| Math equations `$...$`, `$$...$$` | Needs a plugin | Install `@kawapress/plugin-mathjax` (MathJax, as in VitePress) or the faster `@kawapress/plugin-katex`, and add it to `plugins` |
 | Mermaid diagrams ```` ```mermaid ```` | Needs a plugin | Install `@kawapress/plugin-mermaid` and add it to `plugins` |
 | Image zoom | Needs a plugin | Install `@kawapress/plugin-image-zoom` and add it to `plugins` |
 

@@ -16,13 +16,14 @@ test('the automatic sidebar lists the pages of the site', async ({ page }) => {
   await expect(links).toHaveText([
     'First page',
     'Folded start',
+    'Math',
     'Page without comments',
     'Second page',
     'Styled page',
     'Teleport page',
   ])
-  await expect(links.nth(2)).toHaveAttribute('aria-current', 'page')
-  await expect(links.nth(2)).toHaveAttribute('href', sitePath('/opt-out'))
+  await expect(links.nth(3)).toHaveAttribute('aria-current', 'page')
+  await expect(links.nth(3)).toHaveAttribute('href', sitePath('/opt-out'))
 })
 
 test('a collapsed group starts closed, folds open, and opens for its own page', async ({ page }) => {

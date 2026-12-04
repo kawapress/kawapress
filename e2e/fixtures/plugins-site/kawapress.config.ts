@@ -1,6 +1,7 @@
 import process from 'node:process'
 import algoliaSearchPlugin from '@kawapress/plugin-algolia-search'
 import commentsPlugin from '@kawapress/plugin-comments'
+import katexPlugin from '@kawapress/plugin-katex'
 import { nagi } from 'kawapress/nagi'
 import { siteKit } from './site-kit'
 
@@ -41,6 +42,7 @@ export default nagi({
       apiKey: 'fixture-search-key',
       indexName: 'plugins',
     }),
+    katexPlugin(),
     commentsPlugin({
       // Placeholders: the specs intercept https://giscus.app and never reach it.
       giscus: {
