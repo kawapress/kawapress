@@ -1,16 +1,10 @@
-export interface NagiImageSource {
-  src: string
-  alt?: string
-}
+import type { SiteImage, SiteImageSource, SiteThemeableImage } from 'kawapress'
 
-export interface NagiThemeableImage {
-  light: string | NagiImageSource
-  dark: string | NagiImageSource
-  alt?: string
-}
+export type NagiImageSource = SiteImageSource
 
-export type NagiHomeImage
-  = string | NagiImageSource | NagiThemeableImage
+export type NagiThemeableImage = SiteThemeableImage
+
+export type NagiHomeImage = SiteImage
 
 export interface NagiHomeAction {
   text: string

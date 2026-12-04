@@ -1,0 +1,14 @@
+{
+  "name": "@kawapress/e2e-blog-site",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "kawapress build",
+    "dev": "kawapress dev",
+    "preview": "kawapress preview"
+  },
+  "devDependencies": {
+    "@kawapress/preset-iori": "workspace:*",
+    "kawapress": "workspace:*"
+  }
+}

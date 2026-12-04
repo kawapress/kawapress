@@ -101,6 +101,19 @@ export type {
   SiteConfig,
   SiteData,
 } from './core/site'
+export { resolveLogoImage } from './core/theme-fields'
+export type {
+  AppearancePreference,
+  FooterConfig,
+  NavItem,
+  SiteImage,
+  SiteImageSource,
+  SiteLogo,
+  SiteLogoMark,
+  SiteThemeableImage,
+  SocialLink,
+  SocialLinkIcon,
+} from './core/theme-fields'
 export { KAWA_DEFAULT_TOKENS, KAWA_LAYER_ORDER, KAWA_TOKEN_NAMES } from './core/tokens'
 export type { KawaTokenName } from './core/tokens'
 export type { SitePage } from './generator/site-pages'

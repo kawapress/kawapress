@@ -1,19 +1,9 @@
-import type { ThemeConfig } from 'kawapress'
-import type { NagiHomeImage } from './home'
+import type { AppearancePreference, FooterConfig, NavItem, SiteImage, SiteLogo, SocialLink, ThemeConfig } from 'kawapress'
 import type { NagiSidebarConfig } from './sidebar'
-import type { NagiSocialLink } from './social-links'
+import { resolveLogoImage } from 'kawapress'
 
 /** One link in the top navigation bar. */
-export interface NagiNavItem {
-  text: string
-  /** Public route of the page it opens, for example `/guide/getting-started`. */
-  link: string
-  /**
-   * Route prefix that keeps the item highlighted. Without it, the item is
-   * highlighted only on its own page.
-   */
-  activeMatch?: string
-}
+export type NagiNavItem = NavItem
 
 /**
  * What a site may write in `themeConfig` for nagi. The fields are added to the
@@ -39,16 +29,20 @@ declare module 'kawapress' {
     notFoundHomeLabel?: string
     footerLicenseText?: string
     footerPoweredByText?: string
-    /** Set to `false` to omit the footer on home and page layouts. */
-    footer?: boolean
-    logo?: NagiHomeImage
+    /**
+     * Set to `false` to omit the footer on home and page layouts. An object
+     * sets the license line and whether the line that names KawaPress shows.
+     */
+    footer?: boolean | FooterConfig
+    /** An image, or `{ text, mark }`; nagi shows the image of the mark beside the site title. */
+    logo?: SiteLogo
     /**
      * Appearance before the reader picks one: `auto` (default) follows the
      * system setting, `light` and `dark` override it.
      */
-    appearance?: 'auto' | 'light' | 'dark'
-    socialLinks?: NagiSocialLink[]
-    nav?: NagiNavItem[]
+    appearance?: AppearancePreference
+    socialLinks?: SocialLink[]
+    nav?: NavItem[]
     sidebar?: NagiSidebarConfig
   }
 }
@@ -69,8 +63,12 @@ export interface ResolvedNagiThemeConfig extends Required<Pick<ThemeConfig, | 's
   | 'notFoundMessage'
   | 'notFoundHomeLabel'
   | 'footerLicenseText'
-  | 'footerPoweredByText'
-  | 'footer'>>, Pick<ThemeConfig, 'logo' | 'appearance' | 'socialLinks' | 'nav' | 'sidebar'> {}
+  | 'footerPoweredByText'>>, Pick<ThemeConfig, 'appearance' | 'socialLinks' | 'nav' | 'sidebar'> {
+  /** Whether home and page layouts show the footer. */
+  footer: boolean
+  /** The image of `themeConfig.logo`, if it has one. */
+  logo?: SiteImage
+}
 
 const EN_THEME_CONFIG: ResolvedNagiThemeConfig = {
   sidebarMenuLabel: 'Menu',
@@ -137,10 +135,19 @@ export function resolveNagiThemeConfig(
     notFoundHomeLabel: config.notFoundHomeLabel ?? defaults.notFoundHomeLabel,
     footerLicenseText: config.footerLicenseText ?? defaults.footerLicenseText,
     footerPoweredByText: config.footerPoweredByText ?? defaults.footerPoweredByText,
-    footer: config.footer ?? defaults.footer,
+    footer: config.footer === undefined ? defaults.footer : config.footer !== false,
   }
-  if (config.logo !== undefined) {
-    resolved.logo = config.logo
+  if (typeof config.footer === 'object') {
+    if (config.footer.license !== undefined && config.footerLicenseText === undefined) {
+      resolved.footerLicenseText = config.footer.license
+    }
+    if (config.footer.poweredBy === false && config.footerPoweredByText === undefined) {
+      resolved.footerPoweredByText = ''
+    }
+  }
+  const logo = resolveLogoImage(config.logo)
+  if (logo !== undefined) {
+    resolved.logo = logo
   }
   if (config.appearance !== undefined) {
     resolved.appearance = config.appearance

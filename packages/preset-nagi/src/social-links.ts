@@ -1,13 +1,10 @@
+import type { SocialLink, SocialLinkIcon } from 'kawapress'
+
 /** Icon of a social link: a Simple Icons name such as `github`, or raw SVG markup. */
-export type NagiSocialLinkIcon = string | { svg: string }
+export type NagiSocialLinkIcon = SocialLinkIcon
 
 /** One icon link in the navigation bar, written as in VitePress. */
-export interface NagiSocialLink {
-  icon: NagiSocialLinkIcon
-  link: string
-  /** Accessible name of the link. Defaults to the icon name. */
-  ariaLabel?: string
-}
+export type NagiSocialLink = SocialLink
 
 /** SVG markup of every named icon the site uses, keyed by icon name. */
 export type NagiSocialIcons = Readonly<Record<string, string>>

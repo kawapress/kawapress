@@ -332,6 +332,8 @@ export const nagi = definePreset({
 
 官方内置默认 Preset 是 `@kawapress/preset-nagi`，名称写作 nagi（凪）。它提供类同 VitePress 默认主题的完整文档站体验，同时保留 KawaPress 自己的视觉与交互实现。nagi 的 UI 是 Preset 内部的普通 Runtime Plugin，没有内核特权。
 
+第二个官方 Preset 是 `@kawapress/preset-iori`，名称写作 iori（庵），面向个人博客，见 `.agents/specs/preset-iori/`。它不随 `kawapress` 内置，单独安装后从 `@kawapress/preset-iori` 导入。两个 Preset 同名的 `themeConfig` 字段（`logo`、`nav`、`socialLinks`、`appearance`、`footer`）由核心统一定义类型，Preset 只能复用，不能各自重新声明不同的类型。官方 Preset 名称取一个日语汉字，罗马音四个字母。
+
 ## 六、主题与界面
 
 内核不提供界面组件。KawaPress 通过内置默认 Preset nagi提供开箱即用的文档界面；它在信息层级、文档布局与阅读体验上类同 VitePress 默认主题，但必须完全通过公开 Runtime Plugin API 安装 UI。

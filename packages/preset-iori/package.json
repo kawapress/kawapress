@@ -1,0 +1,85 @@
+{
+  "name": "@kawapress/preset-iori",
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Personal blog preset for KawaPress",
+  "license": "MIT",
+  "homepage": "https://kawapress.dev/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kawapress/kawapress.git",
+    "directory": "packages/preset-iori"
+  },
+  "bugs": {
+    "url": "https://github.com/kawapress/kawapress/issues"
+  },
+  "keywords": [
+    "kawapress",
+    "kawapress-preset"
+  ],
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./client": {
+      "types": "./src/client.ts",
+      "import": "./src/client.ts",
+      "default": "./src/client.ts"
+    },
+    "./runtime-plugin": {
+      "types": "./src/runtime-plugin.ts",
+      "import": "./src/runtime-plugin.ts",
+      "default": "./src/runtime-plugin.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "README-zh-CN.md",
+    "licenses",
+    "src/**/!(*.test.*)"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "peerDependencies": {
+    "kawapress": "workspace:^",
+    "markdown-exit": "catalog:markdown",
+    "vite": "catalog:node",
+    "vue": "catalog:frontend"
+  },
+  "dependencies": {
+    "@iconify-json/simple-icons": "catalog:node",
+    "@kawapress/plugin-badge": "workspace:^",
+    "@kawapress/plugin-code-block": "workspace:^",
+    "@kawapress/plugin-container": "workspace:^",
+    "@kawapress/plugin-emoji": "workspace:^",
+    "@kawapress/plugin-feed": "workspace:^",
+    "@kawapress/plugin-github-alerts": "workspace:^",
+    "@kawapress/plugin-image-zoom": "workspace:^",
+    "@kawapress/plugin-og-image": "workspace:^",
+    "@kawapress/plugin-shiki": "workspace:^",
+    "@kawapress/plugin-sitemap": "workspace:^",
+    "@kawapress/plugin-toc": "workspace:^",
+    "@kawapress/plugin-unocss": "workspace:^",
+    "@mdit/plugin-footnote": "catalog:markdown",
+    "@unhead/vue": "catalog:frontend",
+    "consola": "catalog:node",
+    "gray-matter": "catalog:markdown",
+    "subset-font": "catalog:node",
+    "zod": "catalog:node"
+  },
+  "devDependencies": {
+    "happy-dom": "catalog:dev",
+    "kawapress": "workspace:*",
+    "markdown-exit": "catalog:markdown",
+    "typescript": "catalog:dev",
+    "vite": "catalog:node",
+    "vue": "catalog:frontend"
+  }
+}
