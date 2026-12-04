@@ -453,7 +453,48 @@ export function setup() {
 
 ## 数学公式 {#math-equations}
 
-数学公式由可选的 `@kawapress/plugin-mathjax` 提供。它在构建时生成 SVG，不需要读者的浏览器再下载或运行 MathJax。
+数学公式由可选插件提供，有两个引擎可选。两者都在构建时把公式渲染好，读者的浏览器不需要下载或运行公式引擎；它们识别的写法相同，换引擎不用改 Markdown。
+
+| | `@kawapress/plugin-katex` | `@kawapress/plugin-mathjax` |
+| --- | --- | --- |
+| 输出 | HTML 文字，附带供读屏软件使用的 MathML | SVG 图形，附带供读屏软件使用的 MathML |
+| 构建速度 | 快，适合公式多的站点 | 较慢 |
+| 页面体积 | 公式 HTML 更小；有公式的页面另外加载约 28 KB 样式和用到的字体 | 每个公式的 SVG 更大；不需要额外字体 |
+| 公式文字 | 可以选中、复制，跟随正文字号缩放 | 不能作为文字选中 |
+| TeX 覆盖 | [KaTeX 支持的命令](https://katex.org/docs/supported)，含 `mhchem` 化学式 | 更完整，含 `physics`、`bussproofs` 等扩展包，支持 `\label`/`\ref` 自动编号 |
+
+不确定选哪个时，先用 KaTeX；需要 KaTeX 不支持的命令或自动编号再换 MathJax。一个站点只加入其中一个。
+
+### KaTeX {#katex}
+
+::: code-group
+```sh [npm]
+npm install -D @kawapress/plugin-katex
+```
+
+```sh [pnpm]
+pnpm add -D @kawapress/plugin-katex
+```
+
+```sh [Yarn]
+yarn add -D @kawapress/plugin-katex
+```
+:::
+
+```ts
+import katexPlugin from '@kawapress/plugin-katex'
+import { nagi } from 'kawapress/nagi'
+
+export default nagi({
+  plugins: [
+    katexPlugin(),
+  ],
+})
+```
+
+KaTeX 的样式和字体只在含有公式的页面加载，其他页面不受影响。通过 `katexPlugin({ macros: { '\\RR': '\\mathbb{R}' } })` 定义全站宏；`strict`、`trust`、`fleqn`、`leqno` 等 [KaTeX 选项](https://katex.org/docs/options)也可以直接传入。公式写错时，构建不会失败，错误的源码会以红色显示在原位置。
+
+### MathJax {#mathjax}
 
 ::: code-group
 ```sh [npm]
@@ -469,8 +510,6 @@ yarn add -D @kawapress/plugin-mathjax
 ```
 :::
 
-把插件加入站点配置：
-
 ```ts
 import mathjaxPlugin from '@kawapress/plugin-mathjax'
 import { nagi } from 'kawapress/nagi'
@@ -481,6 +520,10 @@ export default nagi({
   ],
 })
 ```
+
+通过 `mathjaxPlugin({ tex: { ... }, svg: { ... } })` 可以配置 TeX 宏、公式编号和 SVG 输出。
+
+### 写法 {#math-syntax}
 
 使用一对 `$` 编写行内公式。例如，质能方程是 $E = mc^2$。
 
@@ -502,4 +545,4 @@ $$
 \int_0^1 x^2 \, dx = \frac{1}{3}
 $$
 
-插件遵循 Pandoc 风格的定界规则，`$20` 和 `$30` 这样的价格仍是普通文字。需要明确显示普通美元符号时，也可以写成 `\$`。通过 `mathjaxPlugin({ tex: { ... }, svg: { ... } })` 可以继续配置 TeX 宏、公式编号和 SVG 输出。
+两个插件都遵循 Pandoc 风格的定界规则，`$20` 和 `$30` 这样的价格仍是普通文字。需要明确显示普通美元符号时，也可以写成 `\$`。

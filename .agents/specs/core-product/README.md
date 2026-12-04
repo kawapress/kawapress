@@ -580,6 +580,15 @@ Emoji 短代码由独立生成侧插件包 `@kawapress/plugin-emoji` 提供，�
 
 插件公开 `tex` 配置与适合静态 SVG 的 `svg` 安全子集，并固定使用 SVG、辅助 MathML、无跨公式字体缓存与不拆分行内公式的安全默认值。依赖浏览器事件的 `action` TeX package 不进入默认包集合；用户显式启用时在构建开始阶段给出可执行错误，而不是在 Lite adaptor 中崩溃。生成 HTML 的根节点使用 `data-kawa-math="inline"` 或 `data-kawa-math="block"` 作为稳定边界，并增加 `v-pre` 防止 Vue 编译 MathJax 内部结构；块公式额外使用 `tabindex="0"`，让超宽公式的滚动区域可以通过键盘聚焦。`./runtime-plugin` 只静态导入 MathJax 结构、辅助 MathML 以及最大宽度、横向滚动、SVG 对齐和焦点样式，全部位于 `kawa.plugin` 层，不发送或执行浏览器 MathJax JavaScript。货币等普通美元符号继续遵循 Pandoc 风格 delimiter 规则，并可使用反斜杠转义。
 
+### 7.8.1 KaTeX
+
+`@kawapress/plugin-katex` 是与 MathJax 并列的另一个公式引擎，同样是独立逻辑插件包，站点二选一。两者共用 `@mdit/plugin-tex` 的定界解析，Markdown 写法与 Pandoc 风格的美元符号规则完全一致，换引擎不改内容。KaTeX 在 Markdown 编译期用 `renderToString` 输出 `htmlAndMathml`，内置 mhchem；`throwOnError` 固定为 `false`，写错的公式以 `errorColor` 显示源码而不让构建失败。站点宏按页面复制，`\gdef` 只影响同一页面之后的公式。
+
+- 行内公式的根 `span.katex` 加 `v-pre data-kawa-math="inline"`；块公式外包 `div[v-pre][data-kawa-math="block"][tabindex="0"]` 作为横向滚动区域。
+- 插件没有 Runtime Plugin，不向全站加样式。页面出现第一个公式时，用 `addPageComponent()` 引入一个不渲染内容的 `KawaKatexStyles` 组件，它静态导入 KaTeX 样式与插件样式，因此样式与字体只进入该页面 chunk，首屏由页面资源收集带出 `<link>`，客户端导航随页面 chunk 加载。
+- 插件的 Vite transform 只处理带 `?kawa-katex` 查询的 `katex.min.css`：整体包进 `@layer kawa.plugin`，并删掉 WOFF 与 TTF 字体源，只保留 WOFF2。
+- 与 MathJax 的取舍：KaTeX 构建快、HTML 小、文字可选中；MathJax 的 TeX 覆盖更全并支持 `\label`/`\ref` 自动编号。
+
 ### 7.9 SSG-MD、llms.txt 与页面复制
 
 面向大语言模型的 Markdown 产物由独立逻辑插件包 `@kawapress/plugin-llms` 提供，不写死在 Core 或 nagi 中。nagi Preset 默认组合 `llmsPlugin()`；其他 Preset 与自定义主题使用同一个公开插件。插件默认同时提供三类产物：每个 Markdown 路由对应的 `.md`、每个 locale 的 `llms.txt` 索引，以及同一 locale 的 `llms-full.txt` 全文合集。

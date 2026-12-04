@@ -6,6 +6,10 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ## [Unreleased]
 
+### 新增
+
+- **plugin-katex**：新插件 `@kawapress/plugin-katex`，构建时用 KaTeX 把 `$…$` 和 `$$…$$` 渲染为 HTML 与辅助 MathML，浏览器不运行 KaTeX。样式与 WOFF2 字体只进入有公式页面的 chunk，没有公式的页面不加载。定界规则与 plugin-mathjax 相同；同一页面 7 个公式的渲染约 2 ms，MathJax 约 47 ms。
+
 ## [0.10.1] - 2026-12-02
 
 发布：`kawapress`、`create-kawapress`、`@kawapress/preset-nagi` 0.10.1，`@kawapress/plugin-last-updated`、`plugin-llms`、`plugin-search`、`plugin-sitemap` 0.10.1，`@kawapress/plugin-comments`、`plugin-image-zoom` 0.9.1，`@kawapress/plugin-feed` 0.3.1，`@kawapress/plugin-og-image`、`plugin-openapi` 0.2.1，`@kawapress/plugin-typedoc` 0.1.2，`@kawapress/plugin-shiki` 0.8.7，`@kawapress/plugin-algolia-search`、`plugin-badge`、`plugin-code-block`、`plugin-code-group`、`plugin-container`、`plugin-emoji`、`plugin-github-alerts`、`plugin-mathjax`、`plugin-mermaid`、`plugin-toc`、`plugin-unocss` 0.8.6 与 `@kawapress/plugin-analytics`、`plugin-file-tree`、`plugin-vue-component-demo`、`plugin-vue-component-meta`、`plugin-vue-repl` 0.1.3。所有包都改为附带编译后的模块，因此全部重新发布。

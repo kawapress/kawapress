@@ -1,0 +1,25 @@
+@layer kawa.plugin {
+  [data-kawa-math='inline'] {
+    /* A long inline formula wraps between its terms instead of overflowing. */
+    white-space: normal;
+  }
+
+  [data-kawa-math='block'] {
+    display: block;
+    margin: 0.7em 0;
+    padding: 0.3em 2px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+  }
+
+  [data-kawa-math='block'] > .katex-display {
+    margin: 0;
+  }
+
+  [data-kawa-math='block']:focus-visible {
+    outline: 2px solid var(--kawa-c-brand);
+    outline-offset: 0.125rem;
+    border-radius: 0.25rem;
+  }
+}

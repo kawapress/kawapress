@@ -145,6 +145,14 @@ export const pluginCatalog: Record<string, PluginCatalogEntry> = {
       en: 'Per-page Markdown, `llms.txt` and `llms-full.txt` outputs, plus a copy-page action.',
     },
   },
+  '@kawapress/plugin-katex': {
+    category: 'markdown',
+    docs: '/guide/markdown-extensions#math-equations',
+    description: {
+      zhCN: '在构建时用 KaTeX 将 `$…$` 和 `$$…$$` 预渲染为 HTML 数学公式，样式只在有公式的页面加载。',
+      en: 'Pre-render `$…$` and `$$…$$` math to HTML with KaTeX at build time; styles load only on pages with math.',
+    },
+  },
   '@kawapress/plugin-mathjax': {
     category: 'markdown',
     docs: '/guide/markdown-extensions#math-equations',

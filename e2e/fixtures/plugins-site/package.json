@@ -14,6 +14,7 @@
   "devDependencies": {
     "@kawapress/plugin-algolia-search": "workspace:*",
     "@kawapress/plugin-comments": "workspace:*",
+    "@kawapress/plugin-katex": "workspace:*",
     "kawapress": "workspace:*"
   }
 }

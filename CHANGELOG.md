@@ -6,6 +6,10 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- **plugin-katex**: new `@kawapress/plugin-katex` renders `$…$` and `$$…$$` with KaTeX at build time into HTML plus hidden MathML; the browser never runs KaTeX. Its styles and WOFF2 fonts go into the chunk of pages with math only, so other pages load nothing. Delimiter rules match plugin-mathjax; a page with 7 formulas renders in about 2 ms, against about 47 ms with MathJax.
+
 ## [0.10.1] - 2026-12-02
 
 Published: `kawapress`, `create-kawapress`, `@kawapress/preset-nagi` 0.10.1, `@kawapress/plugin-last-updated`, `plugin-llms`, `plugin-search`, `plugin-sitemap` 0.10.1, `@kawapress/plugin-comments`, `plugin-image-zoom` 0.9.1, `@kawapress/plugin-feed` 0.3.1, `@kawapress/plugin-og-image`, `plugin-openapi` 0.2.1, `@kawapress/plugin-typedoc` 0.1.2, `@kawapress/plugin-shiki` 0.8.7, `@kawapress/plugin-algolia-search`, `plugin-badge`, `plugin-code-block`, `plugin-code-group`, `plugin-container`, `plugin-emoji`, `plugin-github-alerts`, `plugin-mathjax`, `plugin-mermaid`, `plugin-toc`, `plugin-unocss` 0.8.6 and `@kawapress/plugin-analytics`, `plugin-file-tree`, `plugin-vue-component-demo`, `plugin-vue-component-meta`, `plugin-vue-repl` 0.1.3. Every package is republished because every package now ships compiled modules.

@@ -207,7 +207,7 @@ export default defineConfig({
 | Emoji 短代码 `:tada:` | 是 | 内置 `@kawapress/plugin-emoji` |
 | `<Badge>` 组件 | 是 | 内置 `@kawapress/plugin-badge`（`tip`、`info`、`warning`、`danger`） |
 | 在 Markdown 中使用 Vue | 是 | 核心直接支持 `{{ }}`、指令、`<script setup>`、`<style module>` 与导入组件 |
-| 数学公式 `$...$`、`$$...$$` | 需安装插件 | 安装 `@kawapress/plugin-mathjax` 并加入 `plugins` |
+| 数学公式 `$...$`、`$$...$$` | 需安装插件 | 安装 `@kawapress/plugin-mathjax`（与 VitePress 同为 MathJax）或更快的 `@kawapress/plugin-katex`，并加入 `plugins` |
 | Mermaid 图表 ```` ```mermaid ```` | 需安装插件 | 安装 `@kawapress/plugin-mermaid` 并加入 `plugins` |
 | 图片点击缩放 | 需安装插件 | 安装 `@kawapress/plugin-image-zoom` 并加入 `plugins` |
 
