@@ -119,7 +119,7 @@ export const guideSidebars = defineLocalizedSidebars({
   ],
 })
 
-/** 「插件」分区：先讲插件体系与主题，再列出官方插件。 */
+/** 「插件」分区：先讲插件体系与主题，再以一级入口「插件市场」引出官方插件列表。 */
 export const pluginSidebars = defineLocalizedSidebars({
   locales,
   items: [
@@ -154,17 +154,17 @@ export const pluginSidebars = defineLocalizedSidebars({
     },
     {
       text: {
+        zhCN: '插件市场',
+        en: 'Plugin Market',
+      },
+      link: '/plugins/',
+    },
+    {
+      text: {
         zhCN: '官方插件',
         en: 'Official Plugins',
       },
       items: [
-        {
-          text: {
-            zhCN: '插件市场',
-            en: 'Plugin Market',
-          },
-          link: '/plugins/',
-        },
         {
           text: {
             zhCN: 'Mermaid 图表',
