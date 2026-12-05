@@ -82,6 +82,26 @@ imageZoom: false
 :::
 ```
 
+## 草稿：放大后切换 {#draft-gallery}
+
+::: image-group cols=3
+![博客首页](/iori/home-light.webp "首页")
+![文章页](/iori/post-light.webp "文章页 · 浅色")
+![文章页深色](/iori/post-dark.webp "文章页 · 深色")
+![归档页](/iori/archive-light.webp "归档")
+![标志](/kawapress-logo.png "标志")
+:::
+
+## 草稿：横向滚动 {#draft-scroll}
+
+::: image-group scroll
+![博客首页](/iori/home-light.webp "首页")
+![文章页](/iori/post-light.webp "文章页 · 浅色")
+![文章页深色](/iori/post-dark.webp "文章页 · 深色")
+![归档页](/iori/archive-light.webp "归档")
+![标志](/kawapress-logo.png "标志")
+:::
+
 容器里只能放 Markdown 图片。混入文字、列表等其他内容，或 `cols` 写错时，构建会直接报错并指出问题，避免页面上出现排版错乱的图片组。
 
 ## 仅作用于 Markdown 图片 {#markdown-images-only}

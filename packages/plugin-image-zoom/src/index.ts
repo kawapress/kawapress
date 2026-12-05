@@ -35,13 +35,12 @@ export function imageZoomPlugin(
         }))
       })
       api.markdown((markdown) => {
-        installImageZoom(markdown, {
-          resolveLabels: createImageZoomLabelResolver({
-            ...options,
-            localeLanguages,
-          }),
+        const resolveLabels = createImageZoomLabelResolver({
+          ...options,
+          localeLanguages,
         })
-        installImageGroup(markdown)
+        installImageZoom(markdown, { resolveLabels })
+        installImageGroup(markdown, { resolveLabels })
       })
     },
   })
