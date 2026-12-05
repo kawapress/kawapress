@@ -11,6 +11,7 @@
   "@kawapress/plugin-file-tree",
   "@kawapress/plugin-github-alerts",
   "@kawapress/plugin-image-zoom",
+  "@kawapress/plugin-katex",
   "@kawapress/plugin-last-updated",
   "@kawapress/plugin-llms",
   "@kawapress/plugin-mathjax",
@@ -26,6 +27,7 @@
   "@kawapress/plugin-vue-component-demo",
   "@kawapress/plugin-vue-component-meta",
   "@kawapress/plugin-vue-repl",
+  "@kawapress/preset-iori",
   "@kawapress/preset-nagi",
   "create-kawapress",
   "kawapress"
