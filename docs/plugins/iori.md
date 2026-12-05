@@ -53,12 +53,12 @@ yarn add --dev kawapress @kawapress/preset-iori
 import { iori } from '@kawapress/preset-iori'
 
 export default iori({
-  title: '青川',
+  title: '小川',
   description: '写 Vue 与编译工具的地方',
   hostname: 'https://blog.example.com',
   locales: { root: { label: '简体中文', lang: 'zh-CN' } },
   themeConfig: {
-    author: { name: '青川' },
+    author: { name: '小川' },
     logo: { mark: '/logo.svg' },
     nav: [
       { text: '文章', link: '/posts/' },
@@ -106,7 +106,7 @@ my-blog/
 3. **项目卡片**：配置了 `themeConfig.projects` 时，在下方以响应式网格展示项目卡片。
 
 ```md
-# 你好，我是青川
+# 你好，我是小川
 
 前端工程师，写 Vue 与编译工具。
 

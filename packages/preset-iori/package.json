@@ -54,6 +54,7 @@
     "vue": "catalog:frontend"
   },
   "dependencies": {
+    "@iconify-json/lucide": "catalog:node",
     "@iconify-json/simple-icons": "catalog:node",
     "@kawapress/plugin-badge": "workspace:^",
     "@kawapress/plugin-code-block": "workspace:^",

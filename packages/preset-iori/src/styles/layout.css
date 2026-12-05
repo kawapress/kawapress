@@ -112,6 +112,11 @@
     height: 16px;
   }
 
+  /* UnoCSS icons are 1em square. */
+  .iori-icon {
+    font-size: 16px;
+  }
+
   .iori-icon-link :where(svg path) {
     fill: currentColor;
   }
