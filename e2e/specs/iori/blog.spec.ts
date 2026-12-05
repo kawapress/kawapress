@@ -9,7 +9,7 @@ import { sitePath } from '../../support/site'
 test('the home page lists the recent posts without the draft', async ({ page }) => {
   await page.goto(sitePath('/'))
 
-  await expect(page.locator('.iori-logo__mark')).toHaveText('清')
+  await expect(page.locator('.iori-logo__mark img:visible')).toHaveAttribute('src', sitePath('/logo-light.svg'))
   const titles = page.locator('.iori-row__title')
   await expect(titles).toHaveText([
     '把 Markdown 变成 Vue 组件的那一刻',

@@ -10,7 +10,7 @@ export default iori({
   hostname: 'https://blog.example.com',
   themeConfig: {
     author: { name: '清川' },
-    logo: { mark: { initial: '清' } },
+    logo: { mark: { light: '/logo-light.svg', dark: '/logo-dark.svg', alt: '' } },
     nav: [
       { text: '文章', link: '/posts/' },
       { text: '项目', link: '/projects' },
