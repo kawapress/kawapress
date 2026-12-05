@@ -14,6 +14,7 @@ export interface ImageZoomRuntimeOptions {
   labels: Partial<ImageZoomLabels>
   localeLabels: Record<string, Partial<ImageZoomLabels>>
   localeLanguages: ImageZoomLocaleLanguages
+  imageGroup: { loop: boolean }
 }
 
 /**

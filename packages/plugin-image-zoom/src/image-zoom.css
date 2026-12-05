@@ -31,7 +31,15 @@
     }
   }
 
+  /*
+   * The dialog fills the viewport, so the controls can sit at its edges: a
+   * fixed child of a transformed element is placed against that element.
+   */
   .kawa-image-zoom[open] {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
     opacity: 1;
     transform: scale(1);
   }
@@ -59,6 +67,131 @@
     object-fit: contain;
     border-radius: var(--kawa-radius);
     box-shadow: var(--kawa-shadow-overlay);
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+  }
+
+  .kawa-image-zoom--swiping .kawa-image-zoom__image {
+    transition: none;
+  }
+
+  .kawa-image-zoom__figure--enter[data-direction='next'] {
+    animation: kawa-image-zoom-from-right 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .kawa-image-zoom__figure--enter[data-direction='previous'] {
+    animation: kawa-image-zoom-from-left 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes kawa-image-zoom-from-right {
+    from {
+      opacity: 0;
+      transform: translateX(2rem);
+    }
+  }
+
+  @keyframes kawa-image-zoom-from-left {
+    from {
+      opacity: 0;
+      transform: translateX(-2rem);
+    }
+  }
+
+  /*
+   * Controls float over the scrim in both color schemes: a translucent dark
+   * disc with a light icon reads on the dark backdrop and over light images.
+   */
+  .kawa-image-zoom__counter {
+    position: fixed;
+    top: max(1rem, env(safe-area-inset-top));
+    left: 50%;
+    margin: 0;
+    padding: 0.25rem 0.75rem;
+    color: var(--kawa-image-zoom-caption);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+    letter-spacing: 0.04em;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 0.48);
+    transform: translateX(-50%);
+  }
+
+  .kawa-image-zoom__button {
+    position: fixed;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    color: rgb(255 255 255 / 0.92);
+    border: 0;
+    border-radius: 50%;
+    background: rgb(0 0 0 / 0.48);
+    cursor: pointer;
+    transition:
+      background-color 150ms ease,
+      opacity 150ms ease;
+  }
+
+  .kawa-image-zoom__button[hidden] {
+    display: none;
+  }
+
+  .kawa-image-zoom__button:hover:not(:disabled) {
+    background: rgb(0 0 0 / 0.72);
+  }
+
+  .kawa-image-zoom__button:focus-visible {
+    outline: 2px solid rgb(255 255 255 / 0.92);
+    outline-offset: 2px;
+  }
+
+  .kawa-image-zoom__button:disabled {
+    opacity: 0.32;
+    cursor: default;
+  }
+
+  .kawa-image-zoom__button--previous,
+  .kawa-image-zoom__button--next {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .kawa-image-zoom__button--previous {
+    left: max(1rem, env(safe-area-inset-left));
+  }
+
+  .kawa-image-zoom__button--next {
+    right: max(1rem, env(safe-area-inset-right));
+  }
+
+  .kawa-image-zoom__button--close {
+    top: max(1rem, env(safe-area-inset-top));
+    right: max(1rem, env(safe-area-inset-right));
+  }
+
+  /* Leave room for the side buttons on wide screens. */
+  .kawa-image-zoom--gallery {
+    --kawa-image-zoom-max-width: min(100vw - 10rem, 1600px);
+    --kawa-image-zoom-max-height: calc(100vh - 10rem);
+  }
+
+  /* Phones mostly swipe; the side buttons stay centered over the image edges. */
+  @media (max-width: 640px) {
+    .kawa-image-zoom--gallery {
+      --kawa-image-zoom-max-width: calc(100vw - 1.5rem);
+      --kawa-image-zoom-max-height: calc(100vh - 8rem);
+    }
+
+    .kawa-image-zoom__button--previous {
+      left: max(0.5rem, env(safe-area-inset-left));
+    }
+
+    .kawa-image-zoom__button--next {
+      right: max(0.5rem, env(safe-area-inset-right));
+    }
   }
 
   .kawa-image-zoom__caption {
@@ -114,6 +247,104 @@
     margin: 0;
   }
 
+  /*
+   * A scrolling group keeps its images in one row the visitor swipes or
+   * scrolls through. Each image takes its share of `--kawa-image-group-columns`
+   * and leaves a slice of the next one showing, which tells the visitor there
+   * is more to the side.
+   */
+  .kawa-image-group--scroll {
+    --kawa-image-group-peek: 0.25;
+
+    position: relative;
+    display: block;
+  }
+
+  .kawa-image-group__track {
+    display: contents;
+  }
+
+  .kawa-image-group--scroll .kawa-image-group__track {
+    display: flex;
+    gap: var(--kawa-image-group-gap);
+    align-items: start;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 0;
+    scrollbar-width: thin;
+    padding-bottom: 0.5rem;
+  }
+
+  .kawa-image-group--scroll .kawa-image-group__track:focus-visible {
+    outline: 2px solid var(--kawa-c-brand);
+    outline-offset: 2px;
+  }
+
+  .kawa-image-group--scroll .kawa-image-group__item {
+    flex: 0 0 min(
+      85%,
+      max(
+        var(--kawa-image-group-min-width),
+        (100% - var(--kawa-image-group-columns, 2) * var(--kawa-image-group-gap))
+          / (var(--kawa-image-group-columns, 2) + var(--kawa-image-group-peek))
+      )
+    );
+    scroll-snap-align: start;
+  }
+
+  /*
+   * The buttons center on the images, not on the whole group: captions and a
+   * taller image would otherwise push them toward the bottom. The component
+   * measures the images and sets `--kawa-image-group-button-top`.
+   */
+  .kawa-image-group__scroll {
+    position: absolute;
+    top: var(--kawa-image-group-button-top, 50%);
+    display: none;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    color: var(--kawa-c-text-1);
+    border: 1px solid var(--kawa-c-divider);
+    border-radius: 50%;
+    background: var(--kawa-c-bg);
+    box-shadow: var(--kawa-shadow-overlay);
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(-50%);
+    transition: opacity 150ms ease;
+  }
+
+  .kawa-image-group__scroll--previous {
+    left: 0.5rem;
+  }
+
+  .kawa-image-group__scroll--next {
+    right: 0.5rem;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .kawa-image-group__scroll {
+      display: grid;
+    }
+
+    .kawa-image-group--scroll:hover .kawa-image-group__scroll:not(:disabled),
+    .kawa-image-group__scroll:focus-visible {
+      opacity: 1;
+    }
+  }
+
+  .kawa-image-group__scroll:disabled {
+    pointer-events: none;
+  }
+
+  .kawa-image-group__scroll:focus-visible {
+    outline: 2px solid var(--kawa-c-brand);
+    outline-offset: 2px;
+  }
+
   .kawa-image-group__caption {
     color: var(--kawa-c-text-2);
     font-size: 0.875rem;
@@ -132,8 +363,13 @@
 
   @media (prefers-reduced-motion: reduce) {
     .kawa-image-zoom,
-    .kawa-image-zoom::backdrop {
+    .kawa-image-zoom::backdrop,
+    .kawa-image-zoom__image {
       transition: none;
+    }
+
+    .kawa-image-zoom__figure--enter[data-direction] {
+      animation: none;
     }
   }
 }

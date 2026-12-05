@@ -1,6 +1,6 @@
 ---
 title: Image Zoom
-description: Click any Markdown image to view it full-size, lay several images out in one row with image groups, with per-image and per-page opt-outs and customizable accessible labels.
+description: Click any Markdown image to view it full-size, lay several images out in one row or a scrolling strip with image groups and browse them when zoomed, with per-image and per-page opt-outs and customizable accessible labels.
 ---
 
 # Image Zoom
@@ -24,6 +24,7 @@ Try clicking the image above. Its `alt` text appears as a caption beneath the en
 - Click an image, or focus it with `Tab` and press `Enter` or `Space`, to open the enlarged view.
 - Press `Esc`, click anywhere in the overlay, or scroll to close it.
 - Closing returns keyboard focus to the original image so `Tab` navigation continues seamlessly.
+- Images of an image group can be browsed one after another once zoomed; see [Browse a group when zoomed](#browse-a-group).
 - Zooming only adjusts display size—neither the image URL nor the underlying file changes.
 
 When the reader's OS enables reduced motion (`prefers-reduced-motion`), fade and scale animations are automatically skipped.
@@ -82,7 +83,94 @@ Use `cols=N` to cap how many images a row holds (N from 1 to 6), which turns a l
 :::
 ```
 
-Only Markdown images are allowed inside the container. Text, lists, or any other content, as well as a malformed `cols`, fail the build with a message that points at the problem, so a broken image group never reaches the page.
+Only Markdown images are allowed inside the container. Text, lists, or any other content, as well as a malformed setting, fail the build with a message that points at the problem, so a broken image group never reaches the page.
+
+### Browse a group when zoomed {#browse-a-group}
+
+Open any image of a group and the zoom view strings the whole group together: a counter such as "2 / 4" sits at the top, previous and next buttons on the sides, and a close button in the top-right corner.
+
+- Keyboard: `←` and `→` move between images, `Home` and `End` jump to the first and last, `Esc` closes.
+- Touch: swipe left or right; the image follows your finger.
+- Trackpad: a horizontal swipe moves between images, while vertical scrolling still closes.
+- The caption shows the image's title, or its alt text when there is no title. Closing returns focus to the image you looked at last.
+
+By default the view stops at either end and the button there dims. Add `loop` to a group to go from the last image back to the first, or set `imageGroup: { loop: true }` in the plugin options to make every group loop and turn it off for one group with `loop=false`.
+
+### Scroll sideways {#scroll-layout}
+
+With `scroll`, the images stay in one row that the reader swipes or scrolls through instead of wrapping. Each scroll snaps to the edge of an image, and a slice of the next image shows on the right as a hint that there is more. Here `cols=N` is how many images fit on one screen, 2 by default. With a mouse, hovering the row shows previous and next buttons on its sides.
+
+```md
+::: image-group scroll loop
+![Blog home](/iori/home-light.webp "Home")
+![Post page](/iori/post-light.webp "Post · light")
+![Dark post page](/iori/post-dark.webp "Post · dark")
+![Archive page](/iori/archive-light.webp "Archive")
+:::
+```
+
+::: image-group scroll loop
+![Blog home](/iori/home-light.webp "Home")
+![Post page](/iori/post-light.webp "Post · light")
+![Dark post page](/iori/post-dark.webp "Post · dark")
+![Archive page](/iori/archive-light.webp "Archive")
+:::
+
+### Settings as YAML {#group-attributes}
+
+With several settings, put a YAML block between two `---` lines at the start of the container, written like page frontmatter, with keys named exactly like the props of the `KawaImageGroup` component below. These two groups do the same:
+
+```md
+::: image-group
+---
+layout: scroll
+cols: 2
+loop: true
+---
+![Home](./home.png "Home")
+![Post](./post.png "Post")
+:::
+```
+
+```md
+::: image-group scroll cols=2 loop
+![Home](./home.png "Home")
+![Post](./post.png "Post")
+:::
+```
+
+| Key | Values | Short form | Purpose |
+| --- | --- | --- | --- |
+| `layout` | `grid` (default), `scroll` | `scroll` | Side by side with wrapping, or one row that scrolls |
+| `cols` | 1 to 6 | `cols=N` | Images per row at most; per screen when scrolling |
+| `loop` | `true`, `false` | `loop`, `loop=false` | Whether the zoom view wraps from the last image to the first |
+
+The YAML block takes one `key: value` per line; values may be quoted and `#` starts a comment. In the short form a bare `loop` means `loop=true`. Use either the YAML block or the short form, not both, and set each setting once; a wrong setting fails the build.
+
+### Use it from Vue {#image-group-component}
+
+The image group is also a globally registered Vue component, `KawaImageGroup`, that you can write in Markdown or in a Vue page. The `::: image-group` container renders this same component, so both forms behave the same:
+
+```vue
+<KawaImageGroup
+  layout="scroll"
+  :cols="2"
+  loop
+  :images="[
+    { src: '/screenshots/light.png', alt: 'Light theme', caption: 'Light' },
+    { src: '/screenshots/dark.png', alt: 'Dark theme', caption: 'Dark' },
+  ]"
+/>
+```
+
+| Prop | Type | Default | Purpose |
+| --- | --- | --- | --- |
+| `images` | `{ src, alt?, caption?, zoom? }[]` | — | Images to show; `zoom: false` keeps one from zooming |
+| `layout` | `'grid' \| 'scroll'` | `'grid'` | Layout |
+| `cols` | `number` | Image count (up to 6); 2 when scrolling | Images per row or per screen |
+| `loop` | `boolean` | Plugin option `imageGroup.loop`, `false` by default | Whether the zoom view loops |
+
+Without `images`, the component shows its default slot. Wrap each image in the slot in `figure.kawa-image-group__item` and give it a `data-kawa-zoom` attribute to make it part of zoom and browsing.
 
 ## Markdown images only {#markdown-images-only}
 
@@ -93,7 +181,7 @@ The plugin targets standard Markdown image syntax only. Raw HTML `<img>` element
 <img src="/diagram.svg" alt="Diagram">
 ```
 
-Images rendered inside Vue components or custom blocks are likewise excluded—the plugin handles Markdown prose while leaving custom UI to the site.
+Images rendered inside Vue components or custom blocks are likewise excluded, except those of the `KawaImageGroup` component—the plugin handles Markdown prose while leaving custom UI to the site.
 
 ## Customize accessible labels {#customize-labels}
 
@@ -126,6 +214,9 @@ export default defineConfig({
 | --- | --- | --- |
 | `zoom` | `Zoom image: {alt}` | Accessible name announcing that the image can be enlarged |
 | `dialog` | `Image zoom` | Accessible name of the zoom dialog |
+| `previous` | `Previous image` | Previous button of an image group |
+| `next` | `Next image` | Next button of an image group |
+| `close` | `Close` | Close button of the zoom dialog |
 
 ## Styles and theming {#styles}
 
@@ -137,9 +228,14 @@ All plugin styles live in `@layer kawa.plugin` and reference only shared `--kawa
 | `.kawa-image-zoom__figure` | Container wrapping the enlarged image and caption |
 | `.kawa-image-zoom__image` | The enlarged image |
 | `.kawa-image-zoom__caption` | Caption displayed beneath the image |
+| `.kawa-image-zoom__counter` | Position counter at the top when a group is zoomed |
+| `.kawa-image-zoom__button` | Buttons of the zoom dialog, with `--previous`, `--next` and `--close` modifiers |
 | `.kawa-image-group` | The image group container |
 | `.kawa-image-group__item` | The `<figure>` wrapping each image of a group |
 | `.kawa-image-group__caption` | Caption beneath an image in a group |
+| `.kawa-image-group--scroll` | An image group that scrolls sideways |
+| `.kawa-image-group__track` | The scrolling row of such a group |
+| `.kawa-image-group__scroll` | Previous and next buttons beside the scrolling row |
 
 You can adjust the maximum dimensions of the zoomed image via plugin-scoped CSS variables:
 
