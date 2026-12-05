@@ -3,13 +3,14 @@ import type { ImageZoomLabels, ImageZoomPluginOptions } from './labels'
 import type { ImageZoomLocaleLanguages } from './locale'
 import { definePlugin } from 'kawapress'
 import { imageZoomFrontmatterSchema } from './frontmatter-schema'
+import { installImageGroup } from './image-group'
 import { createImageZoomLabelResolver, formatImageZoomLabel } from './labels'
 import { resolveLocaleLanguages } from './locale'
 import { installImageZoom } from './markdown'
 import { imageZoomOptionsPlugin } from './options-module'
 
 export type { ImageZoomLabels, ImageZoomPluginOptions }
-export { formatImageZoomLabel, installImageZoom }
+export { formatImageZoomLabel, installImageGroup, installImageZoom }
 
 const DEFAULT_LOCALE_LANGUAGES: ImageZoomLocaleLanguages = { root: 'en' }
 
@@ -40,6 +41,7 @@ export function imageZoomPlugin(
             localeLanguages,
           }),
         })
+        installImageGroup(markdown)
       })
     },
   })

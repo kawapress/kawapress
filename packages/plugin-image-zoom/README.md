@@ -13,6 +13,7 @@ Click-to-zoom images for KawaPress Markdown content.
 - Focus returns to the image that was opened.
 - Skips the animation when the reader asks for reduced motion.
 - Opt out for one image with `#no-zoom`, or for a page with `imageZoom: false`.
+- Image groups: `::: image-group` shows several images side by side in one row that wraps on narrow screens.
 
 ## Install
 
@@ -39,6 +40,15 @@ export default defineConfig({
 ```
 
 Only the Markdown image syntax is handled. An HTML `<img>` is left alone.
+
+```md
+::: image-group cols=2
+![Light](/light.png "Light theme")
+![Dark](/dark.png "Dark theme")
+:::
+```
+
+An image group puts every image in one row (up to 6, or `cols=N`), wraps on narrow screens and shows each title as a caption.
 
 ## Options
 

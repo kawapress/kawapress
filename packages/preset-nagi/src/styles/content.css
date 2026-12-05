@@ -70,6 +70,11 @@
   margin: 1rem 0;
 }
 
+/* An image group spaces its own images; the theme layer would win otherwise. */
+.nagi-doc :where(.kawa-image-group img) {
+  margin: 0;
+}
+
 .nagi-doc p {
   line-height: 1.75;
 }

@@ -8,6 +8,8 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 ### Added
 
+- **plugin-image-zoom**: image groups. Images inside `::: image-group` sit side by side in one row that wraps on narrow screens; `cols=N` caps the row and each image's title becomes its caption.
+- **preset-nagi**: images inside an image group drop the paragraph margin of body images.
 - **plugin-unocss**: an `iconCollections` option for the default icon preset, so a preset or plugin can resolve `i-<set>-<name>` classes from its own icon set dependency.
 
 ### Fixed
