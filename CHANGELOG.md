@@ -6,6 +6,10 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [2026-12-05] - preset-iori 0.2.0, plugin-katex 0.1.1, plugin-mathjax 0.8.7
+
+Published: `@kawapress/preset-iori` 0.2.0, `@kawapress/plugin-katex` 0.1.1 and `@kawapress/plugin-mathjax` 0.8.7.
+
 ### Added
 
 - **docs**: new guide page "Presets Beyond nagi" on switching presets, using iori, and writing your own preset with `definePreset()`.
@@ -17,7 +21,7 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 ### Removed
 
-- **preset-iori**: `themeConfig.author.avatar`. Nothing rendered it, and the home page design has no avatar.
+- **preset-iori**: `themeConfig.author.avatar`. Nothing rendered it, and the home page design has no avatar. Delete it from your config; TypeScript now reports it as an unknown field.
 
 ### Fixed
 
@@ -452,7 +456,8 @@ What changes for each kind of user:
 - The CSS target is a browser that supports `light-dark()`, so theme override tokens no longer lose their colors in production builds.
 - A release no longer fails when a version is already on npm.
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.2...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-12-05-iori...HEAD
+[2026-12-05]: https://github.com/kawapress/kawapress/compare/v0.10.2...v2026-12-05-iori
 [0.10.2]: https://github.com/kawapress/kawapress/compare/v0.10.1...v0.10.2
 [0.10.1]: https://github.com/kawapress/kawapress/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/kawapress/kawapress/compare/v2026-12-01-openapi...v0.10.0

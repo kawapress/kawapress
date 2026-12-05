@@ -6,6 +6,10 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ## [Unreleased]
 
+## [2026-12-05] - preset-iori 0.2.0、plugin-katex 0.1.1、plugin-mathjax 0.8.7
+
+发布：`@kawapress/preset-iori` 0.2.0、`@kawapress/plugin-katex` 0.1.1、`@kawapress/plugin-mathjax` 0.8.7。
+
 ### 新增
 
 - **文档**：新增指南「nagi 以外的预设」，介绍如何切换预设、iori 的用法，以及用 `definePreset()` 编写自己的预设。
@@ -17,7 +21,7 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ### 移除
 
-- **preset-iori**：`themeConfig.author.avatar`。它从未被渲染，首页设计也没有头像。
+- **preset-iori**：`themeConfig.author.avatar`。它从未被渲染，首页设计也没有头像。请从配置里删掉它，TypeScript 现在会把它报为未知字段。
 
 ### 修复
 
@@ -452,7 +456,8 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 - CSS 目标浏览器改为原生支持 `light-dark()` 的版本，主题覆盖 Token 不再在生产构建中丢失颜色。
 - 发布时某个版本已经在 npm 上，不再让整次发布失败。
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.2...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-12-05-iori...HEAD
+[2026-12-05]: https://github.com/kawapress/kawapress/compare/v0.10.2...v2026-12-05-iori
 [0.10.2]: https://github.com/kawapress/kawapress/compare/v0.10.1...v0.10.2
 [0.10.1]: https://github.com/kawapress/kawapress/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/kawapress/kawapress/compare/v2026-12-01-openapi...v0.10.0
