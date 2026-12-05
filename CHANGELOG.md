@@ -6,6 +6,10 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.10.3] - 2026-12-05
+
+Published: `kawapress`, `create-kawapress`, `@kawapress/preset-nagi` 0.10.3, `@kawapress/plugin-image-zoom` 0.9.2, `@kawapress/plugin-unocss` 0.8.7 and `@kawapress/preset-iori` 0.2.1.
+
 ### Added
 
 - **plugin-image-zoom**: image groups. Images inside `::: image-group` sit side by side in one row that wraps on narrow screens; `cols=N` caps the row and each image's title becomes its caption.
@@ -467,7 +471,8 @@ What changes for each kind of user:
 - The CSS target is a browser that supports `light-dark()`, so theme override tokens no longer lose their colors in production builds.
 - A release no longer fails when a version is already on npm.
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-12-05-iori...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.3...HEAD
+[0.10.3]: https://github.com/kawapress/kawapress/compare/v2026-12-05-iori...v0.10.3
 [2026-12-05]: https://github.com/kawapress/kawapress/compare/v0.10.2...v2026-12-05-iori
 [0.10.2]: https://github.com/kawapress/kawapress/compare/v0.10.1...v0.10.2
 [0.10.1]: https://github.com/kawapress/kawapress/compare/v0.10.0...v0.10.1

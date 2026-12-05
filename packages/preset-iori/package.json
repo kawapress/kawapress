@@ -1,7 +1,7 @@
 {
   "name": "@kawapress/preset-iori",
   "type": "module",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Personal blog preset for KawaPress",
   "license": "MIT",
   "homepage": "https://kawapress.dev/",
