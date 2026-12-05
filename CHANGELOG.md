@@ -13,6 +13,7 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 ### Fixed
 
 - **preset-iori**: the feed icon in the header looked like a Wi-Fi sign, because a theme rule filled its stroked arcs. The feed and appearance icons are now Lucide icons drawn by UnoCSS.
+- **preset-iori**: macOS downloaded the LXGW font subsets even though PingFang and Songti cover the text, because the client loaded them on every page. The client now only registers the faces, and the browser fetches a subset when a character needs it.
 
 ## [2026-12-05] - preset-iori 0.2.0, plugin-katex 0.1.1, plugin-mathjax 0.8.7
 
