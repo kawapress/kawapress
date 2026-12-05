@@ -6,6 +6,11 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- **plugin-image-zoom**: image groups. Images inside `::: image-group` sit side by side in one row that wraps on narrow screens; `cols=N` caps the row and each image's title becomes its caption.
+- **preset-nagi**: images inside an image group drop the paragraph margin of body images.
+
 ## [2026-12-05] - preset-iori 0.2.0, plugin-katex 0.1.1, plugin-mathjax 0.8.7
 
 Published: `@kawapress/preset-iori` 0.2.0, `@kawapress/plugin-katex` 0.1.1 and `@kawapress/plugin-mathjax` 0.8.7.

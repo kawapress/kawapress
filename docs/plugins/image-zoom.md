@@ -1,6 +1,6 @@
 ---
 title: 图片缩放
-description: 点击正文中的图片即可放大查看细节，支持单图关闭、整页关闭，并可自定义无障碍提示文案。
+description: 点击正文中的图片即可放大查看细节，还能用图片组把多张图片排成一行，支持单图关闭、整页关闭，并可自定义无障碍提示文案。
 ---
 
 # 图片缩放
@@ -49,6 +49,40 @@ description: 点击正文中的图片即可放大查看细节，支持单图关�
 imageZoom: false
 ---
 ```
+
+## 图片组 {#image-group}
+
+把几张图片放进 `::: image-group` 容器，它们会在同一行并排展示，适合对比浅色与深色主题、改动前后的截图，或者一组相关的示意图：
+
+```md
+::: image-group
+![浅色标志](/kawapress-logo.png "浅色")
+![深色标志](/kawapress-logo-dark.png "深色")
+:::
+```
+
+::: image-group
+![浅色标志](/kawapress-logo.png "浅色")
+![深色标志](/kawapress-logo-dark.png "深色")
+:::
+
+- 默认一行放下组内全部图片，最多 6 张。屏幕变窄时，每张图片保持一个可读的最小宽度，放不下就自动换到下一行，而不是一起缩成缩略图。
+- 图片的标题（地址后引号里的文字）会显示为图片下方的说明，不再作为悬停提示重复出现。没有标题的图片不显示说明。
+- 组内每张图片照常支持点击放大，`#no-zoom` 与 `imageZoom: false` 同样生效。
+- 图片可以写在同一行、逐行书写，也可以用空行隔开。
+
+用 `cols=N` 限制每行最多几张（N 取 1 到 6），图片较多时可以排成整齐的网格：
+
+```md
+::: image-group cols=2
+![第一步](./step-1.png "第一步")
+![第二步](./step-2.png "第二步")
+![第三步](./step-3.png "第三步")
+![第四步](./step-4.png "第四步")
+:::
+```
+
+容器里只能放 Markdown 图片。混入文字、列表等其他内容，或 `cols` 写错时，构建会直接报错并指出问题，避免页面上出现排版错乱的图片组。
 
 ## 仅作用于 Markdown 图片 {#markdown-images-only}
 
@@ -103,6 +137,9 @@ export default defineConfig({
 | `.kawa-image-zoom__figure` | 包裹大图与说明文字的容器 |
 | `.kawa-image-zoom__image` | 放大后的大图 |
 | `.kawa-image-zoom__caption` | 大图下方的说明文字 |
+| `.kawa-image-group` | 图片组容器 |
+| `.kawa-image-group__item` | 图片组中包裹单张图片的 `<figure>` |
+| `.kawa-image-group__caption` | 图片组中图片下方的说明文字 |
 
 大图的最大展示尺寸由插件私有 CSS 变量控制，可在站点样式中覆盖：
 
@@ -110,6 +147,15 @@ export default defineConfig({
 .kawa-image-zoom {
   --kawa-image-zoom-max-width: min(92vw, 1600px);
   --kawa-image-zoom-max-height: 92vh;
+}
+```
+
+图片组的间距与单张图片的最小宽度同样可以覆盖：
+
+```css
+.kawa-image-group {
+  --kawa-image-group-gap: 0.75rem;
+  --kawa-image-group-min-width: 10rem;
 }
 ```
 

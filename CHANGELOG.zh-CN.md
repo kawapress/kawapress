@@ -6,6 +6,11 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ## [Unreleased]
 
+### 新增
+
+- **plugin-image-zoom**：图片组。`::: image-group` 里的图片在同一行并排展示，窄屏自动换行；`cols=N` 限制每行张数，图片标题显示为下方说明。
+- **preset-nagi**：图片组里的图片不再带正文图片的上下外边距。
+
 ## [2026-12-05] - preset-iori 0.2.0、plugin-katex 0.1.1、plugin-mathjax 0.8.7
 
 发布：`@kawapress/preset-iori` 0.2.0、`@kawapress/plugin-katex` 0.1.1、`@kawapress/plugin-mathjax` 0.8.7。

@@ -47,6 +47,7 @@
     "vite": "catalog:node"
   },
   "dependencies": {
+    "@mdit/plugin-container": "catalog:markdown",
     "zod": "catalog:node"
   },
   "devDependencies": {

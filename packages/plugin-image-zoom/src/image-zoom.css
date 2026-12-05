@@ -68,6 +68,59 @@
     text-align: center;
   }
 
+  /*
+   * An image group: one row of images that wraps on narrow screens. The row
+   * holds at most `--kawa-image-group-columns` images (set per group by the
+   * Markdown rule), and no image gets narrower than the minimum width, so a
+   * narrow screen drops columns instead of shrinking every image.
+   */
+  .kawa-image-group {
+    --kawa-image-group-gap: 0.75rem;
+    --kawa-image-group-min-width: 10rem;
+
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(
+        min(
+          100%,
+          max(
+            var(--kawa-image-group-min-width),
+            (100% - (var(--kawa-image-group-columns, 2) - 1) * var(--kawa-image-group-gap))
+              / var(--kawa-image-group-columns, 2)
+          )
+        ),
+        1fr
+      )
+    );
+    gap: var(--kawa-image-group-gap);
+    align-items: start;
+    margin: 1rem 0;
+  }
+
+  .kawa-image-group__item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: center;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .kawa-image-group__item > img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0;
+  }
+
+  .kawa-image-group__caption {
+    color: var(--kawa-c-text-2);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    text-align: center;
+  }
+
   img[data-kawa-zoom] {
     cursor: zoom-in;
   }

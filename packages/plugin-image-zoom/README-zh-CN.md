@@ -13,6 +13,7 @@ KawaPress Markdown 内容里的点击放大图片。
 - 关闭后焦点回到刚才打开的那张图。
 - 读者设置了减少动态效果时，不播放动画。
 - 单张图片加 `#no-zoom` 退出，整个页面用 `imageZoom: false` 退出。
+- 图片组：`::: image-group` 把几张图片排成一行并排展示，窄屏自动换行。
 
 ## 安装
 
@@ -39,6 +40,15 @@ export default defineConfig({
 ```
 
 只处理 Markdown 的图片语法，HTML 的 `<img>` 不受影响。
+
+```md
+::: image-group cols=2
+![浅色](/light.png "浅色主题")
+![深色](/dark.png "深色主题")
+:::
+```
+
+图片组默认一行放下全部图片（最多 6 张，或用 `cols=N` 指定），窄屏自动换行，图片标题显示为下方说明。
 
 ## 配置项
 

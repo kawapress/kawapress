@@ -75,3 +75,21 @@ test('an image that opts out stays inert and drops the opt-out hash', async ({ p
 
   await expect(page.locator(dialogSelector)).toBeHidden()
 })
+
+test('an image group shows its images side by side and wraps on a phone', async ({ page }) => {
+  await page.goto(sitePath(imageZoomPage))
+
+  const items = page.locator('.kawa-image-group').first().locator('.kawa-image-group__item')
+  await expect(items).toHaveCount(2)
+  await expect(items.first().locator('figcaption')).toBeVisible()
+  await expect(items.first().locator('img')).not.toHaveAttribute('title')
+
+  const boxes = async () => Promise.all([0, 1].map(async index => items.nth(index).boundingBox()))
+  const [first, second] = await boxes()
+  expect(second!.y).toBe(first!.y)
+  expect(second!.x).toBeGreaterThan(first!.x + first!.width)
+
+  await page.setViewportSize({ width: 280, height: 800 })
+  const [narrowFirst, narrowSecond] = await boxes()
+  expect(narrowSecond!.y).toBeGreaterThan(narrowFirst!.y + narrowFirst!.height)
+})

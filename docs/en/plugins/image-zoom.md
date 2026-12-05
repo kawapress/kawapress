@@ -1,6 +1,6 @@
 ---
 title: Image Zoom
-description: Click any Markdown image to view it full-size, with per-image and per-page opt-outs and customizable accessible labels.
+description: Click any Markdown image to view it full-size, lay several images out in one row with image groups, with per-image and per-page opt-outs and customizable accessible labels.
 ---
 
 # Image Zoom
@@ -49,6 +49,40 @@ Set `imageZoom: false` in frontmatter to disable image zoom across the entire pa
 imageZoom: false
 ---
 ```
+
+## Image groups {#image-group}
+
+Put several images inside an `::: image-group` container to show them side by side in one row. It suits light and dark theme comparisons, before-and-after screenshots, or a set of related diagrams:
+
+```md
+::: image-group
+![Light logo](/kawapress-logo.png "Light")
+![Dark logo](/kawapress-logo-dark.png "Dark")
+:::
+```
+
+::: image-group
+![Light logo](/kawapress-logo.png "Light")
+![Dark logo](/kawapress-logo-dark.png "Dark")
+:::
+
+- By default the row holds every image of the group, up to 6. On narrow screens each image keeps a readable minimum width, and images that no longer fit wrap to the next row instead of all shrinking into thumbnails.
+- An image's title (the quoted text after its URL) is shown as a caption beneath it, instead of repeating as a hover tooltip. Images without a title get no caption.
+- Every image in a group still zooms on click, and `#no-zoom` and `imageZoom: false` work as usual.
+- Images can share one line, sit on separate lines, or be separated by blank lines.
+
+Use `cols=N` to cap how many images a row holds (N from 1 to 6), which turns a larger set into a tidy grid:
+
+```md
+::: image-group cols=2
+![Step 1](./step-1.png "Step 1")
+![Step 2](./step-2.png "Step 2")
+![Step 3](./step-3.png "Step 3")
+![Step 4](./step-4.png "Step 4")
+:::
+```
+
+Only Markdown images are allowed inside the container. Text, lists, or any other content, as well as a malformed `cols`, fail the build with a message that points at the problem, so a broken image group never reaches the page.
 
 ## Markdown images only {#markdown-images-only}
 
@@ -103,6 +137,9 @@ All plugin styles live in `@layer kawa.plugin` and reference only shared `--kawa
 | `.kawa-image-zoom__figure` | Container wrapping the enlarged image and caption |
 | `.kawa-image-zoom__image` | The enlarged image |
 | `.kawa-image-zoom__caption` | Caption displayed beneath the image |
+| `.kawa-image-group` | The image group container |
+| `.kawa-image-group__item` | The `<figure>` wrapping each image of a group |
+| `.kawa-image-group__caption` | Caption beneath an image in a group |
 
 You can adjust the maximum dimensions of the zoomed image via plugin-scoped CSS variables:
 
@@ -110,6 +147,15 @@ You can adjust the maximum dimensions of the zoomed image via plugin-scoped CSS 
 .kawa-image-zoom {
   --kawa-image-zoom-max-width: min(92vw, 1600px);
   --kawa-image-zoom-max-height: 92vh;
+}
+```
+
+The gap of an image group and the minimum width of its images can be overridden the same way:
+
+```css
+.kawa-image-group {
+  --kawa-image-group-gap: 0.75rem;
+  --kawa-image-group-min-width: 10rem;
 }
 ```
 
