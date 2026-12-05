@@ -22,7 +22,7 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 ### Fixed
 
 - **plugin-mathjax**: inline formulas sit on the text baseline and no longer stretch the line height; they were raised by an inline-block scroll box. Reaction arrows in `\ce{…}` were missing from build-time output; the plugin now ships the mhchem font extension, so they render.
-- **plugin-katex**: formulas use 1.1em instead of KaTeX's 1.21em, so their capitals match the body text.
+- **plugin-katex**: formulas use 1.1em instead of KaTeX's 1.21em, so their capitals match the body text. Selecting a `\ce{…}` formula no longer shows the invisible X that mhchem uses for spacing, hides `+` under its highlight, or copies the X.
 
 ## [0.10.2] - 2026-12-05
 

@@ -41,3 +41,20 @@ test('the engine comparison shows KaTeX output next to MathJax', async ({ page }
     expect(Math.abs(lines - Math.round(lines))).toBeLessThan(0.05)
   }
 })
+
+test('selecting a KaTeX chemical formula leaves out mhchem\'s phantom X', async ({ page }) => {
+  await page.goto(sitePath(guide))
+
+  const formula = page.locator('.math-compare .katex-html', { hasText: 'H' }).last()
+  await expect(formula.locator('[style*="color:transparent"]').first()).toHaveCSS('user-select', 'none')
+  const selected = await formula.evaluate((element) => {
+    const range = document.createRange()
+    range.selectNodeContents(element)
+    const selection = getSelection()!
+    selection.removeAllRanges()
+    selection.addRange(range)
+    return selection.toString()
+  })
+  expect(selected).toContain('+')
+  expect(selected).not.toContain('X')
+})
