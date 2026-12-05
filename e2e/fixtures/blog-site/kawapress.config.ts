@@ -3,13 +3,13 @@ import { iori } from '@kawapress/preset-iori'
 
 /** A small blog on the iori preset, for its E2E specs and screenshots. */
 export default iori({
-  title: '青川',
+  title: '小川',
   description: '写 Vue 与编译工具的地方',
   locales: { root: { label: '简体中文', lang: 'zh-CN' } },
   base: process.env.KAWAPRESS_BASE,
   hostname: 'https://blog.example.com',
   themeConfig: {
-    author: { name: '青川' },
+    author: { name: '小川' },
     logo: { mark: { light: '/logo-light.svg', dark: '/logo-dark.svg', alt: '' } },
     nav: [
       { text: '文章', link: '/posts/' },

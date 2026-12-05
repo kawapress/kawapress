@@ -7,6 +7,10 @@ const loaded = new Set<string>()
  * `<style>` leaves the head on navigation, which would drop the faces the
  * header and the shared characters already use; holding them as `FontFace`
  * objects keeps the text from flashing back to the fallback font.
+ *
+ * The faces are only registered, never loaded here: the browser fetches a
+ * subset when a character needs it, so a system with PingFang and Songti
+ * downloads none of them.
  */
 export function keepPageFonts(fonts: readonly IoriPageFont[] | undefined): void {
   if (!fonts || typeof FontFace === 'undefined') {
@@ -22,7 +26,7 @@ export function keepPageFonts(fonts: readonly IoriPageFont[] | undefined): void 
       unicodeRange: font.unicodeRange,
     })
     document.fonts.add(face)
-    face.load().catch(() => {
+    face.loaded.catch(() => {
       loaded.delete(font.src)
       document.fonts.delete(face)
     })

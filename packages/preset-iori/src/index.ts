@@ -19,6 +19,7 @@ import { unocssPlugin } from '@kawapress/plugin-unocss'
 import { consola } from 'consola'
 import { definePreset } from 'kawapress'
 import { ioriFontsPlugin } from './fonts'
+import { ioriUnoCSSOptions } from './icons'
 import { resolveIoriPosts } from './theme-config'
 import { ioriThemePlugin } from './theme-plugin'
 
@@ -99,7 +100,7 @@ export function iori(userConfig: IoriConfig = {}): IoriConfig {
       badgePlugin(),
       tocPlugin(),
       emojiPlugin(),
-      unocssPlugin(),
+      unocssPlugin(ioriUnoCSSOptions()),
       codeBlockPlugin(codeBlock),
       shikiPlugin(),
       imageZoomPlugin(),
