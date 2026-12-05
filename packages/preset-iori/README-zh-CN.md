@@ -29,11 +29,11 @@ npm install --save-dev kawapress @kawapress/preset-iori
 import { iori } from '@kawapress/preset-iori'
 
 export default iori({
-  title: '清川',
+  title: '青川',
   hostname: 'https://blog.example.com',
   locales: { root: { label: '简体中文', lang: 'zh-CN' } },
   themeConfig: {
-    author: { name: '清川' },
+    author: { name: '青川' },
     nav: [{ text: '文章', link: '/posts/' }],
     socialLinks: [{ icon: 'github', link: 'https://github.com/your-name' }],
   },
