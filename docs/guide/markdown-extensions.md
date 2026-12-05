@@ -1,3 +1,8 @@
+<script setup lang="ts">
+import MathEngineCompare from '../components/MathEngineCompare.vue'
+import { data as mathSamples } from '../components/math-engines.data.ts'
+</script>
+
 # Markdown 语法扩展
 
 KawaPress 在标准 Markdown 之上提供了一些适合技术文档的语法扩展。
@@ -464,6 +469,10 @@ export function setup() {
 | TeX 覆盖 | [KaTeX 支持的命令](https://katex.org/docs/supported)，含 `mhchem` 化学式 | 更完整，含 `physics`、`bussproofs` 等扩展包，支持 `\label`/`\ref` 自动编号 |
 
 不确定选哪个时，先用 KaTeX；需要 KaTeX 不支持的命令或自动编号再换 MathJax。一个站点只加入其中一个。
+
+下面是两个引擎在构建时渲染同一组公式的实际效果（本站使用 MathJax，这张对比表单独渲染了 KaTeX 的结果）：
+
+<MathEngineCompare :samples="mathSamples" locale="zhCN" />
 
 ### KaTeX {#katex}
 

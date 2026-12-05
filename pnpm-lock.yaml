@@ -75,6 +75,12 @@ catalogs:
       specifier: ^3.5.41
       version: 3.5.41
   markdown:
+    '@mathjax/mathjax-mhchem-font-extension':
+      specifier: 4.1.3
+      version: 4.1.3
+    '@mathjax/mathjax-newcm-font':
+      specifier: 4.1.3
+      version: 4.1.3
     '@mdit-vue/plugin-component':
       specifier: ^3.0.2
       version: 3.0.2
@@ -319,6 +325,9 @@ importers:
       '@kawapress/plugin-image-zoom':
         specifier: workspace:*
         version: link:../packages/plugin-image-zoom
+      '@kawapress/plugin-katex':
+        specifier: workspace:*
+        version: link:../packages/plugin-katex
       '@kawapress/plugin-last-updated':
         specifier: workspace:*
         version: link:../packages/plugin-last-updated
@@ -349,6 +358,9 @@ importers:
       kawapress:
         specifier: workspace:*
         version: link:../packages/kawapress
+      markdown-exit:
+        specifier: catalog:markdown
+        version: 1.3.0
       typedoc:
         specifier: catalog:node
         version: 0.28.20(typescript@6.0.3)
@@ -807,6 +819,12 @@ importers:
 
   packages/plugin-mathjax:
     dependencies:
+      '@mathjax/mathjax-mhchem-font-extension':
+        specifier: catalog:markdown
+        version: 4.1.3
+      '@mathjax/mathjax-newcm-font':
+        specifier: catalog:markdown
+        version: 4.1.3
       '@mdit/plugin-mathjax':
         specifier: catalog:markdown
         version: 1.1.1(markdown-it@14.3.0)
@@ -1819,6 +1837,9 @@ packages:
 
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
+
+  '@mathjax/mathjax-mhchem-font-extension@4.1.3':
+    resolution: {integrity: sha512-WFx0IooitEJq1TXc9V941o8eaZdICSPn8FpsIBDdhkMhb0if61jCvk6vtQN84dlLnNEorK011NfpirMkHYygSQ==}
 
   '@mathjax/mathjax-newcm-font@4.1.3':
     resolution: {integrity: sha512-gzAB3dFHilHX1l5x2xUqRL+1jDQt3Fyza1DkEMVXWC4E8SvsGdlgEza47HYi2WhVcgfkvf4zgUGzuhbq3Pjlew==}
@@ -6209,6 +6230,8 @@ snapshots:
     dependencies:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.5.5
+
+  '@mathjax/mathjax-mhchem-font-extension@4.1.3': {}
 
   '@mathjax/mathjax-newcm-font@4.1.3': {}
 

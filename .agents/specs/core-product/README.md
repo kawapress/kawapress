@@ -580,7 +580,7 @@ Emoji 短代码由独立生成侧插件包 `@kawapress/plugin-emoji` 提供，�
 
 数学公式由独立逻辑插件包 `@kawapress/plugin-mathjax` 提供，不写死在 Core、Shiki 或 nagi 的插件组合中。Generator Plugin 使用与 MarkdownIt 14 兼容的 `@mdit/plugin-mathjax` 1.1 和 MathJax 4，在 Markdown 编译期把 `$…$` 与 `$$…$$` 渲染为包含辅助 MathML 的 SVG。每个页面使用独立的同步 MathJax 实例，页面内公式编号与 `\\label`/`\\ref` 可以连续工作，页面之间不会因构建或访问顺序共享计数器和标签。站点按需安装并显式加入 `plugins`，因此默认 nagi 站点不承担 MathJax 的安装和启动成本；官方文档把本插件声明为构建期开发依赖并通过站点 Config dogfood，`kawapress` 仍是文档站唯一的框架运行依赖。
 
-插件公开 `tex` 配置与适合静态 SVG 的 `svg` 安全子集，并固定使用 SVG、辅助 MathML、无跨公式字体缓存与不拆分行内公式的安全默认值。依赖浏览器事件的 `action` TeX package 不进入默认包集合；用户显式启用时在构建开始阶段给出可执行错误，而不是在 Lite adaptor 中崩溃。生成 HTML 的根节点使用 `data-kawa-math="inline"` 或 `data-kawa-math="block"` 作为稳定边界，并增加 `v-pre` 防止 Vue 编译 MathJax 内部结构；块公式额外使用 `tabindex="0"`，让超宽公式的滚动区域可以通过键盘聚焦。`./runtime-plugin` 只静态导入 MathJax 结构、辅助 MathML 以及最大宽度、横向滚动、SVG 对齐和焦点样式，全部位于 `kawa.plugin` 层，不发送或执行浏览器 MathJax JavaScript。货币等普通美元符号继续遵循 Pandoc 风格 delimiter 规则，并可使用反斜杠转义。
+插件公开 `tex` 配置与适合静态 SVG 的 `svg` 安全子集，并固定使用 SVG、辅助 MathML、无跨公式字体缓存与不拆分行内公式的安全默认值。依赖浏览器事件的 `action` TeX package 不进入默认包集合；用户显式启用时在构建开始阶段给出可执行错误，而不是在 Lite adaptor 中崩溃。生成 HTML 的根节点使用 `data-kawa-math="inline"` 或 `data-kawa-math="block"` 作为稳定边界，并增加 `v-pre` 防止 Vue 编译 MathJax 内部结构；块公式额外使用 `tabindex="0"`，让超宽公式的滚动区域可以通过键盘聚焦。`./runtime-plugin` 只静态导入 MathJax 结构、辅助 MathML 以及最大宽度、块公式横向滚动、SVG 对齐和焦点样式，全部位于 `kawa.plugin` 层，不发送或执行浏览器 MathJax JavaScript。货币等普通美元符号继续遵循 Pandoc 风格 delimiter 规则，并可使用反斜杠转义。行内公式的容器保持 `display: inline`、不设 `overflow`，由 MathJax 写在 SVG 上的 `vertical-align` 对齐文字基线，正文行高不被撑开（带 `overflow` 的 inline-block 会以底边对齐基线，把公式抬高）。mhchem 的反应箭头来自 MathJax 的 mhchem 字体扩展，同步渲染器不能按需加载，插件在模块加载时把 `@mathjax/mathjax-mhchem-font-extension` 加进 newcm SVG 字体。
 
 ### 7.8.1 KaTeX
 
@@ -589,6 +589,7 @@ Emoji 短代码由独立生成侧插件包 `@kawapress/plugin-emoji` 提供，�
 - 行内公式的根 `span.katex` 加 `v-pre data-kawa-math="inline"`；块公式外包 `div[v-pre][data-kawa-math="block"][tabindex="0"]` 作为横向滚动区域。
 - 插件没有 Runtime Plugin，不向全站加样式。页面出现第一个公式时，用 `addPageComponent()` 引入一个不渲染内容的 `KawaKatexStyles` 组件，它静态导入 KaTeX 样式与插件样式，因此样式与字体只进入该页面 chunk，首屏由页面资源收集带出 `<link>`，客户端导航随页面 chunk 加载。
 - 插件的 Vite transform 只处理带 `?kawa-katex` 查询的 `katex.min.css`：整体包进 `@layer kawa.plugin`，并删掉 WOFF 与 TTF 字体源，只保留 WOFF2。
+- `.katex` 字号用 1.1em 代替 KaTeX 默认的 1.21em，让 KaTeX Main 的大写高度与常见无衬线正文一致。
 - 与 MathJax 的取舍：KaTeX 构建快、HTML 小、文字可选中；MathJax 的 TeX 覆盖更全并支持 `\label`/`\ref` 自动编号。
 
 ### 7.9 SSG-MD、llms.txt 与页面复制

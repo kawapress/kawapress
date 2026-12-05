@@ -45,6 +45,8 @@
     "kawapress": "workspace:>=0.8.3 <0.11.0"
   },
   "dependencies": {
+    "@mathjax/mathjax-mhchem-font-extension": "catalog:markdown",
+    "@mathjax/mathjax-newcm-font": "catalog:markdown",
     "@mdit/plugin-mathjax": "catalog:markdown",
     "markdown-exit": "catalog:markdown"
   }

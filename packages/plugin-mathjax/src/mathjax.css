@@ -6,13 +6,17 @@
     white-space: nowrap;
   }
 
+  /*
+   * An inline formula stays an inline box, so MathJax's own `vertical-align`
+   * on the SVG puts it on the text baseline and the line keeps its height. An
+   * inline-block with `overflow` would sit on its bottom edge instead, lifting
+   * the formula and stretching the line.
+   */
   mjx-container[data-kawa-math='inline'] {
-    display: inline-block;
-    overflow-x: auto;
-    overflow-y: hidden;
-    vertical-align: -0.15em;
+    display: inline;
   }
 
+  /* Theme resets often make every SVG a block. */
   mjx-container[data-kawa-math='inline'] > svg {
     display: inline-block;
   }

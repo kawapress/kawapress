@@ -5,6 +5,8 @@ import type {
 } from '@mdit/plugin-mathjax'
 import type { KawaPressPlugin } from 'kawapress'
 import type { MarkdownExit } from 'markdown-exit'
+import { MathJaxMhchemFontExtension } from '@mathjax/mathjax-mhchem-font-extension/js/svg.js'
+import { MathJaxNewcmFont } from '@mathjax/mathjax-newcm-font/js/svg.js'
 import { createMathjaxInstance, mathjax } from '@mdit/plugin-mathjax/sync'
 import { definePlugin, useMarkdownItPlugin } from 'kawapress'
 import { createMarkdownExit } from 'markdown-exit'
@@ -76,6 +78,11 @@ const STATIC_TEX_PACKAGES = [
   'upgreek',
   'verb',
 ] as const satisfies readonly TexPackage[]
+
+// mhchem draws its reaction arrows from a font extension. In a browser MathJax
+// loads it on demand; the synchronous build-time renderer cannot, so without
+// this `\ce{A -> B}` loses its arrow and MathJax logs "Invalid variant: -mhchem".
+MathJaxNewcmFont.addExtension(MathJaxMhchemFontExtension)
 
 type MathKind = 'inline' | 'block'
 type MathRenderer = NonNullable<

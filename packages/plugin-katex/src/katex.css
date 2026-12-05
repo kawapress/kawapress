@@ -1,4 +1,24 @@
 @layer kawa.plugin {
+  /*
+   * KaTeX sets 1.21em, which makes formula capitals taller than the body
+   * text. At 1.1em the cap height of KaTeX Main meets common sans fonts, so an
+   * inline formula reads at the size of its sentence.
+   */
+  .katex {
+    font-size: 1.1em;
+  }
+
+  /*
+   * \phantom, and the \vphantom{X} that mhchem puts before every subscript,
+   * render a real glyph in transparent ink. Selected, the glyph shows in the
+   * selection colour and its highlight covers the next character (`+` turned
+   * into `-`), and copying puts a stray X in the text. Keep it out of the
+   * selection.
+   */
+  .katex-html [style*='color:transparent'] {
+    user-select: none;
+  }
+
   [data-kawa-math='inline'] {
     /* A long inline formula wraps between its terms instead of overflowing. */
     white-space: normal;

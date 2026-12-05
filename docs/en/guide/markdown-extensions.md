@@ -1,3 +1,8 @@
+<script setup lang="ts">
+import MathEngineCompare from '../../components/MathEngineCompare.vue'
+import { data as mathSamples } from '../../components/math-engines.data.ts'
+</script>
+
 # Markdown Extensions
 
 KawaPress adds documentation-oriented extensions on top of standard Markdown.
@@ -462,6 +467,10 @@ Math equations come from an optional plugin, with two engines to choose from. Bo
 | TeX coverage | [Commands KaTeX supports](https://katex.org/docs/supported), including `mhchem` chemistry | Broader, including packages such as `physics` and `bussproofs`, and automatic numbering with `\label`/`\ref` |
 
 If you are unsure, start with KaTeX and switch to MathJax when you need a command KaTeX lacks or automatic numbering. Add only one of them to a site.
+
+Here is what both engines render at build time for the same formulas. This site uses MathJax; the table renders the KaTeX column on its own:
+
+<MathEngineCompare :samples="mathSamples" locale="en" />
 
 ### KaTeX {#katex}
 
