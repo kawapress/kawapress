@@ -6,6 +6,14 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- **plugin-unocss**: an `iconCollections` option for the default icon preset, so a preset or plugin can resolve `i-<set>-<name>` classes from its own icon set dependency.
+
+### Fixed
+
+- **preset-iori**: the feed icon in the header looked like a Wi-Fi sign, because a theme rule filled its stroked arcs. The feed and appearance icons are now Lucide icons drawn by UnoCSS.
+
 ## [2026-12-05] - preset-iori 0.2.0, plugin-katex 0.1.1, plugin-mathjax 0.8.7
 
 Published: `@kawapress/preset-iori` 0.2.0, `@kawapress/plugin-katex` 0.1.1 and `@kawapress/plugin-mathjax` 0.8.7.

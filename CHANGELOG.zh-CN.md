@@ -6,6 +6,14 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ## [Unreleased]
 
+### 新增
+
+- **plugin-unocss**：默认图标预设新增 `iconCollections` 选项，预设或插件可以用自己依赖里的图标集解析 `i-<集>-<名>` 类。
+
+### 修复
+
+- **preset-iori**：顶栏的订阅图标看起来像 Wi-Fi，原因是主题样式把它的描边弧线填实了。订阅与明暗切换图标现在改用 UnoCSS 绘制的 Lucide 图标。
+
 ## [2026-12-05] - preset-iori 0.2.0、plugin-katex 0.1.1、plugin-mathjax 0.8.7
 
 发布：`@kawapress/preset-iori` 0.2.0、`@kawapress/plugin-katex` 0.1.1、`@kawapress/plugin-mathjax` 0.8.7。
