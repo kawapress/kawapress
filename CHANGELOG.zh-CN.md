@@ -6,6 +6,11 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ## [Unreleased]
 
+### 修复
+
+- **plugin-mathjax**：行内公式对齐正文基线，不再撑高行高；之前带横向滚动的 inline-block 把公式抬高了。`\ce{…}` 化学式的反应箭头之前在构建期渲染中缺失，现在随插件带上 mhchem 字体扩展，可以正常显示。
+- **plugin-katex**：公式字号从 KaTeX 默认的 1.21em 改为 1.1em，大写字母高度与正文一致。
+
 ## [0.10.2] - 2026-12-05
 
 发布：`kawapress`、`create-kawapress`、`@kawapress/preset-nagi` 0.10.2，以及新包 `@kawapress/preset-iori` 0.1.0 与 `@kawapress/plugin-katex` 0.1.0。

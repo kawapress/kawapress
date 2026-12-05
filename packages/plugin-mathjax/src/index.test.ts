@@ -57,6 +57,14 @@ Reference $\\ref{shared}$.
     expect(secondPage).not.toContain('mjx-eqn%3Ashared')
   })
 
+  it('draws mhchem reaction arrows from the bundled font extension', async () => {
+    const markdown = await createMarkdown()
+    const html = await markdown.renderAsync('$$\n\\ce{2H2 + O2 -> 2H2O}\n$$\n')
+
+    // The arrow is a glyph of the mhchem font extension (private use area U+E4xx).
+    expect(html).toMatch(/data-c="E4[0-9A-F]{2}"/)
+  })
+
   it('rejects interactive action macros with a static-rendering error', async () => {
     await expect(createMarkdown({
       tex: { packages: ['action'] },

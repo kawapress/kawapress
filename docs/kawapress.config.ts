@@ -2,6 +2,7 @@ import process from 'node:process'
 import commentsPlugin from '@kawapress/plugin-comments'
 import fileTreePlugin from '@kawapress/plugin-file-tree'
 import imageZoomPlugin from '@kawapress/plugin-image-zoom'
+import { katexStylesheetPlugin } from '@kawapress/plugin-katex'
 import lastUpdatedPlugin from '@kawapress/plugin-last-updated'
 import mathjaxPlugin from '@kawapress/plugin-mathjax'
 import mermaidPlugin from '@kawapress/plugin-mermaid'
@@ -19,6 +20,11 @@ export default nagi({
   description: '由 Vite 和 Vue 驱动的静态站点生成器。',
   base: process.env.KAWAPRESS_BASE,
   runtimePlugin: './theme/runtime-plugin.ts',
+  vite: {
+    // The site renders math with MathJax. The engine comparison in the Markdown
+    // guide also shows KaTeX output, and its stylesheet needs the same preparation.
+    plugins: [katexStylesheetPlugin()],
+  },
   plugins: [
     imageZoomPlugin(),
     mathjaxPlugin(),

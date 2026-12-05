@@ -1,4 +1,13 @@
 @layer kawa.plugin {
+  /*
+   * KaTeX sets 1.21em, which makes formula capitals taller than the body
+   * text. At 1.1em the cap height of KaTeX Main meets common sans fonts, so an
+   * inline formula reads at the size of its sentence.
+   */
+  .katex {
+    font-size: 1.1em;
+  }
+
   [data-kawa-math='inline'] {
     /* A long inline formula wraps between its terms instead of overflowing. */
     white-space: normal;

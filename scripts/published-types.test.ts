@@ -81,15 +81,37 @@ function hasSiblingDeclaration(installedDir: string, target: string): boolean {
   return base !== target && ['.d.ts', '.d.mts', '.d.cts'].some(ext => existsSync(join(installedDir, base + ext)))
 }
 
-function shipsTypes(fromDir: string, name: string): boolean {
+/**
+ * Targets that a wildcard export such as `"./js/*": { "import": "./mjs/*" }`
+ * gives the imported subpath, so `pkg/js/svg.js` checks `mjs/svg.d.ts`.
+ */
+function wildcardTargets(exports: unknown, subpath: string): string[] {
+  if (!exports || typeof exports !== 'object' || Array.isArray(exports))
+    return []
+  return Object.entries(exports).flatMap(([key, value]) => {
+    const [prefix, suffix] = key.split('*')
+    if (suffix === undefined || !subpath.startsWith(prefix) || !subpath.endsWith(suffix))
+      return []
+    const match = subpath.slice(prefix.length, subpath.length - suffix.length)
+    return collectTargets(value).map(target => target.replace('*', match))
+  })
+}
+
+function shipsTypes(fromDir: string, name: string, specifier: string): boolean {
   const installedDir = findInstalledDir(fromDir, name)
   if (!installedDir)
     return false
   const manifest = readJson(join(installedDir, 'package.json'))
   if (manifest.types || manifest.typings || JSON.stringify(manifest.exports ?? {}).includes('"types"'))
     return true
-  const entries = [...collectTargets(manifest.exports), manifest.main, manifest.module, 'index.js']
-    .filter((target): target is string => typeof target === 'string')
+  const subpath = `.${specifier.split('?')[0].slice(name.length)}`
+  const entries = [
+    ...collectTargets(manifest.exports),
+    ...wildcardTargets(manifest.exports, subpath),
+    manifest.main,
+    manifest.module,
+    'index.js',
+  ].filter((target): target is string => typeof target === 'string')
   return existsSync(join(installedDir, 'index.d.ts'))
     || entries.some(target => hasSiblingDeclaration(installedDir, target))
 }
@@ -129,7 +151,7 @@ describe('published package types', () => {
         // through their own install. Packages shared with `kawapress` belong in peerDependencies.
         if (!declared.has(name))
           problems.push(`${relative(ROOT, file)}: ${name} is not declared; add it to the dependencies or peerDependencies of ${manifest.name}`)
-        else if (!shipsTypes(dir, name) && !declared.has(typesPackageOf(name)))
+        else if (!shipsTypes(dir, name, specifier) && !declared.has(typesPackageOf(name)))
           problems.push(`${relative(ROOT, file)}: ${name} has no types; add ${typesPackageOf(name)} to the dependencies of ${manifest.name}`)
       }
     }
