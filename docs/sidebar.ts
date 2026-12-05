@@ -59,8 +59,8 @@ export const guideSidebars = defineLocalizedSidebars({
         },
         {
           text: {
-            zhCN: 'nagi 以外的预设',
-            en: 'Presets Beyond nagi',
+            zhCN: '预设',
+            en: 'Presets',
           },
           link: '/guide/presets',
         },
@@ -126,7 +126,7 @@ export const guideSidebars = defineLocalizedSidebars({
   ],
 })
 
-/** 「插件」分区：先讲插件体系与主题，再以一级入口「插件市场」引出官方插件列表。 */
+/** 「插件」分区：先讲插件体系与主题，再以一级入口「插件市场」引出官方预设与官方插件列表。 */
 export const pluginSidebars = defineLocalizedSidebars({
   locales,
   items: [
@@ -165,6 +165,21 @@ export const pluginSidebars = defineLocalizedSidebars({
         en: 'Plugin Market',
       },
       link: '/plugins/',
+    },
+    {
+      text: {
+        zhCN: '官方预设',
+        en: 'Official Presets',
+      },
+      items: [
+        {
+          text: {
+            zhCN: 'iori 博客预设',
+            en: 'iori Blog Preset',
+          },
+          link: '/plugins/iori',
+        },
+      ],
     },
     {
       text: {
