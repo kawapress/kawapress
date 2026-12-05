@@ -94,11 +94,11 @@ interface IoriConfig extends KawapressConfig {
 | `socialLinks` | `SocialLink[]` | 与 nagi 同一类型；`rss` 图标指向订阅源 |
 | `appearance` | `'auto' \| 'light' \| 'dark'` | 与 nagi 同一类型 |
 | `footer` | `boolean \| FooterConfig` | `{ license?, since?, poweredBy? }`；与 nagi 共用 |
-| `author` | `{ name, avatar?, link?, email? }` | 也作为订阅源作者 |
+| `author` | `{ name, link?, email? }` | 页脚版权行，也作为订阅源作者 |
 | `accent` | `string \| { light, dark }` | 强调色 |
 | `posts` | `{ dir?, recent?, archive?, tags?, types? }` | 文章目录（默认 `posts`）、首页篇数（默认 4）、生成页路径、类型与显示名（默认 `blog` 文章、`note` 笔记、`talk` 演讲） |
 | `projects` | `{ name, description, link?, icon? }[]` | 首页“在做的事”与项目页共用 |
-| `sidenotes` | `boolean` | 边注默认显示，默认 `true` |
+| `sidenotes` | `boolean` | 读者未选择前边注默认展开还是收起，默认 `true`；读者的选择记在 `localStorage` 优先 |
 | `labels` | `Partial<IoriLabels>` | 界面文案，按 `lang` 有中英文默认值 |
 
 与 nagi 共存：`logo`、`nav`、`socialLinks`、`appearance`、`footer` 两个 Preset 同名，类型必须一致，由 `kawapress` 核心统一定义并导出（`SiteLogo`、`NavItem`、`SocialLink`、`FooterConfig`）；nagi 的 `footer` 由 `boolean` 放宽为 `boolean | FooterConfig`，`footerLicenseText` 等旧字段保留为兼容写法。iori 独有字段用不会与插件撞名的名字。
