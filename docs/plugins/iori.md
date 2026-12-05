@@ -7,6 +7,22 @@ description: 使用 @kawapress/preset-iori 搭建极简个人博客：文章归�
 
 `@kawapress/preset-iori`（iori，庵）是 KawaPress 官方的个人博客预设，与面向文档站的 nagi 并列。它提供安静的单栏阅读布局，自动生成文章归档与标签页，把脚注渲染为边注，并在构建时按页面实际用字裁剪中文字体，不拖慢首屏。预设的概念以及 nagi 与 iori 的差异见[预设](/guide/presets)。
 
+## 效果预览 {#preview}
+
+下面是用 iori 构建的示例博客。首页是自我介绍、最近文章和项目卡片：
+
+![iori 首页（浅色）](/iori/home-light.webp)
+
+归档页按年份分组，带类型筛选和年份水印：
+
+![iori 归档页（浅色）](/iori/archive-light.webp)
+
+文章页在宽屏下把脚注挂在正文右侧作为边注卡片，深浅色各有一套调校过的配色：
+
+![iori 文章页（浅色）](/iori/post-light.webp)
+
+![iori 文章页（深色）](/iori/post-dark.webp)
+
 ## 快速上手 {#iori-quick-start}
 
 ### 安装 {#install-iori}
@@ -37,13 +53,13 @@ yarn add --dev kawapress @kawapress/preset-iori
 import { iori } from '@kawapress/preset-iori'
 
 export default iori({
-  title: '清川',
+  title: '青川',
   description: '写 Vue 与编译工具的地方',
   hostname: 'https://blog.example.com',
   locales: { root: { label: '简体中文', lang: 'zh-CN' } },
   themeConfig: {
-    author: { name: '清川' },
-    logo: { mark: { initial: '清' } },
+    author: { name: '青川' },
+    logo: { mark: '/logo.svg' },
     nav: [
       { text: '文章', link: '/posts/' },
       { text: '项目', link: '/projects' },
@@ -90,7 +106,7 @@ my-blog/
 3. **项目卡片**：配置了 `themeConfig.projects` 时，在下方以响应式网格展示项目卡片。
 
 ```md
-# 你好，我是清川
+# 你好，我是青川
 
 前端工程师，写 Vue 与编译工具。
 

@@ -24,7 +24,7 @@ description: 从一行 Markdown 到一个能水合的 Vue 组件，中间发生�
 
 ```ts
 export default iori({
-  title: '清川',
+  title: '青川',
   fonts: { body: 'lxgw-neo-xihei', quote: 'lxgw-neo-zhisong' },
 })
 ```

@@ -7,6 +7,22 @@ description: Build a minimalist personal blog with @kawapress/preset-iori — po
 
 `@kawapress/preset-iori` (iori, 庵) is the official KawaPress preset for personal blogs, a sibling of the documentation preset nagi. It gives you a quiet single-column reading layout, generates the post archive and tag pages, renders footnotes as sidenotes, and subsets CJK fonts per page at build time so they do not slow down the first paint. For what a preset is and how nagi and iori differ, see [Presets](/en/guide/presets).
 
+## Preview {#preview}
+
+These are pages of a sample blog built with iori. The home page holds the introduction, the recent posts and the project cards:
+
+![iori home page (light)](/iori/home-light.webp)
+
+The archive groups posts by year, with a type filter and the year as a watermark:
+
+![iori archive (light)](/iori/archive-light.webp)
+
+On wide screens a post hangs its footnotes beside the text as sidenote cards. Light and dark modes each have their own tuned palette:
+
+![iori post page (light)](/iori/post-light.webp)
+
+![iori post page (dark)](/iori/post-dark.webp)
+
 ## Quick Start {#iori-quick-start}
 
 ### Install {#install-iori}
@@ -43,7 +59,7 @@ export default iori({
   locales: { root: { label: 'English', lang: 'en' } },
   themeConfig: {
     author: { name: 'Jane Doe' },
-    logo: { mark: { initial: 'J' } },
+    logo: { mark: '/logo.svg' },
     nav: [
       { text: 'Posts', link: '/posts/' },
       { text: 'Projects', link: '/projects' },

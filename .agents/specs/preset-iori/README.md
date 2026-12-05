@@ -18,12 +18,12 @@
 import { iori } from '@kawapress/preset-iori'
 
 export default iori({
-  title: '清川',
+  title: '青川',
   description: '写 Vue 与编译工具的地方',
   lang: 'zh-CN',
   hostname: 'https://qingchuan.dev',
   themeConfig: {
-    logo: { text: '清川', mark: { initial: '清' } },
+    logo: { text: '青川', mark: { initial: '青' } },
     nav: [{ text: '文章', link: '/posts/' }, { text: '关于', link: '/about' }],
     socialLinks: [{ icon: 'github', link: 'https://github.com/example' }],
   },
