@@ -12,7 +12,7 @@ Published: `@kawapress/preset-iori` 0.2.0, `@kawapress/plugin-katex` 0.1.1 and `
 
 ### Added
 
-- **docs**: new guide page "Presets Beyond nagi" on switching presets, using iori, and writing your own preset with `definePreset()`.
+- **docs**: new guide page "Presets" on switching presets and writing your own with `definePreset()`, and a page of its own for the iori preset under Plugins › Official Presets.
 
 ### Changed
 
