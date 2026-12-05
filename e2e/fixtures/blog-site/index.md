@@ -1,4 +1,4 @@
-# 你好，我是青川
+# 你好，我是小川
 
 前端工程师，写 Vue 与编译工具。正在做 [KawaPress](https://github.com/kawapress/kawapress)，一个以 Vue 为核心的静态站点生成器。
 

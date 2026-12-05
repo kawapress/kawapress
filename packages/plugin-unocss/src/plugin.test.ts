@@ -47,6 +47,18 @@ describe('unocssPlugin', () => {
     ])
   })
 
+  it('resolves icon classes from the icon sets it is given', async () => {
+    const generator = await createGenerator(createUnoCSSConfig({
+      iconCollections: {
+        demo: () => ({ prefix: 'demo', icons: { dot: { body: '<circle cx="8" cy="8" r="4"/>' } }, width: 16, height: 16 }),
+      },
+    }))
+
+    const { css } = await generator.generate(new Set(['i-demo-dot']))
+    expect(css).toContain('.i-demo-dot')
+    expect(css).toContain('circle')
+  })
+
   it('installs the UnoCSS Vite plugins through the public KawaPress hook', async () => {
     const host = await setupGeneratorPlugins({ plugins: [unocssPlugin()] })
 

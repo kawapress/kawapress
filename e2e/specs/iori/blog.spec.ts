@@ -1,3 +1,4 @@
+import process from 'node:process'
 import { expect, test } from '../../support/fixtures'
 import { sitePath } from '../../support/site'
 
@@ -68,6 +69,7 @@ test('a draft builds but stays out of search engines', async ({ page }) => {
 })
 
 test('the fonts are subsets of the characters on the page', async ({ page }) => {
+  test.skip(process.platform === 'darwin', 'PingFang and Songti cover the text, so macOS fetches no subset')
   const fonts: { url: string, size: number }[] = []
   page.on('response', async (response) => {
     if (response.url().includes('/assets/iori-fonts/')) {
@@ -88,6 +90,23 @@ test('the fonts are subsets of the characters on the page', async ({ page }) => 
   for (const font of fonts) {
     expect(font.size).toBeLessThan(200_000)
   }
+})
+
+test('macOS keeps its system fonts and fetches no subset', async ({ page }) => {
+  test.skip(process.platform !== 'darwin', 'Only macOS ships PingFang and Songti')
+  const fonts: string[] = []
+  page.on('request', (request) => {
+    if (request.url().includes('/assets/iori-fonts/')) {
+      fonts.push(request.url())
+    }
+  })
+  await page.goto(sitePath('/posts/hello-iori'))
+  await page.evaluate(() => document.fonts.ready)
+  await page.locator('.iori-nav').getByRole('link', { name: '文章' }).click()
+  await expect(page.locator('.iori-year__title').first()).toHaveText('2026')
+  await page.evaluate(() => document.fonts.ready)
+
+  expect(fonts).toEqual([])
 })
 
 test('navigating keeps the client fonts and replays the entrance', async ({ page }) => {
