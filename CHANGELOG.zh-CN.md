@@ -6,6 +6,10 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ## [Unreleased]
 
+## [0.10.3] - 2026-12-05
+
+发布：`kawapress`、`create-kawapress`、`@kawapress/preset-nagi` 0.10.3，`@kawapress/plugin-image-zoom` 0.9.2，`@kawapress/plugin-unocss` 0.8.7，`@kawapress/preset-iori` 0.2.1。
+
 ### 新增
 
 - **plugin-image-zoom**：图片组。`::: image-group` 里的图片在同一行并排展示，窄屏自动换行；`cols=N` 限制每行张数，图片标题显示为下方说明。
@@ -467,7 +471,8 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 - CSS 目标浏览器改为原生支持 `light-dark()` 的版本，主题覆盖 Token 不再在生产构建中丢失颜色。
 - 发布时某个版本已经在 npm 上，不再让整次发布失败。
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-12-05-iori...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.3...HEAD
+[0.10.3]: https://github.com/kawapress/kawapress/compare/v2026-12-05-iori...v0.10.3
 [2026-12-05]: https://github.com/kawapress/kawapress/compare/v0.10.2...v2026-12-05-iori
 [0.10.2]: https://github.com/kawapress/kawapress/compare/v0.10.1...v0.10.2
 [0.10.1]: https://github.com/kawapress/kawapress/compare/v0.10.0...v0.10.1
