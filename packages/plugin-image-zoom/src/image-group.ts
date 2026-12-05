@@ -1,29 +1,23 @@
 import type { MarkdownItContainerOptions } from '@mdit/plugin-container'
 import type { MarkdownExit, Token } from 'markdown-exit'
 import { container } from '@mdit/plugin-container'
-import type { ImageZoomLabels } from './labels'
 import { useMarkdownItPlugin } from 'kawapress'
-import { ENGLISH_IMAGE_ZOOM_LABELS } from './labels'
+import { DEFAULT_SCROLL_COLUMNS, MAX_IMAGE_GROUP_COLUMNS } from './image-group-context'
 
 const CONTAINER_NAME = 'image-group'
 const OPEN_TOKEN = `container_${CONTAINER_NAME}_open`
 const CLOSE_TOKEN = `container_${CONTAINER_NAME}_close`
 const META_KEY = 'kawapressImageGroup'
 const GROUP_CLASS = 'kawa-image-group'
-/** Most columns an author can ask for; wider rows make every image a thumbnail. */
-const MAX_COLUMNS = 6
-
-/** Columns a scrolling group shows at once when the author picks none. */
-const DEFAULT_SCROLL_COLUMNS = 2
-
-export interface InstallImageGroupOptions {
-  /** Labels of the page being rendered, for the scroll buttons. */
-  resolveLabels?: (path: string) => ImageZoomLabels
-}
+const COMPONENT_NAME = 'KawaImageGroup'
+const MAX_COLUMNS = MAX_IMAGE_GROUP_COLUMNS
+const PROPS_TOKEN = 'image_group_props'
+const PROPS_FENCE = '---'
 
 interface ImageGroupParams {
   columns?: number
   scroll: boolean
+  loop?: boolean
 }
 
 interface ImageGroupMeta {
@@ -31,6 +25,8 @@ interface ImageGroupMeta {
   columns?: number
   /** On the open token: the row scrolls sideways instead of wrapping. */
   scroll?: boolean
+  /** On the open token: the zoom dialog wraps around; unset means the site default. */
+  loop?: boolean
   /** On an image token: it is one item of a group. */
   item?: boolean
 }
@@ -46,50 +42,65 @@ interface ImageGroupMeta {
  * :::
  * ```
  *
- * Each image becomes a `<figure>` and its optional title its caption. The
- * row holds every image (six at most) unless `cols=N` caps it, and an image never shrinks
- * below a readable width, so the row wraps instead. Only images are allowed
- * inside, so a stray paragraph fails the build instead of breaking the grid.
+ * The container renders the runtime `KawaImageGroup` component, with each
+ * image as a `<figure>` in its default slot and its optional title as the
+ * caption. The row holds every image (six at most) unless `cols=N` caps it,
+ * and an image never shrinks below a readable width, so the row wraps
+ * instead. `scroll` keeps the images in one row to swipe through, and `loop`
+ * lets the zoom dialog wrap from the last image to the first. Only images
+ * are allowed inside, so a stray paragraph fails the build instead of
+ * breaking the grid.
  */
-export function installImageGroup(
-  markdown: MarkdownExit,
-  groupOptions: InstallImageGroupOptions = {},
-): void {
+export function installImageGroup(markdown: MarkdownExit): void {
   const options: MarkdownItContainerOptions = {
     name: CONTAINER_NAME,
     validate: params => params.trim().split(/\s+/, 1)[0] === CONTAINER_NAME,
     openRender(tokens, index) {
       const meta = getImageGroupMeta(tokens[index])
-      const columns = meta.columns ?? 1
-      if (!meta.scroll) {
-        return `<div class="${GROUP_CLASS}" style="--kawa-image-group-columns: ${columns}">\n`
-      }
-      return `<div class="${GROUP_CLASS} ${GROUP_CLASS}--scroll" style="--kawa-image-group-columns: ${columns}">\n`
-        + `<div class="${GROUP_CLASS}__track" tabindex="0">\n`
+      const attrs = [
+        meta.scroll ? ' layout="scroll"' : '',
+        ` :cols="${meta.columns ?? 1}"`,
+        meta.loop === undefined ? '' : ` :loop="${meta.loop}"`,
+      ].join('')
+      return `<${COMPONENT_NAME}${attrs}>\n`
     },
-    closeRender(tokens, index, _renderOptions, env) {
-      // The close token carries no meta, so find its open token.
-      const open = findOpenToken(tokens, index)
-      if (!open || !getImageGroupMeta(open).scroll) {
-        return '</div>\n'
-      }
-      const path = (env as { path?: string } | undefined)?.path ?? '/'
-      const labels = groupOptions.resolveLabels?.(path) ?? ENGLISH_IMAGE_ZOOM_LABELS
-      const escape = markdown.utils.escapeHtml
-      return '</div>\n'
-        + `<button type="button" class="${GROUP_CLASS}__scroll ${GROUP_CLASS}__scroll--previous" aria-label="${escape(labels.previous)}" disabled>${CHEVRON_LEFT}</button>\n`
-        + `<button type="button" class="${GROUP_CLASS}__scroll ${GROUP_CLASS}__scroll--next" aria-label="${escape(labels.next)}">${CHEVRON_RIGHT}</button>\n`
-        + '</div>\n'
-    },
+    closeRender: () => `</${COMPONENT_NAME}>\n`,
   }
   useMarkdownItPlugin(markdown, container, options)
 
+  // A `---` block right after the opening line holds the settings as YAML,
+  // the way Slidev and MDC components take props. It must claim the lines
+  // before `hr` and setext headings would read the dashes.
+  markdown.block.ruler.before('hr', 'kawapress:image-group-props', (state, startLine, endLine, silent) => {
+    const last = state.tokens.at(-1)
+    if (last?.type !== OPEN_TOKEN || readLine(state, startLine) !== PROPS_FENCE) {
+      return false
+    }
+    let closeLine = startLine + 1
+    while (closeLine < endLine && readLine(state, closeLine) !== PROPS_FENCE) {
+      closeLine++
+    }
+    if (closeLine >= endLine) {
+      return false
+    }
+    if (!silent) {
+      const token = state.push(PROPS_TOKEN, '', 0)
+      token.block = true
+      token.hidden = true
+      token.map = [startLine, closeLine + 1]
+      token.content = state.getLines(startLine + 1, closeLine, state.blkIndent, false)
+    }
+    state.line = closeLine + 1
+    return true
+  })
+  markdown.renderer.rules[PROPS_TOKEN] = () => ''
+
   markdown.core.ruler.after('inline', 'kawapress:image-group', (state) => {
-    const groups: { open: Token, images: number, params: ImageGroupParams }[] = []
+    const groups: { open: Token, images: number, props?: string }[] = []
 
     for (const token of state.tokens) {
       if (token.type === OPEN_TOKEN) {
-        groups.push({ open: token, images: 0, params: readParams(token.info) })
+        groups.push({ open: token, images: 0 })
         continue
       }
       if (token.type === CLOSE_TOKEN) {
@@ -98,9 +109,11 @@ export function installImageGroup(
           if (group.images === 0) {
             throw new Error('KawaPress image-group needs at least one Markdown image.')
           }
+          const params = readParams(group.open.info, group.props)
           const meta = getImageGroupMeta(group.open)
-          meta.scroll = group.params.scroll
-          meta.columns = group.params.columns ?? (group.params.scroll
+          meta.scroll = params.scroll
+          meta.loop = params.loop
+          meta.columns = params.columns ?? (params.scroll
             ? Math.min(group.images, DEFAULT_SCROLL_COLUMNS)
             : Math.min(group.images, MAX_COLUMNS))
         }
@@ -109,6 +122,10 @@ export function installImageGroup(
 
       const group = groups.at(-1)
       if (!group) {
+        continue
+      }
+      if (token.type === PROPS_TOKEN) {
+        group.props = token.content
         continue
       }
       if (token.type === 'paragraph_open' || token.type === 'paragraph_close') {
@@ -158,49 +175,105 @@ export function installImageGroup(
 }
 
 /**
- * Reads the words after the container name: `scroll` and `cols=N`, each at
- * most once and in any order. Anything else fails the build.
+ * Reads the settings of one group. They are either words after the container
+ * name or a YAML block, named like the props of `KawaImageGroup`:
+ *
+ * ```md
+ * ::: image-group scroll loop cols=2
+ *
+ * ::: image-group
+ * ---
+ * layout: scroll
+ * cols: 2
+ * loop: true
+ * ---
+ * ```
+ *
+ * The YAML block takes one `key: value` per line (quotes optional, `#` starts
+ * a comment). Each setting may appear once, and anything else fails the build,
+ * so a typo never turns into a silently different gallery.
  */
-function readParams(info: string): ImageGroupParams {
+function readParams(info: string, props: string | undefined): ImageGroupParams {
   const params: ImageGroupParams = { scroll: false }
   const words = info.trim().split(/\s+/).slice(1)
+  const seen = new Set<string>()
+  const fail = (detail: string): never => {
+    throw new Error(
+      `KawaPress image-group: ${detail}. Settings are "layout" (grid or scroll), "cols" (1 to ${MAX_COLUMNS}) and "loop" (true or false), written as words ("scroll loop cols=2") or as a YAML block between "---" lines.`,
+    )
+  }
+  const set = (key: string, value: string | undefined): void => {
+    if (seen.has(key)) {
+      fail(`"${key}" is set twice`)
+    }
+    seen.add(key)
+    if (key === 'layout') {
+      if (value !== 'grid' && value !== 'scroll') {
+        fail(`layout must be "grid" or "scroll", found ${JSON.stringify(value ?? '')}`)
+      }
+      params.scroll = value === 'scroll'
+    }
+    else if (key === 'cols') {
+      const columns = value !== undefined && /^\d+$/.test(value) ? Number(value) : Number.NaN
+      if (!(columns >= 1 && columns <= MAX_COLUMNS)) {
+        fail(`cols must be a whole number from 1 to ${MAX_COLUMNS}, found ${JSON.stringify(value ?? '')}`)
+      }
+      params.columns = columns
+    }
+    else if (key === 'loop') {
+      if (value !== undefined && value !== 'true' && value !== 'false') {
+        fail(`loop must be true or false, found ${JSON.stringify(value)}`)
+      }
+      params.loop = value !== 'false'
+    }
+    else {
+      fail(`unknown setting ${JSON.stringify(key)}`)
+    }
+  }
+
+  if (props !== undefined) {
+    if (words.length > 0) {
+      fail('use either words after "image-group" or a YAML block, not both')
+    }
+    for (const raw of props.split('\n')) {
+      const line = raw.replace(/\s+#.*$/, '').trim()
+      if (line === '' || line.startsWith('#')) {
+        continue
+      }
+      const match = /^([a-z]+)\s*:\s*(\S.*)$/i.exec(line)
+      if (!match) {
+        fail(`cannot read the YAML line ${JSON.stringify(raw.trim())}`)
+      }
+      set(match![1], unquote(match![2].trim()))
+    }
+    return params
+  }
+
   for (const word of words) {
-    if (word === 'scroll' && !params.scroll) {
-      params.scroll = true
+    if (word === 'scroll') {
+      set('layout', 'scroll')
       continue
     }
-    const match = params.columns === undefined ? /^cols=(\d+)$/.exec(word) : null
-    const columns = match ? Number(match[1]) : Number.NaN
-    if (!Number.isInteger(columns) || columns < 1 || columns > MAX_COLUMNS) {
-      throw new Error(
-        `KawaPress image-group accepts only "scroll" and "cols=N" with N from 1 to ${MAX_COLUMNS}, found ${JSON.stringify(words.join(' '))}.`,
-      )
+    const [key, value] = word.split('=', 2) as [string, string | undefined]
+    if (key !== 'loop' && key !== 'cols') {
+      fail(`unknown word ${JSON.stringify(word)}`)
     }
-    params.columns = columns
+    set(key, value)
   }
   return params
 }
 
-function findOpenToken(tokens: Token[], closeIndex: number): Token | undefined {
-  let depth = 0
-  for (let index = closeIndex - 1; index >= 0; index--) {
-    const token = tokens[index]
-    if (token.type === CLOSE_TOKEN) {
-      depth++
-    }
-    else if (token.type === OPEN_TOKEN) {
-      if (depth === 0) {
-        return token
-      }
-      depth--
-    }
-  }
-  return undefined
+function unquote(value: string): string {
+  const quoted = /^(["'])(.*)\1$/.exec(value)
+  return quoted ? quoted[2] : value
 }
 
-const ICON_ATTRS = 'viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"'
-const CHEVRON_LEFT = `<svg ${ICON_ATTRS}><path d="m15 18-6-6 6-6"/></svg>`
-const CHEVRON_RIGHT = `<svg ${ICON_ATTRS}><path d="m9 18 6-6-6-6"/></svg>`
+function readLine(
+  state: { src: string, bMarks: number[], tShift: number[], eMarks: number[] },
+  line: number,
+): string {
+  return state.src.slice(state.bMarks[line] + state.tShift[line], state.eMarks[line]).trim()
+}
 
 /**
  * Drops the line breaks and spaces between images, which would otherwise

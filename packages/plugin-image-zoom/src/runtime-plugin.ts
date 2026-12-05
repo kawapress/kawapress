@@ -1,6 +1,8 @@
 import type { ImageZoomRuntimeOptions } from './options-module'
 import { defineRuntimePlugin } from 'kawapress'
 import { imageZoomOptions } from 'virtual:kawapress-image-zoom-options'
+import { imageGroupContextKey } from './image-group-context'
+import ImageGroup from './ImageGroup.vue'
 import { createImageZoomLabelResolver } from './labels'
 import { closeImageZoom, installImageZoom } from './zoom-runtime'
 import './image-zoom.css'
@@ -15,7 +17,13 @@ export default defineRuntimePlugin({
     // resolved the same labels per page path while it rendered the images.
     let currentPath = '/'
 
-    api.vueApp(() => {
+    const runtimeOptions = imageZoomOptions as ImageZoomRuntimeOptions
+    api.vueApp((app) => {
+      app.component('KawaImageGroup', ImageGroup)
+      app.provide(imageGroupContextKey, {
+        resolveLabels: resolvePageLabels,
+        loop: runtimeOptions.imageGroup?.loop ?? false,
+      })
       if (!import.meta.env.SSR) {
         installImageZoom({ resolveLabels: () => resolvePageLabels(currentPath) })
       }

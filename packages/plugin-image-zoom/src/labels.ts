@@ -19,6 +19,11 @@ export interface ImageZoomPluginOptions {
   labels?: Partial<ImageZoomLabels>
   /** Override default labels for one KawaPress locale key. */
   localeLabels?: Record<string, Partial<ImageZoomLabels>>
+  /** Site defaults for image groups. */
+  imageGroup?: {
+    /** Let the zoom dialog wrap from the last image of a group to the first. Default `false`. */
+    loop?: boolean
+  }
 }
 
 export interface ImageZoomLabelSources extends ImageZoomPluginOptions {

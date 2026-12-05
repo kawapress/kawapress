@@ -178,18 +178,19 @@
     --kawa-image-zoom-max-height: calc(100vh - 10rem);
   }
 
-  /* Phones swipe instead, so the buttons sit on the image's lower corners. */
+  /* Phones mostly swipe; the side buttons stay centered over the image edges. */
   @media (max-width: 640px) {
     .kawa-image-zoom--gallery {
       --kawa-image-zoom-max-width: calc(100vw - 1.5rem);
-      --kawa-image-zoom-max-height: calc(100vh - 12rem);
+      --kawa-image-zoom-max-height: calc(100vh - 8rem);
     }
 
-    .kawa-image-zoom__button--previous,
+    .kawa-image-zoom__button--previous {
+      left: max(0.5rem, env(safe-area-inset-left));
+    }
+
     .kawa-image-zoom__button--next {
-      top: auto;
-      bottom: max(1rem, env(safe-area-inset-bottom));
-      transform: none;
+      right: max(0.5rem, env(safe-area-inset-right));
     }
   }
 
@@ -260,6 +261,10 @@
   }
 
   .kawa-image-group__track {
+    display: contents;
+  }
+
+  .kawa-image-group--scroll .kawa-image-group__track {
     display: flex;
     gap: var(--kawa-image-group-gap);
     align-items: start;
@@ -271,7 +276,7 @@
     padding-bottom: 0.5rem;
   }
 
-  .kawa-image-group__track:focus-visible {
+  .kawa-image-group--scroll .kawa-image-group__track:focus-visible {
     outline: 2px solid var(--kawa-c-brand);
     outline-offset: 2px;
   }
@@ -288,9 +293,14 @@
     scroll-snap-align: start;
   }
 
+  /*
+   * The buttons center on the images, not on the whole group: captions and a
+   * taller image would otherwise push them toward the bottom. The component
+   * measures the images and sets `--kawa-image-group-button-top`.
+   */
   .kawa-image-group__scroll {
     position: absolute;
-    top: 50%;
+    top: var(--kawa-image-group-button-top, 50%);
     display: none;
     place-items: center;
     width: 2.25rem;

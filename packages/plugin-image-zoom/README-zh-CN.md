@@ -13,7 +13,9 @@ KawaPress Markdown 内容里的点击放大图片。
 - 关闭后焦点回到刚才打开的那张图。
 - 读者设置了减少动态效果时，不播放动画。
 - 单张图片加 `#no-zoom` 退出，整个页面用 `imageZoom: false` 退出。
-- 图片组：`::: image-group` 把几张图片排成一行并排展示，窄屏自动换行。
+- 图片组：`::: image-group` 把几张图片排成一行并排展示，窄屏自动换行；也可以排成一行横向滚动。
+- 放大后在组内前后切换：显示 `2 / 5` 序号，支持按钮、方向键、触屏滑动与触控板横扫，可选循环。
+- `KawaImageGroup` Vue 组件，props 与容器配置一一对应。
 
 ## 安装
 
@@ -48,14 +50,32 @@ export default defineConfig({
 :::
 ```
 
-图片组默认一行放下全部图片（最多 6 张，或用 `cols=N` 指定），窄屏自动换行，图片标题显示为下方说明。
+图片组默认一行放下全部图片（最多 6 张，或用 `cols=N` 指定），窄屏自动换行，图片标题显示为下方说明。配置可以写成简写或 YAML 块：
+
+```md
+::: image-group scroll loop cols=2
+
+::: image-group
+---
+layout: scroll
+cols: 2
+loop: true
+---
+```
+
+同样的图片组也可以写成 Vue 组件：
+
+```vue
+<KawaImageGroup layout="scroll" :cols="2" loop :images="[{ src: '/light.png', alt: '浅色', caption: '浅色主题' }]" />
+```
 
 ## 配置项
 
 | 选项 | 说明 |
 | --- | --- |
-| `labels` | 改写所有语言的无障碍文字：`zoom` 和 `dialog`。 |
+| `labels` | 改写所有语言的无障碍文字：`zoom`、`dialog`、`previous`、`next` 和 `close`。 |
 | `localeLabels` | 改写某一种语言的文字，`{alt}` 会被替换成图片的 alt 文字。 |
+| `imageGroup.loop` | 让全站图片组放大后循环浏览，单个图片组可用 `loop=false` 关闭。默认 `false`。 |
 
 ## 文档
 

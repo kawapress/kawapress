@@ -9,6 +9,7 @@ import { resolveLocaleLanguages } from './locale'
 import { installImageZoom } from './markdown'
 import { imageZoomOptionsPlugin } from './options-module'
 
+export type { ImageGroupImage, ImageGroupLayout } from './image-group-context'
 export type { ImageZoomLabels, ImageZoomPluginOptions }
 export { formatImageZoomLabel, installImageGroup, installImageZoom }
 
@@ -32,6 +33,7 @@ export function imageZoomPlugin(
           labels: options.labels ?? {},
           localeLabels: options.localeLabels ?? {},
           localeLanguages,
+          imageGroup: { loop: options.imageGroup?.loop ?? false },
         }))
       })
       api.markdown((markdown) => {
@@ -40,7 +42,7 @@ export function imageZoomPlugin(
           localeLanguages,
         })
         installImageZoom(markdown, { resolveLabels })
-        installImageGroup(markdown, { resolveLabels })
+        installImageGroup(markdown)
       })
     },
   })

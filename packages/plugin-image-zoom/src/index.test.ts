@@ -112,7 +112,10 @@ describe('image zoom markdown rule', () => {
   })
 
   it('hands the runtime options to the browser as JSON', async () => {
-    const plugin = imageZoomPlugin({ localeLabels: { en: { dialog: 'Zoomed' } } })
+    const plugin = imageZoomPlugin({
+      imageGroup: { loop: true },
+      localeLabels: { en: { dialog: 'Zoomed' } },
+    })
     const host = await setupGeneratorPlugins({ locales: LOCALES, plugins: [plugin] })
 
     const config: UserConfig = {}
@@ -124,6 +127,7 @@ describe('image zoom markdown rule', () => {
       labels: {},
       localeLabels: { en: { dialog: 'Zoomed' } },
       localeLanguages: { en: 'en', root: 'zh-CN' },
+      imageGroup: { loop: true },
     })
   })
 })

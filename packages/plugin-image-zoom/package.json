@@ -44,7 +44,8 @@
   "peerDependencies": {
     "kawapress": "workspace:>=0.10.0 <0.11.0",
     "markdown-exit": "catalog:markdown",
-    "vite": "catalog:node"
+    "vite": "catalog:node",
+    "vue": "catalog:frontend"
   },
   "dependencies": {
     "@mdit/plugin-container": "catalog:markdown",
@@ -53,6 +54,7 @@
   "devDependencies": {
     "happy-dom": "catalog:dev",
     "markdown-exit": "catalog:markdown",
-    "vite": "catalog:node"
+    "vite": "catalog:node",
+    "vue": "catalog:frontend"
   }
 }

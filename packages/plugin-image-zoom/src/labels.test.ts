@@ -2,17 +2,20 @@ import { describe, expect, it } from 'vitest'
 import { createImageZoomLabelResolver, formatImageZoomLabel } from './labels'
 import { resolveLocaleLanguages } from './locale'
 
+const ENGLISH = { dialog: 'Image zoom', zoom: 'Zoom image: {alt}', previous: 'Previous image', next: 'Next image', close: 'Close' }
+const CHINESE = { dialog: '图片缩放', zoom: '放大图片：{alt}', previous: '上一张', next: '下一张', close: '关闭' }
+
 describe('image zoom labels', () => {
   it('picks built-in labels from the locale language', () => {
     const resolveLabels = createImageZoomLabelResolver({
       localeLanguages: { en: 'en', root: 'zh-CN', ja: 'ja' },
     })
 
-    expect(resolveLabels('/')).toEqual({ dialog: '图片缩放', zoom: '放大图片：{alt}' })
-    expect(resolveLabels('/en/guide')).toEqual({ dialog: 'Image zoom', zoom: 'Zoom image: {alt}' })
+    expect(resolveLabels('/')).toEqual(CHINESE)
+    expect(resolveLabels('/en/guide')).toEqual(ENGLISH)
     // A language without built-in labels falls back to English.
-    expect(resolveLabels('/ja/guide')).toEqual({ dialog: 'Image zoom', zoom: 'Zoom image: {alt}' })
-    expect(resolveLabels('/guide')).toEqual({ dialog: '图片缩放', zoom: '放大图片：{alt}' })
+    expect(resolveLabels('/ja/guide')).toEqual(ENGLISH)
+    expect(resolveLabels('/guide')).toEqual(CHINESE)
   })
 
   it('applies shared overrides before per-locale overrides', () => {
@@ -22,8 +25,8 @@ describe('image zoom labels', () => {
       localeLanguages: { root: 'zh-CN', en: 'en' },
     })
 
-    expect(resolveLabels('/guide')).toEqual({ dialog: 'Enlarged image', zoom: 'Open {alt}' })
-    expect(resolveLabels('/en/guide')).toEqual({ dialog: 'Zoomed image', zoom: 'Open {alt}' })
+    expect(resolveLabels('/guide')).toEqual({ ...CHINESE, dialog: 'Enlarged image', zoom: 'Open {alt}' })
+    expect(resolveLabels('/en/guide')).toEqual({ ...ENGLISH, dialog: 'Zoomed image', zoom: 'Open {alt}' })
   })
 
   it('fills the alt placeholder and drops the separator without alt text', () => {

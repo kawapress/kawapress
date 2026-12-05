@@ -93,3 +93,36 @@ test('an image group shows its images side by side and wraps on a phone', async 
   const [narrowFirst, narrowSecond] = await boxes()
   expect(narrowSecond!.y).toBeGreaterThan(narrowFirst!.y + narrowFirst!.height)
 })
+
+test('a zoomed image group browses with keys and buttons, and a scrolling group scrolls', async ({ page }) => {
+  await page.goto(sitePath(imageZoomPage))
+
+  const group = page.locator('.kawa-image-group--scroll').first()
+  await expect(group).toHaveAttribute('data-loop', '')
+  const images = group.locator('img[data-kawa-zoom]')
+  const count = await images.count()
+  expect(count).toBeGreaterThan(2)
+
+  await images.first().click()
+  const dialog = page.locator(dialogSelector)
+  const counter = dialog.locator('.kawa-image-zoom__counter')
+  await expect(counter).toHaveText(`1 / ${count}`)
+
+  // The group loops, so going back from the first image shows the last.
+  await page.keyboard.press('ArrowLeft')
+  await expect(counter).toHaveText(`${count} / ${count}`)
+  await dialog.locator('.kawa-image-zoom__button--next').click()
+  await expect(counter).toHaveText(`1 / ${count}`)
+  await page.keyboard.press('ArrowRight')
+  await expect(counter).toHaveText(`2 / ${count}`)
+  const second = await images.nth(1).evaluate(image => (image as HTMLImageElement).currentSrc)
+  await expect(dialog.locator('.kawa-image-zoom__image')).toHaveAttribute('src', second)
+
+  await dialog.locator('.kawa-image-zoom__button--close').click()
+  await expect(dialog).toBeHidden()
+
+  const track = group.locator('.kawa-image-group__track')
+  await group.hover()
+  await group.locator('.kawa-image-group__scroll--next').click()
+  await expect.poll(async () => track.evaluate(element => element.scrollLeft)).toBeGreaterThan(0)
+})

@@ -30,10 +30,6 @@ type Direction = 'previous' | 'next'
 const GROUP_SELECTOR = '.kawa-image-group'
 const GROUP_ITEM_SELECTOR = '.kawa-image-group__item'
 const GROUP_CAPTION_SELECTOR = '.kawa-image-group__caption'
-const SCROLL_GROUP_SELECTOR = '.kawa-image-group--scroll'
-const TRACK_SELECTOR = '.kawa-image-group__track'
-const SCROLL_BUTTON_CLASS = 'kawa-image-group__scroll'
-const SCROLL_BUTTON_SELECTOR = `.${SCROLL_BUTTON_CLASS}`
 /** Horizontal distance, in CSS pixels, a swipe needs to change the image. */
 const SWIPE_THRESHOLD = 48
 /** Horizontal wheel distance (a trackpad swipe) that changes the image. */
@@ -54,6 +50,8 @@ let opener: HTMLImageElement | undefined
 /** Zoomable images of the group the open image belongs to, in page order. */
 let group: HTMLImageElement[] = []
 let current = 0
+/** The group asked to wrap from its last image to its first. */
+let loop = false
 let swipe: { id: number, x: number, y: number, dx: number, moved: boolean } | undefined
 let suppressClick = false
 let wheelDelta = 0
@@ -72,9 +70,6 @@ export function installImageZoom(options: InstallImageZoomOptions): void {
   resolveLabels = options.resolveLabels
   document.addEventListener('click', handleClick)
   document.addEventListener('keydown', handleKeydown)
-  // Scroll events do not bubble, so one capturing listener sees every group.
-  document.addEventListener('scroll', handleGroupScroll, { capture: true, passive: true })
-  document.addEventListener('pointerover', handleGroupPointerOver, { passive: true })
 }
 
 /**
@@ -93,6 +88,7 @@ export function openImageZoom(
   zoom.close.setAttribute('aria-label', labels.close)
 
   group = findGroupImages(source)
+  loop = group.length > 1 && source.closest(GROUP_SELECTOR)?.hasAttribute('data-loop') === true
   current = Math.max(0, group.indexOf(source))
   zoom.dialog.classList.toggle(`${DIALOG_CLASS}--gallery`, group.length > 1)
   showImage(current)
@@ -103,13 +99,18 @@ export function openImageZoom(
 }
 
 /**
- * Moves the open dialog to the previous or next image of its group. It does
- * nothing for a single image and at either end of a group: the counter shows
- * where the visitor is, so wrapping around would only disorient.
+ * Moves the open dialog to the previous or next image of its group. At either
+ * end it stops, unless the group set `loop`, which wraps around.
  */
 export function stepImageZoom(direction: Direction): void {
-  const target = current + (direction === 'next' ? 1 : -1)
-  if (!elements?.dialog.open || target < 0 || target >= group.length) {
+  if (!elements?.dialog.open || group.length < 2) {
+    return
+  }
+  let target = current + (direction === 'next' ? 1 : -1)
+  if (loop) {
+    target = (target + group.length) % group.length
+  }
+  if (target < 0 || target >= group.length) {
     return
   }
   showImage(target, direction)
@@ -157,8 +158,8 @@ function showImage(index: number, direction?: Direction): void {
   zoom.next.hidden = !gallery
   if (gallery) {
     zoom.counter.textContent = `${index + 1} / ${group.length}`
-    zoom.previous.disabled = index === 0
-    zoom.next.disabled = index === group.length - 1
+    zoom.previous.disabled = !loop && index === 0
+    zoom.next.disabled = !loop && index === group.length - 1
     preload(group[index - 1])
     preload(group[index + 1])
   }
@@ -197,9 +198,6 @@ function handleClick(event: MouseEvent): void {
   if (event.defaultPrevented || event.button !== 0 || hasModifier(event)) {
     return
   }
-  if (scrollImageGroup(event.target)) {
-    return
-  }
   const image = findZoomableImage(event.target)
   if (!image) {
     return
@@ -219,66 +217,6 @@ function handleKeydown(event: KeyboardEvent): void {
   }
   event.preventDefault()
   openImageZoom(image)
-}
-
-/**
- * Moves a scrolling image group by one image when its side button is pressed.
- * Returns whether the click was such a button.
- */
-function scrollImageGroup(target: EventTarget | null): boolean {
-  const button = target instanceof Element
-    ? target.closest<HTMLButtonElement>(SCROLL_BUTTON_SELECTOR)
-    : null
-  const track = button?.parentElement?.querySelector<HTMLElement>(TRACK_SELECTOR)
-  if (!button || !track) {
-    return false
-  }
-  const item = track.querySelector<HTMLElement>(GROUP_ITEM_SELECTOR)
-  const gap = Number.parseFloat(getComputedStyle(track).columnGap) || 0
-  const step = (item?.offsetWidth ?? track.clientWidth) + gap
-  const direction = button.classList.contains(`${SCROLL_BUTTON_CLASS}--previous`) ? -1 : 1
-  track.scrollBy({ left: direction * step, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
-  return true
-}
-
-function handleGroupScroll(event: Event): void {
-  if (event.target instanceof HTMLElement && event.target.matches(TRACK_SELECTOR)) {
-    updateScrollButtons(event.target)
-  }
-}
-
-/**
- * The buttons only show on hover, so their state is brought up to date the
- * moment a pointer enters the group rather than when the page loads, which
- * keeps the hydrated HTML untouched.
- */
-function handleGroupPointerOver(event: PointerEvent): void {
-  const track = event.target instanceof Element
-    ? event.target.closest(SCROLL_GROUP_SELECTOR)?.querySelector<HTMLElement>(TRACK_SELECTOR)
-    : null
-  if (track) {
-    updateScrollButtons(track)
-  }
-}
-
-function updateScrollButtons(track: HTMLElement): void {
-  const group = track.parentElement
-  if (!group) {
-    return
-  }
-  const max = track.scrollWidth - track.clientWidth
-  const previous = group.querySelector<HTMLButtonElement>(`.${SCROLL_BUTTON_CLASS}--previous`)
-  const next = group.querySelector<HTMLButtonElement>(`.${SCROLL_BUTTON_CLASS}--next`)
-  if (previous) {
-    previous.disabled = track.scrollLeft <= 1
-  }
-  if (next) {
-    next.disabled = track.scrollLeft >= max - 1
-  }
-}
-
-function prefersReducedMotion(): boolean {
-  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 }
 
 function hasModifier(event: MouseEvent): boolean {
@@ -377,17 +315,17 @@ function handleDialogKeydown(event: KeyboardEvent): void {
   if (group.length < 2 || event.altKey || event.ctrlKey || event.metaKey) {
     return
   }
-  const target = {
-    ArrowLeft: current - 1,
-    ArrowRight: current + 1,
-    Home: 0,
-    End: group.length - 1,
-  }[event.key]
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    event.preventDefault()
+    stepImageZoom(event.key === 'ArrowLeft' ? 'previous' : 'next')
+    return
+  }
+  const target = ({ Home: 0, End: group.length - 1 } as Record<string, number>)[event.key]
   if (target === undefined) {
     return
   }
   event.preventDefault()
-  if (target !== current && target >= 0 && target < group.length) {
+  if (target !== current) {
     showImage(target, target > current ? 'next' : 'previous')
   }
 }
@@ -434,7 +372,7 @@ function handlePointerMove(event: PointerEvent): void {
   }
   swipe.moved = true
   // Pull against the edge at either end of the group.
-  const atEdge = (dx > 0 && current === 0) || (dx < 0 && current === group.length - 1)
+  const atEdge = !loop && ((dx > 0 && current === 0) || (dx < 0 && current === group.length - 1))
   swipe.dx = atEdge ? dx * 0.25 : dx
   elements.image.style.transform = `translateX(${swipe.dx}px)`
 }
