@@ -33,12 +33,15 @@ const archive = computed(() => {
 })
 
 const canToggleNotes = computed(() => page.value?.ioriFootnotes === true
-  && theme.value.sidenotes
   && frontmatter.value.sidenotes !== false)
-const showNotes = shallowRef(true)
+// `themeConfig.sidenotes` sets the state before the reader picks one; their pick wins.
+const showNotes = shallowRef(theme.value.sidenotes)
 onMounted(() => {
   try {
-    showNotes.value = window.localStorage.getItem(STORAGE_KEY) !== 'hidden'
+    const stored = window.localStorage.getItem(STORAGE_KEY)
+    if (stored === 'shown' || stored === 'hidden') {
+      showNotes.value = stored === 'shown'
+    }
   }
   catch {}
 })
@@ -71,6 +74,7 @@ function postLink(route: string): string {
         <time v-if="date" class="iori-post__date" :datetime="date">{{ date }}</time>
         <span v-if="duration">· {{ duration }}</span>
         <span v-if="typeName" class="iori-chip">{{ typeName }}</span>
+        <span v-if="post?.event" class="iori-chip">{{ post.event }}</span>
         <span v-if="post?.draft" class="iori-chip iori-chip--draft">{{ theme.labels.draft }}</span>
         <span class="iori-post__spacer" />
         <button

@@ -6,6 +6,19 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ## [Unreleased]
 
+### 新增
+
+- **文档**：新增指南「nagi 以外的预设」，介绍如何切换预设、iori 的用法，以及用 `definePreset()` 编写自己的预设。
+
+### 变更
+
+- **preset-iori**：文章 frontmatter 的 `event`（演讲场合）现在会在文章列表和文章头部显示为胶囊标签。
+- **preset-iori**：`themeConfig.sidenotes: false` 现在让边注在读者点开关之前默认收起，与类型注释一致；此前它只隐藏开关。
+
+### 移除
+
+- **preset-iori**：`themeConfig.author.avatar`。它从未被渲染，首页设计也没有头像。
+
 ### 修复
 
 - **plugin-mathjax**：行内公式对齐正文基线，不再撑高行高；之前带横向滚动的 inline-block 把公式抬高了。`\ce{…}` 化学式的反应箭头之前在构建期渲染中缺失，现在随插件带上 mhchem 字体扩展，可以正常显示。

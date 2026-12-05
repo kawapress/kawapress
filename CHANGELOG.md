@@ -6,6 +6,19 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- **docs**: new guide page "Presets Beyond nagi" on switching presets, using iori, and writing your own preset with `definePreset()`.
+
+### Changed
+
+- **preset-iori**: a talk's `event` frontmatter now shows as a chip in post lists and in the post header.
+- **preset-iori**: `themeConfig.sidenotes: false` now starts sidenotes collapsed until the reader uses the toggle, as its type comment said; before, it only hid the toggle.
+
+### Removed
+
+- **preset-iori**: `themeConfig.author.avatar`. Nothing rendered it, and the home page design has no avatar.
+
 ### Fixed
 
 - **plugin-mathjax**: inline formulas sit on the text baseline and no longer stretch the line height; they were raised by an inline-block scroll box. Reaction arrows in `\ce{…}` were missing from build-time output; the plugin now ships the mhchem font extension, so they render.

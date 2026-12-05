@@ -47,6 +47,7 @@ function duration(post: IoriPost): string {
           <span class="iori-row__title">{{ post.title }}</span>
           <span v-if="post.draft" class="iori-chip iori-chip--draft">{{ theme.labels.draft }}</span>
           <span v-if="typeName(post)" class="iori-chip">{{ typeName(post) }}</span>
+          <span v-if="post.event" class="iori-chip">{{ post.event }}</span>
           <span v-if="langChip(post)" class="iori-chip">{{ langChip(post) }}</span>
         </span>
         <span class="iori-row__time">{{ duration(post) }}</span>

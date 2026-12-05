@@ -13,8 +13,6 @@ import { resolveLogoImage } from 'kawapress'
 /** The person the blog belongs to. Also the default author of the feeds. */
 export interface IoriAuthor {
   name: string
-  /** Image path or URL shown on the home page. */
-  avatar?: string
   /** Page about the author, such as `/about`. */
   link?: string
   email?: string
