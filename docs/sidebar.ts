@@ -57,6 +57,13 @@ export const guideSidebars = defineLocalizedSidebars({
           },
           link: '/guide/deploy',
         },
+        {
+          text: {
+            zhCN: 'nagi 以外的预设',
+            en: 'Presets Beyond nagi',
+          },
+          link: '/guide/presets',
+        },
       ],
     },
     {

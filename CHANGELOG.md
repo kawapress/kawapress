@@ -6,6 +6,19 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- **docs**: new guide page "Presets Beyond nagi" on switching presets, using iori, and writing your own preset with `definePreset()`.
+
+### Changed
+
+- **preset-iori**: a talk's `event` frontmatter now shows as a chip in post lists and in the post header.
+- **preset-iori**: `themeConfig.sidenotes: false` now starts sidenotes collapsed until the reader uses the toggle, as its type comment said; before, it only hid the toggle.
+
+### Removed
+
+- **preset-iori**: `themeConfig.author.avatar`. Nothing rendered it, and the home page design has no avatar.
+
 ## [0.10.2] - 2026-12-05
 
 Published: `kawapress`, `create-kawapress`, `@kawapress/preset-nagi` 0.10.2, and the new `@kawapress/preset-iori` 0.1.0 and `@kawapress/plugin-katex` 0.1.0.

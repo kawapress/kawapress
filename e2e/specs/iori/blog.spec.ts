@@ -30,7 +30,10 @@ test('the archive groups posts by year and filters them by type', async ({ page 
   await page.getByRole('tab', { name: '全部' }).click()
   await expect(page.locator('.iori-row__title')).toHaveCount(4)
   // A post published elsewhere links out.
-  await expect(page.locator('.iori-row', { hasText: '静态站点的下一步' })).toHaveAttribute('href', 'https://example.com/talks/next-ssg')
+  const talk = page.locator('.iori-row', { hasText: '静态站点的下一步' })
+  await expect(talk).toHaveAttribute('href', 'https://example.com/talks/next-ssg')
+  // A talk shows its type and where it was given.
+  await expect(talk.locator('.iori-chip')).toHaveText(['演讲', 'VueConf China 2025'])
 })
 
 test('a post shows its meta, its sidenotes and its neighbours', async ({ page }) => {

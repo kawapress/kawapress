@@ -6,6 +6,19 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ## [Unreleased]
 
+### 新增
+
+- **文档**：新增指南「nagi 以外的预设」，介绍如何切换预设、iori 的用法，以及用 `definePreset()` 编写自己的预设。
+
+### 变更
+
+- **preset-iori**：文章 frontmatter 的 `event`（演讲场合）现在会在文章列表和文章头部显示为胶囊标签。
+- **preset-iori**：`themeConfig.sidenotes: false` 现在让边注在读者点开关之前默认收起，与类型注释一致；此前它只隐藏开关。
+
+### 移除
+
+- **preset-iori**：`themeConfig.author.avatar`。它从未被渲染，首页设计也没有头像。
+
 ## [0.10.2] - 2026-12-05
 
 发布：`kawapress`、`create-kawapress`、`@kawapress/preset-nagi` 0.10.2，以及新包 `@kawapress/preset-iori` 0.1.0 与 `@kawapress/plugin-katex` 0.1.0。
