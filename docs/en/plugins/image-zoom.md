@@ -116,17 +116,12 @@ With `scroll`, the images stay in one row that the reader swipes or scrolls thro
 ![Archive page](/iori/archive-light.webp "Archive")
 :::
 
-### Settings as YAML {#group-attributes}
+### Settings as attributes {#group-attributes}
 
-With several settings, put a YAML block between two `---` lines at the start of the container, written like page frontmatter, with keys named exactly like the props of the `KawaImageGroup` component below. These two groups do the same:
+The settings can also be written as attributes in braces right after the name, the MDC component syntax that Slidev and Nuxt Content use, named exactly like the props of the `KawaImageGroup` component below. These two groups do the same:
 
 ```md
-::: image-group
----
-layout: scroll
-cols: 2
-loop: true
----
+::: image-group{layout="scroll" :cols="2" loop}
 ![Home](./home.png "Home")
 ![Post](./post.png "Post")
 :::
@@ -139,13 +134,13 @@ loop: true
 :::
 ```
 
-| Key | Values | Short form | Purpose |
+| Attribute | Values | Short form | Purpose |
 | --- | --- | --- | --- |
 | `layout` | `grid` (default), `scroll` | `scroll` | Side by side with wrapping, or one row that scrolls |
 | `cols` | 1 to 6 | `cols=N` | Images per row at most; per screen when scrolling |
 | `loop` | `true`, `false` | `loop`, `loop=false` | Whether the zoom view wraps from the last image to the first |
 
-The YAML block takes one `key: value` per line; values may be quoted and `#` starts a comment. In the short form a bare `loop` means `loop=true`. Use either the YAML block or the short form, not both, and set each setting once; a wrong setting fails the build.
+As in MDC, a `:` in front of a name marks a value that is not a string, such as `:cols="2"` or `:loop="false"`, and a bare `loop` means `:loop="true"`. The braces go right after `image-group`. Use either them or the short form, not both, and set each setting once; a wrong setting fails the build.
 
 ### Use it from Vue {#image-group-component}
 

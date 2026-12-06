@@ -10,7 +10,7 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 - **plugin-image-zoom**: zoom into an image group and browse it. The zoom view shows a `2 / 5` counter, previous, next and close buttons, and moves with the arrow keys, `Home`/`End`, touch swipes and horizontal trackpad swipes. A group with `loop` (or the plugin option `imageGroup.loop`) wraps from the last image to the first.
 - **plugin-image-zoom**: `::: image-group scroll` lays a group out in one row that scrolls sideways and snaps to each image.
-- **plugin-image-zoom**: image group settings as a YAML block between `---` lines at the start of the container (`layout`, `cols`, `loop`), next to the short words `scroll`, `loop` and `cols=N`.
+- **plugin-image-zoom**: image group settings as MDC attributes right after the name, `::: image-group{layout="scroll" :cols="2" loop}`, next to the short words `scroll`, `loop` and `cols=N`.
 - **plugin-image-zoom**: the `KawaImageGroup` Vue component, with `images`, `layout`, `cols` and `loop` props. The container renders it too.
 
 ## [0.10.3] - 2026-12-05

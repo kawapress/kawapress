@@ -50,17 +50,11 @@ export default defineConfig({
 :::
 ```
 
-图片组默认一行放下全部图片（最多 6 张，或用 `cols=N` 指定），窄屏自动换行，图片标题显示为下方说明。配置可以写成简写或 YAML 块：
+图片组默认一行放下全部图片（最多 6 张，或用 `cols=N` 指定），窄屏自动换行，图片标题显示为下方说明。配置可以写成简写或 MDC 属性：
 
 ```md
 ::: image-group scroll loop cols=2
-
-::: image-group
----
-layout: scroll
-cols: 2
-loop: true
----
+::: image-group{layout="scroll" :cols="2" loop}
 ```
 
 同样的图片组也可以写成 Vue 组件：
