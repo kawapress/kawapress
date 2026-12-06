@@ -9,9 +9,9 @@ description: Build a minimalist personal blog with @kawapress/preset-iori — po
 
 ## Preview {#preview}
 
-These are pages of a sample blog built with iori. The home page holds the introduction, the recent posts and the project cards; the archive groups posts by year, with a type filter and the year as a watermark; on wide screens a post hangs its footnotes beside the text as sidenote cards, and light and dark modes each have their own tuned palette. Click an image to enlarge it.
+These are pages of a sample blog built with iori. The home page holds the introduction, the recent posts and the project cards; the archive groups posts by year, with a type filter and the year as a watermark; on wide screens a post hangs its footnotes beside the text as sidenote cards, and light and dark modes each have their own tuned palette. Swipe or scroll through them, and click one to enlarge it and step through the rest with the arrow keys or the side buttons.
 
-::: image-group cols=2
+::: image-group{layout="scroll" :cols="2" loop}
 ![iori home page (light)](/iori/home-light.webp "Home")
 ![iori archive (light)](/iori/archive-light.webp "Archive")
 ![iori post page (light)](/iori/post-light.webp "Post · light")

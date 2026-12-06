@@ -6,12 +6,17 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ## [Unreleased]
 
+## [2026-12-06] - plugin-image-zoom 0.10.0、preset-iori 0.2.2
+
+发布：`@kawapress/plugin-image-zoom` 0.10.0、`@kawapress/preset-iori` 0.2.2。
+
 ### 新增
 
 - **plugin-image-zoom**：图片组放大后可以在组内前后切换。放大层显示 `2 / 5` 序号，带上一张、下一张和关闭按钮，支持方向键、`Home`/`End`、触屏滑动和触控板横扫。设置 `loop`（或插件选项 `imageGroup.loop`）后，从最后一张会回到第一张。
 - **plugin-image-zoom**：`::: image-group scroll` 把图片排成一行横向滚动，并吸附到每张图片。
 - **plugin-image-zoom**：图片组配置支持紧跟名字的 MDC 属性写法 `::: image-group{layout="scroll" :cols="2" loop}`，与简写 `scroll`、`loop`、`cols=N` 并存。
 - **plugin-image-zoom**：新增 `KawaImageGroup` Vue 组件，props 为 `images`、`layout`、`cols`、`loop`，容器写法也渲染为这个组件。
+- **preset-iori**：依赖升级到 plugin-image-zoom 0.10.0，博客里的图片组同样可以放大后前后切换、横向滚动。
 
 ## [0.10.3] - 2026-12-05
 
@@ -478,7 +483,8 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 - CSS 目标浏览器改为原生支持 `light-dark()` 的版本，主题覆盖 Token 不再在生产构建中丢失颜色。
 - 发布时某个版本已经在 npm 上，不再让整次发布失败。
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.3...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-12-06-image-zoom...HEAD
+[2026-12-06]: https://github.com/kawapress/kawapress/compare/v0.10.3...v2026-12-06-image-zoom
 [0.10.3]: https://github.com/kawapress/kawapress/compare/v2026-12-05-iori...v0.10.3
 [2026-12-05]: https://github.com/kawapress/kawapress/compare/v0.10.2...v2026-12-05-iori
 [0.10.2]: https://github.com/kawapress/kawapress/compare/v0.10.1...v0.10.2
