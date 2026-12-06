@@ -248,13 +248,34 @@
   }
 
   /*
+   * Once the images have loaded, the component gives each one a width in
+   * proportion to its aspect ratio, so the images in a row share one height
+   * and fill the row.
+   */
+  .kawa-image-group--justified {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .kawa-image-group--justified .kawa-image-group__item {
+    flex: none;
+  }
+
+  .kawa-image-group--justified .kawa-image-group__item > img {
+    width: 100%;
+  }
+
+  /*
    * A scrolling group keeps its images in one row the visitor swipes or
-   * scrolls through. Each image takes its share of `--kawa-image-group-columns`
-   * and leaves a slice of the next one showing, which tells the visitor there
-   * is more to the side.
+   * scrolls through. All images share one height and keep their own aspect
+   * ratio. The height is set so the images are, on average, one share of
+   * `--kawa-image-group-columns` wide, leaving a slice of the next one showing,
+   * which tells the visitor there is more to the side.
    */
   .kawa-image-group--scroll {
     --kawa-image-group-peek: 0.25;
+    /* Row height over share width; the component replaces it with the mean of the loaded images. */
+    --kawa-image-group-ratio: 0.625;
 
     position: relative;
     display: block;
@@ -265,6 +286,7 @@
   }
 
   .kawa-image-group--scroll .kawa-image-group__track {
+    container-type: inline-size;
     display: flex;
     gap: var(--kawa-image-group-gap);
     align-items: start;
@@ -281,16 +303,28 @@
     outline-offset: 2px;
   }
 
+  /* The item is as wide as its image; a long caption wraps instead of widening it. */
   .kawa-image-group--scroll .kawa-image-group__item {
-    flex: 0 0 min(
-      85%,
+    --kawa-image-group-share: min(
+      85cqi,
       max(
         var(--kawa-image-group-min-width),
-        (100% - var(--kawa-image-group-columns, 2) * var(--kawa-image-group-gap))
+        (100cqi - var(--kawa-image-group-columns, 2) * var(--kawa-image-group-gap))
           / (var(--kawa-image-group-columns, 2) + var(--kawa-image-group-peek))
       )
     );
+
+    flex: 0 0 auto;
+    width: min-content;
     scroll-snap-align: start;
+  }
+
+  /* An image too wide for the row is letterboxed so the row height stays the same. */
+  .kawa-image-group--scroll .kawa-image-group__item > img {
+    width: auto;
+    max-width: 85cqi;
+    height: calc(var(--kawa-image-group-share) * var(--kawa-image-group-ratio));
+    object-fit: contain;
   }
 
   /*
