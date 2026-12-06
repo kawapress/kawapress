@@ -116,17 +116,12 @@ imageZoom: false
 ![归档页](/iori/archive-light.webp "归档")
 :::
 
-### 用 YAML 写配置 {#group-attributes}
+### 用属性写配置 {#group-attributes}
 
-配置较多时，可以在容器开头用两行 `---` 包一段 YAML，写法与页面 Frontmatter 相同，键名与下面 `KawaImageGroup` 组件的 props 一一对应。下面两种写法效果相同：
+配置也可以写成紧跟在名字后面的花括号属性，写法与 Slidev、Nuxt Content 的 MDC 组件语法相同，属性名与下面 `KawaImageGroup` 组件的 props 一一对应。下面两种写法效果相同：
 
 ```md
-::: image-group
----
-layout: scroll
-cols: 2
-loop: true
----
+::: image-group{layout="scroll" :cols="2" loop}
 ![首页](./home.png "首页")
 ![文章页](./post.png "文章页")
 :::
@@ -139,13 +134,13 @@ loop: true
 :::
 ```
 
-| 键 | 取值 | 简写 | 说明 |
+| 属性 | 取值 | 简写 | 说明 |
 | --- | --- | --- | --- |
 | `layout` | `grid`（默认）、`scroll` | `scroll` | 并排换行，或一行横向滚动 |
 | `cols` | 1 到 6 | `cols=N` | 每行最多几张；横向滚动时为一屏几张 |
 | `loop` | `true`、`false` | `loop`、`loop=false` | 放大后到末尾是否回到第一张 |
 
-YAML 块每行写一项 `键: 值`，值可加引号，`#` 之后是注释。简写里只写 `loop` 等同于 `loop=true`。YAML 块与简写只能任选一种，同一项不能写两次，写错的配置会在构建时报错。
+和 MDC 一样，属性名前加 `:` 表示值不是字符串，例如 `:cols="2"`、`:loop="false"`；只写 `loop` 等同于 `:loop="true"`。花括号要紧跟在 `image-group` 后面，和简写只能任选一种，同一项不能写两次，写错的配置会在构建时报错。
 
 ### 在 Vue 中使用 {#image-group-component}
 

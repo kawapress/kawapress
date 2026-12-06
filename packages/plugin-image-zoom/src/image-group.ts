@@ -10,9 +10,11 @@ const CLOSE_TOKEN = `container_${CONTAINER_NAME}_close`
 const META_KEY = 'kawapressImageGroup'
 const GROUP_CLASS = 'kawa-image-group'
 const COMPONENT_NAME = 'KawaImageGroup'
+/** The container name, then nothing, whitespace or MDC attributes in braces. */
+const NAME_RE = new RegExp(`^${CONTAINER_NAME}(?:$|\\s|\\{)`)
+/** One MDC attribute: `key`, `key=value`, `key="value"`, or `:key="value"`. */
+const ATTR_RE = /:?([a-z]+)(?:=(?:"([^"]*)"|'([^']*)'|([^\s"'}]+)))?/iy
 const MAX_COLUMNS = MAX_IMAGE_GROUP_COLUMNS
-const PROPS_TOKEN = 'image_group_props'
-const PROPS_FENCE = '---'
 
 interface ImageGroupParams {
   columns?: number
@@ -54,7 +56,7 @@ interface ImageGroupMeta {
 export function installImageGroup(markdown: MarkdownExit): void {
   const options: MarkdownItContainerOptions = {
     name: CONTAINER_NAME,
-    validate: params => params.trim().split(/\s+/, 1)[0] === CONTAINER_NAME,
+    validate: params => NAME_RE.test(params.trim()),
     openRender(tokens, index) {
       const meta = getImageGroupMeta(tokens[index])
       const attrs = [
@@ -68,35 +70,8 @@ export function installImageGroup(markdown: MarkdownExit): void {
   }
   useMarkdownItPlugin(markdown, container, options)
 
-  // A `---` block right after the opening line holds the settings as YAML,
-  // the way Slidev and MDC components take props. It must claim the lines
-  // before `hr` and setext headings would read the dashes.
-  markdown.block.ruler.before('hr', 'kawapress:image-group-props', (state, startLine, endLine, silent) => {
-    const last = state.tokens.at(-1)
-    if (last?.type !== OPEN_TOKEN || readLine(state, startLine) !== PROPS_FENCE) {
-      return false
-    }
-    let closeLine = startLine + 1
-    while (closeLine < endLine && readLine(state, closeLine) !== PROPS_FENCE) {
-      closeLine++
-    }
-    if (closeLine >= endLine) {
-      return false
-    }
-    if (!silent) {
-      const token = state.push(PROPS_TOKEN, '', 0)
-      token.block = true
-      token.hidden = true
-      token.map = [startLine, closeLine + 1]
-      token.content = state.getLines(startLine + 1, closeLine, state.blkIndent, false)
-    }
-    state.line = closeLine + 1
-    return true
-  })
-  markdown.renderer.rules[PROPS_TOKEN] = () => ''
-
   markdown.core.ruler.after('inline', 'kawapress:image-group', (state) => {
-    const groups: { open: Token, images: number, props?: string }[] = []
+    const groups: { open: Token, images: number }[] = []
 
     for (const token of state.tokens) {
       if (token.type === OPEN_TOKEN) {
@@ -109,7 +84,7 @@ export function installImageGroup(markdown: MarkdownExit): void {
           if (group.images === 0) {
             throw new Error('KawaPress image-group needs at least one Markdown image.')
           }
-          const params = readParams(group.open.info, group.props)
+          const params = readParams(group.open.info)
           const meta = getImageGroupMeta(group.open)
           meta.scroll = params.scroll
           meta.loop = params.loop
@@ -122,10 +97,6 @@ export function installImageGroup(markdown: MarkdownExit): void {
 
       const group = groups.at(-1)
       if (!group) {
-        continue
-      }
-      if (token.type === PROPS_TOKEN) {
-        group.props = token.content
         continue
       }
       if (token.type === 'paragraph_open' || token.type === 'paragraph_close') {
@@ -175,31 +146,27 @@ export function installImageGroup(markdown: MarkdownExit): void {
 }
 
 /**
- * Reads the settings of one group. They are either words after the container
- * name or a YAML block, named like the props of `KawaImageGroup`:
+ * Reads the settings of one group. They are either MDC attributes in braces
+ * right after the name, as Slidev and Nuxt Content write component props, or
+ * short words after it:
  *
  * ```md
- * ::: image-group scroll loop cols=2
- *
- * ::: image-group
- * ---
- * layout: scroll
- * cols: 2
- * loop: true
- * ---
+ * ::: image-group{layout="scroll" :cols="2" loop}
+ * ::: image-group scroll cols=2 loop
  * ```
  *
- * The YAML block takes one `key: value` per line (quotes optional, `#` starts
- * a comment). Each setting may appear once, and anything else fails the build,
- * so a typo never turns into a silently different gallery.
+ * A `:` in front of a key marks a value that is not a string, as in MDC; both
+ * `cols="2"` and `:cols="2"` are accepted, and a bare `loop` means true. Each
+ * setting may appear once, and anything else fails the build, so a typo never
+ * turns into a silently different gallery.
  */
-function readParams(info: string, props: string | undefined): ImageGroupParams {
+function readParams(info: string): ImageGroupParams {
   const params: ImageGroupParams = { scroll: false }
-  const words = info.trim().split(/\s+/).slice(1)
+  const source = info.trim().slice(CONTAINER_NAME.length)
   const seen = new Set<string>()
   const fail = (detail: string): never => {
     throw new Error(
-      `KawaPress image-group: ${detail}. Settings are "layout" (grid or scroll), "cols" (1 to ${MAX_COLUMNS}) and "loop" (true or false), written as words ("scroll loop cols=2") or as a YAML block between "---" lines.`,
+      `KawaPress image-group: ${detail}. Settings are "layout" (grid or scroll), "cols" (1 to ${MAX_COLUMNS}) and "loop" (true or false), written as attributes ("image-group{layout=\"scroll\" :cols=\"2\" loop}") or as words ("image-group scroll cols=2 loop").`,
     )
   }
   const set = (key: string, value: string | undefined): void => {
@@ -231,25 +198,37 @@ function readParams(info: string, props: string | undefined): ImageGroupParams {
     }
   }
 
-  if (props !== undefined) {
-    if (words.length > 0) {
-      fail('use either words after "image-group" or a YAML block, not both')
+  if (source.startsWith('{')) {
+    const close = source.indexOf('}')
+    if (close < 0 || source.slice(close + 1).trim() !== '') {
+      fail('attributes must be one {...} block right after "image-group" with nothing after it')
     }
-    for (const raw of props.split('\n')) {
-      const line = raw.replace(/\s+#.*$/, '').trim()
-      if (line === '' || line.startsWith('#')) {
-        continue
+    const body = source.slice(1, close)
+    let index = 0
+    while (true) {
+      while (index < body.length && /\s/.test(body[index])) {
+        index++
       }
-      const match = /^([a-z]+)\s*:\s*(\S.*)$/i.exec(line)
-      if (!match) {
-        fail(`cannot read the YAML line ${JSON.stringify(raw.trim())}`)
+      if (index >= body.length) {
+        break
       }
-      set(match![1], unquote(match![2].trim()))
+      ATTR_RE.lastIndex = index
+      const match = ATTR_RE.exec(body)
+      const end = match ? ATTR_RE.lastIndex : index
+      if (!match || (end < body.length && !/\s/.test(body[end]))) {
+        fail(`cannot read ${JSON.stringify(body.slice(index).split(/\s/, 1)[0])}`)
+      }
+      const [, key, double, single, bare] = match!
+      set(key, double ?? single ?? bare)
+      index = end
     }
     return params
   }
 
-  for (const word of words) {
+  for (const word of source.split(/\s+/).filter(Boolean)) {
+    if (word.includes('{') || word.includes('}')) {
+      fail('attributes go in braces right after the name, as in "image-group{loop}"')
+    }
     if (word === 'scroll') {
       set('layout', 'scroll')
       continue
@@ -261,18 +240,6 @@ function readParams(info: string, props: string | undefined): ImageGroupParams {
     set(key, value)
   }
   return params
-}
-
-function unquote(value: string): string {
-  const quoted = /^(["'])(.*)\1$/.exec(value)
-  return quoted ? quoted[2] : value
-}
-
-function readLine(
-  state: { src: string, bMarks: number[], tShift: number[], eMarks: number[] },
-  line: number,
-): string {
-  return state.src.slice(state.bMarks[line] + state.tShift[line], state.eMarks[line]).trim()
 }
 
 /**

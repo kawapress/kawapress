@@ -55,29 +55,19 @@ describe('image group', () => {
       .toContain('<KawaImageGroup :cols="6">')
   })
 
-  it('reads the settings as words or as a YAML block', () => {
+  it('reads the settings as MDC attributes or as short words', () => {
     const markdown = createMarkdown()
-    const images = '![A](/a.png) ![B](/b.png) ![C](/c.png)'
-    const open = (lines: string[]): string => markdown
-      .render([`::: image-group${lines[0] ?? ''}`, ...lines.slice(1), images, ':::'].join('\n'))
+    const open = (params: string): string => markdown
+      .render(`::: image-group${params}\n![A](/a.png) ![B](/b.png) ![C](/c.png)\n:::`)
       .split('\n', 1)[0]
 
-    expect(open([' scroll loop cols=1'])).toBe('<KawaImageGroup layout="scroll" :cols="1" :loop="true">')
-    expect(open(['', '---', 'layout: scroll', 'cols: 1', 'loop: true', '---']))
-      .toBe('<KawaImageGroup layout="scroll" :cols="1" :loop="true">')
-    expect(open(['', '---', `layout: 'grid'  # the default`, 'loop: false', '---']))
-      .toBe('<KawaImageGroup :cols="3" :loop="false">')
-    expect(open([' loop=false'])).toBe('<KawaImageGroup :cols="3" :loop="false">')
+    expect(open('{layout="scroll" :cols="1" loop}')).toBe('<KawaImageGroup layout="scroll" :cols="1" :loop="true">')
+    expect(open(' scroll loop cols=1')).toBe('<KawaImageGroup layout="scroll" :cols="1" :loop="true">')
+    expect(open(`{ layout='grid' :loop="false" }`)).toBe('<KawaImageGroup :cols="3" :loop="false">')
+    expect(open('{cols="2"}')).toBe('<KawaImageGroup :cols="2">')
+    expect(open(' loop=false')).toBe('<KawaImageGroup :cols="3" :loop="false">')
     // A scrolling row shows two images at once unless cols says otherwise.
-    expect(open(['', '---', 'layout: scroll', '---'])).toBe('<KawaImageGroup layout="scroll" :cols="2">')
-  })
-
-  it('renders nothing for the YAML block', () => {
-    const markdown = createMarkdown()
-
-    expect(markdown.render('::: image-group\n---\nloop: true\n---\n![A](/a.png)\n:::'))
-      .not
-      .toContain('loop: true')
+    expect(open('{layout="scroll"}')).toBe('<KawaImageGroup layout="scroll" :cols="2">')
   })
 
   it('leaves images outside a group alone', () => {
@@ -104,21 +94,21 @@ describe('image group', () => {
     const markdown = createMarkdown()
 
     const cases: [string, string][] = [
-      ['cols=0', 'cols must be a whole number from 1 to 6, found "0"'],
-      ['\n---\ncols: 7\n---', 'cols must be a whole number from 1 to 6, found "7"'],
-      ['cols=two', 'found "two"'],
-      ['gap=2', 'unknown word "gap=2"'],
-      ['\n---\ngap: 2\n---', 'unknown setting "gap"'],
-      ['\n---\nlayout: diag\n---', 'layout must be "grid" or "scroll", found "diag"'],
-      ['\n---\nloop: maybe\n---', 'loop must be true or false, found "maybe"'],
-      [' scroll\n---\nloop: true\n---', 'not both'],
-      ['\n---\nloop: true\nloop: false\n---', '"loop" is set twice'],
-      ['cols=2 cols=3', '"cols" is set twice'],
-      ['\n---\n- loop\n---', 'cannot read the YAML line "- loop"'],
+      [' cols=0', 'cols must be a whole number from 1 to 6, found "0"'],
+      ['{:cols="7"}', 'cols must be a whole number from 1 to 6, found "7"'],
+      [' cols=two', 'found "two"'],
+      [' gap=2', 'unknown word "gap=2"'],
+      ['{gap="2"}', 'unknown setting "gap"'],
+      ['{layout="diag"}', 'layout must be "grid" or "scroll", found "diag"'],
+      ['{:loop="maybe"}', 'loop must be true or false, found "maybe"'],
+      [' {loop}', 'right after the name'],
+      ['{loop} scroll', 'nothing after it'],
+      ['{loop loop}', '"loop" is set twice'],
+      [' cols=2 cols=3', '"cols" is set twice'],
+      ['{cols="2"x}', 'cannot read'],
     ]
     for (const [params, message] of cases) {
-      const info = params.startsWith('\n') || params.startsWith(' ') ? params : ` ${params}`
-      expect(() => markdown.render(`::: image-group${info}\n![A](/a.png)\n:::`))
+      expect(() => markdown.render(`::: image-group${params}\n![A](/a.png)\n:::`))
         .toThrow(message)
     }
   })

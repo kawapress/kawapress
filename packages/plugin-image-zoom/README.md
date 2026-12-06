@@ -50,17 +50,11 @@ Only the Markdown image syntax is handled. An HTML `<img>` is left alone.
 :::
 ```
 
-An image group puts every image in one row (up to 6, or `cols=N`), wraps on narrow screens and shows each title as a caption. Settings can be words or a YAML block:
+An image group puts every image in one row (up to 6, or `cols=N`), wraps on narrow screens and shows each title as a caption. Settings can be words or MDC attributes:
 
 ```md
 ::: image-group scroll loop cols=2
-
-::: image-group
----
-layout: scroll
-cols: 2
-loop: true
----
+::: image-group{layout="scroll" :cols="2" loop}
 ```
 
 The same group as a Vue component:
