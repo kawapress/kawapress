@@ -6,6 +6,10 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Changed
+
+- **plugin-image-zoom**: the images in an image group row share one height and keep their own aspect ratio, so screenshots of different shapes line up. A wrapping row is filled exactly, and a short last row keeps the height of the rows above.
+
 ## [2026-12-06] - plugin-image-zoom 0.10.0, preset-iori 0.2.2
 
 Published: `@kawapress/plugin-image-zoom` 0.10.0 and `@kawapress/preset-iori` 0.2.2.

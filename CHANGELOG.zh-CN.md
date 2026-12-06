@@ -6,6 +6,10 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ## [Unreleased]
 
+### 变更
+
+- **plugin-image-zoom**：图片组同一行的图片高度相同、宽度按各自比例伸缩，比例不同的截图也能对齐。换行布局的每一行刚好占满，末行不足时沿用前面几行的高度。
+
 ## [2026-12-06] - plugin-image-zoom 0.10.0、preset-iori 0.2.2
 
 发布：`@kawapress/plugin-image-zoom` 0.10.0、`@kawapress/preset-iori` 0.2.2。

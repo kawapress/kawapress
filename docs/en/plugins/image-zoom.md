@@ -68,11 +68,12 @@ Put several images inside an `::: image-group` container to show them side by si
 :::
 
 - By default the row holds every image of the group, up to 6. On narrow screens each image keeps a readable minimum width, and images that no longer fit wrap to the next row instead of all shrinking into thumbnails.
+- The images in a row share one height and fill the row exactly, each as wide as its aspect ratio calls for, so screenshots of different shapes still line up. A short last row keeps the height of the rows above instead of stretching.
 - An image's title (the quoted text after its URL) is shown as a caption beneath it, instead of repeating as a hover tooltip. Images without a title get no caption.
 - Every image in a group still zooms on click, and `#no-zoom` and `imageZoom: false` work as usual.
 - Images can share one line, sit on separate lines, or be separated by blank lines.
 
-Use `cols=N` to cap how many images a row holds (N from 1 to 6), which turns a larger set into a tidy grid:
+Use `cols=N` to cap how many images a row holds (N from 1 to 6), which spreads a larger set over several rows:
 
 ```md
 ::: image-group cols=2
@@ -98,7 +99,7 @@ By default the view stops at either end and the button there dims. Add `loop` to
 
 ### Scroll sideways {#scroll-layout}
 
-With `scroll`, the images stay in one row that the reader swipes or scrolls through instead of wrapping. Each scroll snaps to the edge of an image, and a slice of the next image shows on the right as a hint that there is more. Here `cols=N` is how many images fit on one screen, 2 by default. With a mouse, hovering the row shows previous and next buttons on its sides.
+With `scroll`, the images stay in one row that the reader swipes or scrolls through instead of wrapping. The images in the row share one height and keep their own aspect ratio, so screenshots of different shapes still line up. Each scroll snaps to the edge of an image, and a slice of the next image shows on the right as a hint that there is more. Here `cols=N` is how many images fit on one screen, 2 by default. With a mouse, hovering the row shows previous and next buttons on its sides.
 
 ```md
 ::: image-group scroll loop
@@ -228,6 +229,7 @@ All plugin styles live in `@layer kawa.plugin` and reference only shared `--kawa
 | `.kawa-image-group` | The image group container |
 | `.kawa-image-group__item` | The `<figure>` wrapping each image of a group |
 | `.kawa-image-group__caption` | Caption beneath an image in a group |
+| `.kawa-image-group--justified` | A wrapping image group whose images have loaded and been laid out in rows of one height |
 | `.kawa-image-group--scroll` | An image group that scrolls sideways |
 | `.kawa-image-group__track` | The scrolling row of such a group |
 | `.kawa-image-group__scroll` | Previous and next buttons beside the scrolling row |

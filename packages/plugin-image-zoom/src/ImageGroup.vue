@@ -7,6 +7,7 @@ import {
   imageGroupContextKey,
   MAX_IMAGE_GROUP_COLUMNS,
 } from './image-group-context'
+import { justifyImageRows, scrollRowRatio } from './image-group-layout'
 import { ENGLISH_IMAGE_ZOOM_LABELS, formatImageZoomLabel } from './labels'
 
 const props = withDefaults(defineProps<{
@@ -97,7 +98,69 @@ function updateButtonTop(): void {
   buttonTop.value = `${(top + bottom) / 2 - bounds.top}px`
 }
 
+/** Width over height of an image, once it has loaded. */
+function aspectOf(image: HTMLImageElement | null): number | undefined {
+  return image && image.naturalWidth > 0 && image.naturalHeight > 0
+    ? image.naturalWidth / image.naturalHeight
+    : undefined
+}
+
+/** Row height over share width in the `scroll` layout, from the images loaded so far. */
+const ratio = shallowRef<number>()
+
+function updateRatio(): void {
+  const element = track.value
+  if (!element || !scroll.value) {
+    return
+  }
+  const aspects = [...element.querySelectorAll<HTMLImageElement>('img')]
+    .map(aspectOf)
+    .filter(aspect => aspect !== undefined)
+  ratio.value = scrollRowRatio(aspects) ?? ratio.value
+}
+
+const root = useTemplateRef<HTMLElement>('root')
+/** Whether the grid rows are sized by `justifyImageRows`; until then the CSS grid lays them out. */
+const justified = shallowRef(false)
+
+/** Resolves a `px`, `rem` or `em` length the way the group's CSS sees it. */
+function toPixels(length: string, element: HTMLElement): number {
+  const value = Number.parseFloat(length) || 0
+  if (length.trim().endsWith('rem')) {
+    return value * Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
+  }
+  if (length.trim().endsWith('em')) {
+    return value * Number.parseFloat(getComputedStyle(element).fontSize)
+  }
+  return value
+}
+
+function updateRows(): void {
+  const element = root.value
+  if (!element || scroll.value) {
+    return
+  }
+  const items = [...element.querySelectorAll<HTMLElement>('.kawa-image-group__item')]
+  const aspects = items.map(item => aspectOf(item.querySelector('img')))
+  if (aspects.some(aspect => aspect === undefined)) {
+    justified.value = false
+    items.forEach(item => item.style.removeProperty('width'))
+    return
+  }
+  const style = getComputedStyle(element)
+  const widths = justifyImageRows(aspects as number[], {
+    width: element.getBoundingClientRect().width,
+    gap: Number.parseFloat(style.columnGap) || 0,
+    minWidth: toPixels(style.getPropertyValue('--kawa-image-group-min-width'), element),
+    columns: columns.value,
+  })
+  items.forEach((item, index) => item.style.setProperty('width', `${widths[index]}px`))
+  justified.value = true
+}
+
 function update(): void {
+  updateRatio()
+  updateRows()
   updateEdges()
   updateButtonTop()
 }
@@ -106,11 +169,11 @@ let observer: ResizeObserver | undefined
 
 onMounted(() => {
   update()
-  const element = track.value
-  if (scroll.value && element) {
+  const element = root.value
+  if (element) {
     observer = new ResizeObserver(update)
     observer.observe(element)
-    // Images that finish loading change their height.
+    // Images that finish loading bring their size.
     element.addEventListener('load', update, true)
   }
 })
@@ -120,9 +183,14 @@ onBeforeUnmount(() => observer?.disconnect())
 
 <template>
   <div
+    ref="root"
     class="kawa-image-group"
-    :class="{ 'kawa-image-group--scroll': scroll }"
-    :style="{ '--kawa-image-group-columns': columns, '--kawa-image-group-button-top': buttonTop }"
+    :class="{ 'kawa-image-group--scroll': scroll, 'kawa-image-group--justified': justified }"
+    :style="{
+      '--kawa-image-group-columns': columns,
+      '--kawa-image-group-ratio': ratio,
+      '--kawa-image-group-button-top': buttonTop,
+    }"
     :data-loop="loop ? '' : undefined"
   >
     <!-- In the grid layout the track takes no box (display: contents). -->
