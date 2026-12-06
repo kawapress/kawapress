@@ -9,9 +9,9 @@ description: 使用 @kawapress/preset-iori 搭建极简个人博客：文章归�
 
 ## 效果预览 {#preview}
 
-下面是用 iori 构建的示例博客：首页放自我介绍、最近文章和项目卡片；归档页按年份分组，带类型筛选和年份水印；文章页在宽屏下把脚注挂在正文右侧作为边注卡片，深浅色各有一套调校过的配色。点击图片可以放大。
+下面是用 iori 构建的示例博客：首页放自我介绍、最近文章和项目卡片；归档页按年份分组，带类型筛选和年份水印；文章页在宽屏下把脚注挂在正文右侧作为边注卡片，深浅色各有一套调校过的配色。左右滑动浏览，点击图片放大后可以用方向键或两侧按钮前后切换。
 
-::: image-group cols=2
+::: image-group{layout="scroll" :cols="2" loop}
 ![iori 首页（浅色）](/iori/home-light.webp "首页")
 ![iori 归档页（浅色）](/iori/archive-light.webp "归档页")
 ![iori 文章页（浅色）](/iori/post-light.webp "文章页 · 浅色")

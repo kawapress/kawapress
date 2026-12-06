@@ -6,12 +6,17 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [2026-12-06] - plugin-image-zoom 0.10.0, preset-iori 0.2.2
+
+Published: `@kawapress/plugin-image-zoom` 0.10.0 and `@kawapress/preset-iori` 0.2.2.
+
 ### Added
 
 - **plugin-image-zoom**: zoom into an image group and browse it. The zoom view shows a `2 / 5` counter, previous, next and close buttons, and moves with the arrow keys, `Home`/`End`, touch swipes and horizontal trackpad swipes. A group with `loop` (or the plugin option `imageGroup.loop`) wraps from the last image to the first.
 - **plugin-image-zoom**: `::: image-group scroll` lays a group out in one row that scrolls sideways and snaps to each image.
 - **plugin-image-zoom**: image group settings as MDC attributes right after the name, `::: image-group{layout="scroll" :cols="2" loop}`, next to the short words `scroll`, `loop` and `cols=N`.
 - **plugin-image-zoom**: the `KawaImageGroup` Vue component, with `images`, `layout`, `cols` and `loop` props. The container renders it too.
+- **preset-iori**: depends on plugin-image-zoom 0.10.0, so image groups in a blog can be browsed when zoomed and scroll sideways too.
 
 ## [0.10.3] - 2026-12-05
 
@@ -478,7 +483,8 @@ What changes for each kind of user:
 - The CSS target is a browser that supports `light-dark()`, so theme override tokens no longer lose their colors in production builds.
 - A release no longer fails when a version is already on npm.
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.3...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-12-06-image-zoom...HEAD
+[2026-12-06]: https://github.com/kawapress/kawapress/compare/v0.10.3...v2026-12-06-image-zoom
 [0.10.3]: https://github.com/kawapress/kawapress/compare/v2026-12-05-iori...v0.10.3
 [2026-12-05]: https://github.com/kawapress/kawapress/compare/v0.10.2...v2026-12-05-iori
 [0.10.2]: https://github.com/kawapress/kawapress/compare/v0.10.1...v0.10.2
