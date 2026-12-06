@@ -747,6 +747,9 @@ importers:
       vite:
         specifier: catalog:node
         version: 8.2.2(@types/node@26.2.0)(jiti@2.7.0)(yaml@2.9.0)
+      vue:
+        specifier: catalog:frontend
+        version: 3.5.41(typescript@6.0.3)
 
   packages/plugin-katex:
     dependencies:

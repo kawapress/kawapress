@@ -6,6 +6,12 @@ export interface ImageZoomLabels {
   zoom: string
   /** Accessible name of the zoom dialog. */
   dialog: string
+  /** Button that shows the previous image of a group. */
+  previous: string
+  /** Button that shows the next image of a group. */
+  next: string
+  /** Button that closes the zoom dialog. */
+  close: string
 }
 
 export interface ImageZoomPluginOptions {
@@ -13,6 +19,11 @@ export interface ImageZoomPluginOptions {
   labels?: Partial<ImageZoomLabels>
   /** Override default labels for one KawaPress locale key. */
   localeLabels?: Record<string, Partial<ImageZoomLabels>>
+  /** Site defaults for image groups. */
+  imageGroup?: {
+    /** Let the zoom dialog wrap from the last image of a group to the first. Default `false`. */
+    loop?: boolean
+  }
 }
 
 export interface ImageZoomLabelSources extends ImageZoomPluginOptions {
@@ -22,11 +33,17 @@ export interface ImageZoomLabelSources extends ImageZoomPluginOptions {
 export const ENGLISH_IMAGE_ZOOM_LABELS: ImageZoomLabels = {
   zoom: 'Zoom image: {alt}',
   dialog: 'Image zoom',
+  previous: 'Previous image',
+  next: 'Next image',
+  close: 'Close',
 }
 
 export const CHINESE_IMAGE_ZOOM_LABELS: ImageZoomLabels = {
   zoom: '放大图片：{alt}',
   dialog: '图片缩放',
+  previous: '上一张',
+  next: '下一张',
+  close: '关闭',
 }
 
 const ALT_PLACEHOLDER_RE = /\{alt\}/g

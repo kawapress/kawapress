@@ -6,6 +6,13 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ## [Unreleased]
 
+### 新增
+
+- **plugin-image-zoom**：图片组放大后可以在组内前后切换。放大层显示 `2 / 5` 序号，带上一张、下一张和关闭按钮，支持方向键、`Home`/`End`、触屏滑动和触控板横扫。设置 `loop`（或插件选项 `imageGroup.loop`）后，从最后一张会回到第一张。
+- **plugin-image-zoom**：`::: image-group scroll` 把图片排成一行横向滚动，并吸附到每张图片。
+- **plugin-image-zoom**：图片组配置可以写成容器开头两行 `---` 之间的 YAML 块（`layout`、`cols`、`loop`），与简写 `scroll`、`loop`、`cols=N` 并存。
+- **plugin-image-zoom**：新增 `KawaImageGroup` Vue 组件，props 为 `images`、`layout`、`cols`、`loop`，容器写法也渲染为这个组件。
+
 ## [0.10.3] - 2026-12-05
 
 发布：`kawapress`、`create-kawapress`、`@kawapress/preset-nagi` 0.10.3，`@kawapress/plugin-image-zoom` 0.9.2，`@kawapress/plugin-unocss` 0.8.7，`@kawapress/preset-iori` 0.2.1。

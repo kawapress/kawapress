@@ -1,6 +1,6 @@
 ---
 title: 图片缩放
-description: 点击正文中的图片即可放大查看细节，还能用图片组把多张图片排成一行，支持单图关闭、整页关闭，并可自定义无障碍提示文案。
+description: 点击正文中的图片即可放大查看细节，还能用图片组把多张图片排成一行或横向滚动、放大后前后切换，支持单图关闭、整页关闭，并可自定义无障碍提示文案。
 ---
 
 # 图片缩放
@@ -24,6 +24,7 @@ description: 点击正文中的图片即可放大查看细节，还能用图片�
 - 用鼠标点击图片，或用 `Tab` 键将焦点移至图片后按 `Enter` / 空格键，即可放大查看。
 - 按 `Esc`、点击放大层任意位置或滚动滚轮，即可关闭预览。
 - 关闭后，键盘焦点会自动回到原图片上，方便继续按 `Tab` 键浏览页面。
+- 图片组里的图片放大后，可以在组内前后切换，详见[放大后前后切换](#browse-a-group)。
 - 放大仅改变展示尺寸，不会修改原图地址或文件本身。
 
 如果读者的操作系统开启了「减弱动态效果」（`prefers-reduced-motion`），打开与关闭时会自动跳过淡入与缩放动画。
@@ -82,7 +83,94 @@ imageZoom: false
 :::
 ```
 
-容器里只能放 Markdown 图片。混入文字、列表等其他内容，或 `cols` 写错时，构建会直接报错并指出问题，避免页面上出现排版错乱的图片组。
+容器里只能放 Markdown 图片。混入文字、列表等其他内容，或配置写错时，构建会直接报错并指出问题，避免页面上出现排版错乱的图片组。
+
+### 放大后前后切换 {#browse-a-group}
+
+点开图片组里的任意一张，放大层会把整组图片串起来：顶部显示「2 / 4」这样的序号，两侧有上一张、下一张按钮，右上角有关闭按钮。
+
+- 键盘：`←` `→` 切换，`Home` / `End` 跳到首张或末张，`Esc` 关闭。
+- 触屏：左右滑动切换，图片会跟随手指移动。
+- 触控板：横向轻扫切换，竖向滚动仍然是关闭。
+- 说明文字优先显示图片的标题，没有标题时显示替代文字。关闭后焦点回到最后看的那一张。
+
+默认翻到末尾就停下，按钮随之变暗。需要从最后一张回到第一张时，给图片组加上 `loop`。也可以在插件选项里设置 `imageGroup: { loop: true }`，让全站图片组默认循环，单个图片组再用 `loop=false` 关闭。
+
+### 横向滚动 {#scroll-layout}
+
+加上 `scroll` 后，图片排成一行左右滑动，不再换行。每次滑动会对齐到一张图片的边缘，右侧露出下一张的一角，提示还有更多内容。`cols=N` 在这里表示一屏显示几张，默认 2 张。用鼠标浏览时，悬停会在两侧显示翻页按钮。
+
+```md
+::: image-group scroll loop
+![博客首页](/iori/home-light.webp "首页")
+![文章页](/iori/post-light.webp "文章页 · 浅色")
+![文章页深色](/iori/post-dark.webp "文章页 · 深色")
+![归档页](/iori/archive-light.webp "归档")
+:::
+```
+
+::: image-group scroll loop
+![博客首页](/iori/home-light.webp "首页")
+![文章页](/iori/post-light.webp "文章页 · 浅色")
+![文章页深色](/iori/post-dark.webp "文章页 · 深色")
+![归档页](/iori/archive-light.webp "归档")
+:::
+
+### 用 YAML 写配置 {#group-attributes}
+
+配置较多时，可以在容器开头用两行 `---` 包一段 YAML，写法与页面 Frontmatter 相同，键名与下面 `KawaImageGroup` 组件的 props 一一对应。下面两种写法效果相同：
+
+```md
+::: image-group
+---
+layout: scroll
+cols: 2
+loop: true
+---
+![首页](./home.png "首页")
+![文章页](./post.png "文章页")
+:::
+```
+
+```md
+::: image-group scroll cols=2 loop
+![首页](./home.png "首页")
+![文章页](./post.png "文章页")
+:::
+```
+
+| 键 | 取值 | 简写 | 说明 |
+| --- | --- | --- | --- |
+| `layout` | `grid`（默认）、`scroll` | `scroll` | 并排换行，或一行横向滚动 |
+| `cols` | 1 到 6 | `cols=N` | 每行最多几张；横向滚动时为一屏几张 |
+| `loop` | `true`、`false` | `loop`、`loop=false` | 放大后到末尾是否回到第一张 |
+
+YAML 块每行写一项 `键: 值`，值可加引号，`#` 之后是注释。简写里只写 `loop` 等同于 `loop=true`。YAML 块与简写只能任选一种，同一项不能写两次，写错的配置会在构建时报错。
+
+### 在 Vue 中使用 {#image-group-component}
+
+图片组同时是一个全局注册的 Vue 组件 `KawaImageGroup`，可以直接写在 Markdown 或 Vue 页面里。`::: image-group` 容器渲染出的也是这个组件，两种写法的行为完全一致：
+
+```vue
+<KawaImageGroup
+  layout="scroll"
+  :cols="2"
+  loop
+  :images="[
+    { src: '/screenshots/light.png', alt: '浅色主题', caption: '浅色' },
+    { src: '/screenshots/dark.png', alt: '深色主题', caption: '深色' },
+  ]"
+/>
+```
+
+| Prop | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `images` | `{ src, alt?, caption?, zoom? }[]` | — | 要展示的图片；`zoom: false` 关闭单张缩放 |
+| `layout` | `'grid' \| 'scroll'` | `'grid'` | 布局 |
+| `cols` | `number` | 图片数（最多 6）；`scroll` 时为 2 | 每行或每屏几张 |
+| `loop` | `boolean` | 插件选项 `imageGroup.loop`，默认 `false` | 放大后是否循环 |
+
+不传 `images` 时，组件展示默认插槽的内容。插槽里每张图片用 `figure.kawa-image-group__item` 包裹，并带上 `data-kawa-zoom` 属性，即可加入放大与切换。
 
 ## 仅作用于 Markdown 图片 {#markdown-images-only}
 
@@ -93,7 +181,7 @@ imageZoom: false
 <img src="/diagram.svg" alt="Diagram">
 ```
 
-Vue 组件或自定义区块内部渲染的图片同样不在处理范围内。插件只负责 Markdown 正文内容，将其余界面的控制权留给站点作者。
+Vue 组件或自定义区块内部渲染的图片同样不在处理范围内，`KawaImageGroup` 组件里的图片除外。插件只负责 Markdown 正文内容，将其余界面的控制权留给站点作者。
 
 ## 自定义无障碍文案 {#customize-labels}
 
@@ -126,6 +214,9 @@ export default defineConfig({
 | --- | --- | --- |
 | `zoom` | `放大图片：{alt}` | 图片的无障碍名称，提示读者该图片可点击放大 |
 | `dialog` | `图片缩放` | 放大弹窗的无障碍名称 |
+| `previous` | `上一张` | 图片组的上一张按钮 |
+| `next` | `下一张` | 图片组的下一张按钮 |
+| `close` | `关闭` | 放大弹窗的关闭按钮 |
 
 ## 样式与主题适配 {#styles}
 
@@ -137,9 +228,14 @@ export default defineConfig({
 | `.kawa-image-zoom__figure` | 包裹大图与说明文字的容器 |
 | `.kawa-image-zoom__image` | 放大后的大图 |
 | `.kawa-image-zoom__caption` | 大图下方的说明文字 |
+| `.kawa-image-zoom__counter` | 图片组放大时顶部的序号 |
+| `.kawa-image-zoom__button` | 放大弹窗的按钮，另有 `--previous`、`--next`、`--close` 修饰类 |
 | `.kawa-image-group` | 图片组容器 |
 | `.kawa-image-group__item` | 图片组中包裹单张图片的 `<figure>` |
 | `.kawa-image-group__caption` | 图片组中图片下方的说明文字 |
+| `.kawa-image-group--scroll` | 横向滚动的图片组 |
+| `.kawa-image-group__track` | 横向滚动图片组中可滚动的那一行 |
+| `.kawa-image-group__scroll` | 横向滚动图片组两侧的翻页按钮 |
 
 大图的最大展示尺寸由插件私有 CSS 变量控制，可在站点样式中覆盖：
 
