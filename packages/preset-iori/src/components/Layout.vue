@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { useHead } from '@unhead/vue'
-import { KawaOutlet, RouterView, usePageData, useSite } from 'kawapress/client'
+import { KawaOutlet, RouterView, usePageData, useSite, withBase } from 'kawapress/client'
 import { computed, getCurrentInstance, shallowRef, watch } from 'vue'
 import { createAppearanceInitializerScript } from '../appearance'
 import { keepPageFonts } from '../client-fonts'
 import { useIoriTheme } from '../composables/useIori'
 import { isBuiltInLayout, resolveIoriLayout } from '../frontmatter'
 import Archive from './Archive.vue'
+import CoverBanner from './CoverBanner.vue'
 import Footer from './Footer.vue'
 import Header from './Header.vue'
 import Home from './Home.vue'
@@ -74,6 +75,26 @@ const accentCss = computed(() => {
   return `:root{--iori-accent:${value}}`
 })
 
+const cover = computed(() => {
+  const raw = page.value?.frontmatter?.cover
+  if (!raw) {
+    return undefined
+  }
+  const resolveSrc = (src: string) => /^[a-z][a-z\d+.-]*:/i.test(src) ? src : withBase(src, site.value.base)
+  if (typeof raw === 'string') {
+    return { src: resolveSrc(raw), alt: '' }
+  }
+  if (typeof raw === 'object' && typeof raw.src === 'string' && raw.src.length > 0) {
+    return {
+      src: resolveSrc(raw.src),
+      alt: raw.alt ?? '',
+      position: raw.position,
+      height: raw.height,
+    }
+  }
+  return undefined
+})
+
 useHead(() => ({
   script: [{
     id: 'iori-initial-appearance',
@@ -92,10 +113,17 @@ useHead(() => ({
   <div v-else class="iori" :class="`iori--${variant}`">
     <div class="iori-shell">
       <Header />
-      <main class="iori-main" :class="`iori-main--${variant}`">
+      <main class="iori-main" :class="[`iori-main--${variant}`, { 'iori-main--has-cover': Boolean(cover) }]">
         <KawaOutlet name="doc">
           <!-- Keyed by page so the entrance replays; the outlet stays mounted once. -->
           <div :key="page?.path" class="iori-page" :class="{ 'iori-enter': navigated }">
+            <CoverBanner
+              v-if="cover"
+              :src="cover.src"
+              :alt="cover.alt"
+              :position="cover.position"
+              :height="cover.height"
+            />
             <Home v-if="layout === 'home'" />
             <Archive v-else-if="layout === 'posts'" />
             <Tags v-else-if="layout === 'tags'" />

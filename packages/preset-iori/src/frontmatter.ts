@@ -3,6 +3,16 @@ import type { PageFrontmatter } from 'kawapress'
 /** The page frames iori draws itself. */
 export type IoriBuiltInLayout = 'home' | 'post' | 'posts' | 'tags' | 'tag' | 'projects' | 'page'
 
+/** Wolai/Notion-style wide banner cover rendered above the page content. */
+export type IoriCover = string | {
+  src: string
+  alt?: string
+  /** CSS `object-position`, such as `"center 35%"`. Default `"center"`. */
+  position?: string
+  /** Optional CSS height override, such as `"240px"`. */
+  height?: string
+}
+
 /**
  * Frontmatter keys iori reads. Every reader of `PageFrontmatter` sees them
  * while iori is imported. `layout` is left out on purpose: nagi declares it
@@ -32,6 +42,8 @@ declare module 'kawapress' {
     duration?: string
     /** `false` shows the footnotes of this post at the bottom instead of beside the text. */
     sidenotes?: boolean
+    /** Cover image banner rendered above the page title (Wolai / Notion style). */
+    cover?: IoriCover
     /** Set by iori on a generated tag page: the tag it lists. */
     tag?: string
   }

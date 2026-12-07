@@ -42,7 +42,7 @@ export interface IoriConfig extends KawapressConfig {
 }
 
 export type { IoriFont, IoriFontsOptions } from './fonts'
-export type { IoriBuiltInLayout } from './frontmatter'
+export type { IoriBuiltInLayout, IoriCover } from './frontmatter'
 export type { IoriPost } from './post-entry'
 export type { IoriSocialIcons, IoriSocialLink } from './social-links'
 export type {

@@ -24,7 +24,16 @@ export const ioriFrontmatterSchema = z.object({
   draft: z.boolean().optional().describe('`true` keeps the post out of lists, tags, feeds and the sitemap of a production build.'),
   link: z.string().url().optional().describe('Address of a post published elsewhere; lists link to it directly.'),
   event: z.string().min(1).optional().describe('Where a talk was given, shown as a chip.'),
-  image: z.string().min(1).optional().describe('Cover image: a site path such as `/images/cover.png`, or an absolute URL.'),
+  image: z.string().min(1).optional().describe('Share / OG image: a site path such as `/images/cover.png`, or an absolute URL.'),
+  cover: z.union([
+    z.string().min(1),
+    z.object({
+      src: z.string().min(1),
+      alt: z.string().optional(),
+      position: z.string().min(1).optional(),
+      height: z.string().min(1).optional(),
+    }),
+  ]).optional().describe('Wide cover banner rendered above the page content, either an image path/URL or `{ src, alt, position, height }`.'),
   duration: z.string().min(1).optional().describe('Overrides the reading time, such as `35 分钟`.'),
   sidenotes: z.boolean().optional().describe('`false` shows the footnotes of this post at the bottom instead of beside the text.'),
   tag: z.string().min(1).optional().describe('Tag page only: the tag it lists. iori sets it on the pages it generates.'),

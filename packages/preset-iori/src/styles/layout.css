@@ -166,6 +166,117 @@
     padding-top: 96px;
   }
 
+  .iori-main--has-cover {
+    padding-top: 40px;
+  }
+
+  .iori-cover {
+    position: relative;
+    width: 100%;
+    height: 220px;
+    margin: 0 0 32px;
+    overflow: hidden;
+    border: 1px solid var(--iori-line);
+    border-radius: 14px;
+    background: var(--iori-soft);
+  }
+
+  .iori-cover.is-repositioning {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    box-shadow: 0 0 0 2px color-mix(in oklab, var(--iori-accent) 55%, transparent);
+  }
+
+  .iori-cover.is-dragging {
+    cursor: grabbing;
+  }
+
+  .iori-cover__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    pointer-events: none;
+  }
+
+  .iori-cover__hint {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 0.58);
+    backdrop-filter: blur(8px);
+    color: #fff;
+    font-size: 12px;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .iori-cover__controls {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    opacity: 0;
+    transition: opacity 0.18s;
+  }
+
+  .iori-cover:hover .iori-cover__controls,
+  .iori-cover.is-repositioning .iori-cover__controls {
+    opacity: 1;
+  }
+
+  .iori-cover__btn {
+    padding: 5px 11px;
+    border: 1px solid rgb(255 255 255 / 0.22);
+    border-radius: 8px;
+    background: rgb(20 20 19 / 0.68);
+    backdrop-filter: blur(8px);
+    color: #f4f4f5;
+    font-size: 12px;
+    line-height: 1.3;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .iori-cover__btn:hover:not(:disabled) {
+    background: rgb(20 20 19 / 0.86);
+  }
+
+  .iori-cover__btn--primary {
+    border-color: transparent;
+    background: var(--iori-accent);
+    color: #fff;
+  }
+
+  .iori-cover__btn--primary:hover:not(:disabled) {
+    filter: brightness(1.08);
+    background: var(--iori-accent);
+  }
+
+  .iori-cover__btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+
+  @media (max-width: 640px) {
+    .iori-main--has-cover {
+      padding-top: 28px;
+    }
+
+    .iori-cover {
+      height: 156px;
+      margin-bottom: 24px;
+      border-radius: 12px;
+    }
+  }
+
   /* The page's blocks lay out as children of the main column. */
   .iori-page {
     display: contents;

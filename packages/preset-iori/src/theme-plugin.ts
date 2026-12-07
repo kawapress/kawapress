@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises'
 import process from 'node:process'
 import { definePlugin } from 'kawapress'
 import { listSitePages, onSitePagesChange, resolveMarkdownPageScope } from 'kawapress/generator'
+import { ioriCoverDevPlugin } from './cover-dev-plugin'
 import { hasFootnotes } from './frontmatter'
 import { ioriFrontmatterSchema } from './frontmatter-schema'
 import { registerIoriPages } from './pages'
@@ -89,6 +90,9 @@ export function ioriThemePlugin(options: IoriThemePluginOptions = {}): KawaPress
         config.plugins.push(ioriSocialIconsPlugin({
           themeConfig: resolved.themeConfig,
           locales: resolved.locales,
+        }))
+        config.plugins.push(ioriCoverDevPlugin({
+          listPages: () => listSitePages(resolved),
         }))
       })
     },
