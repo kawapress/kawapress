@@ -10,6 +10,26 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 - **plugin-image-zoom**：图片组同一行的图片高度相同、宽度按各自比例伸缩，比例不同的截图也能对齐。换行布局的每一行刚好占满，末行不足时沿用前面几行的高度。
 
+## [2026-12-07] - preset-iori 0.3.0
+
+发布：`@kawapress/preset-iori` 0.3.0。
+
+### 新增
+
+- **preset-iori**：通过 `themeConfig.translation` 支持文章页按需多语言翻译 UI，包含文章元信息栏语言切换器、按需生成与自动轮询状态卡片，以及译文提示条与一键切回原文。
+- **preset-iori**：新增全局 `IoriCareerTimeline` 组件（类型 `IoriCareerTimelineItem`），支持年份里程碑、时间段、公司 Logo（单图、浅深色双图或 SVG）、简介、外链与标签展示。
+- **preset-iori**：新增 `themeConfig.posts.recentDays` 配置，可限制首页「最近写的」仅展示最近 N 天内发布的文章。
+
+### 变更
+
+- **preset-iori**：宽屏桌面端（`>= 1024px`）内容区宽度放宽至 `780px`，平板与手机端维持 `640px` 不变。
+- **preset-iori**：归档页移除左侧重复的小号年份标签，直接以右侧衬线斜体年份作为唯一的语义 `<h2>` 标题并提升描边与填充对比度、增加年份间分割线；文章行悬停底色改为半透明，不再遮挡背后的年份数字。
+- **preset-iori**：中文默认页脚 `poweredBy` 文案更新为「基于 KawaPress 强力驱动」。
+
+### 修复
+
+- **preset-iori**：隐藏首页导语 `<h1>` 上的 `#` 锚点符号。
+
 ## [2026-12-06] - plugin-image-zoom 0.10.0、preset-iori 0.2.2
 
 发布：`@kawapress/plugin-image-zoom` 0.10.0、`@kawapress/preset-iori` 0.2.2。
@@ -487,7 +507,8 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 - CSS 目标浏览器改为原生支持 `light-dark()` 的版本，主题覆盖 Token 不再在生产构建中丢失颜色。
 - 发布时某个版本已经在 npm 上，不再让整次发布失败。
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-12-06-image-zoom...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-12-07-iori...HEAD
+[2026-12-07]: https://github.com/kawapress/kawapress/compare/v2026-12-06-image-zoom...v2026-12-07-iori
 [2026-12-06]: https://github.com/kawapress/kawapress/compare/v0.10.3...v2026-12-06-image-zoom
 [0.10.3]: https://github.com/kawapress/kawapress/compare/v2026-12-05-iori...v0.10.3
 [2026-12-05]: https://github.com/kawapress/kawapress/compare/v0.10.2...v2026-12-05-iori

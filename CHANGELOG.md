@@ -10,6 +10,26 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 - **plugin-image-zoom**: the images in an image group row share one height and keep their own aspect ratio, so screenshots of different shapes line up. A wrapping row is filled exactly, and a short last row keeps the height of the rows above.
 
+## [2026-12-07] - preset-iori 0.3.0
+
+Published: `@kawapress/preset-iori` 0.3.0.
+
+### Added
+
+- **preset-iori**: on-demand post translation UI via `themeConfig.translation`, adding a language switcher in the post meta bar, an on-demand generation prompt with polling, and a translated-view banner with one-click return to the original post.
+- **preset-iori**: global `IoriCareerTimeline` component (`IoriCareerTimelineItem`) for rendering career/experience timelines with milestone years, date ranges, company logos (single image, light/dark themed image, or SVG), descriptions, links and tags.
+- **preset-iori**: `themeConfig.posts.recentDays` option to restrict the home page recent posts list to posts published within the last `N` days.
+
+### Changed
+
+- **preset-iori**: widen the content column to `780px` on desktop viewports (`>= 1024px`) while keeping mobile and tablet viewports at `640px`.
+- **preset-iori**: archive year groups now render the right-aligned italic serif year as the sole semantic `<h2>` with clearer contrast and subtle dividers, removing the duplicate small left-side year label, and use a translucent hover fill on post rows so the year watermark stays visible.
+- **preset-iori**: update the default Chinese footer label `poweredBy` to `基于 KawaPress 强力驱动`.
+
+### Fixed
+
+- **preset-iori**: hide the `#` heading anchor link on the home page intro `<h1>`.
+
 ## [2026-12-06] - plugin-image-zoom 0.10.0, preset-iori 0.2.2
 
 Published: `@kawapress/plugin-image-zoom` 0.10.0 and `@kawapress/preset-iori` 0.2.2.
@@ -487,7 +507,8 @@ What changes for each kind of user:
 - The CSS target is a browser that supports `light-dark()`, so theme override tokens no longer lose their colors in production builds.
 - A release no longer fails when a version is already on npm.
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-12-06-image-zoom...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-12-07-iori...HEAD
+[2026-12-07]: https://github.com/kawapress/kawapress/compare/v2026-12-06-image-zoom...v2026-12-07-iori
 [2026-12-06]: https://github.com/kawapress/kawapress/compare/v0.10.3...v2026-12-06-image-zoom
 [0.10.3]: https://github.com/kawapress/kawapress/compare/v2026-12-05-iori...v0.10.3
 [2026-12-05]: https://github.com/kawapress/kawapress/compare/v0.10.2...v2026-12-05-iori
