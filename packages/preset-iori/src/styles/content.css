@@ -51,6 +51,10 @@
     opacity: 1;
   }
 
+  .iori-intro .iori-content :where(h1) .header-anchor {
+    display: none;
+  }
+
   .iori-content :where(a:not(.header-anchor)) {
     text-decoration: underline;
     text-decoration-color: color-mix(in oklab, var(--iori-fg) 22%, transparent);

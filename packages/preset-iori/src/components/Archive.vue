@@ -56,8 +56,7 @@ const years = computed(() => groupPostsByYear(shown.value))
     </div>
   </div>
   <section v-for="group in years" :key="group.year" class="iori-year">
-    <span class="iori-year__mark" aria-hidden="true">{{ group.year }}</span>
-    <h2 class="iori-year__title">
+    <h2 class="iori-year__mark">
       {{ group.year }}
     </h2>
     <PostRows :posts="group.posts" />

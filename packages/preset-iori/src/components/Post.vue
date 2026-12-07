@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import type { TranslationState } from './PostTranslationBar.vue'
 import { RouterView, usePageData, useSite, withBase } from 'kawapress/client'
-import { computed, onMounted, shallowRef } from 'vue'
+import { computed, onMounted, ref, shallowRef } from 'vue'
 import { useIoriTheme, usePost } from '../composables/useIori'
 import { DEFAULT_POST_TYPE, tagSlug } from '../post-entry'
 import { formatLabel } from '../theme-config'
+import PostTranslationBar from './PostTranslationBar.vue'
 
 const STORAGE_KEY = 'kawapress:iori-sidenotes'
 
@@ -61,14 +63,42 @@ function tagLink(tag: string): string | undefined {
 function postLink(route: string): string {
   return withBase(route, site.value.base)
 }
+
+const translationBar = ref<InstanceType<typeof PostTranslationBar> | null>(null)
+const translationState = shallowRef<TranslationState>({ status: 'original' })
+
+const postSlug = computed(() => {
+  const route = post.value?.route ?? ''
+  const trimmed = route.replace(/^\/+|\/+$/g, '')
+  const prefix = `${theme.value.posts.dir}/`
+  return trimmed.startsWith(prefix) ? trimmed.slice(prefix.length) : trimmed
+})
+
+const displayTitle = computed(() => {
+  if (translationState.value.status === 'ready' && translationState.value.data.title) {
+    return translationState.value.data.title
+  }
+  return page.value?.title
+})
+
+const displayLang = computed(() => {
+  if (translationState.value.status === 'ready') {
+    return translationState.value.data.lang
+  }
+  return frontmatter.value.lang
+})
+
+function formatLangLabel(template: string, langLabel: string): string {
+  return template.replaceAll('{lang}', langLabel)
+}
 </script>
 
 <template>
-  <article class="iori-post" :lang="frontmatter.lang">
+  <article class="iori-post" :lang="displayLang">
     <header class="iori-post__head">
       <a v-if="archive" class="iori-link iori-muted-link iori-post__back" :href="archive">← {{ theme.labels.allPosts }}</a>
       <h1 class="iori-title iori-post__title">
-        {{ page?.title }}
+        {{ displayTitle }}
       </h1>
       <div class="iori-post__meta">
         <time v-if="date" class="iori-post__date" :datetime="date">{{ date }}</time>
@@ -77,6 +107,13 @@ function postLink(route: string): string {
         <span v-if="post?.event" class="iori-chip">{{ post.event }}</span>
         <span v-if="post?.draft" class="iori-chip iori-chip--draft">{{ theme.labels.draft }}</span>
         <span class="iori-post__spacer" />
+        <PostTranslationBar
+          v-if="theme.translation && postSlug"
+          ref="translationBar"
+          :slug="postSlug"
+          :config="theme.translation"
+          @change="translationState = $event"
+        />
         <button
           v-if="canToggleNotes"
           type="button"
@@ -91,7 +128,73 @@ function postLink(route: string): string {
         </button>
       </div>
     </header>
-    <div class="iori-content iori-post__body" :class="{ 'iori-hide-sidenotes': canToggleNotes && !showNotes }">
+    <div v-if="translationState.status === 'missing'" class="iori-translation-card">
+      <p class="iori-translation-card__text">
+        {{ formatLangLabel(theme.labels.translationMissing, translationState.label) }}
+      </p>
+      <div class="iori-translation-card__actions">
+        <button
+          type="button"
+          class="iori-notes-toggle iori-translation-card__primary"
+          @click="translationBar?.requestTranslation(translationState.lang)"
+        >
+          {{ formatLangLabel(theme.labels.requestTranslation, translationState.label) }}
+        </button>
+        <button
+          type="button"
+          class="iori-notes-toggle"
+          @click="translationBar?.resetToOriginal()"
+        >
+          {{ theme.labels.backToOriginal }}
+        </button>
+      </div>
+    </div>
+    <div v-else-if="translationState.status === 'translating' || translationState.status === 'loading'" class="iori-translation-card">
+      <p class="iori-translation-card__text">
+        {{ formatLangLabel(theme.labels.translating, translationState.label) }}
+      </p>
+    </div>
+    <div v-else-if="translationState.status === 'error'" class="iori-translation-card">
+      <p class="iori-translation-card__text">
+        {{ translationState.message || theme.labels.translationFailed }}
+      </p>
+      <div class="iori-translation-card__actions">
+        <button
+          type="button"
+          class="iori-notes-toggle"
+          @click="translationBar?.requestTranslation(translationState.lang)"
+        >
+          {{ formatLangLabel(theme.labels.requestTranslation, translationState.label) }}
+        </button>
+        <button
+          type="button"
+          class="iori-notes-toggle"
+          @click="translationBar?.resetToOriginal()"
+        >
+          {{ theme.labels.backToOriginal }}
+        </button>
+      </div>
+    </div>
+    <div v-else-if="translationState.status === 'ready'" class="iori-translation-banner">
+      <span>{{ formatLangLabel(theme.labels.translationBanner, translationState.data.label) }}</span>
+      <button
+        type="button"
+        class="iori-link iori-translation-banner__btn"
+        @click="translationBar?.resetToOriginal()"
+      >
+        {{ theme.labels.backToOriginal }}
+      </button>
+    </div>
+    <div
+      v-if="translationState.status === 'ready'"
+      class="iori-content iori-post__body"
+      v-html="translationState.data.html"
+    />
+    <div
+      v-show="translationState.status !== 'ready'"
+      class="iori-content iori-post__body"
+      :class="{ 'iori-hide-sidenotes': canToggleNotes && !showNotes }"
+    >
       <RouterView />
     </div>
     <footer class="iori-post__foot">

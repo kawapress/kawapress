@@ -1,5 +1,6 @@
 import { defineRuntimePlugin } from 'kawapress'
 import { applyStoredAppearance } from './appearance'
+import CareerTimeline from './components/CareerTimeline.vue'
 import Footer from './components/Footer.vue'
 import Header from './components/Header.vue'
 import Layout from './components/Layout.vue'
@@ -23,6 +24,7 @@ export default defineRuntimePlugin({
       app.component('IoriFooter', Footer)
       app.component('IoriPostRows', PostRows)
       app.component('IoriProjectCards', ProjectCards)
+      app.component('IoriCareerTimeline', CareerTimeline)
     })
   },
 })

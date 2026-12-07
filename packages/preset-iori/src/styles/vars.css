@@ -59,4 +59,10 @@
   :root.dark {
     color-scheme: dark;
   }
+
+  @media (min-width: 1024px) {
+    :root {
+      --iori-width: 780px;
+    }
+  }
 }

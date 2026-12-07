@@ -9,7 +9,16 @@ const site = useSite()
 const theme = useIoriTheme()
 const posts = usePosts()
 
-const recent = computed(() => posts.value.slice(0, theme.value.posts.recent))
+const recent = computed(() => {
+  const days = theme.value.posts.recentDays
+  const list = days
+    ? posts.value.filter((post) => {
+        const ts = Date.parse(post.date)
+        return Number.isFinite(ts) && Date.now() - ts <= days * 86_400_000
+      })
+    : posts.value
+  return list.slice(0, theme.value.posts.recent)
+})
 const archive = computed(() => {
   const route = theme.value.posts.archive
   return route === false ? undefined : withBase(route, site.value.base)

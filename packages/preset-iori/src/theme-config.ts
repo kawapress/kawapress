@@ -29,6 +29,8 @@ export interface IoriPostsConfig {
   dir?: string
   /** How many posts the home page lists. Default `4`; `0` hides the list. */
   recent?: number
+  /** Only list posts published within the last N days on the home page (e.g. `180` for 6 months). */
+  recentDays?: number
   /** Route of the generated archive, or `false` for none. Default `/posts/`. */
   archive?: string | false
   /** Route of the generated tag pages, or `false` for none. Default `/tags/`. */
@@ -46,6 +48,47 @@ export interface IoriProject {
   link?: string
   /** A Simple Icons name, a short text such as an emoji, or `{ svg }`. */
   icon?: string | { svg: string }
+}
+
+export interface IoriCareerTimelineItem {
+  /** Prominent milestone label on the left, such as `至今`, `2025`, or `2021`. */
+  year: string
+  /** Optional date range shown under the year, such as `2025.03 - 至今`. */
+  period?: string
+  /** Company or organization name, such as `富途`. */
+  company?: string
+  /** Role or headline, such as `增长产品研发部`. */
+  title: string
+  /** Summary of work, responsibilities, or achievements. */
+  description?: string
+  /** Optional link for the organization or project. */
+  link?: string
+  /** Optional company logo: an image path, `{ light, dark }` themed image, or `{ svg }`. */
+  logo?: SiteImage | { svg: string }
+  /** Optional tags shown below the description. */
+  tags?: string[]
+  /** Highlights the node dot as active/current. Defaults to true for the first item when omitted. */
+  current?: boolean
+}
+
+export interface IoriTranslationLanguage {
+  /** BCP-47 language code, such as `en` or `ja`. */
+  code: string
+  /** Display name shown in the language picker, such as `English` or `日本語`. */
+  label: string
+}
+
+export interface IoriTranslationConfig {
+  /** Base URL of the translation API endpoint, such as `/api/translations`. */
+  endpoint: string
+  /** Language code of the original posts. Default: site language. */
+  sourceLang?: string
+  /** Display label for the original language. */
+  sourceLabel?: string
+  /** Languages readers can switch to or request on demand. */
+  languages: IoriTranslationLanguage[]
+  /** Polling interval in milliseconds while a translation is being generated. Default `2500`. */
+  pollIntervalMs?: number
 }
 
 /** Every text iori shows on its own. */
@@ -71,6 +114,14 @@ export interface IoriLabels {
   updated: string
   taggedWith: string
   postCount: string
+  original: string
+  translate: string
+  translating: string
+  requestTranslation: string
+  translationMissing: string
+  translationFailed: string
+  translationBanner: string
+  backToOriginal: string
 }
 
 declare module 'kawapress' {
@@ -99,6 +150,8 @@ declare module 'kawapress' {
     projects?: IoriProject[]
     /** Whether footnotes show as sidenotes before the reader picks. Default `true`. */
     sidenotes?: boolean
+    /** On-demand post translation endpoint and target languages. */
+    translation?: IoriTranslationConfig
     /** Texts of iori, over the built-in ones for the site language. */
     labels?: Partial<IoriLabels>
   }
@@ -117,6 +170,7 @@ export interface ResolvedIoriLogo {
 export interface ResolvedIoriPosts {
   dir: string
   recent: number
+  recentDays?: number
   archive: string | false
   tags: string | false
   types: IoriPostTypes
@@ -133,6 +187,7 @@ export interface ResolvedIoriThemeConfig {
   posts: ResolvedIoriPosts
   projects: IoriProject[]
   sidenotes: boolean
+  translation?: IoriTranslationConfig
   labels: IoriLabels
 }
 
@@ -158,6 +213,14 @@ const EN_LABELS: IoriLabels = {
   updated: 'Updated',
   taggedWith: 'Tagged with',
   postCount: '{n} posts',
+  original: 'Original',
+  translate: 'Language',
+  translating: 'Translating into {lang}…',
+  requestTranslation: 'Translate to {lang}',
+  translationMissing: 'No {lang} translation yet. Generate one with AI — it usually takes 10–30 seconds.',
+  translationFailed: 'Translation failed. Please try again later.',
+  translationBanner: 'AI-translated into {lang}.',
+  backToOriginal: 'View original',
 }
 
 const ZH_LABELS: IoriLabels = {
@@ -178,10 +241,18 @@ const ZH_LABELS: IoriLabels = {
   menu: '菜单',
   notFound: '这一页不存在。',
   backHome: '回到首页',
-  poweredBy: 'KawaPress 驱动',
+  poweredBy: '基于 KawaPress 强力驱动',
   updated: '更新于',
   taggedWith: '标签',
   postCount: '{n} 篇',
+  original: '原文',
+  translate: '语言',
+  translating: '正在翻译为 {lang}，请稍候…',
+  requestTranslation: '生成 {lang} 翻译',
+  translationMissing: '这篇文章还没有 {lang} 版本。可以现在由 AI 按需生成，通常需要 10–30 秒。',
+  translationFailed: '翻译失败，请稍后重试。',
+  translationBanner: '当前为 AI 翻译的 {lang} 版本。',
+  backToOriginal: '查看原文',
 }
 
 const EN_TYPES: IoriPostTypes = { blog: 'Blog', note: 'Note', talk: 'Talk' }
@@ -214,9 +285,13 @@ export function normalizePostsDir(dir: string): string {
 /** The posts settings with their defaults applied. Safe to call on the server and in the browser. */
 export function resolveIoriPosts(posts: IoriPostsConfig | undefined, lang?: string): ResolvedIoriPosts {
   const recent = posts?.recent ?? DEFAULT_RECENT_POSTS
+  const recentDays = posts?.recentDays
   return {
     dir: normalizePostsDir(posts?.dir ?? DEFAULT_POSTS_DIR),
     recent: Number.isFinite(recent) && recent > 0 ? Math.floor(recent) : 0,
+    ...(typeof recentDays === 'number' && Number.isFinite(recentDays) && recentDays > 0
+      ? { recentDays: Math.floor(recentDays) }
+      : {}),
     archive: posts?.archive === false ? false : normalizeGroupRoute(posts?.archive ?? DEFAULT_ARCHIVE_ROUTE),
     tags: posts?.tags === false ? false : normalizeGroupRoute(posts?.tags ?? DEFAULT_TAGS_ROUTE),
     types: { ...(isChinese(lang) ? ZH_TYPES : EN_TYPES), ...posts?.types },
@@ -267,6 +342,9 @@ export function resolveIoriThemeConfig(
   }
   if (config.accent !== undefined) {
     resolved.accent = config.accent
+  }
+  if (config.translation !== undefined && config.translation.languages.length > 0) {
+    resolved.translation = config.translation
   }
   return resolved
 }

@@ -48,10 +48,13 @@ export type { IoriSocialIcons, IoriSocialLink } from './social-links'
 export type {
   IoriAccent,
   IoriAuthor,
+  IoriCareerTimelineItem,
   IoriLabels,
   IoriPostsConfig,
   IoriPostTypes,
   IoriProject,
+  IoriTranslationConfig,
+  IoriTranslationLanguage,
 } from './theme-config'
 
 let warnedAboutHostname = false
