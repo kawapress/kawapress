@@ -6,6 +6,14 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [2026-12-07] - plugin-image-zoom 0.10.1, preset-iori 0.3.1
+
+Published: `@kawapress/plugin-image-zoom` 0.10.1 and `@kawapress/preset-iori` 0.3.1.
+
+### Added
+
+- **preset-iori**: Wolai/Notion-style wide cover banner via frontmatter `cover` (string path/URL or `{ src, alt, position, height }`), plus a dev-only drag-to-reposition UI that writes the chosen `cover.position` back to the Markdown frontmatter.
+
 ### Changed
 
 - **plugin-image-zoom**: the images in an image group row share one height and keep their own aspect ratio, so screenshots of different shapes line up. A wrapping row is filled exactly, and a short last row keeps the height of the rows above.
@@ -507,7 +515,8 @@ What changes for each kind of user:
 - The CSS target is a browser that supports `light-dark()`, so theme override tokens no longer lose their colors in production builds.
 - A release no longer fails when a version is already on npm.
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-12-07-iori...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-12-07-iori-cover...HEAD
+[2026-12-07-2]: https://github.com/kawapress/kawapress/compare/v2026-12-07-iori...v2026-12-07-iori-cover
 [2026-12-07]: https://github.com/kawapress/kawapress/compare/v2026-12-06-image-zoom...v2026-12-07-iori
 [2026-12-06]: https://github.com/kawapress/kawapress/compare/v0.10.3...v2026-12-06-image-zoom
 [0.10.3]: https://github.com/kawapress/kawapress/compare/v2026-12-05-iori...v0.10.3

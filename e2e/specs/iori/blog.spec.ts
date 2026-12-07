@@ -25,7 +25,7 @@ test('the home page lists the recent posts without the draft', async ({ page }) 
 test('the archive groups posts by year and filters them by type', async ({ page }) => {
   await page.goto(sitePath('/posts/'))
 
-  await expect(page.locator('.iori-year__title')).toHaveText(['2026', '2025'])
+  await expect(page.locator('.iori-year__mark')).toHaveText(['2026', '2025'])
   await page.getByRole('tab', { name: '笔记' }).click()
   await expect(page.locator('.iori-row__title')).toHaveText(['为什么插件只能读 --kawa-* 变量'])
   await page.getByRole('tab', { name: '全部' }).click()
@@ -103,7 +103,7 @@ test('macOS keeps its system fonts and fetches no subset', async ({ page }) => {
   await page.goto(sitePath('/posts/hello-iori'))
   await page.evaluate(() => document.fonts.ready)
   await page.locator('.iori-nav').getByRole('link', { name: '文章' }).click()
-  await expect(page.locator('.iori-year__title').first()).toHaveText('2026')
+  await expect(page.locator('.iori-year__mark').first()).toHaveText('2026')
   await page.evaluate(() => document.fonts.ready)
 
   expect(fonts).toEqual([])
@@ -114,7 +114,7 @@ test('navigating keeps the client fonts and replays the entrance', async ({ page
   await expect(page.locator('.iori-page')).not.toHaveClass(/iori-enter/)
 
   await page.locator('.iori-nav').getByRole('link', { name: '文章' }).click()
-  await expect(page.locator('.iori-year__title').first()).toHaveText('2026')
+  await expect(page.locator('.iori-year__mark').first()).toHaveText('2026')
   await expect(page.locator('.iori-page')).toHaveClass(/iori-enter/)
   await expect(page.locator('.iori-nav__link.is-active')).toHaveText('文章')
 })

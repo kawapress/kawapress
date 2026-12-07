@@ -6,6 +6,14 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ## [Unreleased]
 
+## [2026-12-07] - plugin-image-zoom 0.10.1、preset-iori 0.3.1
+
+发布：`@kawapress/plugin-image-zoom` 0.10.1、`@kawapress/preset-iori` 0.3.1。
+
+### 新增
+
+- **preset-iori**：支持通过 frontmatter `cover`（图片路径/URL 或 `{ src, alt, position, height }`）在页面顶部渲染 Wolai / Notion 风格宽幅头图；本地 `dev` 模式下支持悬停点击「调整位置」上下拖拽裁切，并直接写回对应 Markdown 的 frontmatter。
+
 ### 变更
 
 - **plugin-image-zoom**：图片组同一行的图片高度相同、宽度按各自比例伸缩，比例不同的截图也能对齐。换行布局的每一行刚好占满，末行不足时沿用前面几行的高度。
@@ -507,7 +515,8 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 - CSS 目标浏览器改为原生支持 `light-dark()` 的版本，主题覆盖 Token 不再在生产构建中丢失颜色。
 - 发布时某个版本已经在 npm 上，不再让整次发布失败。
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-12-07-iori...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-12-07-iori-cover...HEAD
+[2026-12-07-2]: https://github.com/kawapress/kawapress/compare/v2026-12-07-iori...v2026-12-07-iori-cover
 [2026-12-07]: https://github.com/kawapress/kawapress/compare/v2026-12-06-image-zoom...v2026-12-07-iori
 [2026-12-06]: https://github.com/kawapress/kawapress/compare/v0.10.3...v2026-12-06-image-zoom
 [0.10.3]: https://github.com/kawapress/kawapress/compare/v2026-12-05-iori...v0.10.3
