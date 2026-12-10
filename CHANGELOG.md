@@ -6,6 +6,14 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.10.4] - 2026-12-10
+
+Published: `kawapress`, `create-kawapress`, `@kawapress/preset-nagi` 0.10.4.
+
+### Fixed
+
+- Built pages did not hydrate when the Vite client manifest listed a page chunk before the client entry, as it does with Vite 8.4: every document loaded a page chunk as its module script, so no client-side code ran. Prerendering now finds the client entry by its input name.
+
 ## [2026-12-07] - plugin-image-zoom 0.10.1, preset-iori 0.3.1
 
 Published: `@kawapress/plugin-image-zoom` 0.10.1 and `@kawapress/preset-iori` 0.3.1.
@@ -515,7 +523,8 @@ What changes for each kind of user:
 - The CSS target is a browser that supports `light-dark()`, so theme override tokens no longer lose their colors in production builds.
 - A release no longer fails when a version is already on npm.
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-12-07-iori-cover...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.4...HEAD
+[0.10.4]: https://github.com/kawapress/kawapress/compare/v2026-12-07-iori-cover...v0.10.4
 [2026-12-07-2]: https://github.com/kawapress/kawapress/compare/v2026-12-07-iori...v2026-12-07-iori-cover
 [2026-12-07]: https://github.com/kawapress/kawapress/compare/v2026-12-06-image-zoom...v2026-12-07-iori
 [2026-12-06]: https://github.com/kawapress/kawapress/compare/v0.10.3...v2026-12-06-image-zoom

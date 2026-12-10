@@ -6,6 +6,14 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ## [Unreleased]
 
+## [0.10.4] - 2026-12-10
+
+发布：`kawapress`、`create-kawapress`、`@kawapress/preset-nagi` 0.10.4。
+
+### 修复
+
+- Vite 客户端清单把某个页面块排在客户端入口前面时（Vite 8.4 就是这样），构建出的页面不会激活：每个文档都把页面块当成模块脚本加载，客户端代码一行都不运行。预渲染现在按输入名找客户端入口。
+
 ## [2026-12-07] - plugin-image-zoom 0.10.1、preset-iori 0.3.1
 
 发布：`@kawapress/plugin-image-zoom` 0.10.1、`@kawapress/preset-iori` 0.3.1。
@@ -515,7 +523,8 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 - CSS 目标浏览器改为原生支持 `light-dark()` 的版本，主题覆盖 Token 不再在生产构建中丢失颜色。
 - 发布时某个版本已经在 npm 上，不再让整次发布失败。
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-12-07-iori-cover...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.4...HEAD
+[0.10.4]: https://github.com/kawapress/kawapress/compare/v2026-12-07-iori-cover...v0.10.4
 [2026-12-07-2]: https://github.com/kawapress/kawapress/compare/v2026-12-07-iori...v2026-12-07-iori-cover
 [2026-12-07]: https://github.com/kawapress/kawapress/compare/v2026-12-06-image-zoom...v2026-12-07-iori
 [2026-12-06]: https://github.com/kawapress/kawapress/compare/v0.10.3...v2026-12-06-image-zoom
