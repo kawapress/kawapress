@@ -10,7 +10,7 @@ import {
   createBaseViteConfig,
   createSitePageLoader,
 } from '../generator/vite/config'
-import { entryClientPath, entryServerPath, SERVER_ENTRY_FILE, SERVER_OUT_DIR } from '../generator/vite/entries'
+import { ENTRY_CLIENT_INPUT, entryClientPath, entryServerPath, SERVER_ENTRY_FILE, SERVER_OUT_DIR } from '../generator/vite/entries'
 import { createPageInputs } from '../generator/vite/page-inputs'
 import { createResolutionCheck, formatResolutionWarning } from '../generator/vite/plugins/resolution-check'
 import {
@@ -68,7 +68,7 @@ export async function buildSite(root: string, options: BuildSiteOptions = {}) {
             // Every Markdown page is an input of its own, so each page becomes a
             // chunk with a content hash and no loader needs a dynamic `import()`
             // that Vite would answer with a preload dependency table.
-            input: { 'entry-client': entryClientPath, ...pageInputs },
+            input: { [ENTRY_CLIENT_INPUT]: entryClientPath, ...pageInputs },
             // A page chunk keeps its own exports: the page table imports it and
             // reads the default component out of it.
             preserveEntrySignatures: 'allow-extension',

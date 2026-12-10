@@ -13,8 +13,8 @@ import { NOT_FOUND_ROUTE_PATH } from '../core/not-found'
 import { findUnconsumedOutletItems, formatUnconsumedOutletWarnings } from '../core/outlet'
 import { pageChunkFileName, pageChunkHash } from '../core/page-chunk'
 import { pageTableFileName } from '../core/page-manifest'
-import { SERVER_ENTRY_FILE, SERVER_OUT_DIR } from '../generator/vite/entries'
-import { collectPageAssets, collectPageChunk } from './page-assets'
+import { ENTRY_CLIENT_INPUT, SERVER_ENTRY_FILE, SERVER_OUT_DIR } from '../generator/vite/entries'
+import { collectPageAssets, collectPageChunk, findClientEntry } from './page-assets'
 import { renderHtmlTemplate } from './template'
 
 interface RenderResult {
@@ -46,9 +46,9 @@ export async function prerenderPages(root: string): Promise<void> {
     await readFile(join(distDir, '.vite/manifest.json'), 'utf-8'),
     { label: 'the Vite client manifest' },
   )
-  const entry = Object.entries(manifest).find(([, chunk]) => chunk.isEntry)
+  const entry = findClientEntry(manifest, ENTRY_CLIENT_INPUT)
   if (!entry) {
-    throw new Error('KawaPress: no entry chunk found in client manifest.')
+    throw new Error(`KawaPress: no "${ENTRY_CLIENT_INPUT}" entry chunk found in client manifest.`)
   }
   const [entryKey, entryChunk] = entry
   const clientEntryUrl = withBase(entryChunk.file, site.base)
