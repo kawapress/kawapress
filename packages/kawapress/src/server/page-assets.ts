@@ -4,6 +4,8 @@
  */
 export interface ClientManifestEntry {
   file: string
+  /** Name of the chunk; for an entry chunk, the key of its build input. */
+  name?: string
   isEntry?: boolean
   css?: string[]
   /** Manifest keys of chunks this chunk imports statically. */
@@ -12,6 +14,18 @@ export interface ClientManifestEntry {
 
 /** The Vite client manifest, keyed by source path relative to the Vite root. */
 export type ClientManifest = Record<string, ClientManifestEntry>
+
+/**
+ * The manifest key and chunk of the client entry. Page chunks are entries as
+ * well, and the order of manifest keys differs between Vite versions, so the
+ * entry is found by its input name rather than by being the first entry.
+ */
+export function findClientEntry(
+  manifest: ClientManifest,
+  inputName: string,
+): [key: string, chunk: ClientManifestEntry] | undefined {
+  return Object.entries(manifest).find(([, chunk]) => chunk.isEntry && chunk.name === inputName)
+}
 
 export interface PageAssets {
   /** Stylesheet files, entry CSS first, in manifest traversal order. */

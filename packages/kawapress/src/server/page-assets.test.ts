@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { collectPageAssets, collectPageChunk, toManifestKey } from './page-assets'
+import { collectPageAssets, collectPageChunk, findClientEntry, toManifestKey } from './page-assets'
 
 const ENTRY_KEY = 'packages/kawapress/src/client/entries/entry-client.ts'
 
@@ -141,6 +141,24 @@ describe('collectPageAssets', () => {
       css: [],
       modulepreload: [],
     })
+  })
+})
+
+describe('findClientEntry', () => {
+  it('finds the client entry by input name when a page entry comes first', () => {
+    const pageFirst = {
+      'src/posts/index.md': { file: 'assets/pages/posts.js', name: 'pages/posts', isEntry: true },
+      [ENTRY_KEY]: { file: 'assets/entry-client.js', name: 'entry-client', isEntry: true },
+    }
+    expect(findClientEntry(pageFirst, 'entry-client')).toEqual([
+      ENTRY_KEY,
+      { file: 'assets/entry-client.js', name: 'entry-client', isEntry: true },
+    ])
+  })
+
+  it('skips a non-entry chunk that has the input name', () => {
+    expect(findClientEntry({ '_x.js': { file: 'assets/x.js', name: 'entry-client' } }, 'entry-client'))
+      .toBeUndefined()
   })
 })
 
