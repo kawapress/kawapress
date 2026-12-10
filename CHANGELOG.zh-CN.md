@@ -6,6 +6,10 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ## [Unreleased]
 
+## [2026-12-10] - preset-iori 0.4.0
+
+发布：`@kawapress/preset-iori` 0.4.0。
+
 ### 变更
 
 - **preset-iori**：文章翻译改为按段落翻译渲染好的文章。构建时 iori 给每篇文章的段落编号，把段落文字（行内元素换成标记）写到 `_translations/posts/<slug>.json`；页面随译好的段落陆续到来，把译文原地换进每一段，译文的排版、样式、代码高亮和可交互部分都与原文一致。翻译接口改为返回段落，不再返回 HTML。
@@ -532,7 +536,8 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 - CSS 目标浏览器改为原生支持 `light-dark()` 的版本，主题覆盖 Token 不再在生产构建中丢失颜色。
 - 发布时某个版本已经在 npm 上，不再让整次发布失败。
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.4...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-12-10-iori-translation...HEAD
+[2026-12-10]: https://github.com/kawapress/kawapress/compare/v0.10.4...v2026-12-10-iori-translation
 [0.10.4]: https://github.com/kawapress/kawapress/compare/v2026-12-07-iori-cover...v0.10.4
 [2026-12-07-2]: https://github.com/kawapress/kawapress/compare/v2026-12-07-iori...v2026-12-07-iori-cover
 [2026-12-07]: https://github.com/kawapress/kawapress/compare/v2026-12-06-image-zoom...v2026-12-07-iori
