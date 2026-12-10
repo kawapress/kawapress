@@ -6,6 +6,10 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [2026-12-10] - preset-iori 0.4.0
+
+Published: `@kawapress/preset-iori` 0.4.0.
+
 ### Changed
 
 - **preset-iori**: post translation works segment by segment on the rendered post. iori numbers the blocks of every post and writes their text, with inline elements as markers, to `_translations/posts/<slug>.json` at build time; the page swaps translated text into each block in place as segments arrive, so a translation keeps the layout, styles, code highlighting and interactive parts of the original. The API answers with segments instead of HTML.
@@ -532,7 +536,8 @@ What changes for each kind of user:
 - The CSS target is a browser that supports `light-dark()`, so theme override tokens no longer lose their colors in production builds.
 - A release no longer fails when a version is already on npm.
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.4...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-12-10-iori-translation...HEAD
+[2026-12-10]: https://github.com/kawapress/kawapress/compare/v0.10.4...v2026-12-10-iori-translation
 [0.10.4]: https://github.com/kawapress/kawapress/compare/v2026-12-07-iori-cover...v0.10.4
 [2026-12-07-2]: https://github.com/kawapress/kawapress/compare/v2026-12-07-iori...v2026-12-07-iori-cover
 [2026-12-07]: https://github.com/kawapress/kawapress/compare/v2026-12-06-image-zoom...v2026-12-07-iori
