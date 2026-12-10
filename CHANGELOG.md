@@ -6,6 +6,15 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Changed
+
+- **preset-iori**: post translation works segment by segment on the rendered post. iori numbers the blocks of every post and writes their text, with inline elements as markers, to `_translations/posts/<slug>.json` at build time; the page swaps translated text into each block in place as segments arrive, so a translation keeps the layout, styles, code highlighting and interactive parts of the original. The API answers with segments instead of HTML.
+- **preset-iori**: a translation the server drops while it runs shows as failed instead of offering to start over, and the copy no longer promises a duration.
+
+### Added
+
+- **preset-iori**: `@kawapress/preset-iori/translation`, the types of the translation API and the build output, and `checkTranslatedSegment()` to check a translated segment against its source. It depends on neither Node nor Vue, so a Worker can import it.
+
 ## [0.10.4] - 2026-12-10
 
 Published: `kawapress`, `create-kawapress`, `@kawapress/preset-nagi` 0.10.4.

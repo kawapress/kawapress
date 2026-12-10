@@ -1,5 +1,6 @@
 import type { KawaPressPlugin, ResolvedSiteConfig } from 'kawapress'
 import type { IoriPostsConfig } from './theme-config'
+import type { SegmentStore } from './translation-build'
 import { readFile } from 'node:fs/promises'
 import process from 'node:process'
 import { definePlugin } from 'kawapress'
@@ -8,10 +9,12 @@ import { ioriCoverDevPlugin } from './cover-dev-plugin'
 import { hasFootnotes } from './frontmatter'
 import { ioriFrontmatterSchema } from './frontmatter-schema'
 import { registerIoriPages } from './pages'
+import { isPostPage } from './posts'
 import { ioriPostsPlugin } from './posts-plugin'
 import { installSidenotes } from './sidenotes'
 import { ioriSocialIconsPlugin } from './social-icons-plugin'
 import { defaultIoriLabels, resolveIoriPosts } from './theme-config'
+import { emitTranslationSources, installTranslationSegments } from './translation-build'
 
 declare module 'kawapress' {
   interface PageData {
@@ -55,6 +58,23 @@ export function ioriThemePlugin(options: IoriThemePluginOptions = {}): KawaPress
         site = resolved
       })
       api.markdown(installSidenotes)
+      // Posts get numbered segments only on a site that translates them.
+      const segments: SegmentStore = new Map()
+      const translatedPostsDir = (): string | undefined => site?.themeConfig.translation?.languages.length
+        ? resolveIoriPosts(site.themeConfig.posts).dir
+        : undefined
+      api.markdown((md) => {
+        installTranslationSegments(md, (sourcePath) => {
+          const dir = translatedPostsDir()
+          return dir !== undefined && isPostPage({ origin: 'file', sourcePath }, dir)
+        }, segments)
+      })
+      api.buildArtifacts(async (context) => {
+        const dir = translatedPostsDir()
+        if (dir !== undefined) {
+          await emitTranslationSources(context, dir, segments)
+        }
+      })
       api.pageData(async (pageData, context) => {
         if (!site) {
           return

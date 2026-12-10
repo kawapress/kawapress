@@ -1,24 +1,10 @@
 <script setup lang="ts">
 import type { IoriTranslationConfig } from '../theme-config'
+import type { TranslationListResponse, TranslationRequestBody, TranslationResponse } from '../translation'
+import type { TranslationState } from '../translation-state'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useIoriTheme } from '../composables/useIori'
-
-export interface TranslatedPostPayload {
-  lang: string
-  label: string
-  title?: string
-  html: string
-  model?: string
-  updatedAt?: string
-}
-
-export type TranslationState
-  = | { status: 'original' }
-    | { status: 'loading', lang: string, label: string }
-    | { status: 'missing', lang: string, label: string }
-    | { status: 'translating', lang: string, label: string }
-    | { status: 'ready', data: TranslatedPostPayload }
-    | { status: 'error', lang: string, label: string, message?: string }
+import { nextTranslationState, readTranslationResponse } from '../translation-state'
 
 const props = defineProps<{
   slug: string
@@ -32,7 +18,6 @@ const emit = defineEmits<{
 const theme = useIoriTheme()
 const selectedLang = ref<string>('original')
 const availableLangs = ref<string[]>([])
-const pendingLangs = ref<string[]>([])
 const state = ref<TranslationState>({ status: 'original' })
 
 let pollTimer: ReturnType<typeof setTimeout> | undefined
@@ -66,82 +51,45 @@ async function refreshAvailability(): Promise<void> {
     if (!res.ok) {
       return
     }
-    const data = await res.json() as { available?: string[], pending?: string[] }
+    const data = await res.json() as Partial<TranslationListResponse>
     availableLangs.value = Array.isArray(data.available) ? data.available : []
-    pendingLangs.value = Array.isArray(data.pending) ? data.pending : []
   }
   catch {
-    // Silent fallback when the translation API is unavailable (e.g. offline preview).
+    // Without the API, as in a local preview, every language stays on offer.
   }
 }
 
-async function fetchTranslation(lang: string, allowPoll: boolean): Promise<void> {
-  const label = labelFor(lang)
+/** Shows what the API answered for `lang`, unless the reader picked another language meanwhile. */
+async function settle(lang: string, request: () => Promise<Response>): Promise<void> {
+  let response: TranslationResponse | undefined
   try {
-    const res = await fetch(`${endpoint.value}/${encodeURIComponent(lang)}?slug=${encodeURIComponent(props.slug)}`)
-    if (res.status === 404) {
-      setState({ status: 'missing', lang, label })
-      return
-    }
-    if (!res.ok) {
-      setState({ status: 'error', lang, label })
-      return
-    }
-    const payload = await res.json() as {
-      status?: 'ready' | 'translating' | 'missing' | 'error'
-      title?: string
-      html?: string
-      model?: string
-      updatedAt?: string
-      message?: string
-    }
-    if (selectedLang.value !== lang) {
-      return
-    }
-    if (payload.status === 'ready' && typeof payload.html === 'string') {
-      clearPoll()
-      if (!availableLangs.value.includes(lang)) {
-        availableLangs.value = [...availableLangs.value, lang]
-      }
-      pendingLangs.value = pendingLangs.value.filter(code => code !== lang)
-      setState({
-        status: 'ready',
-        data: {
-          lang,
-          label,
-          title: payload.title,
-          html: payload.html,
-          model: payload.model,
-          updatedAt: payload.updatedAt,
-        },
-      })
-      return
-    }
-    if (payload.status === 'translating') {
-      setState({ status: 'translating', lang, label })
-      if (allowPoll) {
-        schedulePoll(lang)
-      }
-      return
-    }
-    if (payload.status === 'missing') {
-      setState({ status: 'missing', lang, label })
-      return
-    }
-    setState({ status: 'error', lang, label, message: payload.message })
+    response = await readTranslationResponse(await request())
   }
   catch {
-    if (selectedLang.value === lang) {
-      setState({ status: 'error', lang, label })
-    }
+    response = undefined
   }
+  if (selectedLang.value !== lang) {
+    return
+  }
+  const next = nextTranslationState({ lang, label: labelFor(lang) }, response, state.value)
+  setState(next)
+  if (next.status === 'ready' && !availableLangs.value.includes(lang)) {
+    availableLangs.value = [...availableLangs.value, lang]
+  }
+  if (next.status === 'translating') {
+    schedulePoll(lang)
+  }
+}
+
+function fetchTranslation(lang: string): Promise<void> {
+  return settle(lang, () => fetch(`${endpoint.value}/${encodeURIComponent(lang)}?slug=${encodeURIComponent(props.slug)}`))
 }
 
 function schedulePoll(lang: string): void {
   clearPoll()
   pollTimer = setTimeout(() => {
     if (selectedLang.value === lang) {
-      void fetchTranslation(lang, true)
+      void fetchTranslation(lang)
     }
   }, pollIntervalMs.value)
 }
@@ -154,66 +102,18 @@ async function selectLanguage(lang: string): Promise<void> {
     return
   }
   setState({ status: 'loading', lang, label: labelFor(lang) })
-  await fetchTranslation(lang, true)
+  await fetchTranslation(lang)
 }
 
 async function requestTranslation(lang: string): Promise<void> {
-  const label = labelFor(lang)
   clearPoll()
-  setState({ status: 'translating', lang, label })
-  try {
-    const res = await fetch(endpoint.value, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ slug: props.slug, lang }),
-    })
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({})) as { message?: string }
-      setState({ status: 'error', lang, label, message: err.message })
-      return
-    }
-    const payload = await res.json() as {
-      status?: 'ready' | 'translating' | 'error'
-      title?: string
-      html?: string
-      model?: string
-      updatedAt?: string
-      message?: string
-    }
-    if (selectedLang.value !== lang) {
-      return
-    }
-    if (payload.status === 'ready' && typeof payload.html === 'string') {
-      if (!availableLangs.value.includes(lang)) {
-        availableLangs.value = [...availableLangs.value, lang]
-      }
-      setState({
-        status: 'ready',
-        data: {
-          lang,
-          label,
-          title: payload.title,
-          html: payload.html,
-          model: payload.model,
-          updatedAt: payload.updatedAt,
-        },
-      })
-      return
-    }
-    if (payload.status === 'translating') {
-      if (!pendingLangs.value.includes(lang)) {
-        pendingLangs.value = [...pendingLangs.value, lang]
-      }
-      schedulePoll(lang)
-      return
-    }
-    setState({ status: 'error', lang, label, message: payload.message })
-  }
-  catch {
-    if (selectedLang.value === lang) {
-      setState({ status: 'error', lang, label })
-    }
-  }
+  setState({ status: 'translating', lang, label: labelFor(lang), segments: {} })
+  const body: TranslationRequestBody = { slug: props.slug, lang }
+  await settle(lang, () => fetch(endpoint.value, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  }))
 }
 
 function onSelectChange(event: Event): void {
@@ -234,7 +134,6 @@ watch(() => props.slug, () => {
   clearPoll()
   selectedLang.value = 'original'
   availableLangs.value = []
-  pendingLangs.value = []
   setState({ status: 'original' })
   void refreshAvailability()
 })

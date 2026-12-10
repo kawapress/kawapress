@@ -206,6 +206,7 @@ These five fields are shared between `nagi` and `iori`. Their types are defined 
 | `posts` | `IoriPostsConfig` | See below | Posts directory, home list count, generated route paths, and post type display names. |
 | `projects` | `IoriProject[]` | `[]` | Project cards: `{ name: string; description: string; link?: string; icon?: string \| { svg: string } }`. `icon` can be a Simple Icons name (such as `'vuedotjs'`), a short string/emoji, or `{ svg }`; defaults to the first character of `name`. |
 | `sidenotes` | `boolean` | `true` | Whether sidenotes start expanded (`true`) or collapsed (`false`) before the reader uses the toggle. Once the reader picks, their choice wins. To keep a post's footnotes at the bottom, set `sidenotes: false` in its frontmatter. |
+| `translation` | `IoriTranslationConfig` | `undefined` | On-demand post translation: the translation API and the languages to offer. See [Post Translation](#post-translation). |
 | `labels` | `Partial<IoriLabels>` | Built-in defaults by `lang` | Overrides UI strings (Chinese when `lang` starts with `zh`, English otherwise). |
 
 Fields of `themeConfig.posts`:
@@ -220,7 +221,7 @@ Fields of `themeConfig.posts`:
 
 All keys supported in `themeConfig.labels` (`{n}` is replaced with the number):
 
-`posts`, `recentPosts`, `allPosts`, `projects`, `tags`, `allTags`, `allTypes`, `minutes` (`'{n} min'` / `'{n} 分钟'`), `sidenotes`, `previousPost`, `nextPost`, `draft`, `feed`, `appearance`, `menu`, `notFound`, `backHome`, `poweredBy`, `updated`, `taggedWith`, `postCount` (`'{n} posts'` / `'{n} 篇'`).
+`posts`, `recentPosts`, `allPosts`, `projects`, `tags`, `allTags`, `allTypes`, `minutes` (`'{n} min'` / `'{n} 分钟'`), `sidenotes`, `previousPost`, `nextPost`, `draft`, `feed`, `appearance`, `menu`, `notFound`, `backHome`, `poweredBy`, `updated`, `taggedWith`, `postCount` (`'{n} posts'` / `'{n} 篇'`), and the post translation strings `original`, `translate`, `translating`, `requestTranslation`, `translationMissing`, `translationFailed`, `translationBanner`, `backToOriginal` (`{lang}` is replaced with the language name).
 
 ## Writing Posts {#writing-posts}
 
@@ -289,6 +290,54 @@ iori ships with dedicated light (`#fbfaf7` warm paper background, `#b83e26` verm
 - `themeConfig.appearance` defaults to `'auto'` (follows the OS preference); set `'light'` or `'dark'` to choose the initial mode for first-time visitors.
 - Toggling via the header button saves the preference in `localStorage` under `kawapress:appearance`, and an inline `<head>` script applies it before the first paint to prevent flashing.
 - Customize the accent color with `themeConfig.accent` (a single color string or `{ light, dark }`).
+
+## Post Translation {#post-translation}
+
+With `themeConfig.translation`, the post meta line gets a language picker. When a reader picks a language, iori asks your translation API for it; when there is no translation yet, the reader can ask for one, and translated paragraphs replace the original one by one as they arrive.
+
+```ts
+// kawapress.config.ts
+export default iori({
+  themeConfig: {
+    translation: {
+      endpoint: '/api/translations',
+      sourceLabel: 'English (original)',
+      languages: [
+        { code: 'zh-CN', label: '中文' },
+        { code: 'ja', label: '日本語' },
+      ],
+    },
+  },
+})
+```
+
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `endpoint` | `string` | Required | Address of the translation API. |
+| `languages` | `{ code: string; label: string }[]` | Required | Languages readers can pick; `label` is shown in the picker. |
+| `sourceLabel` | `string` | `labels.original` | Name of the original in the picker. |
+| `sourceLang` | `string` | Site language | Language code of the original posts. |
+| `pollIntervalMs` | `number` | `2500` | How often iori asks the API for newly translated paragraphs while a translation runs. |
+
+### Translating by Segment {#translation-segments}
+
+iori translates the rendered post, not its Markdown:
+
+1. At build time, iori numbers the title, paragraphs, list items and table cells of every post (the `data-iori-seg` attribute in its HTML) and writes each post's segments to `_translations/posts/<slug>.json` in the build output.
+2. Inline elements such as links and bold text become marker pairs, `<x1>…</x1>`, translated with the text inside them. Inline code, images and elements with a class become single markers, `<x2/>`, and stay as they are. Code blocks are not translated.
+3. When the reader switches language, the page swaps the text of each segment in place and puts the marked elements back. The translation keeps the layout, styles and code highlighting of the original, and interactive parts such as image zoom keep working. Switching back restores the original.
+
+### Translation API {#translation-api}
+
+The site provides the translation API, for example as a Cloudflare Worker: it reads the segments from the build output, calls a model, stores the result, and answers as follows. The request and response types and the marker check are exported from `@kawapress/preset-iori/translation`, which depends on neither Node nor Vue, so a Worker can import it:
+
+| Request | Response |
+| --- | --- |
+| `GET <endpoint>?slug=<slug>` | `{ slug, available, pending }`: languages that are complete or being translated. |
+| `GET <endpoint>/<lang>?slug=<slug>` | `{ status: 'ready', segments }` when complete; `{ status: 'translating', segments, total }` while running, with the segments translated so far; `{ status: 'missing' }` when there is none; `{ status: 'error', message }` when it failed. |
+| `POST <endpoint>` with `{ slug, lang }` | Starts a translation and answers as above; a failed request answers a non-2xx status with `{ status: 'error', message }`. |
+
+`segments` maps segment IDs to translated text; the title's ID is `title`. When the model hands in a segment, `checkTranslatedSegment(source, translation)` tells whether it kept every marker, so the API can ask again for one that did not.
 
 ## Fonts {#fonts}
 
