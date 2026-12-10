@@ -6,6 +6,15 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ## [Unreleased]
 
+### 变更
+
+- **preset-iori**：文章翻译改为按段落翻译渲染好的文章。构建时 iori 给每篇文章的段落编号，把段落文字（行内元素换成标记）写到 `_translations/posts/<slug>.json`；页面随译好的段落陆续到来，把译文原地换进每一段，译文的排版、样式、代码高亮和可交互部分都与原文一致。翻译接口改为返回段落，不再返回 HTML。
+- **preset-iori**：翻译进行中被服务端丢弃时，界面提示翻译失败，不再当作从未翻译过；文案不再承诺耗时。
+
+### 新增
+
+- **preset-iori**：新增 `@kawapress/preset-iori/translation` 入口，提供翻译接口与构建产物的类型，以及检查译文段落标记是否完整的 `checkTranslatedSegment()`。它不依赖 Node 与 Vue，可以直接在 Worker 中使用。
+
 ## [0.10.4] - 2026-12-10
 
 发布：`kawapress`、`create-kawapress`、`@kawapress/preset-nagi` 0.10.4。

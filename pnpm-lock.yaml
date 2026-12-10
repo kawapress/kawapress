@@ -1236,6 +1236,9 @@ importers:
       gray-matter:
         specifier: catalog:markdown
         version: 4.0.3
+      node-html-parser:
+        specifier: catalog:markdown
+        version: 6.1.13
       subset-font:
         specifier: catalog:node
         version: 2.10.0

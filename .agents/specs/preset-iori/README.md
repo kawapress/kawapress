@@ -162,6 +162,15 @@ const ioriFrontmatterSchema = z.object({
 
 iori 不直接导入任何插件组件；插件界面通过 Outlet 出现。iori 渲染的 Outlet：`layout.header.start`、`layout.header.end`、`layout.footer`、`doc`（文章正文与上下篇，评论等插件后置于此）、核心渲染的 `doc.under-title`。
 
+## 文章翻译
+
+`themeConfig.translation` 开启按需翻译：文章页信息行有语言选择器，译文由站点自己的翻译接口提供。
+
+- 翻译单位是段落，不是 Markdown：iori 在 Markdown 解析时给文章的标题、可见段落、紧凑列表项、表格单元格加 `data-iori-seg` 编号（未开启翻译的站点不加），并从渲染出的 HTML 抽取每段文字，构建时写到 `_translations/posts/<slug>.json`（标题 + 各段、每段哈希、整篇哈希）。slug 是路由去掉文章目录前缀。
+- 段内行内元素换成标记：不带 class 的 `a`、`strong`、`em` 等写成成对 `<xN>…</xN>`，内容随段翻译；其余元素（行内代码、图片、带 class 的插件元素、嵌套段落）写成 `<xN/>`，原样保留。文字转义，空白折叠。构建与浏览器用同一份遍历规则（`translation-segments.ts`），编号一致。
+- 页面原地替换：按编号找到段落，用译文重建子节点，成对标记复制原元素外壳，单个标记把原节点移过去，所以组件与事件仍然有效；切回原文或换文章时恢复原节点。标记对不上的段落保持原文。译好的段落逐段淡入，遵守 `prefers-reduced-motion`。
+- 接口约定与类型、`checkTranslatedSegment()` 从 `@kawapress/preset-iori/translation` 导出，不依赖 Node 与 Vue。翻译中的回答带已译段落与总数，页面轮询并逐段替换；翻译中途变为 missing 视为失败。
+
 ## 验收
 
 1. `e2e/fixtures/blog-site` 示例站：首页、归档、标签、文章、项目页在 dev 与 build 下都能访问，控制台无 error、无水合警告。

@@ -78,8 +78,13 @@ export interface IoriTranslationLanguage {
   label: string
 }
 
+/**
+ * On-demand post translation. With it, iori numbers the segments of every
+ * post and a build writes them under `_translations/posts/` for the API to
+ * translate; the API and those files follow `@kawapress/preset-iori/translation`.
+ */
 export interface IoriTranslationConfig {
-  /** Base URL of the translation API endpoint, such as `/api/translations`. */
+  /** Base URL of the translation API, such as `/api/translations`. */
   endpoint: string
   /** Language code of the original posts. Default: site language. */
   sourceLang?: string
@@ -217,7 +222,7 @@ const EN_LABELS: IoriLabels = {
   translate: 'Language',
   translating: 'Translating into {lang}…',
   requestTranslation: 'Translate to {lang}',
-  translationMissing: 'No {lang} translation yet. Generate one with AI — it usually takes 10–30 seconds.',
+  translationMissing: 'No {lang} translation yet. Generate one with AI; paragraphs switch over as they are translated.',
   translationFailed: 'Translation failed. Please try again later.',
   translationBanner: 'AI-translated into {lang}.',
   backToOriginal: 'View original',
@@ -247,9 +252,9 @@ const ZH_LABELS: IoriLabels = {
   postCount: '{n} 篇',
   original: '原文',
   translate: '语言',
-  translating: '正在翻译为 {lang}，请稍候…',
+  translating: '正在翻译为 {lang}…',
   requestTranslation: '生成 {lang} 翻译',
-  translationMissing: '这篇文章还没有 {lang} 版本。可以现在由 AI 按需生成，通常需要 10–30 秒。',
+  translationMissing: '这篇文章还没有 {lang} 版本。可以现在由 AI 按需生成，译好的段落会边译边替换。',
   translationFailed: '翻译失败，请稍后重试。',
   translationBanner: '当前为 AI 翻译的 {lang} 版本。',
   backToOriginal: '查看原文',

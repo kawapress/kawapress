@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import type { TranslationState } from './PostTranslationBar.vue'
+import type { TranslationState } from '../translation-state'
 import { RouterView, usePageData, useSite, withBase } from 'kawapress/client'
-import { computed, onMounted, ref, shallowRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { useIoriTheme, usePost } from '../composables/useIori'
 import { DEFAULT_POST_TYPE, tagSlug } from '../post-entry'
 import { formatLabel } from '../theme-config'
+import { TITLE_SEGMENT, translationSlug, unescapeSegmentText } from '../translation'
+import { SegmentTranslator } from '../translation-dom'
 import PostTranslationBar from './PostTranslationBar.vue'
 
 const STORAGE_KEY = 'kawapress:iori-sidenotes'
@@ -67,25 +69,44 @@ function postLink(route: string): string {
 const translationBar = ref<InstanceType<typeof PostTranslationBar> | null>(null)
 const translationState = shallowRef<TranslationState>({ status: 'original' })
 
-const postSlug = computed(() => {
-  const route = post.value?.route ?? ''
-  const trimmed = route.replace(/^\/+|\/+$/g, '')
-  const prefix = `${theme.value.posts.dir}/`
-  return trimmed.startsWith(prefix) ? trimmed.slice(prefix.length) : trimmed
+const postSlug = computed(() => translationSlug(post.value?.route ?? '', theme.value.posts.dir))
+
+const body = ref<HTMLElement | null>(null)
+const translator = new SegmentTranslator(() => body.value)
+
+/** The segments the post shows in place of the original. */
+const shownSegments = computed(() => {
+  const state = translationState.value
+  return state.status === 'translating' || state.status === 'ready' ? state.segments : undefined
 })
 
-const displayTitle = computed(() => {
-  if (translationState.value.status === 'ready' && translationState.value.data.title) {
-    return translationState.value.data.title
+watch(shownSegments, (segments) => {
+  if (segments) {
+    translator.apply(segments)
   }
-  return page.value?.title
+  else {
+    translator.restore()
+  }
+}, { flush: 'post' })
+watch(postSlug, () => translator.restore())
+onBeforeUnmount(() => translator.restore())
+
+const displayTitle = computed(() => {
+  const title = shownSegments.value?.[TITLE_SEGMENT]
+  return title === undefined ? page.value?.title : unescapeSegmentText(title)
 })
 
 const displayLang = computed(() => {
-  if (translationState.value.status === 'ready') {
-    return translationState.value.data.lang
+  const state = translationState.value
+  return state.status === 'ready' ? state.lang : frontmatter.value.lang
+})
+
+const progress = computed(() => {
+  const state = translationState.value
+  if (state.status !== 'translating' || state.total === undefined) {
+    return undefined
   }
-  return frontmatter.value.lang
+  return `${Object.keys(state.segments).length} / ${state.total}`
 })
 
 function formatLangLabel(template: string, langLabel: string): string {
@@ -149,10 +170,16 @@ function formatLangLabel(template: string, langLabel: string): string {
         </button>
       </div>
     </div>
-    <div v-else-if="translationState.status === 'translating' || translationState.status === 'loading'" class="iori-translation-card">
-      <p class="iori-translation-card__text">
-        {{ formatLangLabel(theme.labels.translating, translationState.label) }}
-      </p>
+    <div v-else-if="translationState.status === 'translating'" class="iori-translation-banner">
+      <span>{{ formatLangLabel(theme.labels.translating, translationState.label) }}</span>
+      <span v-if="progress" class="iori-translation-banner__progress">{{ progress }}</span>
+      <button
+        type="button"
+        class="iori-link iori-translation-banner__btn"
+        @click="translationBar?.resetToOriginal()"
+      >
+        {{ theme.labels.backToOriginal }}
+      </button>
     </div>
     <div v-else-if="translationState.status === 'error'" class="iori-translation-card">
       <p class="iori-translation-card__text">
@@ -176,7 +203,7 @@ function formatLangLabel(template: string, langLabel: string): string {
       </div>
     </div>
     <div v-else-if="translationState.status === 'ready'" class="iori-translation-banner">
-      <span>{{ formatLangLabel(theme.labels.translationBanner, translationState.data.label) }}</span>
+      <span>{{ formatLangLabel(theme.labels.translationBanner, translationState.label) }}</span>
       <button
         type="button"
         class="iori-link iori-translation-banner__btn"
@@ -186,12 +213,7 @@ function formatLangLabel(template: string, langLabel: string): string {
       </button>
     </div>
     <div
-      v-if="translationState.status === 'ready'"
-      class="iori-content iori-post__body"
-      v-html="translationState.data.html"
-    />
-    <div
-      v-show="translationState.status !== 'ready'"
+      ref="body"
       class="iori-content iori-post__body"
       :class="{ 'iori-hide-sidenotes': canToggleNotes && !showNotes }"
     >

@@ -206,6 +206,7 @@ iori 会在正文下方以卡片网格渲染 `themeConfig.projects` 中的所有
 | `posts` | `IoriPostsConfig` | 见下表 | 文章目录、首页条数、自动生成页面路由与文章类型映射。 |
 | `projects` | `IoriProject[]` | `[]` | 项目卡片列表，每项为 `{ name: string; description: string; link?: string; icon?: string \| { svg: string } }`。`icon` 可填 Simple Icons 名称（如 `'vuedotjs'`）、简短文本/Emoji 或 `{ svg }`；省略时显示项目名称首字。 |
 | `sidenotes` | `boolean` | `true` | 读者还没有点过边注开关时，边注默认展开（`true`）还是收起（`false`）。读者点过之后以读者的选择为准。想让某篇文章的脚注留在文末，请在该篇 frontmatter 写 `sidenotes: false`。 |
+| `translation` | `IoriTranslationConfig` | `undefined` | 文章按需翻译：翻译接口地址与可选语言，见[文章翻译](#post-translation)。 |
 | `labels` | `Partial<IoriLabels>` | 按 `lang` 提供中英文默认值 | 覆盖主题内置界面文案（`lang` 以 `zh` 开头时默认中文，其余为英文）。 |
 
 `themeConfig.posts` 的子字段：
@@ -220,7 +221,7 @@ iori 会在正文下方以卡片网格渲染 `themeConfig.projects` 中的所有
 
 `themeConfig.labels` 支持覆盖的全部键（带 `{n}` 的项会替换为对应数字）：
 
-`posts`、`recentPosts`、`allPosts`、`projects`、`tags`、`allTags`、`allTypes`、`minutes`（默认 `'{n} 分钟'` / `'{n} min'`）、`sidenotes`、`previousPost`、`nextPost`、`draft`、`feed`、`appearance`、`menu`、`notFound`、`backHome`、`poweredBy`、`updated`、`taggedWith`、`postCount`（默认 `'{n} 篇'` / `'{n} posts'`）。
+`posts`、`recentPosts`、`allPosts`、`projects`、`tags`、`allTags`、`allTypes`、`minutes`（默认 `'{n} 分钟'` / `'{n} min'`）、`sidenotes`、`previousPost`、`nextPost`、`draft`、`feed`、`appearance`、`menu`、`notFound`、`backHome`、`poweredBy`、`updated`、`taggedWith`、`postCount`（默认 `'{n} 篇'` / `'{n} posts'`），以及文章翻译用到的 `original`、`translate`、`translating`、`requestTranslation`、`translationMissing`、`translationFailed`、`translationBanner`、`backToOriginal`（带 `{lang}` 的项会替换为语言名）。
 
 ## 文章写作 {#writing-posts}
 
@@ -289,6 +290,54 @@ iori 内置专门调校的浅色（暖白纸底 `#fbfaf7`、朱红强调色 `#b8
 - 默认 `themeConfig.appearance: 'auto'` 跟随操作系统主题；设为 `'light'` 或 `'dark'` 可固定首次打开时的外观；
 - 点击顶栏日/月图标切换后，选择写入 `localStorage` 的 `kawapress:appearance`，首屏通过 `<head>` 内的初始化脚本在渲染前生效，不会出现闪烁；
 - 想更换品牌强调色，直接配置 `themeConfig.accent`（单一颜色值，或 `{ light, dark }` 分别指定）。
+
+## 文章翻译 {#post-translation}
+
+配置 `themeConfig.translation` 后，文章页信息行会出现语言选择器。读者选一种语言，iori 向你的翻译接口要译文；还没有译文时，读者可以当场请求生成，译好的段落会一段段替换到页面上。
+
+```ts
+// kawapress.config.ts
+export default iori({
+  themeConfig: {
+    translation: {
+      endpoint: '/api/translations',
+      sourceLabel: '中文（原文）',
+      languages: [
+        { code: 'en', label: 'English' },
+        { code: 'ja', label: '日本語' },
+      ],
+    },
+  },
+})
+```
+
+| 字段 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `endpoint` | `string` | 必填 | 翻译接口的地址。 |
+| `languages` | `{ code: string; label: string }[]` | 必填 | 读者可选的语言；`label` 显示在选择器里。 |
+| `sourceLabel` | `string` | `labels.original` | 选择器里原文那一项的名字。 |
+| `sourceLang` | `string` | 站点语言 | 原文的语言代码。 |
+| `pollIntervalMs` | `number` | `2500` | 翻译进行中时，多久向接口查询一次新译好的段落。 |
+
+### 按段落翻译 {#translation-segments}
+
+iori 翻译的不是 Markdown，而是渲染好的文章：
+
+1. 构建时，iori 给每篇文章的标题、段落、列表项、表格单元格编号（HTML 上的 `data-iori-seg` 属性），并把每篇文章的段落写到构建产物的 `_translations/posts/<slug>.json`。
+2. 段内的链接、加粗等行内元素换成成对标记 `<x1>…</x1>`，翻译时连同里面的文字一起翻；行内代码、图片、带 class 的元素换成单个标记 `<x2/>`，原样保留。代码块不参与翻译。
+3. 读者切换语言后，页面按编号把每段文字原地换成译文，标记对应的元素原样放回。所以译文和原文的排版、样式、代码高亮完全一致，图片放大这类交互也照常可用。切回原文时，页面恢复原样。
+
+### 翻译接口 {#translation-api}
+
+翻译接口由站点自己提供，例如一个 Cloudflare Worker。它读取构建产物里的段落、调用模型、保存译文，按下面的约定回答。请求与回答的类型、段落标记的校验函数都从 `@kawapress/preset-iori/translation` 导出，这个入口不依赖 Node 与 Vue，可以直接在 Worker 里使用：
+
+| 请求 | 回答 |
+| --- | --- |
+| `GET <endpoint>?slug=<slug>` | `{ slug, available, pending }`：已经译完和正在翻译的语言。 |
+| `GET <endpoint>/<lang>?slug=<slug>` | `{ status: 'ready', segments }` 译完；`{ status: 'translating', segments, total }` 翻译中，`segments` 是已译好的段落；`{ status: 'missing' }` 没有译文；`{ status: 'error', message }` 翻译失败。 |
+| `POST <endpoint>`，请求体 `{ slug, lang }` | 开始翻译，回答同上；失败时返回非 2xx 状态与 `{ status: 'error', message }`。 |
+
+`segments` 以段落编号为键、译文为值，标题的编号是 `title`。接口收到模型的译文后，可以用 `checkTranslatedSegment(原文, 译文)` 检查标记是否完整，不完整的段落让模型重译。
 
 ## 字体 {#fonts}
 

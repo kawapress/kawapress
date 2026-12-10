@@ -33,6 +33,11 @@
       "import": "./src/runtime-plugin.ts",
       "default": "./src/runtime-plugin.ts"
     },
+    "./translation": {
+      "types": "./src/translation.ts",
+      "import": "./src/translation.ts",
+      "default": "./src/translation.ts"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -72,6 +77,7 @@
     "@unhead/vue": "catalog:frontend",
     "consola": "catalog:node",
     "gray-matter": "catalog:markdown",
+    "node-html-parser": "catalog:markdown",
     "subset-font": "catalog:node",
     "zod": "catalog:node"
   },
