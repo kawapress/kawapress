@@ -1,0 +1,2609 @@
+{
+  "package": "kawapress",
+  "version": "0.10.5",
+  "symbols": [
+    {
+      "id": "kawapress!AppearancePreference",
+      "kind": "type",
+      "signatures": [
+        "type AppearancePreference = 'auto' | 'light' | 'dark'"
+      ]
+    },
+    {
+      "id": "kawapress!BuildArtifactsContext",
+      "kind": "interface",
+      "signatures": [
+        "interface BuildArtifactsContext"
+      ],
+      "members": [
+        {
+          "name": "emitFile",
+          "signature": "emitFile: (path: string, content: string | Uint8Array<ArrayBufferLike>) => Promise<void>"
+        },
+        {
+          "name": "importModule",
+          "signature": "importModule: <T = unknown>(path: string) => Promise<T>"
+        },
+        {
+          "name": "pages",
+          "signature": "pages: readonly PageBuildArtifact[]"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!ContentData",
+      "kind": "interface",
+      "signatures": [
+        "interface ContentData"
+      ],
+      "members": [
+        {
+          "name": "excerpt",
+          "signature": "excerpt?: string"
+        },
+        {
+          "name": "frontmatter",
+          "signature": "frontmatter: Record<string, unknown>"
+        },
+        {
+          "name": "html",
+          "signature": "html?: string"
+        },
+        {
+          "name": "src",
+          "signature": "src?: string"
+        },
+        {
+          "name": "url",
+          "signature": "url: string"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!ContentExcerpt",
+      "kind": "type",
+      "signatures": [
+        "type ContentExcerpt = boolean | string | ((file: ContentExcerptFile, options?: unknown) => void)"
+      ]
+    },
+    {
+      "id": "kawapress!ContentExcerptFile",
+      "kind": "interface",
+      "signatures": [
+        "interface ContentExcerptFile"
+      ],
+      "members": [
+        {
+          "name": "content",
+          "signature": "content: string"
+        },
+        {
+          "name": "data",
+          "signature": "data: Record<string, unknown>"
+        },
+        {
+          "name": "excerpt",
+          "signature": "excerpt?: string"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!ContentLoader",
+      "kind": "interface",
+      "signatures": [
+        "interface ContentLoader<T = ContentData[]> extends WatchDataLoader<T>"
+      ],
+      "members": [
+        {
+          "name": "load",
+          "signature": "load: (watchedFiles?: string[]) => Promise<T>"
+        },
+        {
+          "name": "options",
+          "signature": "options?: DataLoaderOptions"
+        },
+        {
+          "name": "watch",
+          "signature": "watch: string | string[]"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!ContentLoaderOptions",
+      "kind": "interface",
+      "signatures": [
+        "interface ContentLoaderOptions<T = ContentData[]>"
+      ],
+      "members": [
+        {
+          "name": "excerpt",
+          "signature": "excerpt?: ContentExcerpt"
+        },
+        {
+          "name": "globOptions",
+          "signature": "globOptions?: DataLoaderGlobOptions"
+        },
+        {
+          "name": "includeSrc",
+          "signature": "includeSrc?: boolean"
+        },
+        {
+          "name": "render",
+          "signature": "render?: boolean"
+        },
+        {
+          "name": "transform",
+          "signature": "transform?: (data: ContentData[]) => MaybePromise<T>"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!DataLoader",
+      "kind": "type",
+      "signatures": [
+        "type DataLoader<T = unknown> = TrackedDataLoader<T> | WatchDataLoader<T>"
+      ]
+    },
+    {
+      "id": "kawapress!DataLoaderConfig",
+      "kind": "interface",
+      "signatures": [
+        "interface DataLoaderConfig"
+      ],
+      "members": [
+        {
+          "name": "publicDir",
+          "signature": "readonly publicDir: string"
+        },
+        {
+          "name": "root",
+          "signature": "readonly root: string"
+        },
+        {
+          "name": "site",
+          "signature": "readonly site: Readonly<SiteData>"
+        },
+        {
+          "name": "srcDir",
+          "signature": "readonly srcDir: string"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!DataLoaderContext",
+      "kind": "interface",
+      "signatures": [
+        "interface DataLoaderContext"
+      ],
+      "members": [
+        {
+          "name": "glob",
+          "signature": "glob: (pattern: string | readonly string[]) => Promise<string[]>"
+        },
+        {
+          "name": "read",
+          "signature": "read: (path: string) => Promise<string>"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!DataLoaderGlobOptions",
+      "kind": "type",
+      "signatures": [
+        "type DataLoaderGlobOptions = Omit<GlobOptions, 'absolute' | 'cwd' | 'patterns'>"
+      ]
+    },
+    {
+      "id": "kawapress!DataLoaderOptions",
+      "kind": "interface",
+      "signatures": [
+        "interface DataLoaderOptions"
+      ],
+      "members": [
+        {
+          "name": "globOptions",
+          "signature": "globOptions?: DataLoaderGlobOptions"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!DeadLink",
+      "kind": "interface",
+      "signatures": [
+        "interface DeadLink"
+      ],
+      "members": [
+        {
+          "name": "href",
+          "signature": "href: string"
+        },
+        {
+          "name": "line",
+          "signature": "line: number"
+        },
+        {
+          "name": "reason",
+          "signature": "reason: DeadLinkReason"
+        },
+        {
+          "name": "source",
+          "signature": "source: string"
+        },
+        {
+          "name": "target",
+          "signature": "target: string"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!DeadLinkConfig",
+      "kind": "interface",
+      "signatures": [
+        "interface DeadLinkConfig"
+      ],
+      "members": [
+        {
+          "name": "ignore",
+          "signature": "ignore?: DeadLinkIgnore[]"
+        },
+        {
+          "name": "level",
+          "signature": "level?: 'error' | 'warn'"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!DeadLinkIgnore",
+      "kind": "type",
+      "signatures": [
+        "type DeadLinkIgnore = string | RegExp | ((link: DeadLink) => boolean)"
+      ]
+    },
+    {
+      "id": "kawapress!DeadLinkReason",
+      "kind": "type",
+      "signatures": [
+        "type DeadLinkReason = 'missing-page' | 'missing-anchor' | 'missing-file'"
+      ]
+    },
+    {
+      "id": "kawapress!DeadLinkSite",
+      "kind": "interface",
+      "signatures": [
+        "interface DeadLinkSite"
+      ],
+      "members": [
+        {
+          "name": "headings",
+          "signature": "headings: ReadonlyMap<string, readonly string[]>"
+        },
+        {
+          "name": "publicFiles",
+          "signature": "publicFiles: Iterable<string>"
+        },
+        {
+          "name": "routes",
+          "signature": "routes: Iterable<string>"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!FooterConfig",
+      "kind": "interface",
+      "signatures": [
+        "interface FooterConfig"
+      ],
+      "members": [
+        {
+          "name": "license",
+          "signature": "license?: string"
+        },
+        {
+          "name": "poweredBy",
+          "signature": "poweredBy?: boolean"
+        },
+        {
+          "name": "since",
+          "signature": "since?: number"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!FrontmatterConfig",
+      "kind": "interface",
+      "signatures": [
+        "interface FrontmatterConfig"
+      ],
+      "members": [
+        {
+          "name": "level",
+          "signature": "level?: 'error' | 'warn'"
+        },
+        {
+          "name": "schema",
+          "signature": "schema?: FrontmatterSchema"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!FrontmatterIssue",
+      "kind": "interface",
+      "signatures": [
+        "interface FrontmatterIssue"
+      ],
+      "members": [
+        {
+          "name": "message",
+          "signature": "message: string"
+        },
+        {
+          "name": "owner",
+          "signature": "owner: string"
+        },
+        {
+          "name": "path",
+          "signature": "path: (string | number)[]"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!FrontmatterSchema",
+      "kind": "type",
+      "signatures": [
+        "type FrontmatterSchema = StandardSchemaV1"
+      ]
+    },
+    {
+      "id": "kawapress!FrontmatterTypo",
+      "kind": "interface",
+      "signatures": [
+        "interface FrontmatterTypo"
+      ],
+      "members": [
+        {
+          "name": "key",
+          "signature": "key: string"
+        },
+        {
+          "name": "suggestion",
+          "signature": "suggestion: string"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!GeneratorPluginAPI",
+      "kind": "interface",
+      "signatures": [
+        "interface GeneratorPluginAPI"
+      ],
+      "members": [
+        {
+          "name": "buildArtifacts",
+          "signature": "buildArtifacts: (handler: GeneratorPluginHandler<BuildArtifactsContext>) => void"
+        },
+        {
+          "name": "config",
+          "signature": "config: (handler: GeneratorPluginHandler<SiteConfig>) => void"
+        },
+        {
+          "name": "configResolved",
+          "signature": "configResolved: (handler: GeneratorPluginHandler<ResolvedSiteConfig>) => void"
+        },
+        {
+          "name": "frontmatter",
+          "signature": "frontmatter: (schema: FrontmatterSchema) => void"
+        },
+        {
+          "name": "markdown",
+          "signature": "markdown: (handler: GeneratorPluginHandler<MarkdownExit>) => void"
+        },
+        {
+          "name": "pageArtifact",
+          "signature": "pageArtifact: (handler: GeneratorPluginHandler<Readonly<PageBuildArtifact>>) => void"
+        },
+        {
+          "name": "pageData",
+          "signature": "pageData: (handler: PageDataHandler) => void"
+        },
+        {
+          "name": "pages",
+          "signature": "pages: RegisterPluginPages"
+        },
+        {
+          "name": "vite",
+          "signature": "vite: (handler: GeneratorPluginHandler<UserConfig>) => void"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!GeneratorPluginHandler",
+      "kind": "type",
+      "signatures": [
+        "type GeneratorPluginHandler<T> = (value: T) => MaybePromise<void>"
+      ]
+    },
+    {
+      "id": "kawapress!GeneratorPluginSetup",
+      "kind": "type",
+      "signatures": [
+        "type GeneratorPluginSetup = (api: GeneratorPluginAPI) => MaybePromise<void>"
+      ]
+    },
+    {
+      "id": "kawapress!HeadAttrs",
+      "kind": "type",
+      "signatures": [
+        "type HeadAttrs = Record<string, string | boolean>"
+      ]
+    },
+    {
+      "id": "kawapress!HeadConfig",
+      "kind": "type",
+      "signatures": [
+        "type HeadConfig =\n  | [tag: HeadTag, attrs: HeadAttrs]\n  | [tag: HeadTag, attrs: HeadAttrs, content: string]"
+      ]
+    },
+    {
+      "id": "kawapress!HeadTag",
+      "kind": "type",
+      "signatures": [
+        "type HeadTag = 'meta' | 'link' | 'script' | 'style' | 'noscript'"
+      ]
+    },
+    {
+      "id": "kawapress!JsonOperationOptions",
+      "kind": "interface",
+      "signatures": [
+        "interface JsonOperationOptions"
+      ],
+      "members": [
+        {
+          "name": "label",
+          "signature": "label?: string"
+        },
+        {
+          "name": "path",
+          "signature": "path?: string"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!KAWA_DEFAULT_TOKENS",
+      "kind": "variable",
+      "signatures": [
+        "const KAWA_DEFAULT_TOKENS: \"@layer kawa.base {\\n  :root {\\n    color-scheme: light dark;\\n    --kawa-c-bg: light-dark(#ffffff, #1b1b1f);\\n    --kawa-c-bg-soft: light-dark(#f6f6f7, #202127);\\n    --kawa-c-bg-elv: light-dark(#ffffff, #252530);\\n    --kawa-c-border: light-dark(#d4d4d8, #3c3c44);\\n    --kawa-c-divider: light-dark(#e2e2e3, #2e2e32);\\n    --kawa-c-text-1: light-dark(#1c1c1f, #f2f2f3);\\n    --kawa-c-text-2: light-dark(#4a4a52, #c3c3c9);\\n    --kawa-c-text-3: light-dark(#6e6e78, #8a8a93);\\n    --kawa-c-brand: light-dark(#2f5fbf, #7aa2f7);\\n    --kawa-c-info: light-dark(#0b6bcb, #4dabf7);\\n    --kawa-c-success: light-dark(#0f7b3f, #51cf66);\\n    --kawa-c-warning: light-dark(#8a5a00, #f0b429);\\n    --kawa-c-danger: light-dark(#b3261e, #ff7b72);\\n    --kawa-font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', sans-serif;\\n    --kawa-font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;\\n    --kawa-radius: 6px;\\n    --kawa-shadow-overlay: 0 12px 32px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.6));\\n  }\\n}\""
+      ]
+    },
+    {
+      "id": "kawapress!KAWA_LAYER_ORDER",
+      "kind": "variable",
+      "signatures": [
+        "const KAWA_LAYER_ORDER: '@layer kawa.base, kawa.plugin, kawa.theme;'"
+      ]
+    },
+    {
+      "id": "kawapress!KAWA_TOKEN_NAMES",
+      "kind": "variable",
+      "signatures": [
+        "const KAWA_TOKEN_NAMES: readonly ['--kawa-c-bg', '--kawa-c-bg-soft', '--kawa-c-bg-elv', '--kawa-c-border', '--kawa-c-divider', '--kawa-c-text-1', '--kawa-c-text-2', '--kawa-c-text-3', '--kawa-c-brand', '--kawa-c-info', '--kawa-c-success', '--kawa-c-warning', '--kawa-c-danger', '--kawa-font-sans', '--kawa-font-mono', '--kawa-radius', '--kawa-shadow-overlay']"
+      ]
+    },
+    {
+      "id": "kawapress!KawaPressPlugin",
+      "kind": "interface",
+      "signatures": [
+        "interface KawaPressPlugin"
+      ],
+      "members": [
+        {
+          "name": "name",
+          "signature": "name: string"
+        },
+        {
+          "name": "setup",
+          "signature": "setup: GeneratorPluginSetup"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!KawaTokenName",
+      "kind": "type",
+      "signatures": [
+        "type KawaTokenName = typeof KAWA_TOKEN_NAMES[number]"
+      ]
+    },
+    {
+      "id": "kawapress!KawapressConfig",
+      "kind": "interface",
+      "signatures": [
+        "interface KawapressConfig"
+      ],
+      "members": [
+        {
+          "name": "base",
+          "signature": "base?: string"
+        },
+        {
+          "name": "deadLinks",
+          "signature": "deadLinks?: false | DeadLinkConfig"
+        },
+        {
+          "name": "description",
+          "signature": "description?: string"
+        },
+        {
+          "name": "frontmatter",
+          "signature": "frontmatter?: false | FrontmatterConfig"
+        },
+        {
+          "name": "head",
+          "signature": "head?: HeadConfig[]"
+        },
+        {
+          "name": "locales",
+          "signature": "locales?: Record<string, LocaleConfig>"
+        },
+        {
+          "name": "plugins",
+          "signature": "plugins?: KawaPressPlugin[]"
+        },
+        {
+          "name": "publicDir",
+          "signature": "publicDir?: string"
+        },
+        {
+          "name": "rewrites",
+          "signature": "rewrites?: PageRewrites"
+        },
+        {
+          "name": "runtimePlugin",
+          "signature": "runtimePlugin?: string"
+        },
+        {
+          "name": "srcDir",
+          "signature": "srcDir?: string"
+        },
+        {
+          "name": "srcExclude",
+          "signature": "srcExclude?: string[]"
+        },
+        {
+          "name": "themeConfig",
+          "signature": "themeConfig?: Partial<ThemeConfig>"
+        },
+        {
+          "name": "title",
+          "signature": "title?: string"
+        },
+        {
+          "name": "vite",
+          "signature": "vite?: UserConfig"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!KawapressPreset",
+      "kind": "type",
+      "signatures": [
+        "type KawapressPreset = (config?: KawapressConfig) => KawapressConfig"
+      ]
+    },
+    {
+      "id": "kawapress!LinkRecord",
+      "kind": "interface",
+      "signatures": [
+        "interface LinkRecord"
+      ],
+      "members": [
+        {
+          "name": "href",
+          "signature": "href: string"
+        },
+        {
+          "name": "line",
+          "signature": "line: number"
+        },
+        {
+          "name": "target",
+          "signature": "target: string"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!LocaleConfig",
+      "kind": "interface",
+      "signatures": [
+        "interface LocaleConfig"
+      ],
+      "members": [
+        {
+          "name": "description",
+          "signature": "description?: string"
+        },
+        {
+          "name": "dir",
+          "signature": "dir?: LocaleDirection"
+        },
+        {
+          "name": "head",
+          "signature": "head?: HeadConfig[]"
+        },
+        {
+          "name": "label",
+          "signature": "label: string"
+        },
+        {
+          "name": "lang",
+          "signature": "lang?: string"
+        },
+        {
+          "name": "link",
+          "signature": "link?: string"
+        },
+        {
+          "name": "themeConfig",
+          "signature": "themeConfig?: Partial<ThemeConfig>"
+        },
+        {
+          "name": "title",
+          "signature": "title?: string"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!LocaleDirection",
+      "kind": "type",
+      "signatures": [
+        "type LocaleDirection = 'ltr' | 'rtl'"
+      ]
+    },
+    {
+      "id": "kawapress!LocaleLink",
+      "kind": "interface",
+      "signatures": [
+        "interface LocaleLink"
+      ],
+      "members": [
+        {
+          "name": "dir",
+          "signature": "dir?: LocaleDirection"
+        },
+        {
+          "name": "label",
+          "signature": "label: string"
+        },
+        {
+          "name": "lang",
+          "signature": "lang?: string"
+        },
+        {
+          "name": "link",
+          "signature": "link: string"
+        },
+        {
+          "name": "localeIndex",
+          "signature": "localeIndex: string"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!MarkdownItPluginHost",
+      "kind": "interface",
+      "signatures": [
+        "interface MarkdownItPluginHost"
+      ],
+      "members": [
+        {
+          "name": "block",
+          "signature": "block: object"
+        },
+        {
+          "name": "core",
+          "signature": "core: object"
+        },
+        {
+          "name": "inline",
+          "signature": "inline: object"
+        },
+        {
+          "name": "renderer",
+          "signature": "renderer: object"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!MarkdownRendererOptions",
+      "kind": "interface",
+      "signatures": [
+        "interface MarkdownRendererOptions"
+      ],
+      "members": [
+        {
+          "name": "highlight",
+          "signature": "highlight?: ((str: string, lang: string, attrs: string, env: MarkdownExitEnv) => string | Promise<string>) | null"
+        },
+        {
+          "name": "html",
+          "signature": "html?: boolean"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!MaybePromise",
+      "kind": "type",
+      "signatures": [
+        "type MaybePromise<T> = T | Promise<T>"
+      ]
+    },
+    {
+      "id": "kawapress!NavItem",
+      "kind": "interface",
+      "signatures": [
+        "interface NavItem"
+      ],
+      "members": [
+        {
+          "name": "activeMatch",
+          "signature": "activeMatch?: string"
+        },
+        {
+          "name": "link",
+          "signature": "link: string"
+        },
+        {
+          "name": "text",
+          "signature": "text: string"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!OUTLET_NAMES",
+      "kind": "variable",
+      "signatures": [
+        "const OUTLET_NAMES: readonly ['layout.header', 'layout.header.start', 'layout.header.end', 'layout.sidebar', 'layout.footer', 'doc', 'doc.under-title', 'doc.toc']"
+      ]
+    },
+    {
+      "id": "kawapress!OutletItem",
+      "kind": "interface",
+      "signatures": [
+        "interface OutletItem extends OutletItemInput"
+      ],
+      "members": [
+        {
+          "name": "component",
+          "signature": "component: Component"
+        },
+        {
+          "name": "id",
+          "signature": "id: string"
+        },
+        {
+          "name": "owner",
+          "signature": "owner: string"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!OutletItemInput",
+      "kind": "interface",
+      "signatures": [
+        "interface OutletItemInput"
+      ],
+      "members": [
+        {
+          "name": "component",
+          "signature": "component: Component"
+        },
+        {
+          "name": "id",
+          "signature": "id: string"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!OutletName",
+      "kind": "type",
+      "signatures": [
+        "type OutletName = typeof OUTLET_NAMES[number]"
+      ]
+    },
+    {
+      "id": "kawapress!OutletRegistry",
+      "kind": "type",
+      "signatures": [
+        "type OutletRegistry = Readonly<Record<OutletName, OutletSlots>>"
+      ]
+    },
+    {
+      "id": "kawapress!PageBuildArtifact",
+      "kind": "interface",
+      "signatures": [
+        "interface PageBuildArtifact"
+      ],
+      "members": [
+        {
+          "name": "file",
+          "signature": "file?: string"
+        },
+        {
+          "name": "origin",
+          "signature": "origin: PageOrigin"
+        },
+        {
+          "name": "pageData",
+          "signature": "pageData: Readonly<PageData>"
+        },
+        {
+          "name": "pagePath",
+          "signature": "pagePath: string"
+        },
+        {
+          "name": "routePath",
+          "signature": "routePath: string"
+        },
+        {
+          "name": "source",
+          "signature": "source: string"
+        },
+        {
+          "name": "sourcePath",
+          "signature": "sourcePath: string"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!PageComponent",
+      "kind": "interface",
+      "signatures": [
+        "interface PageComponent"
+      ],
+      "members": [
+        {
+          "name": "from",
+          "signature": "from: string"
+        },
+        {
+          "name": "name",
+          "signature": "name: string"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!PageComponentEnv",
+      "kind": "interface",
+      "signatures": [
+        "interface PageComponentEnv"
+      ],
+      "members": [
+        {
+          "name": "[key: string]",
+          "signature": "[key: string]: unknown"
+        },
+        {
+          "name": "pageComponents",
+          "signature": "pageComponents?: PageComponent[]"
+        },
+        {
+          "name": "path",
+          "signature": "path?: string"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!PageData",
+      "kind": "interface",
+      "signatures": [
+        "interface PageData"
+      ],
+      "members": [
+        {
+          "name": "description",
+          "signature": "description?: string"
+        },
+        {
+          "name": "frontmatter",
+          "signature": "frontmatter: PageFrontmatter"
+        },
+        {
+          "name": "head",
+          "signature": "head?: HeadConfig[]"
+        },
+        {
+          "name": "headers",
+          "signature": "headers: PageHeader[]"
+        },
+        {
+          "name": "path",
+          "signature": "path: string"
+        },
+        {
+          "name": "title",
+          "signature": "title: string"
+        },
+        {
+          "name": "titleTemplate",
+          "signature": "titleTemplate?: string | false"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!PageDataContext",
+      "kind": "interface",
+      "signatures": [
+        "interface PageDataContext"
+      ],
+      "members": [
+        {
+          "name": "file",
+          "signature": "file?: string"
+        },
+        {
+          "name": "origin",
+          "signature": "origin: PageOrigin"
+        },
+        {
+          "name": "sourcePath",
+          "signature": "sourcePath: string"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!PageDataHandler",
+      "kind": "type",
+      "signatures": [
+        "type PageDataHandler = (pageData: PageData, context: Readonly<PageDataContext>) => MaybePromise<void>"
+      ]
+    },
+    {
+      "id": "kawapress!PageFrontmatter",
+      "kind": "interface",
+      "signatures": [
+        "interface PageFrontmatter"
+      ],
+      "members": [
+        {
+          "name": "[key: string]",
+          "signature": "[key: string]: unknown"
+        },
+        {
+          "name": "aside",
+          "signature": "aside?: boolean"
+        },
+        {
+          "name": "author",
+          "signature": "author?: string | { name: string; email?: string; link?: string }"
+        },
+        {
+          "name": "comments",
+          "signature": "comments?: boolean"
+        },
+        {
+          "name": "cover",
+          "signature": "cover?: IoriCover"
+        },
+        {
+          "name": "date",
+          "signature": "date?: string"
+        },
+        {
+          "name": "description",
+          "signature": "description?: string"
+        },
+        {
+          "name": "draft",
+          "signature": "draft?: boolean"
+        },
+        {
+          "name": "duration",
+          "signature": "duration?: string"
+        },
+        {
+          "name": "editLink",
+          "signature": "editLink?: string | boolean"
+        },
+        {
+          "name": "event",
+          "signature": "event?: string"
+        },
+        {
+          "name": "features",
+          "signature": "features?: NagiHomeFeature[]"
+        },
+        {
+          "name": "feed",
+          "signature": "feed?: boolean"
+        },
+        {
+          "name": "footer",
+          "signature": "footer?: boolean"
+        },
+        {
+          "name": "head",
+          "signature": "head?: HeadConfig[]"
+        },
+        {
+          "name": "hero",
+          "signature": "hero?: NagiHomeHero"
+        },
+        {
+          "name": "image",
+          "signature": "image?: string"
+        },
+        {
+          "name": "imageZoom",
+          "signature": "imageZoom?: boolean"
+        },
+        {
+          "name": "lang",
+          "signature": "lang?: string"
+        },
+        {
+          "name": "lastUpdated",
+          "signature": "lastUpdated?: string | boolean"
+        },
+        {
+          "name": "layout",
+          "signature": "layout?: NagiPageLayout"
+        },
+        {
+          "name": "link",
+          "signature": "link?: string"
+        },
+        {
+          "name": "llms",
+          "signature": "llms?: boolean"
+        },
+        {
+          "name": "llmsTxt",
+          "signature": "llmsTxt?: string"
+        },
+        {
+          "name": "navbar",
+          "signature": "navbar?: boolean"
+        },
+        {
+          "name": "ogImage",
+          "signature": "ogImage?: boolean"
+        },
+        {
+          "name": "order",
+          "signature": "order?: number"
+        },
+        {
+          "name": "outline",
+          "signature": "outline?: boolean"
+        },
+        {
+          "name": "pageClass",
+          "signature": "pageClass?: string"
+        },
+        {
+          "name": "search",
+          "signature": "search?: boolean"
+        },
+        {
+          "name": "sidebar",
+          "signature": "sidebar?: boolean"
+        },
+        {
+          "name": "sidenotes",
+          "signature": "sidenotes?: boolean"
+        },
+        {
+          "name": "sitemap",
+          "signature": "sitemap?: boolean"
+        },
+        {
+          "name": "tag",
+          "signature": "tag?: string"
+        },
+        {
+          "name": "tags",
+          "signature": "tags?: string[]"
+        },
+        {
+          "name": "title",
+          "signature": "title?: string"
+        },
+        {
+          "name": "titleTemplate",
+          "signature": "titleTemplate?: string | false"
+        },
+        {
+          "name": "type",
+          "signature": "type?: string"
+        },
+        {
+          "name": "updated",
+          "signature": "updated?: string"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!PageHeader",
+      "kind": "interface",
+      "signatures": [
+        "interface PageHeader"
+      ],
+      "members": [
+        {
+          "name": "children",
+          "signature": "children: PageHeader[]"
+        },
+        {
+          "name": "level",
+          "signature": "level: number"
+        },
+        {
+          "name": "link",
+          "signature": "link: string"
+        },
+        {
+          "name": "slug",
+          "signature": "slug: string"
+        },
+        {
+          "name": "title",
+          "signature": "title: string"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!PageLinks",
+      "kind": "interface",
+      "signatures": [
+        "interface PageLinks"
+      ],
+      "members": [
+        {
+          "name": "headings",
+          "signature": "headings: readonly string[]"
+        },
+        {
+          "name": "links",
+          "signature": "links: readonly LinkRecord[]"
+        },
+        {
+          "name": "route",
+          "signature": "route: string"
+        },
+        {
+          "name": "source",
+          "signature": "source: string"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!PageMetadata",
+      "kind": "interface",
+      "signatures": [
+        "interface PageMetadata"
+      ],
+      "members": [
+        {
+          "name": "description",
+          "signature": "description?: string"
+        },
+        {
+          "name": "title",
+          "signature": "title: string"
+        },
+        {
+          "name": "titleTemplate",
+          "signature": "titleTemplate?: string | false"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!PageOrigin",
+      "kind": "type",
+      "signatures": [
+        "type PageOrigin = 'file' | 'plugin'"
+      ]
+    },
+    {
+      "id": "kawapress!PageRewrites",
+      "kind": "type",
+      "signatures": [
+        "type PageRewrites = Record<string, string> | ((id: string) => string | undefined)"
+      ]
+    },
+    {
+      "id": "kawapress!PluginPageContent",
+      "kind": "interface",
+      "signatures": [
+        "interface PluginPageContent"
+      ],
+      "members": [
+        {
+          "name": "frontmatter",
+          "signature": "frontmatter?: Record<string, unknown>"
+        },
+        {
+          "name": "markdown",
+          "signature": "markdown: string"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!PluginPagesContext",
+      "kind": "interface",
+      "signatures": [
+        "interface PluginPagesContext"
+      ],
+      "members": [
+        {
+          "name": "command",
+          "signature": "command: 'dev' | 'build'"
+        },
+        {
+          "name": "glob",
+          "signature": "glob: (pattern: string | readonly string[]) => Promise<string[]>"
+        },
+        {
+          "name": "read",
+          "signature": "read: (path: string) => Promise<string>"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!PluginPagesGenerator",
+      "kind": "type",
+      "signatures": [
+        "type PluginPagesGenerator<Route extends string> = (context: Readonly<PluginPagesContext>) =>\n  MaybePromise<[RouteParamNames<Route>] extends [never] ? string | PluginPageContent : readonly (RouteParams<Route> & PluginPageContent)[]>"
+      ]
+    },
+    {
+      "id": "kawapress!PluginPagesSource",
+      "kind": "type",
+      "signatures": [
+        "type PluginPagesSource<Route extends string = string> = string | PluginPagesGenerator<Route>"
+      ]
+    },
+    {
+      "id": "kawapress!ResolvedDeadLinkConfig",
+      "kind": "interface",
+      "signatures": [
+        "interface ResolvedDeadLinkConfig"
+      ],
+      "members": [
+        {
+          "name": "ignore",
+          "signature": "ignore: DeadLinkIgnore[]"
+        },
+        {
+          "name": "level",
+          "signature": "level: 'error' | 'warn'"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!ResolvedSiteConfig",
+      "kind": "interface",
+      "signatures": [
+        "interface ResolvedSiteConfig"
+      ],
+      "members": [
+        {
+          "name": "base",
+          "signature": "readonly base: string"
+        },
+        {
+          "name": "description",
+          "signature": "readonly description?: string"
+        },
+        {
+          "name": "head",
+          "signature": "readonly head: readonly HeadConfig[]"
+        },
+        {
+          "name": "locales",
+          "signature": "readonly locales: Readonly<Record<string, LocaleConfig>>"
+        },
+        {
+          "name": "publicDir",
+          "signature": "readonly publicDir: string"
+        },
+        {
+          "name": "rewrites",
+          "signature": "readonly rewrites: PageRewrites | undefined"
+        },
+        {
+          "name": "root",
+          "signature": "readonly root: string"
+        },
+        {
+          "name": "srcDir",
+          "signature": "readonly srcDir: string"
+        },
+        {
+          "name": "srcExclude",
+          "signature": "readonly srcExclude: readonly string[]"
+        },
+        {
+          "name": "themeConfig",
+          "signature": "readonly themeConfig: Readonly<Partial<ThemeConfig>>"
+        },
+        {
+          "name": "title",
+          "signature": "readonly title: string"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!ResolvedSiteData",
+      "kind": "interface",
+      "signatures": [
+        "interface ResolvedSiteData"
+      ],
+      "members": [
+        {
+          "name": "base",
+          "signature": "base: string"
+        },
+        {
+          "name": "description",
+          "signature": "description?: string"
+        },
+        {
+          "name": "dir",
+          "signature": "dir?: LocaleDirection"
+        },
+        {
+          "name": "head",
+          "signature": "head: HeadConfig[]"
+        },
+        {
+          "name": "label",
+          "signature": "label?: string"
+        },
+        {
+          "name": "lang",
+          "signature": "lang?: string"
+        },
+        {
+          "name": "link",
+          "signature": "link: string"
+        },
+        {
+          "name": "localeHead",
+          "signature": "localeHead: HeadConfig[]"
+        },
+        {
+          "name": "localeIndex",
+          "signature": "localeIndex: string"
+        },
+        {
+          "name": "themeConfig",
+          "signature": "themeConfig: Partial<ThemeConfig>"
+        },
+        {
+          "name": "title",
+          "signature": "title: string"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!Route",
+      "kind": "interface",
+      "signatures": [
+        "interface Route"
+      ],
+      "members": [
+        {
+          "name": "found",
+          "signature": "readonly found: boolean"
+        },
+        {
+          "name": "fullPath",
+          "signature": "readonly fullPath: string"
+        },
+        {
+          "name": "hash",
+          "signature": "readonly hash: string"
+        },
+        {
+          "name": "path",
+          "signature": "readonly path: string"
+        },
+        {
+          "name": "query",
+          "signature": "readonly query: Readonly<Record<string, string | string[]>>"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!RouteGuard",
+      "kind": "type",
+      "signatures": [
+        "type RouteGuard = (to: Route, from: Route) => void | boolean | Promise<void | boolean>"
+      ]
+    },
+    {
+      "id": "kawapress!RouteHook",
+      "kind": "type",
+      "signatures": [
+        "type RouteHook = (to: Route, from: Route) => void"
+      ]
+    },
+    {
+      "id": "kawapress!RouteParams",
+      "kind": "type",
+      "signatures": [
+        "type RouteParams<Route extends string> = [RouteParamNames<Route>] extends [never] ? Record<never, never> : { [Name in RouteParamNames<Route>]: string }"
+      ]
+    },
+    {
+      "id": "kawapress!Router",
+      "kind": "interface",
+      "signatures": [
+        "interface Router"
+      ],
+      "members": [
+        {
+          "name": "afterEach",
+          "signature": "afterEach: (hook: RouteHook) => () => void"
+        },
+        {
+          "name": "beforeEach",
+          "signature": "beforeEach: (guard: RouteGuard) => () => void"
+        },
+        {
+          "name": "currentRoute",
+          "signature": "readonly currentRoute: Readonly<ShallowRef<Route>>"
+        },
+        {
+          "name": "push",
+          "signature": "push: (to: string) => Promise<void>"
+        },
+        {
+          "name": "replace",
+          "signature": "replace: (to: string) => Promise<void>"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!RuntimePlugin",
+      "kind": "interface",
+      "signatures": [
+        "interface RuntimePlugin"
+      ],
+      "members": [
+        {
+          "name": "name",
+          "signature": "name: string"
+        },
+        {
+          "name": "setup",
+          "signature": "setup: RuntimePluginSetup"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!RuntimePluginAPI",
+      "kind": "interface",
+      "signatures": [
+        "interface RuntimePluginAPI"
+      ],
+      "members": [
+        {
+          "name": "appendToOutlet",
+          "signature": "appendToOutlet: (outlet: 'doc' | 'layout.header' | 'layout.header.start' | 'layout.header.end' | 'layout.sidebar' | 'layout.footer' | 'doc.under-title' | 'doc.toc', item: OutletItemInput) => void"
+        },
+        {
+          "name": "prependToOutlet",
+          "signature": "prependToOutlet: (outlet: 'doc' | 'layout.header' | 'layout.header.start' | 'layout.header.end' | 'layout.sidebar' | 'layout.footer' | 'doc.under-title' | 'doc.toc', item: OutletItemInput) => void"
+        },
+        {
+          "name": "router",
+          "signature": "router: (handler: RuntimePluginHandler<Router>) => void"
+        },
+        {
+          "name": "vueApp",
+          "signature": "vueApp: (handler: RuntimePluginHandler<App<any>>) => void"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!RuntimePluginHandler",
+      "kind": "type",
+      "signatures": [
+        "type RuntimePluginHandler<T> = (value: T) => MaybePromise<void>"
+      ]
+    },
+    {
+      "id": "kawapress!RuntimePluginSetup",
+      "kind": "type",
+      "signatures": [
+        "type RuntimePluginSetup = (api: RuntimePluginAPI) => MaybePromise<void>"
+      ]
+    },
+    {
+      "id": "kawapress!SiteConfig",
+      "kind": "interface",
+      "signatures": [
+        "interface SiteConfig"
+      ],
+      "members": [
+        {
+          "name": "base",
+          "signature": "base?: string"
+        },
+        {
+          "name": "description",
+          "signature": "description?: string"
+        },
+        {
+          "name": "head",
+          "signature": "head?: HeadConfig[]"
+        },
+        {
+          "name": "locales",
+          "signature": "locales?: Record<string, LocaleConfig>"
+        },
+        {
+          "name": "publicDir",
+          "signature": "publicDir?: string"
+        },
+        {
+          "name": "rewrites",
+          "signature": "rewrites?: PageRewrites"
+        },
+        {
+          "name": "srcDir",
+          "signature": "srcDir?: string"
+        },
+        {
+          "name": "srcExclude",
+          "signature": "srcExclude?: string[]"
+        },
+        {
+          "name": "themeConfig",
+          "signature": "themeConfig?: Partial<ThemeConfig>"
+        },
+        {
+          "name": "title",
+          "signature": "title?: string"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!SiteData",
+      "kind": "interface",
+      "signatures": [
+        "interface SiteData"
+      ],
+      "members": [
+        {
+          "name": "base",
+          "signature": "base: string"
+        },
+        {
+          "name": "description",
+          "signature": "description?: string"
+        },
+        {
+          "name": "head",
+          "signature": "head: HeadConfig[]"
+        },
+        {
+          "name": "locales",
+          "signature": "locales: Record<string, LocaleConfig>"
+        },
+        {
+          "name": "themeConfig",
+          "signature": "themeConfig?: Partial<ThemeConfig>"
+        },
+        {
+          "name": "title",
+          "signature": "title: string"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!SiteImage",
+      "kind": "type",
+      "signatures": [
+        "type SiteImage = string | SiteImageSource | SiteThemeableImage"
+      ]
+    },
+    {
+      "id": "kawapress!SiteImageSource",
+      "kind": "interface",
+      "signatures": [
+        "interface SiteImageSource"
+      ],
+      "members": [
+        {
+          "name": "alt",
+          "signature": "alt?: string"
+        },
+        {
+          "name": "src",
+          "signature": "src: string"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!SiteLogo",
+      "kind": "type",
+      "signatures": [
+        "type SiteLogo = SiteImage | { text?: string; mark?: SiteLogoMark | false }"
+      ]
+    },
+    {
+      "id": "kawapress!SiteLogoMark",
+      "kind": "type",
+      "signatures": [
+        "type SiteLogoMark = SiteImage | { initial: string }"
+      ]
+    },
+    {
+      "id": "kawapress!SitePage",
+      "kind": "interface",
+      "signatures": [
+        "interface SitePage"
+      ],
+      "members": [
+        {
+          "name": "file",
+          "signature": "file?: string"
+        },
+        {
+          "name": "origin",
+          "signature": "origin: 'file' | 'plugin'"
+        },
+        {
+          "name": "pagePath",
+          "signature": "pagePath: string"
+        },
+        {
+          "name": "readSource",
+          "signature": "readSource: () => Promise<string>"
+        },
+        {
+          "name": "routePath",
+          "signature": "routePath: string"
+        },
+        {
+          "name": "sourcePath",
+          "signature": "sourcePath: string"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!SiteThemeableImage",
+      "kind": "interface",
+      "signatures": [
+        "interface SiteThemeableImage"
+      ],
+      "members": [
+        {
+          "name": "alt",
+          "signature": "alt?: string"
+        },
+        {
+          "name": "dark",
+          "signature": "dark: string | SiteImageSource"
+        },
+        {
+          "name": "light",
+          "signature": "light: string | SiteImageSource"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!SocialLink",
+      "kind": "interface",
+      "signatures": [
+        "interface SocialLink"
+      ],
+      "members": [
+        {
+          "name": "ariaLabel",
+          "signature": "ariaLabel?: string"
+        },
+        {
+          "name": "icon",
+          "signature": "icon: SocialLinkIcon"
+        },
+        {
+          "name": "link",
+          "signature": "link: string"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!SocialLinkIcon",
+      "kind": "type",
+      "signatures": [
+        "type SocialLinkIcon = string | { svg: string }"
+      ]
+    },
+    {
+      "id": "kawapress!StandardSchemaIssue",
+      "kind": "interface",
+      "signatures": [
+        "interface StandardSchemaIssue"
+      ],
+      "members": [
+        {
+          "name": "message",
+          "signature": "readonly message: string"
+        },
+        {
+          "name": "path",
+          "signature": "readonly path?: readonly (PropertyKey | { key: PropertyKey })[]"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!StandardSchemaProps",
+      "kind": "interface",
+      "signatures": [
+        "interface StandardSchemaProps<Input = unknown, Output = Input>"
+      ],
+      "members": [
+        {
+          "name": "jsonSchema",
+          "signature": "readonly jsonSchema?: { input: (options: { target: string }) => Record<string, unknown> }"
+        },
+        {
+          "name": "types",
+          "signature": "readonly types?: { input: Input; output: Output }"
+        },
+        {
+          "name": "validate",
+          "signature": "readonly validate: (value: unknown) => StandardSchemaResult<Output> | Promise<StandardSchemaResult<Output>>"
+        },
+        {
+          "name": "vendor",
+          "signature": "readonly vendor: string"
+        },
+        {
+          "name": "version",
+          "signature": "readonly version: 1"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!StandardSchemaResult",
+      "kind": "type",
+      "signatures": [
+        "type StandardSchemaResult<Output> =\n  | { value: Output; issues?: undefined }\n  | { issues: readonly StandardSchemaIssue[] }"
+      ]
+    },
+    {
+      "id": "kawapress!StandardSchemaV1",
+      "kind": "interface",
+      "signatures": [
+        "interface StandardSchemaV1<Input = unknown, Output = Input>"
+      ],
+      "members": [
+        {
+          "name": "~standard",
+          "signature": "readonly ~standard: StandardSchemaProps<Input, Output>"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!ThemeConfig",
+      "kind": "interface",
+      "signatures": [
+        "interface ThemeConfig"
+      ]
+    },
+    {
+      "id": "kawapress!TrackedDataLoader",
+      "kind": "interface",
+      "signatures": [
+        "interface TrackedDataLoader<T = unknown>"
+      ],
+      "members": [
+        {
+          "name": "load",
+          "signature": "load: (context: DataLoaderContext) => MaybePromise<T>"
+        },
+        {
+          "name": "options",
+          "signature": "options?: DataLoaderOptions"
+        },
+        {
+          "name": "watch",
+          "signature": "watch?: undefined"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!WatchDataLoader",
+      "kind": "interface",
+      "signatures": [
+        "interface WatchDataLoader<T = unknown>"
+      ],
+      "members": [
+        {
+          "name": "load",
+          "signature": "load: (watchedFiles: string[], context: DataLoaderContext) => MaybePromise<T>"
+        },
+        {
+          "name": "options",
+          "signature": "options?: DataLoaderOptions"
+        },
+        {
+          "name": "watch",
+          "signature": "watch: string | string[]"
+        }
+      ]
+    },
+    {
+      "id": "kawapress!addPageComponent",
+      "kind": "function",
+      "signatures": [
+        "function addPageComponent(env: PageComponentEnv, component: PageComponent): void"
+      ]
+    },
+    {
+      "id": "kawapress!assertJsonSerializable",
+      "kind": "function",
+      "signatures": [
+        "function assertJsonSerializable(value: unknown, options?: JsonOperationOptions): void"
+      ]
+    },
+    {
+      "id": "kawapress!createContentLoader",
+      "kind": "function",
+      "signatures": [
+        "function createContentLoader<T = ContentData[]>(\n  watch: string | string[],\n  options?: ContentLoaderOptions<T>,\n): ContentLoader<T>"
+      ]
+    },
+    {
+      "id": "kawapress!createMarkdownRenderer",
+      "kind": "function",
+      "signatures": [
+        "function createMarkdownRenderer(options?: MarkdownRendererOptions): Promise<MarkdownExit>"
+      ]
+    },
+    {
+      "id": "kawapress!defineConfig",
+      "kind": "function",
+      "signatures": [
+        "function defineConfig(config: KawapressConfig): KawapressConfig"
+      ]
+    },
+    {
+      "id": "kawapress!defineLoader",
+      "kind": "function",
+      "signatures": [
+        "function defineLoader<T>(loader: TrackedDataLoader<T>): TrackedDataLoader<T>",
+        "function defineLoader<T>(loader: WatchDataLoader<T>): WatchDataLoader<T>"
+      ]
+    },
+    {
+      "id": "kawapress!definePlugin",
+      "kind": "function",
+      "signatures": [
+        "function definePlugin(plugin: KawaPressPlugin): KawaPressPlugin"
+      ]
+    },
+    {
+      "id": "kawapress!definePreset",
+      "kind": "function",
+      "signatures": [
+        "function definePreset(presetConfig: KawapressConfig): KawapressPreset"
+      ]
+    },
+    {
+      "id": "kawapress!defineRuntimePlugin",
+      "kind": "function",
+      "signatures": [
+        "function defineRuntimePlugin(plugin: RuntimePlugin): RuntimePlugin"
+      ]
+    },
+    {
+      "id": "kawapress!findDeadLinks",
+      "kind": "function",
+      "signatures": [
+        "function findDeadLinks(\n  pages: Iterable<PageLinks>,\n  site: DeadLinkSite,\n  ignore?: readonly DeadLinkIgnore[],\n): DeadLink[]"
+      ]
+    },
+    {
+      "id": "kawapress!findPageDeadLinks",
+      "kind": "function",
+      "signatures": [
+        "function findPageDeadLinks(\n  page: PageLinks,\n  site: DeadLinkSite,\n  ignore?: readonly DeadLinkIgnore[],\n): DeadLink[]"
+      ]
+    },
+    {
+      "id": "kawapress!formatDeadLink",
+      "kind": "function",
+      "signatures": [
+        "function formatDeadLink(link: DeadLink): string"
+      ]
+    },
+    {
+      "id": "kawapress!markdownPagePathToRoutePath",
+      "kind": "function",
+      "signatures": [
+        "function markdownPagePathToRoutePath(pagePath: string): string"
+      ]
+    },
+    {
+      "id": "kawapress!normalizeFrontmatterSource",
+      "kind": "function",
+      "signatures": [
+        "function normalizeFrontmatterSource(source: string): string"
+      ]
+    },
+    {
+      "id": "kawapress!parseJson",
+      "kind": "function",
+      "signatures": [
+        "function parseJson<T>(source: string, options?: Pick<JsonOperationOptions, 'label'>): T"
+      ]
+    },
+    {
+      "id": "kawapress!resolveDocumentTitle",
+      "kind": "function",
+      "signatures": [
+        "function resolveDocumentTitle(metadata: PageMetadata, siteTitle: string): string"
+      ]
+    },
+    {
+      "id": "kawapress!resolveHeadingTitle",
+      "kind": "function",
+      "signatures": [
+        "function resolveHeadingTitle(inline: Token): string"
+      ]
+    },
+    {
+      "id": "kawapress!resolveLocaleIndex",
+      "kind": "function",
+      "signatures": [
+        "function resolveLocaleIndex(path: string, localeKeys: Iterable<string>): string"
+      ]
+    },
+    {
+      "id": "kawapress!resolveLogoImage",
+      "kind": "function",
+      "signatures": [
+        "function resolveLogoImage(logo: SiteLogo | undefined): SiteImage | undefined"
+      ]
+    },
+    {
+      "id": "kawapress!resolvePageMetadata",
+      "kind": "function",
+      "signatures": [
+        "function resolvePageMetadata(\n  frontmatter: Record<string, unknown>,\n  headers: readonly Pick<PageHeader, 'title' | 'level'>[],\n): PageMetadata"
+      ]
+    },
+    {
+      "id": "kawapress!stringifyJson",
+      "kind": "function",
+      "signatures": [
+        "function stringifyJson(value: unknown, options?: JsonOperationOptions): string"
+      ]
+    },
+    {
+      "id": "kawapress!useMarkdownItPlugin",
+      "kind": "function",
+      "signatures": [
+        "function useMarkdownItPlugin<MarkdownItInstance extends MarkdownItPluginHost, Params extends unknown[]>(\n  markdown: MarkdownExit,\n  plugin: (markdown: MarkdownItInstance, ...params: Params) => void,\n  ...params: Params,\n): MarkdownExit"
+      ]
+    },
+    {
+      "id": "kawapress!withBase",
+      "kind": "function",
+      "signatures": [
+        "function withBase(path: string, base: string): string"
+      ]
+    },
+    {
+      "id": "kawapress!withoutBase",
+      "kind": "function",
+      "signatures": [
+        "function withoutBase(path: string, base: string): string | undefined"
+      ]
+    },
+    {
+      "id": "kawapress/client!Appearance",
+      "kind": "interface",
+      "signatures": [
+        "interface Appearance"
+      ],
+      "members": [
+        {
+          "name": "isDark",
+          "signature": "isDark: Ref<boolean>"
+        }
+      ]
+    },
+    {
+      "id": "kawapress/client!ClientOnly",
+      "kind": "variable",
+      "signatures": [
+        "let ClientOnly: DefineComponent<{}, () => VNode<RendererNode, RendererElement, { [key: string]: any }>[] | null | undefined, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, ToResolvedProps<{}, {}>, {}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>"
+      ]
+    },
+    {
+      "id": "kawapress/client!KawaOutlet",
+      "kind": "variable",
+      "signatures": [
+        "let KawaOutlet: any"
+      ]
+    },
+    {
+      "id": "kawapress/client!LocaleContext",
+      "kind": "interface",
+      "signatures": [
+        "interface LocaleContext"
+      ],
+      "members": [
+        {
+          "name": "locale",
+          "signature": "locale: ComputedRef<LocaleLink | undefined>"
+        },
+        {
+          "name": "localeIndex",
+          "signature": "localeIndex: ComputedRef<string>"
+        },
+        {
+          "name": "localeLinks",
+          "signature": "localeLinks: ComputedRef<LocaleLink[]>"
+        },
+        {
+          "name": "locales",
+          "signature": "locales: ComputedRef<LocaleLink[]>"
+        }
+      ]
+    },
+    {
+      "id": "kawapress/client!OUTLET_NAMES",
+      "kind": "variable",
+      "signatures": [
+        "const OUTLET_NAMES: readonly ['layout.header', 'layout.header.start', 'layout.header.end', 'layout.sidebar', 'layout.footer', 'doc', 'doc.under-title', 'doc.toc']"
+      ]
+    },
+    {
+      "id": "kawapress/client!OutletItem",
+      "kind": "interface",
+      "signatures": [
+        "interface OutletItem extends OutletItemInput"
+      ],
+      "members": [
+        {
+          "name": "component",
+          "signature": "component: Component"
+        },
+        {
+          "name": "id",
+          "signature": "id: string"
+        },
+        {
+          "name": "owner",
+          "signature": "owner: string"
+        }
+      ]
+    },
+    {
+      "id": "kawapress/client!OutletName",
+      "kind": "type",
+      "signatures": [
+        "type OutletName = typeof OUTLET_NAMES[number]"
+      ]
+    },
+    {
+      "id": "kawapress/client!OutletRegistry",
+      "kind": "type",
+      "signatures": [
+        "type OutletRegistry = Readonly<Record<OutletName, OutletSlots>>"
+      ]
+    },
+    {
+      "id": "kawapress/client!PLATFORM_DETECTION_SCRIPT",
+      "kind": "variable",
+      "signatures": [
+        "const PLATFORM_DETECTION_SCRIPT: \"(() => {\\n  const platform = navigator.userAgentData?.platform || navigator.platform || navigator.userAgent\\n  document.documentElement.dataset.kawaPlatform = /Mac|iPhone|iPad|iPod/i.test(platform) ? 'apple' : 'control'\\n})()\""
+      ]
+    },
+    {
+      "id": "kawapress/client!Route",
+      "kind": "interface",
+      "signatures": [
+        "interface Route"
+      ],
+      "members": [
+        {
+          "name": "found",
+          "signature": "readonly found: boolean"
+        },
+        {
+          "name": "fullPath",
+          "signature": "readonly fullPath: string"
+        },
+        {
+          "name": "hash",
+          "signature": "readonly hash: string"
+        },
+        {
+          "name": "path",
+          "signature": "readonly path: string"
+        },
+        {
+          "name": "query",
+          "signature": "readonly query: Readonly<Record<string, string | string[]>>"
+        }
+      ]
+    },
+    {
+      "id": "kawapress/client!RouteGuard",
+      "kind": "type",
+      "signatures": [
+        "type RouteGuard = (to: Route, from: Route) => void | boolean | Promise<void | boolean>"
+      ]
+    },
+    {
+      "id": "kawapress/client!RouteHook",
+      "kind": "type",
+      "signatures": [
+        "type RouteHook = (to: Route, from: Route) => void"
+      ]
+    },
+    {
+      "id": "kawapress/client!Router",
+      "kind": "interface",
+      "signatures": [
+        "interface Router"
+      ],
+      "members": [
+        {
+          "name": "afterEach",
+          "signature": "afterEach: (hook: RouteHook) => () => void"
+        },
+        {
+          "name": "beforeEach",
+          "signature": "beforeEach: (guard: RouteGuard) => () => void"
+        },
+        {
+          "name": "currentRoute",
+          "signature": "readonly currentRoute: Readonly<ShallowRef<Route>>"
+        },
+        {
+          "name": "push",
+          "signature": "push: (to: string) => Promise<void>"
+        },
+        {
+          "name": "replace",
+          "signature": "replace: (to: string) => Promise<void>"
+        }
+      ]
+    },
+    {
+      "id": "kawapress/client!RouterLink",
+      "kind": "variable",
+      "signatures": [
+        "let RouterLink: DefineComponent<ExtractPropTypes<{ to: { type: StringConstructor; required: true } }>, () => VNode<RendererNode, RendererElement, { [key: string]: any }>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, ToResolvedProps<ExtractPropTypes<{ to: { type: StringConstructor; required: true } }>, {}>, {}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>"
+      ]
+    },
+    {
+      "id": "kawapress/client!RouterView",
+      "kind": "variable",
+      "signatures": [
+        "let RouterView: DefineComponent<{}, () => VNode<RendererNode, RendererElement, { [key: string]: any }> | null, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, ToResolvedProps<{}, {}>, {}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>"
+      ]
+    },
+    {
+      "id": "kawapress/client!resolveLocaleIndex",
+      "kind": "function",
+      "signatures": [
+        "function resolveLocaleIndex(path: string, localeKeys: Iterable<string>): string"
+      ]
+    },
+    {
+      "id": "kawapress/client!resolveLogoImage",
+      "kind": "function",
+      "signatures": [
+        "function resolveLogoImage(logo: SiteLogo | undefined): SiteImage | undefined"
+      ]
+    },
+    {
+      "id": "kawapress/client!useAppearance",
+      "kind": "function",
+      "signatures": [
+        "function useAppearance(): Appearance"
+      ]
+    },
+    {
+      "id": "kawapress/client!useLocale",
+      "kind": "function",
+      "signatures": [
+        "function useLocale(): LocaleContext"
+      ]
+    },
+    {
+      "id": "kawapress/client!usePageData",
+      "kind": "function",
+      "signatures": [
+        "function usePageData(): ComputedRef<PageData | undefined>"
+      ]
+    },
+    {
+      "id": "kawapress/client!usePlatformAttribute",
+      "kind": "function",
+      "signatures": [
+        "function usePlatformAttribute(): void"
+      ]
+    },
+    {
+      "id": "kawapress/client!useRoute",
+      "kind": "function",
+      "signatures": [
+        "function useRoute(): Readonly<ShallowRef<Route>>"
+      ]
+    },
+    {
+      "id": "kawapress/client!useRouter",
+      "kind": "function",
+      "signatures": [
+        "function useRouter(): Router"
+      ]
+    },
+    {
+      "id": "kawapress/client!useSite",
+      "kind": "function",
+      "signatures": [
+        "function useSite(): ComputedRef<ResolvedSiteData>"
+      ]
+    },
+    {
+      "id": "kawapress/client!useThemeConfig",
+      "kind": "function",
+      "signatures": [
+        "function useThemeConfig(): ComputedRef<Partial<ThemeConfig>>"
+      ]
+    },
+    {
+      "id": "kawapress/client!withBase",
+      "kind": "function",
+      "signatures": [
+        "function withBase(path: string, base: string): string"
+      ]
+    },
+    {
+      "id": "kawapress/client!withoutBase",
+      "kind": "function",
+      "signatures": [
+        "function withoutBase(path: string, base: string): string | undefined"
+      ]
+    },
+    {
+      "id": "kawapress/generator!ExpandedMarkdownSource",
+      "kind": "interface",
+      "signatures": [
+        "interface ExpandedMarkdownSource"
+      ],
+      "members": [
+        {
+          "name": "dependencies",
+          "signature": "dependencies: string[]"
+        },
+        {
+          "name": "lineOrigins",
+          "signature": "lineOrigins: number[]"
+        },
+        {
+          "name": "source",
+          "signature": "source: string"
+        }
+      ]
+    },
+    {
+      "id": "kawapress/generator!GeneratorPluginHost",
+      "kind": "interface",
+      "signatures": [
+        "interface GeneratorPluginHost extends Omit<GeneratorPluginRunner, 'runConfig' | 'runConfigResolved'>"
+      ],
+      "members": [
+        {
+          "name": "checkFrontmatter",
+          "signature": "checkFrontmatter: (frontmatter: Record<string, unknown>) => Promise<{ issues: FrontmatterIssue[]; typos: FrontmatterTypo[] }>"
+        },
+        {
+          "name": "getFrontmatterSchemas",
+          "signature": "getFrontmatterSchemas: () => readonly FrontmatterSchemaEntry[]"
+        },
+        {
+          "name": "getPageArtifacts",
+          "signature": "getPageArtifacts: () => readonly PageBuildArtifact[]"
+        },
+        {
+          "name": "getPageRegistrations",
+          "signature": "getPageRegistrations: () => readonly PageRegistration[]"
+        },
+        {
+          "name": "runBuildArtifacts",
+          "signature": "runBuildArtifacts: (context: Omit<BuildArtifactsContext, 'pages'>) => Promise<void>"
+        },
+        {
+          "name": "runMarkdown",
+          "signature": "runMarkdown: (markdown: MarkdownExit) => Promise<void>"
+        },
+        {
+          "name": "runPageArtifact",
+          "signature": "runPageArtifact: (artifact: Readonly<PageBuildArtifact>) => Promise<void>"
+        },
+        {
+          "name": "runPageData",
+          "signature": "runPageData: (pageData: PageData, context: Readonly<PageDataContext>) => Promise<void>"
+        },
+        {
+          "name": "runVite",
+          "signature": "runVite: (config: UserConfig) => Promise<void>"
+        },
+        {
+          "name": "site",
+          "signature": "site: ResolvedSiteConfig"
+        }
+      ]
+    },
+    {
+      "id": "kawapress/generator!MarkdownPage",
+      "kind": "interface",
+      "signatures": [
+        "interface MarkdownPage"
+      ],
+      "members": [
+        {
+          "name": "file",
+          "signature": "file: string"
+        },
+        {
+          "name": "pagePath",
+          "signature": "pagePath: string"
+        },
+        {
+          "name": "routePath",
+          "signature": "routePath: string"
+        },
+        {
+          "name": "sourcePath",
+          "signature": "sourcePath: string"
+        }
+      ]
+    },
+    {
+      "id": "kawapress/generator!MarkdownPageScope",
+      "kind": "interface",
+      "signatures": [
+        "interface MarkdownPageScope"
+      ],
+      "members": [
+        {
+          "name": "exclude",
+          "signature": "exclude?: readonly string[]"
+        },
+        {
+          "name": "publicDir",
+          "signature": "publicDir?: string"
+        },
+        {
+          "name": "rewrites",
+          "signature": "rewrites?: PageRewrites"
+        },
+        {
+          "name": "sourceRoot",
+          "signature": "sourceRoot: string"
+        }
+      ]
+    },
+    {
+      "id": "kawapress/generator!MarkdownSourceLocation",
+      "kind": "interface",
+      "signatures": [
+        "interface MarkdownSourceLocation"
+      ],
+      "members": [
+        {
+          "name": "file",
+          "signature": "file: string"
+        },
+        {
+          "name": "sourceRoot",
+          "signature": "sourceRoot: string"
+        }
+      ]
+    },
+    {
+      "id": "kawapress/generator!PageSummary",
+      "kind": "interface",
+      "signatures": [
+        "interface PageSummary"
+      ],
+      "members": [
+        {
+          "name": "layout",
+          "signature": "layout?: string | false"
+        },
+        {
+          "name": "title",
+          "signature": "title: string"
+        }
+      ]
+    },
+    {
+      "id": "kawapress/generator!PageSummaryReader",
+      "kind": "interface",
+      "signatures": [
+        "interface PageSummaryReader"
+      ],
+      "members": [
+        {
+          "name": "read",
+          "signature": "read: (source: string, file: string) => PageSummary"
+        }
+      ]
+    },
+    {
+      "id": "kawapress/generator!ReadGitLastUpdatedOptions",
+      "kind": "interface",
+      "signatures": [
+        "interface ReadGitLastUpdatedOptions"
+      ],
+      "members": [
+        {
+          "name": "label",
+          "signature": "label: string"
+        },
+        {
+          "name": "skipped",
+          "signature": "skipped: string"
+        }
+      ]
+    },
+    {
+      "id": "kawapress/generator!SitePage",
+      "kind": "interface",
+      "signatures": [
+        "interface SitePage"
+      ],
+      "members": [
+        {
+          "name": "file",
+          "signature": "file?: string"
+        },
+        {
+          "name": "origin",
+          "signature": "origin: 'file' | 'plugin'"
+        },
+        {
+          "name": "pagePath",
+          "signature": "pagePath: string"
+        },
+        {
+          "name": "readSource",
+          "signature": "readSource: () => Promise<string>"
+        },
+        {
+          "name": "routePath",
+          "signature": "routePath: string"
+        },
+        {
+          "name": "sourcePath",
+          "signature": "sourcePath: string"
+        }
+      ]
+    },
+    {
+      "id": "kawapress/generator!createPageSummaryReader",
+      "kind": "function",
+      "signatures": [
+        "function createPageSummaryReader(): PageSummaryReader"
+      ]
+    },
+    {
+      "id": "kawapress/generator!expandMarkdownSource",
+      "kind": "function",
+      "signatures": [
+        "function expandMarkdownSource(source: string, location: MarkdownSourceLocation): ExpandedMarkdownSource"
+      ]
+    },
+    {
+      "id": "kawapress/generator!isMarkdownPage",
+      "kind": "function",
+      "signatures": [
+        "function isMarkdownPage(file: string, scope: MarkdownPageScope): boolean"
+      ]
+    },
+    {
+      "id": "kawapress/generator!listMarkdownPages",
+      "kind": "function",
+      "signatures": [
+        "function listMarkdownPages(scope: MarkdownPageScope): Promise<MarkdownPage[]>"
+      ]
+    },
+    {
+      "id": "kawapress/generator!listSitePages",
+      "kind": "function",
+      "signatures": [
+        "function listSitePages(site: ResolvedSiteConfig): Promise<SitePage[]>"
+      ]
+    },
+    {
+      "id": "kawapress/generator!markdownFileToPagePath",
+      "kind": "function",
+      "signatures": [
+        "function markdownFileToPagePath(file: string, sourceRoot: string, rewrites?: PageRewrites): string"
+      ]
+    },
+    {
+      "id": "kawapress/generator!markdownFileToRoutePath",
+      "kind": "function",
+      "signatures": [
+        "function markdownFileToRoutePath(file: string, sourceRoot: string, rewrites?: PageRewrites): string"
+      ]
+    },
+    {
+      "id": "kawapress/generator!onSitePagesChange",
+      "kind": "function",
+      "signatures": [
+        "function onSitePagesChange(site: ResolvedSiteConfig, listener: () => void): () => void"
+      ]
+    },
+    {
+      "id": "kawapress/generator!parseGitLog",
+      "kind": "function",
+      "signatures": [
+        "function parseGitLog(output: string, siteRoot: string): Map<string, number>"
+      ]
+    },
+    {
+      "id": "kawapress/generator!pluginPageSourcePath",
+      "kind": "function",
+      "signatures": [
+        "function pluginPageSourcePath(id: string): string | undefined"
+      ]
+    },
+    {
+      "id": "kawapress/generator!readGitLastUpdated",
+      "kind": "function",
+      "signatures": [
+        "function readGitLastUpdated(\n  siteRoot: string,\n  options: ReadGitLastUpdatedOptions,\n): Promise<Map<string, number> | undefined>"
+      ]
+    },
+    {
+      "id": "kawapress/generator!readMarkdownSource",
+      "kind": "function",
+      "signatures": [
+        "function readMarkdownSource(location: MarkdownSourceLocation): ExpandedMarkdownSource"
+      ]
+    },
+    {
+      "id": "kawapress/generator!resolveHeadingTitle",
+      "kind": "function",
+      "signatures": [
+        "function resolveHeadingTitle(inline: Token): string"
+      ]
+    },
+    {
+      "id": "kawapress/generator!resolveMarkdownPageScope",
+      "kind": "function",
+      "signatures": [
+        "function resolveMarkdownPageScope(site: ResolvedSiteConfig): MarkdownPageScope"
+      ]
+    },
+    {
+      "id": "kawapress/generator!setupGeneratorPlugins",
+      "kind": "function",
+      "signatures": [
+        "function setupGeneratorPlugins(\n  config: KawapressConfig,\n  options?: ResolveSiteConfigOptions,\n): Promise<GeneratorPluginHost>"
+      ]
+    },
+    {
+      "id": "kawapress/generator!useRuntimeDependencies",
+      "kind": "function",
+      "signatures": [
+        "function useRuntimeDependencies(config: UserConfig, owner: string, dependencies: readonly string[]): void"
+      ]
+    }
+  ]
+}

@@ -6,6 +6,10 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ## [Unreleased]
 
+## [0.10.5] - 2026-12-11
+
+发布：`kawapress`、`create-kawapress`、`@kawapress/preset-nagi` 0.10.5。
+
 ### 修复
 
 - **kawapress**：中文、日文、韩文里的加粗和斜体不再需要靠空格隔开。像 `**工具函数（Tool）**交给` 这样，标记一边是全角标点、另一边紧挨汉字时，以前原样显示星号，现在正常渲染为加粗。站点编译、页面摘要和 `createMarkdownRenderer()` 使用同一条规则（基于 `markdown-it-cjk-friendly`）；不含中日韩文字的内容仍按 CommonMark 处理。
@@ -540,7 +544,8 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 - CSS 目标浏览器改为原生支持 `light-dark()` 的版本，主题覆盖 Token 不再在生产构建中丢失颜色。
 - 发布时某个版本已经在 npm 上，不再让整次发布失败。
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-12-10-iori-translation...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.5...HEAD
+[0.10.5]: https://github.com/kawapress/kawapress/compare/v2026-12-10-iori-translation...v0.10.5
 [2026-12-10]: https://github.com/kawapress/kawapress/compare/v0.10.4...v2026-12-10-iori-translation
 [0.10.4]: https://github.com/kawapress/kawapress/compare/v2026-12-07-iori-cover...v0.10.4
 [2026-12-07-2]: https://github.com/kawapress/kawapress/compare/v2026-12-07-iori...v2026-12-07-iori-cover

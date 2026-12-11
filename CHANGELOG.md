@@ -6,6 +6,10 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.10.5] - 2026-12-11
+
+Published: `kawapress`, `create-kawapress` and `@kawapress/preset-nagi` 0.10.5.
+
 ### Fixed
 
 - **kawapress**: Bold and italic in Chinese, Japanese and Korean text no longer need spaces around them. A marker between full-width punctuation and a CJK character, as in `**工具函数（Tool）**交给`, used to stay as literal asterisks and now renders as emphasis. The site compiler, page summaries and `createMarkdownRenderer()` share this rule (based on `markdown-it-cjk-friendly`); text without CJK characters still follows CommonMark.
@@ -540,7 +544,8 @@ What changes for each kind of user:
 - The CSS target is a browser that supports `light-dark()`, so theme override tokens no longer lose their colors in production builds.
 - A release no longer fails when a version is already on npm.
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-12-10-iori-translation...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.5...HEAD
+[0.10.5]: https://github.com/kawapress/kawapress/compare/v2026-12-10-iori-translation...v0.10.5
 [2026-12-10]: https://github.com/kawapress/kawapress/compare/v0.10.4...v2026-12-10-iori-translation
 [0.10.4]: https://github.com/kawapress/kawapress/compare/v2026-12-07-iori-cover...v0.10.4
 [2026-12-07-2]: https://github.com/kawapress/kawapress/compare/v2026-12-07-iori...v2026-12-07-iori-cover
