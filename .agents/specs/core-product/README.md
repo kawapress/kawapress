@@ -69,6 +69,8 @@ KawaPress 把插件代码分成生成侧与运行侧。两侧属于同一个逻�
 - 配置 Vite；
 - 编排开发服务器与构建。
 
+Markdown 解析以 CommonMark 为准，唯一例外是强调标记：中日韩文字紧挨 `*`/`**` 时按词边界处理（`markdown-it-cjk-friendly`），中文写作不必在加粗两侧加空格。站点编译、页面摘要与 `createMarkdownRenderer()` 都从同一个基础解析器创建，保证三者结果一致。
+
 公开 API 使用 `Plugin`，不绑定 Node.js 等具体宿主。KawaPress 0.1 的正式运行与测试基线仍为 Node.js 22.12 及以上；Bun 等其他宿主在验证兼容性后再承诺支持。
 
 ### 3.2 运行侧

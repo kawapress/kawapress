@@ -2,9 +2,9 @@ import type { MarkdownExit, Token } from 'markdown-exit'
 import type { PageSummary } from '../core/page-manifest'
 import { frontmatterPlugin } from '@mdit-vue/plugin-frontmatter'
 import { attrs as attrsPlugin } from '@mdit/plugin-attrs'
-import { createMarkdownExit } from 'markdown-exit'
 import { resolveHeadingTitle } from '../core/heading-title'
 import { resolvePageMetadata } from '../core/page-metadata'
+import { createBaseMarkdown } from './base-markdown'
 import { installJsonFrontmatterCompatibility } from './frontmatter-compat'
 import { useMarkdownItPlugin } from './markdown-it-compat'
 
@@ -63,7 +63,7 @@ export function createPageSummaryReader(): PageSummaryReader {
  * heading `{#custom-id}` suffix.
  */
 function createSummaryMarkdown(): MarkdownExit {
-  const md = createMarkdownExit({ html: true })
+  const md = createBaseMarkdown({ html: true })
   useMarkdownItPlugin(md, frontmatterPlugin, { renderExcerpt: false })
   installJsonFrontmatterCompatibility(md)
   useMarkdownItPlugin(md, attrsPlugin, {

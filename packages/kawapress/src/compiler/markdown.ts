@@ -10,7 +10,6 @@ import { frontmatterPlugin } from '@mdit-vue/plugin-frontmatter'
 import { headersPlugin } from '@mdit-vue/plugin-headers'
 import { sfcPlugin } from '@mdit-vue/plugin-sfc'
 import { attrs as attrsPlugin } from '@mdit/plugin-attrs'
-import { createMarkdownExit } from 'markdown-exit'
 import anchorPlugin from 'markdown-it-anchor'
 import { withBase } from '../core/base'
 import { resolveHeadConfig } from '../core/head'
@@ -18,6 +17,7 @@ import { resolveHeadingTitle } from '../core/heading-title'
 import { stringifyJsonForScript } from '../core/json'
 import { markdownPagePathToRoutePath } from '../core/markdown-route'
 import { resolvePageMetadata } from '../core/page-metadata'
+import { createBaseMarkdown } from './base-markdown'
 import { installJsonFrontmatterCompatibility } from './frontmatter-compat'
 import { useMarkdownItPlugin } from './markdown-it-compat'
 import {
@@ -62,7 +62,7 @@ export interface MarkdownCompilerOptions {
 }
 
 export async function createMarkdownCompiler(options: MarkdownCompilerOptions = {}): Promise<MarkdownExit> {
-  const md = createMarkdownExit({ html: true })
+  const md = createBaseMarkdown({ html: true })
   useMarkdownItPlugin(md, frontmatterPlugin)
   installJsonFrontmatterCompatibility(md)
   useMarkdownItPlugin(md, sfcPlugin)

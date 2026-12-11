@@ -17,4 +17,8 @@ describe('createMarkdownRenderer', () => {
     expect(html).toContain('class="highlighted"')
     expect(html).toContain('&lt;Button />')
   })
+  it('closes emphasis next to CJK punctuation like the site compiler', async () => {
+    const markdown = await createMarkdownRenderer()
+    expect(await markdown.renderAsync('**函数（Tool）**交给')).toBe('<p><strong>函数（Tool）</strong>交给</p>\n')
+  })
 })

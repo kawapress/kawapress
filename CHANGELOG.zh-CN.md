@@ -6,6 +6,10 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ## [Unreleased]
 
+### 修复
+
+- **kawapress**：中文、日文、韩文里的加粗和斜体不再需要靠空格隔开。像 `**工具函数（Tool）**交给` 这样，标记一边是全角标点、另一边紧挨汉字时，以前原样显示星号，现在正常渲染为加粗。站点编译、页面摘要和 `createMarkdownRenderer()` 使用同一条规则（基于 `markdown-it-cjk-friendly`）；不含中日韩文字的内容仍按 CommonMark 处理。
+
 ## [2026-12-10] - preset-iori 0.4.0
 
 发布：`@kawapress/preset-iori` 0.4.0。

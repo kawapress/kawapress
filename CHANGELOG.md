@@ -6,6 +6,10 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Fixed
+
+- **kawapress**: Bold and italic in Chinese, Japanese and Korean text no longer need spaces around them. A marker between full-width punctuation and a CJK character, as in `**工具函数（Tool）**交给`, used to stay as literal asterisks and now renders as emphasis. The site compiler, page summaries and `createMarkdownRenderer()` share this rule (based on `markdown-it-cjk-friendly`); text without CJK characters still follows CommonMark.
+
 ## [2026-12-10] - preset-iori 0.4.0
 
 Published: `@kawapress/preset-iori` 0.4.0.

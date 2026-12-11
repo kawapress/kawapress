@@ -40,6 +40,11 @@ beforeAll(async () => {
 })
 
 describe('compileMarkdownToVue', () => {
+  it('renders emphasis closed between full-width punctuation and CJK text', async () => {
+    const { code } = await compileMarkdownToVue(md, '把操作写成**工具函数（Tool）**交给 Agent。\n', '/cjk')
+    expect(code).toContain('<strong>工具函数（Tool）</strong>交给')
+  })
+
   it('prefers frontmatter title over first h1', async () => {
     const { pageData } = await compileMarkdownToVue(
       md,

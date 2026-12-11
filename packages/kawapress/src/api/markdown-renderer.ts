@@ -1,5 +1,5 @@
 import type { MarkdownExit, MarkdownExitOptions } from 'markdown-exit'
-import { createMarkdownExit } from 'markdown-exit'
+import { createBaseMarkdown } from '../compiler/base-markdown'
 
 /**
  * Options of {@link createMarkdownRenderer}.
@@ -30,7 +30,7 @@ export interface MarkdownRendererOptions {
 export async function createMarkdownRenderer(
   options: MarkdownRendererOptions = {},
 ): Promise<MarkdownExit> {
-  const markdown = createMarkdownExit({ html: options.html ?? true })
+  const markdown = createBaseMarkdown({ html: options.html ?? true })
   markdown.options.highlight = options.highlight ?? null
   return markdown
 }

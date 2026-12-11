@@ -135,6 +135,9 @@ catalogs:
     markdown-it-anchor:
       specifier: ^9.2.0
       version: 9.2.1
+    markdown-it-cjk-friendly:
+      specifier: ^3.0.0
+      version: 3.0.0
     markdown-it-emoji:
       specifier: ^3.1.0
       version: 3.1.0
@@ -526,6 +529,9 @@ importers:
       markdown-it-anchor:
         specifier: catalog:markdown
         version: 9.2.1(@types/markdown-it@14.2.0)(markdown-it@14.3.0)
+      markdown-it-cjk-friendly:
+        specifier: catalog:markdown
+        version: 3.0.0(@types/markdown-it@14.2.0)(markdown-it@14.3.0)
       path-to-regexp:
         specifier: catalog:node
         version: 6.3.0
@@ -4049,6 +4055,10 @@ packages:
     resolution: {integrity: sha512-DyFP3BM/3YHTQOCUL/w0OZHR0lpKeGrxotcHWcqNEdnltqFwXVfhEBQ94eIo34AfQpo0rGki4cyIiftY06h2Fg==}
     engines: {node: 6.* || 8.* || >= 10.*}
 
+  get-east-asian-width@1.7.0:
+    resolution: {integrity: sha512-XjH1AECxf0giL2V1aU8vKyRR2ppRUb5c0EvT7zuJTokQ74bNo52zOtghqdWIqrhUD79fo3x0WfKZdOqxF6LG1Q==}
+    engines: {node: '>=18'}
+
   get-stream@5.2.0:
     resolution: {integrity: sha512-nBF+F1rAZVCu/p7rjzgA+Yb4lfYXrpl7a6VmJrU8wF9I1CKvP/QwPNZHnOlwbTkY6dvtFIzFMSyQXbLoTQPRpA==}
     engines: {node: '>=8'}
@@ -4434,6 +4444,16 @@ packages:
     peerDependencies:
       '@types/markdown-it': '*'
       markdown-it: '*'
+
+  markdown-it-cjk-friendly@3.0.0:
+    resolution: {integrity: sha512-y4OkqwenFXmb1i3w7qfh9E60qNX6U4KzECke8N/7io9SARFSvbR/wde0q/l6/Az9doieLOIw7ZsbDSgl27DR4g==}
+    engines: {node: '>=18'}
+    peerDependencies:
+      '@types/markdown-it': '>=14.2.0'
+      markdown-it: '*'
+    peerDependenciesMeta:
+      '@types/markdown-it':
+        optional: true
 
   markdown-it-emoji@3.1.0:
     resolution: {integrity: sha512-NhmMEH2ywduD4Nty1E8uB5NqfLhAT1VR0dyvoJyStKOqCzbZmVdn/+8wj7zpDsb/fLBikpCPsWwxqKlvMmbz4g==}
@@ -8492,6 +8512,8 @@ snapshots:
 
   get-caller-file@2.0.5: {}
 
+  get-east-asian-width@1.7.0: {}
+
   get-stream@5.2.0:
     dependencies:
       pump: 3.0.4
@@ -8893,6 +8915,13 @@ snapshots:
     dependencies:
       '@types/markdown-it': 14.2.0
       markdown-it: 14.3.0
+
+  markdown-it-cjk-friendly@3.0.0(@types/markdown-it@14.2.0)(markdown-it@14.3.0):
+    dependencies:
+      get-east-asian-width: 1.7.0
+      markdown-it: 14.3.0
+    optionalDependencies:
+      '@types/markdown-it': 14.2.0
 
   markdown-it-emoji@3.1.0: {}
 
