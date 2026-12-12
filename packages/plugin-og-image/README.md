@@ -10,10 +10,11 @@ Per-page social share images (`og:image`) for KawaPress, rendered at build time 
 
 - Zero config: every page gets a 1200×630 PNG with its title, description and site name.
 - Writes `og:image`, `og:image:width`, `og:image:height`, `twitter:card` and `twitter:image`. The site `base` is added to the address for you.
+- Writes the text of the card too: `og:title`, `og:description`, `og:url`, `og:site_name`, `twitter:title` and `twitter:description`. X shows no card for a page without a title.
 - Custom template as a Vue component, drawn with satori.
 - A Latin font (Figtree) is built in. Chinese, Japanese, Korean and other scripts work out of the box: Noto font subsets are downloaded at build time and cached. Use `fonts` with `remoteFonts: false` to build offline.
 - Cached, so a second build only draws pages that changed.
-- Never overrides an `og:image` you wrote yourself. `ogImage: false` in frontmatter skips a page.
+- Never overrides an `og:image` or a text tag you wrote yourself. `ogImage: false` in frontmatter skips a page.
 
 ## Install
 

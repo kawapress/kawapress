@@ -22,7 +22,7 @@ export default nagi({
 })
 ```
 
-构建后每页有 `og/<路由>.png`（1200×630），页面 `<head>` 有 `og:image`、`og:image:width`、`og:image:height`、`twitter:card=summary_large_image`、`twitter:image`。
+构建后每页有 `og/<路由>.png`（1200×630），页面 `<head>` 有图片标签 `og:image`、`og:image:width`、`og:image:height`、`twitter:card=summary_large_image`、`twitter:image`，以及文字标签 `og:title`、`og:description`、`og:url`、`og:site_name`、`twitter:title`、`twitter:description`。
 
 ## 选项
 
@@ -53,7 +53,8 @@ interface OgImagePluginOptions {
 - 内置模板是浅色卡片：顶部站点名加一个小的强调色方块，中间是大号粗体标题（标题长时缩小字号，中日韩字符按两倍宽度计）和最多两行描述，底部分隔线下是页面地址（url 去掉协议）。内置拉丁字体是 Figtree（latin 子集，字重 400、500、600、700）；`fontFamily` 只能是内置的 Figtree 或 `fonts` 里声明的 name。
 - 模板里的文字在绘制前做 HTML 实体解码。
 - 模板样式只能使用 satori 支持的 CSS 子集（flex 布局、内联 style 或 `<style>` 中的简单选择器，以实现能支持的为准）。文档写明支持范围，并提供内置模板源码作为起点。
-- meta：在 `pageData()` 中写入页面的 `head`。页面或 locale 已经自己写了 `og:image` 时不覆盖，也不生成这一页的图。frontmatter `ogImage: false` 跳过单页。
+- meta：在 `pageData()` 中写入页面的 `head`。站点、locale 或页面已经自己写了 `og:image` 时不覆盖，也不生成这一页的图。frontmatter `ogImage: false` 跳过单页，图片标签和文字标签都不写。
+- 文字标签：平台靠图片标签和文字标签一起画卡片，X 对没有标题的页面不显示卡片，所以插件一并写入。取值与模板 props 一致：`title`、`description`、`siteTitle`，`og:url` 是页面的绝对地址并按路径段做百分号编码；值为空的不写。逐个标签判断：站点、locale 或页面已经写了同名标签的不再写。自己写了 `og:image` 的页面仍写文字标签。不写 `og:type`，由作者按需声明。
 - 字体：内置 Figtree 随包发布。字符先用内置字体，再用 `fonts`，最后用远程字体。
 - 远程字体：`remoteFonts` 默认开启。构建时只为内置字体和 `fonts` 都没有的字符，从 Google Fonts CSS API 下载 Noto 子集（常规 400 与粗体 700），且只含卡片上出现的字符。汉字：卡片含假名或页面语言为 ja 用 JP；ko 用 KR；zh-TW、zh-Hant 用 TC；zh-HK 用 HK；其余用 SC。其他文字用对应 Noto 家族（KR、Thai、Arabic、Hebrew、Devanagari 等），数学运算符用 Noto Sans Math，其他符号用 Noto Sans Symbols、Symbols 2，其余用 Noto Sans。emoji 不覆盖，仍为空白方块。
 - 远程字体的网络行为：`endpoints` 按顺序尝试；连接中断重试一次，同一 endpoint 失败两次则本次构建余下请求跳过它。设置了 `HTTPS_PROXY`、`HTTP_PROXY` 时请求走代理并遵守 `NO_PROXY`（Node 自带 fetch 不读这些变量，由插件处理）。下载失败不让构建失败：警告列出错误，字符显示为空白方块，这张卡不写入缓存，下次构建重试。不在规约或文档里指名或推荐具体第三方镜像。
@@ -70,7 +71,7 @@ interface OgImagePluginOptions {
 
 ## 验收
 
-- 单元测试：meta 注入与不覆盖规则、`exclude` 和 `ogImage: false`、缓存命中、缺字警告、远程字体（字体选择、缓存、失败降级、代理）。
+- 单元测试：图片标签与文字标签的注入与不覆盖规则、`exclude` 和 `ogImage: false`、缓存命中、缺字警告、远程字体（字体选择、缓存、失败降级、代理）。
 - 文档站开启插件，构建后抽查中英文各一页的 PNG（中文页面使用远程字体，无需自带字体），在 opengraph.xyz 等工具里预览 meta 正确。
 - 构建时间：文档站全站生成增加的时间写进验证记录；二次构建命中缓存后接近零。
 - 文档页 `docs/plugins/og-image.md` 与英文版，含自定义模板示例。

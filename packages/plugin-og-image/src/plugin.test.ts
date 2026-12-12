@@ -42,7 +42,7 @@ describe('og-image plugin', () => {
       writeFile(join(root, 'guide.md'), '---\ndescription: A & B <guide>\n---\n# Guide\n'),
       writeFile(join(root, 'private/secret.md'), '# Secret\n'),
       writeFile(join(root, 'skipped.md'), '---\nogImage: false\n---\n# Skipped\n'),
-      writeFile(join(root, 'own.md'), '---\nhead:\n  - - meta\n    - property: og:image\n      content: https://example.com/own.png\n---\n# Own\n'),
+      writeFile(join(root, 'own.md'), '---\nhead:\n  - - meta\n    - property: og:image\n      content: https://example.com/own.png\n  - - meta\n    - property: og:title\n      content: My title\n---\n# Own\n'),
       writeFile(join(root, 'zh/index.md'), '# 中文首页\n'),
     ])
 
@@ -60,13 +60,25 @@ describe('og-image plugin', () => {
     expect(guide).toContain('<meta property="og:image:height" content="630">')
     expect(guide).toContain('<meta name="twitter:card" content="summary_large_image">')
     expect(guide).toContain('<meta name="twitter:image" content="https://example.com/docs/og/guide.png">')
+    expect(guide).toContain('<meta property="og:title" content="Guide">')
+    expect(guide).toContain('<meta property="og:description" content="A & B <guide>">')
+    expect(guide).toContain('<meta property="og:url" content="https://example.com/docs/guide">')
+    expect(guide).toContain('<meta property="og:site_name" content="Kawa Docs">')
+    expect(guide).toContain('<meta name="twitter:title" content="Guide">')
+    expect(guide).toContain('<meta name="twitter:description" content="A & B <guide>">')
 
     for (const page of ['private/secret', 'skipped']) {
-      expect(await readFile(join(root, `dist/${page}.html`), 'utf8')).not.toContain('og:image')
+      const html = await readFile(join(root, `dist/${page}.html`), 'utf8')
+      expect(html).not.toContain('og:image')
+      expect(html).not.toContain('og:title')
     }
     const own = await readFile(join(root, 'dist/own.html'), 'utf8')
     expect(own.match(/property="og:image"/g)).toHaveLength(1)
     expect(own).toContain('https://example.com/own.png')
+    // A page with its own image still gets the card text, except the tags it wrote.
+    expect(own.match(/property="og:title"/g)).toHaveLength(1)
+    expect(own).toContain('<meta property="og:title" content="My title">')
+    expect(own).toContain('<meta name="twitter:title" content="Own">')
     const zh = await readFile(join(root, 'dist/zh.html'), 'utf8')
     expect(zh).toContain('https://example.com/zh.png')
     expect(zh).not.toContain('/docs/og/')

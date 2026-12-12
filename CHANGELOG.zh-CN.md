@@ -6,6 +6,10 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ## [Unreleased]
 
+### 修复
+
+- **plugin-og-image**：分享到 X 的链接现在能显示卡片。插件以前只写图片标签，而 X 对没有标题的页面不显示卡片。现在同时写入 `og:title`、`og:description`、`og:url`、`og:site_name`、`twitter:title` 和 `twitter:description`，文字与卡片上的一致。站点、当前语言或页面 `head` 里已经写了的标签不会被改动；自己写了 `og:image` 的页面同样会得到文字标签。
+
 ## [0.10.5] - 2026-12-11
 
 发布：`kawapress`、`create-kawapress`、`@kawapress/preset-nagi` 0.10.5。
