@@ -262,7 +262,7 @@ async function runLoad(plugin: Plugin, id: string): Promise<string> {
   if (typeof load !== 'function') {
     throw new TypeError('Expected a load hook')
   }
-  const result = await load.call({} as never, id)
+  const result = await load.call({} as never, id, { rawId: id, attributes: {} })
   if (typeof result !== 'string') {
     throw new TypeError('Expected generated JavaScript')
   }
