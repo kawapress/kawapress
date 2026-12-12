@@ -54,8 +54,8 @@ describe('markdownPlugin', () => {
 
       const watched: string[] = []
       const context = { addWatchFile: (id: string) => watched.push(id) }
-      await expect(load.call(context as never, `${file}?raw`)).resolves.toBeNull()
-      const result = await load.call(context as never, file)
+      await expect(load.call(context as never, `${file}?raw`, { rawId: `${file}?raw`, attributes: {} })).resolves.toBeNull()
+      const result = await load.call(context as never, file, { rawId: file, attributes: {} })
 
       expect(calls).toEqual([{
         file,
