@@ -45,7 +45,8 @@ The site's `base` path is appended to `hostname` automatically, so do not repeat
 After building, every page includes:
 
 - an `og/<route>.png` image in the output directory (`og/index.png` for the home page, `og/guide/intro.png` for `/guide/intro`);
-- `og:image`, `og:image:width`, `og:image:height`, `twitter:card` (`summary_large_image`), and `twitter:image` meta tags in `<head>`.
+- the image tags in `<head>`: `og:image`, `og:image:width`, `og:image:height`, `twitter:card` (`summary_large_image`), and `twitter:image`;
+- the text tags in `<head>`: `og:title`, `og:description`, `og:url`, `og:site_name`, `twitter:title`, and `twitter:description`. A platform draws the card from both groups, and X shows no card for a page without a title.
 
 The built-in template renders a clean light card: the site name and a small accent square (or your logo) at the top, a large bold page title (automatically scaled down for longer titles, treating CJK characters as double-width) with up to two lines of description in the middle, and the protocol-free page URL below a divider at the bottom. Descriptions resolve in order from page frontmatter, current locale `description`, and site `description`; the site name resolves from the current locale `title` or falls back to the site `title`.
 
@@ -242,7 +243,7 @@ ogImage({
 })
 ```
 
-If an `og:image` meta tag is already declared in the site, locale, or page `head`, the plugin leaves it untouched and skips generating an image for that page. To assign a custom image to a single page, declare `og:image` in its frontmatter `head`:
+If an `og:image` meta tag is already declared in the site, locale, or page `head`, the plugin leaves it untouched and skips generating an image for that page. Such a page still gets the text tags. To assign a custom image to a single page, declare `og:image` in its frontmatter `head`:
 
 ```md
 ---
@@ -252,6 +253,8 @@ head:
       content: https://example.com/custom.png
 ---
 ```
+
+The text tags carry the same words as the card: the title, the description, the site name, and the full address of the page. An empty value writes no tag. They follow the same rule: when the site, locale, or page `head` already declares one of them (for example `og:title`), the plugin does not write that one.
 
 ## Build cache {#cache}
 

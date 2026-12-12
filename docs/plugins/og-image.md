@@ -45,7 +45,8 @@ export default nagi({
 构建完成后，每个页面都会获得：
 
 - 输出目录中的 `og/<路由>.png`（首页为 `og/index.png`，`/guide/intro` 为 `og/guide/intro.png`）；
-- 页面 `<head>` 中的 `og:image`、`og:image:width`、`og:image:height`、`twitter:card`（固定为 `summary_large_image`）与 `twitter:image`。
+- 页面 `<head>` 中的图片标签：`og:image`、`og:image:width`、`og:image:height`、`twitter:card`（固定为 `summary_large_image`）与 `twitter:image`；
+- 页面 `<head>` 中的文字标签：`og:title`、`og:description`、`og:url`、`og:site_name`、`twitter:title` 与 `twitter:description`。平台靠图片和文字两组标签一起画出卡片，X 对没有标题的页面不显示卡片。
 
 内置模板采用简洁的浅色卡片布局：顶部展示站点名和一个强调色图标（或站点 Logo），中部为大号粗体页面标题（标题过长时自动缩小字号，中日韩字符按双倍宽度计算）与最多两行的页面简介，底部通过分隔线展示去掉协议头的页面地址。标题取自页面标题；简介按优先级依次取自页面 Frontmatter、当前语言的 `description` 与站点级 `description`；站点名优先取当前语言的 `title`，未设置时回退为站点 `title`。
 
@@ -242,7 +243,7 @@ ogImage({
 })
 ```
 
-如果站点、当前语言或页面自身的 `head` 中已经配置了 `og:image`，插件会自动跳过该页面，既不会覆盖已有配置，也不会重复生成图片。若想为单个页面指定专属分享图，只需在 Frontmatter 的 `head` 中声明 `og:image`：
+如果站点、当前语言或页面自身的 `head` 中已经配置了 `og:image`，插件会自动跳过该页面，既不会覆盖已有配置，也不会重复生成图片。这样的页面仍会写入文字标签。若想为单个页面指定专属分享图，只需在 Frontmatter 的 `head` 中声明 `og:image`：
 
 ```md
 ---
@@ -252,6 +253,8 @@ head:
       content: https://example.com/custom.png
 ---
 ```
+
+文字标签的取值与卡片上的文字相同：标题、简介、站点名和页面的完整地址，值为空的不写。它们遵守同一条规则：站点、当前语言或页面自身的 `head` 中已经写了某个标签（例如 `og:title`），插件就不再写这一个。
 
 ## 构建缓存 {#cache}
 

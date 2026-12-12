@@ -23,7 +23,16 @@ import {
 } from './constants'
 import { loadFonts } from './fonts'
 import { ogImageFrontmatterSchema } from './frontmatter-schema'
-import { createOgImageHead, hasOgImage, imageUrl, resolveHostname, routeToImagePath } from './head'
+import {
+  createCardTextHead,
+  createOgImageHead,
+  hasOgImage,
+  imageUrl,
+  pageUrl,
+  resolveHostname,
+  routeToImagePath,
+  withoutAuthoredTags,
+} from './head'
 import { createRemoteFontLoader } from './remote-fonts'
 import { createCardCache } from './render'
 import { createOgImageVitePlugin, installOgImageEnvironment } from './vite-plugin'
@@ -118,18 +127,21 @@ export function ogImagePlugin(options: OgImagePluginOptions): KawaPressPlugin {
         if (pageData.frontmatter.ogImage === false || isExcluded(sourcePath)) {
           return
         }
-        // A tag the author wrote wins, and then the page needs no generated card.
+        // A tag the author wrote wins.
         const { head, locales } = getSite()
         const locale = locales[resolveLocaleIndex(pageData.path, Object.keys(locales))]
-        if (hasOgImage(head, locale?.head, pageData.head)) {
-          return
+        const authored = [head, locale?.head, pageData.head] as const
+        const { title, description, siteTitle } = createProps(pageData.path, pageData)
+        const tags = withoutAuthoredTags(
+          createCardTextHead({ title, description, siteTitle, url: pageUrl(hostname, pageData.path) }),
+          ...authored,
+        )
+        // A page with its own `og:image` needs no generated card.
+        if (!hasOgImage(...authored)) {
+          cardPages.add(sourcePath)
+          tags.push(...createOgImageHead(imageUrl(hostname, routeToImagePath(pageData.path))))
         }
-
-        cardPages.add(sourcePath)
-        pageData.head = [
-          ...(pageData.head ?? []),
-          ...createOgImageHead(imageUrl(hostname, routeToImagePath(pageData.path))),
-        ]
+        pageData.head = [...(pageData.head ?? []), ...tags]
       })
 
       api.vite((config) => {

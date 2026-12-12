@@ -6,6 +6,10 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Fixed
+
+- **plugin-og-image**: a link shared on X now shows its card. The plugin wrote the image tags only, and X draws no card for a page without a title. It now also writes `og:title`, `og:description`, `og:url`, `og:site_name`, `twitter:title` and `twitter:description`, with the same words as the card. A tag the site, locale or page `head` already declares is left alone, and a page with its own `og:image` gets the text tags too.
+
 ## [0.10.5] - 2026-12-11
 
 Published: `kawapress`, `create-kawapress` and `@kawapress/preset-nagi` 0.10.5.

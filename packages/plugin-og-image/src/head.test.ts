@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { createOgImageHead, hasOgImage, imageUrl, resolveHostname, routeToImagePath } from './head'
+import {
+  createCardTextHead,
+  createOgImageHead,
+  hasOgImage,
+  imageUrl,
+  pageUrl,
+  resolveHostname,
+  routeToImagePath,
+  withoutAuthoredTags,
+} from './head'
 
 describe('resolveHostname', () => {
   it('appends the base and keeps a trailing slash', () => {
@@ -50,6 +59,54 @@ describe('createOgImageHead', () => {
       ['meta', { property: 'og:image:height', content: '630' }],
       ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
       ['meta', { name: 'twitter:image', content: 'https://example.com/og/a.png' }],
+    ])
+  })
+})
+
+describe('pageUrl', () => {
+  it('joins the hostname and the route, and percent-encodes each segment', () => {
+    expect(pageUrl('https://example.com/docs/', '/')).toBe('https://example.com/docs/')
+    expect(pageUrl('https://example.com/', '/指南/a b')).toBe('https://example.com/%E6%8C%87%E5%8D%97/a%20b')
+  })
+})
+
+describe('createCardTextHead', () => {
+  const text = { title: 'Guide', description: 'About', siteTitle: 'Site', url: 'https://example.com/guide' }
+
+  it('writes the title, description, address and site name of the card', () => {
+    expect(createCardTextHead(text)).toEqual([
+      ['meta', { property: 'og:title', content: 'Guide' }],
+      ['meta', { property: 'og:description', content: 'About' }],
+      ['meta', { property: 'og:url', content: 'https://example.com/guide' }],
+      ['meta', { property: 'og:site_name', content: 'Site' }],
+      ['meta', { name: 'twitter:title', content: 'Guide' }],
+      ['meta', { name: 'twitter:description', content: 'About' }],
+    ])
+  })
+
+  it('writes no tag for an empty value', () => {
+    expect(createCardTextHead({ ...text, description: '', siteTitle: '' })).toEqual([
+      ['meta', { property: 'og:title', content: 'Guide' }],
+      ['meta', { property: 'og:url', content: 'https://example.com/guide' }],
+      ['meta', { name: 'twitter:title', content: 'Guide' }],
+    ])
+  })
+})
+
+describe('withoutAuthoredTags', () => {
+  it('drops the tags an author already wrote in any head source', () => {
+    const tags = createCardTextHead({ title: 'Guide', description: 'About', siteTitle: 'Site', url: 'https://example.com/guide' })
+    const kept = withoutAuthoredTags(
+      tags,
+      [['meta', { property: 'og:site_name', content: 'Mine' }]],
+      undefined,
+      [['meta', { name: 'twitter:title', content: 'Mine' }], ['link', { rel: 'icon', href: '/a.png' }]],
+    )
+    expect(kept.map(([, attrs]) => attrs.property ?? attrs.name)).toEqual([
+      'og:title',
+      'og:description',
+      'og:url',
+      'twitter:description',
     ])
   })
 })

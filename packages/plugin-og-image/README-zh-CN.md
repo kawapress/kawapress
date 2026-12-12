@@ -10,10 +10,11 @@ KawaPress 的页面分享图（`og:image`），构建时用 Vue 模板渲染。
 
 - 零配置：每个页面生成一张 1200×630 的 PNG，带标题、描述和站点名。
 - 自动写入 `og:image`、`og:image:width`、`og:image:height`、`twitter:card` 和 `twitter:image`，站点的 `base` 会自动加到地址上。
+- 同时写入卡片的文字：`og:title`、`og:description`、`og:url`、`og:site_name`、`twitter:title` 和 `twitter:description`。X 对没有标题的页面不显示卡片。
 - 可以用 Vue 组件自定义模板，由 satori 绘制。
 - 内置一份拉丁字体（Figtree）。中文、日文、韩文等其他文字开箱即用：构建时下载 Noto 字体子集并缓存。离线构建可以用 `fonts` 加 `remoteFonts: false`。
 - 带缓存，二次构建只重绘有变化的页面。
-- 不会覆盖你自己写的 `og:image`。页面 frontmatter 写 `ogImage: false` 可以跳过。
+- 不会覆盖你自己写的 `og:image` 和文字标签。页面 frontmatter 写 `ogImage: false` 可以跳过。
 
 ## 安装
 
