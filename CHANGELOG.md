@@ -6,6 +6,10 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [2026-12-12] - plugin-og-image 0.2.2
+
+Published: `@kawapress/plugin-og-image` 0.2.2.
+
 ### Fixed
 
 - **plugin-og-image**: a link shared on X now shows its card. The plugin wrote the image tags only, and X draws no card for a page without a title. It now also writes `og:title`, `og:description`, `og:url`, `og:site_name`, `twitter:title` and `twitter:description`, with the same words as the card. A tag the site, locale or page `head` already declares is left alone, and a page with its own `og:image` gets the text tags too.
@@ -548,7 +552,8 @@ What changes for each kind of user:
 - The CSS target is a browser that supports `light-dark()`, so theme override tokens no longer lose their colors in production builds.
 - A release no longer fails when a version is already on npm.
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.5...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-12-12-og-image...HEAD
+[2026-12-12]: https://github.com/kawapress/kawapress/compare/v0.10.5...v2026-12-12-og-image
 [0.10.5]: https://github.com/kawapress/kawapress/compare/v2026-12-10-iori-translation...v0.10.5
 [2026-12-10]: https://github.com/kawapress/kawapress/compare/v0.10.4...v2026-12-10-iori-translation
 [0.10.4]: https://github.com/kawapress/kawapress/compare/v2026-12-07-iori-cover...v0.10.4

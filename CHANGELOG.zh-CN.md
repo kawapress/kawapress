@@ -6,6 +6,10 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ## [Unreleased]
 
+## [2026-12-12] - plugin-og-image 0.2.2
+
+发布：`@kawapress/plugin-og-image` 0.2.2。
+
 ### 修复
 
 - **plugin-og-image**：分享到 X 的链接现在能显示卡片。插件以前只写图片标签，而 X 对没有标题的页面不显示卡片。现在同时写入 `og:title`、`og:description`、`og:url`、`og:site_name`、`twitter:title` 和 `twitter:description`，文字与卡片上的一致。站点、当前语言或页面 `head` 里已经写了的标签不会被改动；自己写了 `og:image` 的页面同样会得到文字标签。
@@ -548,7 +552,8 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 - CSS 目标浏览器改为原生支持 `light-dark()` 的版本，主题覆盖 Token 不再在生产构建中丢失颜色。
 - 发布时某个版本已经在 npm 上，不再让整次发布失败。
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.5...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-12-12-og-image...HEAD
+[2026-12-12]: https://github.com/kawapress/kawapress/compare/v0.10.5...v2026-12-12-og-image
 [0.10.5]: https://github.com/kawapress/kawapress/compare/v2026-12-10-iori-translation...v0.10.5
 [2026-12-10]: https://github.com/kawapress/kawapress/compare/v0.10.4...v2026-12-10-iori-translation
 [0.10.4]: https://github.com/kawapress/kawapress/compare/v2026-12-07-iori-cover...v0.10.4
