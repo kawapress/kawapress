@@ -9,7 +9,7 @@ description: Build a minimalist personal blog with @kawapress/preset-iori — po
 
 ## Preview {#preview}
 
-These are pages of a sample blog built with iori. The home page holds the introduction, the recent posts and the project cards; the archive groups posts by year, with a type filter and the year as a watermark; on wide screens a post hangs its footnotes beside the text as sidenote cards, and light and dark modes each have their own tuned palette. Swipe or scroll through them, and click one to enlarge it and step through the rest with the arrow keys or the side buttons.
+These are pages of a sample blog built with iori. The home page holds the introduction, the recent posts and the project list; the archive groups posts by year, with a type filter and the year as a watermark; on wide screens a post hangs its footnotes beside the text as sidenotes, and light and dark modes each have their own tuned palette. Swipe or scroll through them, and click one to enlarge it and step through the rest with the arrow keys or the side buttons.
 
 ::: image-group{layout="scroll" :cols="2" loop}
 ![iori home page (light)](/iori/home-light.webp "Home")
@@ -98,7 +98,7 @@ The root `index.md` renders as the home page in three sections:
 
 1. **Introduction**: the Markdown content of `index.md`.
 2. **Recent posts**: the latest published posts (up to `4` by default, controlled by `themeConfig.posts.recent`; `0` hides the list), with a link to the archive.
-3. **Projects**: a responsive grid of project cards when `themeConfig.projects` is configured.
+3. **Projects**: a text list of names and one-line descriptions when `themeConfig.projects` is configured.
 
 ```md
 # Hi, I'm Jane
@@ -128,13 +128,13 @@ iori automatically generates a tag overview at `/tags/` and one page per tag at 
 
 Every Markdown file inside `posts/` (except `posts/index.md`) uses the `post` layout:
 
-- **Header**: a back link to the archive, the post title, publication date, reading time, a chip for non-default `type` values, a chip for the talk `event`, a draft badge in dev mode, and the sidenotes toggle when the post cites footnotes. The layout renders the `<h1>` title itself and hides the first `<h1>` inside the Markdown body to avoid duplicates.
+- **Header**: a back link to the archive, the post title, publication date, reading time, the non-default `type`, the talk `event` and a draft mark in dev mode as small gray text separated by middle dots, and the sidenotes toggle when the post cites footnotes. The layout renders the `<h1>` title itself and hides the first `<h1>` inside the Markdown body to avoid duplicates.
 - **Body**: single-column prose with sidenotes, styled blockquotes, and image zoom.
-- **Footer**: links to the post's tags, the `updated` date when present, and previous/next post cards ordered by date.
+- **Footer**: links to the post's tags, the `updated` date when present, and previous/next post links ordered by date.
 
 Drafts and external posts:
 
-- **Drafts (`draft: true`)**: shown with a `Draft` chip in the dev server. In a production build, the HTML page is still built so direct links work, but the post is excluded from the home page, archive, tag pages, prev/next navigation, feeds, and sitemap, and receives `<meta name="robots" content="noindex">`.
+- **Drafts (`draft: true`)**: shown with a `Draft` mark in the dev server. In a production build, the HTML page is still built so direct links work, but the post is excluded from the home page, archive, tag pages, prev/next navigation, feeds, and sitemap, and receives `<meta name="robots" content="noindex">`.
 - **External posts (`link`)**: setting a full URL makes list rows link directly to that external URL in a new tab, with a `↗` indicator.
 
 ### Projects Page {#projects-page}
@@ -152,7 +152,7 @@ title: Projects
 Things I've built and am working on.
 ```
 
-iori renders the cards from `themeConfig.projects` below the Markdown content.
+iori renders `themeConfig.projects` as a text list below the Markdown content.
 
 ### Standalone Pages and Custom Layouts {#pages-and-custom-layouts}
 
@@ -204,7 +204,7 @@ These five fields are shared between `nagi` and `iori`. Their types are defined 
 | `author` | `IoriAuthor` | `undefined` | `{ name: string; link?: string; email?: string }`. `name` is used in the footer copyright line, and `name` / `email` / `link` are passed as the default feed author. |
 | `accent` | `IoriAccent` | `#b83e26` (light) / `#f08a65` (dark) | `string \| { light: string; dark: string }`. Overrides `--iori-accent` for link hover underlines, archive year labels, sidenote numbers, and inline code. |
 | `posts` | `IoriPostsConfig` | See below | Posts directory, home list count, generated route paths, and post type display names. |
-| `projects` | `IoriProject[]` | `[]` | Project cards: `{ name: string; description: string; link?: string; icon?: string \| { svg: string } }`. `icon` can be a Simple Icons name (such as `'vuedotjs'`), a short string/emoji, or `{ svg }`; defaults to the first character of `name`. |
+| `projects` | `IoriProject[]` | `[]` | Projects: `{ name: string; description: string; link?: string; icon?: string \| { svg: string } }`. `icon` can be a Simple Icons name (such as `'vuedotjs'`), a short string/emoji, or `{ svg }`, shown before the name; no icon is shown when omitted. |
 | `sidenotes` | `boolean` | `true` | Whether sidenotes start expanded (`true`) or collapsed (`false`) before the reader uses the toggle. Once the reader picks, their choice wins. To keep a post's footnotes at the bottom, set `sidenotes: false` in its frontmatter. |
 | `translation` | `IoriTranslationConfig` | `undefined` | On-demand post translation: the translation API and the languages to offer. See [Post Translation](#post-translation). |
 | `labels` | `Partial<IoriLabels>` | Built-in defaults by `lang` | Overrides UI strings (Chinese when `lang` starts with `zh`, English otherwise). |
@@ -217,7 +217,7 @@ Fields of `themeConfig.posts`:
 | `recent` | `number` | `4` | Number of recent posts listed on the home page; `0` hides the section. |
 | `archive` | `string \| false` | `'/posts/'` | Route of the generated archive page; `false` disables generation. |
 | `tags` | `string \| false` | `'/tags/'` | Route prefix of the generated tag overview and tag pages; `false` disables generation. |
-| `types` | `Record<string, string>` | English `{ blog: 'Blog', note: 'Note', talk: 'Talk' }`; Chinese `{ blog: '文章', note: '笔记', talk: '演讲' }` | Display names for post `type` frontmatter values, merged over the defaults. `blog` is the default type and does not display a chip. |
+| `types` | `Record<string, string>` | English `{ blog: 'Blog', note: 'Note', talk: 'Talk' }`; Chinese `{ blog: '文章', note: '笔记', talk: '演讲' }` | Display names for post `type` frontmatter values, merged over the defaults. `blog` is the default type and does not display a label. |
 
 All keys supported in `themeConfig.labels` (`{n}` is replaced with the number):
 
@@ -246,11 +246,11 @@ Frontmatter fields recognized and validated by iori (in addition to core fields 
 | `date` | `string` | Yes (for posts) | Quoted publication date such as `"2026-12-02"` or an ISO date-time string. |
 | `updated` | `string` | No | Quoted last-updated date, shown in the post footer. |
 | `tags` | `string[]` | No | Tags for the post, collected into the tag pages. |
-| `type` | `string` | No | A key of `themeConfig.posts.types`, defaulting to `'blog'`. Non-default types show a chip and enable archive filtering. |
-| `lang` | `string` | No | Post language when different from the site language; renders a language chip in lists and sets `lang` on the `<article>` element. |
+| `type` | `string` | No | A key of `themeConfig.posts.types`, defaulting to `'blog'`. Non-default types show a label and enable archive filtering. |
+| `lang` | `string` | No | Post language when different from the site language; renders a language label in lists and sets `lang` on the `<article>` element. |
 | `draft` | `boolean` | No | `true` marks a draft: visible in dev, excluded from lists, tags, feeds, and sitemap in builds, and tagged with `noindex`. |
 | `link` | `string` | No | Full URL for a post published elsewhere; list rows link out directly. |
-| `event` | `string` | No | Venue or conference where a talk was given (such as `VueConf China 2025`), shown as a chip in post lists and in the post header. |
+| `event` | `string` | No | Venue or conference where a talk was given (such as `VueConf China 2025`), shown as a label in post lists and in the post header. |
 | `image` | `string` | No | Cover image path (such as `/images/cover.png`) or absolute URL. |
 | `duration` | `string` | No | Overrides the automatic reading time (e.g. `35 min`). By default, reading time is estimated at 400 CJK characters/min or 200 words/min, code blocks at half speed, minimum 1 minute. |
 | `sidenotes` | `boolean` | No | `false` keeps footnotes at the bottom of this post instead of converting them into sidenotes. |
@@ -267,8 +267,8 @@ The compiler treats each page as a single-file component template and hands the 
 [^1]: Sidenotes are moved next to the citing paragraph during Markdown compilation.
 ```
 
-- **Wide screens (`>= 1240px`)**: each note hangs in the right margin as a floating card aligned with the paragraph that cites it.
-- **Narrow screens (`< 1240px`)**: notes flow inline beneath the citing block with a subtle left border.
+- **Wide screens (`>= 1380px`)**: each note sits as plain text in the right margin, after an accent-colored number, aligned with the paragraph that cites it.
+- **Narrow screens (`< 1380px`)**: notes flow inline beneath the citing block with a subtle left border.
 - **Collapsible**: when a post has footnotes, a `Sidenotes` toggle button appears in the post meta bar. Readers can collapse or expand sidenotes at any time; the choice persists across pages in `localStorage` under `kawapress:iori-sidenotes` (and notes always show when printing). Before the reader uses the toggle, `themeConfig.sidenotes` sets the default; `false` starts them collapsed.
 
 To keep traditional bottom footnotes on a specific post, set `sidenotes: false` in that post's frontmatter.

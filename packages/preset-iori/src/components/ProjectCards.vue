@@ -14,8 +14,9 @@ function iconSvg(project: IoriProject): string | undefined {
   return project.icon ? socialIcons[project.icon.toLowerCase()] : undefined
 }
 
-function iconText(project: IoriProject): string {
-  return typeof project.icon === 'string' ? project.icon : project.name.slice(0, 1)
+/** An icon name with no matching SVG is shown as written, e.g. an emoji. */
+function iconText(project: IoriProject): string | undefined {
+  return typeof project.icon === 'string' && !iconSvg(project) ? project.icon : undefined
 }
 
 function href(link: string): string {
@@ -24,21 +25,21 @@ function href(link: string): string {
 </script>
 
 <template>
-  <div class="iori-projects">
-    <component
-      :is="project.link ? 'a' : 'div'"
-      v-for="project in projects"
-      :key="project.name"
-      class="iori-card"
-      :href="project.link ? href(project.link) : undefined"
-    >
-      <!-- Rendered with v-html: the markup comes from the site config or from Simple Icons at build time. -->
-      <span v-if="iconSvg(project)" class="iori-card__icon" aria-hidden="true" v-html="iconSvg(project)" />
-      <span v-else class="iori-card__icon" aria-hidden="true">{{ iconText(project) }}</span>
-      <span class="iori-card__body">
-        <span class="iori-card__name">{{ project.name }}</span>
-        <span class="iori-card__desc">{{ project.description }}</span>
-      </span>
-    </component>
-  </div>
+  <ul class="iori-projects">
+    <li v-for="project in projects" :key="project.name">
+      <component
+        :is="project.link ? 'a' : 'div'"
+        class="iori-project"
+        :href="project.link ? href(project.link) : undefined"
+      >
+        <span class="iori-project__name">
+          <!-- Rendered with v-html: the markup comes from the site config or from Simple Icons at build time. -->
+          <span v-if="iconSvg(project)" class="iori-project__icon" aria-hidden="true" v-html="iconSvg(project)" />
+          <span v-else-if="iconText(project)" class="iori-project__icon" aria-hidden="true">{{ iconText(project) }}</span>
+          <span class="iori-project__title">{{ project.name }}</span>
+        </span>
+        <span class="iori-project__desc">{{ project.description }}</span>
+      </component>
+    </li>
+  </ul>
 </template>
