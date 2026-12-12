@@ -90,9 +90,9 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    height: 32px;
-    margin: -8px;
+    width: 40px;
+    height: 40px;
+    margin: -12px;
     border: 0;
     border-radius: 999px;
     background: transparent;
@@ -347,63 +347,62 @@
     color: var(--iori-fg-2);
   }
 
+  /* Projects are set as type: a name and one line about it, no tiles. */
   .iori-projects {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 10px;
+    gap: 18px 40px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
-  .iori-card {
-    display: flex;
-    gap: 14px;
-    padding: 16px;
-    border: 1px solid var(--iori-line);
-    border-radius: 12px;
-    transition: border-color 0.2s, background 0.2s;
-  }
-
-  a.iori-card:hover {
-    border-color: color-mix(in oklab, var(--iori-fg) 20%, transparent);
-    background: var(--iori-soft);
-  }
-
-  .iori-card__icon {
-    display: flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    border: 1px solid var(--iori-line);
-    border-radius: 8px;
-    background: var(--iori-soft);
-    color: var(--iori-accent);
-    font-family: var(--iori-font-mono);
-    font-size: 13px;
-  }
-
-  .iori-card__icon :where(svg) {
-    width: 16px;
-    height: 16px;
-    fill: currentColor;
-  }
-
-  .iori-card__body {
+  .iori-project {
     display: flex;
     flex-direction: column;
     gap: 2px;
     min-width: 0;
   }
 
-  .iori-card__name {
-    font-size: 14px;
+  .iori-project__name {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
     font-weight: 600;
-    line-height: 1.5;
+    line-height: 1.6;
   }
 
-  .iori-card__desc {
-    font-size: 13px;
-    line-height: 1.6;
+  .iori-project__icon {
+    display: inline-flex;
+    flex: none;
+    color: var(--iori-fg-2);
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  .iori-project__icon :where(svg) {
+    width: 15px;
+    height: 15px;
+    fill: currentColor;
+  }
+
+  .iori-project__title {
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+    transition: text-decoration-color 0.2s;
+  }
+
+  a.iori-project:hover .iori-project__title {
+    text-decoration-color: var(--iori-accent);
+  }
+
+  .iori-project__desc {
+    font-size: 14px;
+    line-height: 1.7;
     color: var(--iori-fg-2);
   }
 
@@ -414,86 +413,83 @@
     list-style: none;
   }
 
+  /* A row is a line of type: date, title, then its labels. Hover only touches the title. */
   .iori-row {
     display: grid;
-    grid-template-columns: 52px minmax(0, 1fr) 64px 14px;
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: baseline;
-    gap: 16px;
-    margin: 0 -12px;
-    padding: 12px;
-    border-radius: 10px;
-    transition: background 0.2s, opacity 0.25s;
+    gap: 20px;
+    padding: 11px 0;
   }
 
-  .iori-row:hover {
-    background: color-mix(in oklab, var(--iori-fg) 5%, transparent);
-  }
-
-  .iori-rows:hover .iori-row {
-    opacity: 0.5;
-  }
-
-  .iori-rows .iori-row:hover {
-    opacity: 1;
-  }
-
-  .iori-row__date,
-  .iori-row__time {
+  .iori-row__date {
+    min-width: 40px;
+    font-family: var(--iori-font-mono);
+    font-size: 12px;
     font-variant-numeric: tabular-nums;
     color: var(--iori-fg-3);
   }
 
-  .iori-row__date {
-    font-family: var(--iori-font-mono);
-    font-size: 12px;
-  }
-
-  .iori-row__time {
-    justify-self: end;
-    font-size: 13px;
-    white-space: nowrap;
-  }
-
   .iori-row__main {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 8px;
     min-width: 0;
+    line-height: 1.6;
   }
 
   .iori-row__title {
     font-size: 15px;
     font-weight: 500;
-    line-height: 1.5;
     color: var(--iori-fg);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+    transition: text-decoration-color 0.2s;
   }
 
-  .iori-row__go {
+  .iori-row:hover .iori-row__title,
+  .iori-row:focus-visible .iori-row__title {
+    text-decoration-color: var(--iori-accent);
+  }
+
+  .iori-row__external {
+    margin-left: 0.25em;
+    font-size: 13px;
     color: var(--iori-fg-3);
-    opacity: 0;
-    transform: translateX(-4px);
-    transition: opacity 0.2s, transform 0.2s;
   }
 
-  .iori-row:hover .iori-row__go {
-    opacity: 1;
-    transform: none;
-  }
-
-  .iori-chip {
-    padding: 0 6px;
-    border: 1px solid var(--iori-line);
-    border-radius: 5px;
-    font-size: 11px;
-    line-height: 18px;
-    color: var(--iori-fg-2);
+  /* A label is plain text after a middle dot: type, event, language, draft. */
+  .iori-label {
+    font-size: 13px;
+    color: var(--iori-fg-3);
     white-space: nowrap;
   }
 
-  .iori-chip--draft {
-    border-color: color-mix(in oklab, var(--iori-accent) 45%, transparent);
+  :where(* + .iori-label)::before {
+    content: '·';
+    margin: 0 0.45em;
+    color: var(--iori-fg-3);
+  }
+
+  .iori-label--draft {
     color: var(--iori-accent);
+  }
+
+  /* Beside the title on wide screens; its own line under the title on phones. */
+  .iori-row__labels::before {
+    content: '·';
+    margin: 0 0.45em;
+    font-size: 13px;
+    color: var(--iori-fg-3);
+  }
+
+  @media (max-width: 520px) {
+    .iori-row__labels {
+      display: block;
+    }
+
+    .iori-row__labels::before {
+      content: none;
+    }
   }
 
   /* Archive */
@@ -505,38 +501,41 @@
     gap: 12px;
   }
 
-  .iori-tabs {
+  /* Type filters read as a line of words; the pressed one is underlined. */
+  .iori-filters {
     display: flex;
     flex-wrap: wrap;
-    gap: 2px;
-    padding: 3px;
-    border: 1px solid var(--iori-line);
-    border-radius: 999px;
+    gap: 0 22px;
   }
 
-  .iori-tab {
-    min-height: 32px;
-    padding: 0 14px;
+  .iori-filter {
+    min-height: 36px;
+    padding: 0;
     border: 0;
-    border-radius: 999px;
     background: transparent;
-    font-size: 13px;
-    color: var(--iori-fg-2);
+    font-size: 14px;
+    color: var(--iori-fg-3);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.45em;
     cursor: pointer;
+    transition: color 0.2s, text-decoration-color 0.2s;
   }
 
-  .iori-tab:hover {
+  .iori-filter:hover {
     color: var(--iori-fg);
   }
 
-  .iori-tab[aria-selected='true'] {
-    background: var(--iori-soft);
+  .iori-filter[aria-pressed='true'] {
     color: var(--iori-fg);
+    text-decoration-color: var(--iori-accent);
   }
 
+  /* The watermark year owns the band above its rows, so it never sits on a title. */
   .iori-year {
     position: relative;
-    padding-top: 36px;
+    padding-top: 76px;
   }
 
   .iori-year + .iori-year {
@@ -565,6 +564,10 @@
   }
 
   @media (max-width: 640px) {
+    .iori-year {
+      padding-top: 56px;
+    }
+
     .iori-year__mark {
       top: -4px;
       right: 0;
@@ -575,7 +578,7 @@
   .iori-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 10px 28px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -585,21 +588,26 @@
     display: inline-flex;
     align-items: baseline;
     gap: 6px;
-    padding: 6px 12px;
-    border: 1px solid var(--iori-line);
-    border-radius: 999px;
-    font-size: 14px;
-    transition: border-color 0.2s, background 0.2s;
+    font-size: 15px;
+    line-height: 1.8;
   }
 
-  .iori-tag:hover {
-    border-color: color-mix(in oklab, var(--iori-fg) 20%, transparent);
-    background: var(--iori-soft);
+  .iori-tag__name {
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, var(--iori-fg) 22%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+    transition: text-decoration-color 0.2s;
+  }
+
+  a.iori-tag:hover .iori-tag__name {
+    text-decoration-color: var(--iori-accent);
   }
 
   .iori-tag__count {
     font-family: var(--iori-font-mono);
     font-size: 12px;
+    font-variant-numeric: tabular-nums;
     color: var(--iori-fg-3);
   }
 
@@ -637,23 +645,31 @@
     flex: 1;
   }
 
+  /* Text buttons: no frame, the words and the icon carry the state. */
   .iori-notes-toggle {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 30px;
-    padding: 0 12px;
-    border: 1px solid var(--iori-line);
-    border-radius: 999px;
+    min-height: 36px;
+    padding: 0;
+    border: 0;
     background: transparent;
-    font-size: 12px;
-    color: var(--iori-fg-2);
+    font-size: 13px;
+    color: var(--iori-fg-3);
     cursor: pointer;
+    transition: color 0.2s;
+  }
+
+  .iori-notes-toggle:hover {
+    color: var(--iori-fg);
   }
 
   .iori-notes-toggle[aria-pressed='true'] {
-    background: var(--iori-soft);
-    color: var(--iori-fg);
+    color: var(--iori-fg-2);
+  }
+
+  .iori-notes-toggle[aria-pressed='true'] :where(svg) {
+    color: var(--iori-accent);
   }
 
   .iori-notes-toggle :where(svg) {
@@ -665,13 +681,9 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    min-height: 30px;
-    padding: 0 10px;
-    border: 1px solid var(--iori-line);
-    border-radius: 999px;
-    background: transparent;
-    font-size: 12px;
-    color: var(--iori-fg-2);
+    min-height: 36px;
+    font-size: 13px;
+    color: var(--iori-fg-3);
   }
 
   .iori-translate-picker :where(svg) {
@@ -710,11 +722,10 @@
   .iori-translation-card__actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 0 20px;
   }
 
   .iori-translation-card__primary {
-    border-color: color-mix(in oklab, var(--iori-accent) 45%, transparent);
     color: var(--iori-accent);
   }
 
@@ -769,26 +780,37 @@
   .iori-pager {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 10px;
+    gap: 16px 40px;
   }
 
-  .iori-pager .iori-card {
+  .iori-pager__link {
+    display: flex;
     flex-direction: column;
     gap: 4px;
   }
 
   .iori-pager__label {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--iori-fg-3);
   }
 
   .iori-pager__title {
     font-size: 15px;
     font-weight: 500;
-    line-height: 1.5;
+    line-height: 1.6;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+    transition: text-decoration-color 0.2s;
+  }
+
+  .iori-pager__link:hover .iori-pager__title {
+    text-decoration-color: var(--iori-accent);
   }
 
   .iori-pager__next {
+    grid-column: -2;
     text-align: right;
   }
 
@@ -958,7 +980,6 @@
   .iori-timeline__tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
     margin-top: 2px;
   }
 
@@ -1086,12 +1107,7 @@
     }
 
     .iori-row {
-      grid-template-columns: 44px minmax(0, 1fr) auto;
-      gap: 12px;
-    }
-
-    .iori-row__go {
-      display: none;
+      gap: 14px;
     }
 
     .iori-title {
@@ -1100,10 +1116,6 @@
 
     .iori-post__title {
       font-size: 30px;
-    }
-
-    .iori-year__mark {
-      font-size: 80px;
     }
   }
 }

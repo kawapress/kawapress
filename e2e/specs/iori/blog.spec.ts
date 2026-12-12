@@ -19,22 +19,22 @@ test('the home page lists the recent posts without the draft', async ({ page }) 
     '静态站点的下一步',
   ])
   await expect(page.getByRole('link', { name: '订阅' })).toHaveAttribute('href', sitePath('/feed.xml'))
-  await expect(page.locator('.iori-card')).toHaveCount(2)
+  await expect(page.locator('.iori-project')).toHaveCount(2)
 })
 
 test('the archive groups posts by year and filters them by type', async ({ page }) => {
   await page.goto(sitePath('/posts/'))
 
   await expect(page.locator('.iori-year__mark')).toHaveText(['2026', '2025'])
-  await page.getByRole('tab', { name: '笔记' }).click()
+  await page.getByRole('button', { name: '笔记' }).click()
   await expect(page.locator('.iori-row__title')).toHaveText(['为什么插件只能读 --kawa-* 变量'])
-  await page.getByRole('tab', { name: '全部' }).click()
+  await page.getByRole('button', { name: '全部' }).click()
   await expect(page.locator('.iori-row__title')).toHaveCount(4)
   // A post published elsewhere links out.
   const talk = page.locator('.iori-row', { hasText: '静态站点的下一步' })
   await expect(talk).toHaveAttribute('href', 'https://example.com/talks/next-ssg')
   // A talk shows its type and where it was given.
-  await expect(talk.locator('.iori-chip')).toHaveText(['演讲', 'VueConf China 2025'])
+  await expect(talk.locator('.iori-label')).toHaveText(['演讲', 'VueConf China 2025'])
 })
 
 test('a post shows its meta, its sidenotes and its neighbours', async ({ page }) => {
@@ -56,7 +56,7 @@ test('a post shows its meta, its sidenotes and its neighbours', async ({ page })
   await page.reload()
   await expect(page.locator('.iori-sidenotes').first()).toBeHidden()
 
-  await expect(page.locator('.iori-pager .iori-card')).toHaveText([/On Writing Less Code/])
+  await expect(page.locator('.iori-pager__link')).toHaveText([/On Writing Less Code/])
   await page.locator('.iori-post__links').getByRole('link', { name: '#Vue' }).click()
   await expect(page).toHaveURL(new RegExp(`${sitePath('/tags/vue')}$`))
   await expect(page.locator('.iori-row__title')).toHaveText(['把 Markdown 变成 Vue 组件的那一刻', '静态站点的下一步'])
