@@ -42,7 +42,7 @@ export default iori({
 | 安装方式 | 内置于 `kawapress`，从 `kawapress/nagi` 导入 | 单独安装 `@kawapress/preset-iori` |
 | 页面结构 | 顶栏 + 左侧导航树 + 正文 + 右侧本页目录，附带 `home` 与 `page` 布局 | 安静的单栏阅读布局（正文宽 `640px`），无侧边栏 |
 | 页面生成 | 仅按磁盘 Markdown 文件生成 | 自动生成文章归档、标签总览与单标签页（同名文件可覆盖） |
-| 特有能力 | 本地全文搜索、代码组、`llms.txt`、Shiki Twoslash、多语言菜单 | 文章列表与阅读时间、边注、项目卡片、按页字体子集化、图片缩放、RSS/Atom/JSON 订阅源与分享卡片 |
+| 特有能力 | 本地全文搜索、代码组、`llms.txt`、Shiki Twoslash、多语言菜单 | 文章列表与阅读时间、边注、项目列表、按页字体子集化、图片缩放、RSS/Atom/JSON 订阅源与分享卡片 |
 
 两者共享同一批基础内容插件（提示容器、GitHub Alerts、徽章、目录、Emoji、UnoCSS、代码块增强、Shiki 代码高亮）以及核心的 17 个 `--kawa-*` 设计变量，因此官方和第三方功能插件都能在两个预设间复用。
 

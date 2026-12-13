@@ -32,12 +32,11 @@ const years = computed(() => groupPostsByYear(shown.value))
     </div>
   </header>
   <div v-if="types.length > 1" class="iori-toolbar">
-    <div class="iori-tabs" role="tablist">
+    <div class="iori-filters" role="group">
       <button
         type="button"
-        class="iori-tab"
-        role="tab"
-        :aria-selected="selected === undefined"
+        class="iori-filter"
+        :aria-pressed="selected === undefined"
         @click="selected = undefined"
       >
         {{ theme.labels.allTypes }}
@@ -46,9 +45,8 @@ const years = computed(() => groupPostsByYear(shown.value))
         v-for="item in types"
         :key="item.type"
         type="button"
-        class="iori-tab"
-        role="tab"
-        :aria-selected="selected === item.type"
+        class="iori-filter"
+        :aria-pressed="selected === item.type"
         @click="selected = item.type"
       >
         {{ item.name }}

@@ -182,7 +182,7 @@
     font-family: var(--iori-font-sans);
     font-size: 12px;
     letter-spacing: 0.12em;
-    color: var(--iori-fg-3);
+    color: var(--iori-fg-2);
   }
 
   .iori-content :where(blockquote .iori-quote-source)::before {
@@ -200,9 +200,17 @@
   }
 
   .iori-fnref a {
+    position: relative;
     padding: 0 1px;
     color: var(--iori-accent);
     text-decoration: none !important;
+  }
+
+  /* The numeral is tiny; the hit area is finger-sized. */
+  .iori-fnref a::after {
+    content: '';
+    position: absolute;
+    inset: -12px -8px;
   }
 
   .iori-sn-group {
@@ -242,24 +250,21 @@
     display: none;
   }
 
-  /* Wide screens: each note floats as a card in the right margin, beside the block that cites it. */
-  @media (min-width: 1240px) {
+  /*
+   * Wide screens: each note sits as plain text in the right margin, beside the block that cites it.
+   * The breakpoint is the 780px column plus a 40px gap and a 232px note on each side, plus slack.
+   */
+  @media (min-width: 1380px) {
     .iori-sidenotes {
       position: absolute;
-      top: 0;
+      top: 0.35em;
       left: calc(100% + 40px);
       width: 232px;
+      gap: 14px;
       padding-left: 0;
       border-left: 0;
-      font-size: 12.5px;
-    }
-
-    .iori-sidenote {
-      padding: 12px 14px;
-      border: 1px solid var(--iori-line);
-      border-radius: 10px;
-      background: var(--iori-bg);
-      box-shadow: 0 1px 2px light-dark(rgb(29 28 26 / 4%), rgb(0 0 0 / 30%)), 0 6px 20px -10px light-dark(rgb(29 28 26 / 12%), rgb(0 0 0 / 50%));
+      font-size: 13px;
+      line-height: 1.65;
     }
   }
 

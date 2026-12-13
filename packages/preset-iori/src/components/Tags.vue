@@ -31,7 +31,7 @@ const tags = computed(() => {
   <ul class="iori-tags">
     <li v-for="item in tags" :key="item.tag">
       <component :is="item.link ? 'a' : 'span'" class="iori-tag" :href="item.link">
-        {{ item.tag }}<span class="iori-tag__count">{{ item.count }}</span>
+        <span class="iori-tag__name">#{{ item.tag }}</span><span class="iori-tag__count">{{ item.count }}</span>
       </component>
     </li>
   </ul>

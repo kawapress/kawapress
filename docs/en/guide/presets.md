@@ -42,7 +42,7 @@ The two official presets target different kinds of sites:
 | Installation | Built into `kawapress`, imported from `kawapress/nagi` | Installed separately as `@kawapress/preset-iori` |
 | Layout | Top bar, left sidebar tree, doc body, right table of contents, plus `home` and `page` layouts | Quiet single-column reading layout (`640px` prose width), no sidebar |
 | Generated pages | Markdown files on disk only | Generates the archive, tag overview, and per-tag pages (a Markdown file on the same route replaces one) |
-| Built-in extras | Local search, code groups, `llms.txt`, Shiki Twoslash, language menu | Post index and reading time, sidenotes, project cards, per-page font subsetting, image zoom, RSS/Atom/JSON feeds, and OG share images |
+| Built-in extras | Local search, code groups, `llms.txt`, Shiki Twoslash, language menu | Post index and reading time, sidenotes, a project list, per-page font subsetting, image zoom, RSS/Atom/JSON feeds, and OG share images |
 
 Both presets share the same core content plugins (containers, GitHub alerts, badges, table of contents, emoji, UnoCSS, code blocks, Shiki) and map their palettes to the 17 core `--kawa-*` design tokens, so official and third-party plugins work across both.
 

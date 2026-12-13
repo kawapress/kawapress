@@ -9,7 +9,7 @@ description: 使用 @kawapress/preset-iori 搭建极简个人博客：文章归�
 
 ## 效果预览 {#preview}
 
-下面是用 iori 构建的示例博客：首页放自我介绍、最近文章和项目卡片；归档页按年份分组，带类型筛选和年份水印；文章页在宽屏下把脚注挂在正文右侧作为边注卡片，深浅色各有一套调校过的配色。左右滑动浏览，点击图片放大后可以用方向键或两侧按钮前后切换。
+下面是用 iori 构建的示例博客：首页放自我介绍、最近文章和项目列表；归档页按年份分组，带类型筛选和年份水印；文章页在宽屏下把脚注作为边注挂在正文右侧，深浅色各有一套调校过的配色。左右滑动浏览，点击图片放大后可以用方向键或两侧按钮前后切换。
 
 ::: image-group{layout="scroll" :cols="2" loop}
 ![iori 首页（浅色）](/iori/home-light.webp "首页")
@@ -98,7 +98,7 @@ my-blog/
 
 1. **自我介绍**：直接渲染 `index.md` 的 Markdown 正文。
 2. **最近文章**：自动列出最新发布的文章（默认最多 4 篇，可通过 `themeConfig.posts.recent` 调整，设为 `0` 隐藏），右上角附带指向归档页的链接。
-3. **项目卡片**：配置了 `themeConfig.projects` 时，在下方以响应式网格展示项目卡片。
+3. **项目**：配置了 `themeConfig.projects` 时，在下方以“名称 + 一句描述”的文字列表展示项目。
 
 ```md
 # 你好，我是小川
@@ -128,14 +128,14 @@ iori 默认自动生成标签总览页 `/tags/` 以及每个标签的独立列�
 
 `posts/` 目录下除 `index.md` 之外的每个 Markdown 文件都会应用 `post` 布局：
 
-- **头部**：返回归档链接、文章标题、发布日期、阅读时间、非默认类型的类型胶囊、演讲场合胶囊、开发模式下的草稿标签，以及文章包含脚注时的边注开关。iori 会由布局头部渲染 `<h1>` 标题，并自动隐藏 Markdown 正文里的第一个 `<h1>` 以免重复；
+- **头部**：返回归档链接、文章标题、发布日期、阅读时间、非默认类型、演讲场合、开发模式下的草稿标识（以中点分隔的灰色小字），以及文章包含脚注时的边注开关。iori 会由布局头部渲染 `<h1>` 标题，并自动隐藏 Markdown 正文里的第一个 `<h1>` 以免重复；
 - **正文**：单栏排版，支持边注、引文出处与图片缩放；
-- **底部**：标签链接、更新日期（填写了 `updated` 时显示），以及按发布日期排列的上一篇/下一篇卡片导航。
+- **底部**：标签链接、更新日期（填写了 `updated` 时显示），以及按发布日期排列的上一篇/下一篇文字链接。
 
 草稿与站外文章的处理：
 
 - **草稿（`draft: true`）**：开发服务器下正常显示并带「草稿」标识；生产构建时依然会生成对应 HTML 以便通过直链分享预览，但会从首页、归档、标签、上下篇、订阅源和站点地图中剔除，并自动注入 `<meta name="robots" content="noindex">`。
-- **站外文章（`link`）**：填写外部 URL 后，列表中的该条目会直接在新标签页打开外部链接，行尾箭头变为 `↗`。
+- **站外文章（`link`）**：填写外部 URL 后，列表中的该条目会直接在新标签页打开外部链接，标题后带 `↗`。
 
 ### 项目页 {#projects-page}
 
@@ -152,7 +152,7 @@ title: 项目
 做过的、正在做的东西。
 ```
 
-iori 会在正文下方以卡片网格渲染 `themeConfig.projects` 中的所有项目。
+iori 会在正文下方以文字列表渲染 `themeConfig.projects` 中的所有项目。
 
 ### 普通页面与自定义布局 {#pages-and-custom-layouts}
 
@@ -204,7 +204,7 @@ iori 会在正文下方以卡片网格渲染 `themeConfig.projects` 中的所有
 | `author` | `IoriAuthor` | `undefined` | `{ name: string; link?: string; email?: string }`。`name` 用于页脚版权行，同时作为订阅源的默认作者（含 `email` 与 `link`）。 |
 | `accent` | `IoriAccent` | 浅色 `#b83e26` / 深色 `#f08a65` | `string \| { light: string; dark: string }`。覆盖 `--iori-accent`，影响链接悬停下划线、年份标题、边注编号、行内代码等。 |
 | `posts` | `IoriPostsConfig` | 见下表 | 文章目录、首页条数、自动生成页面路由与文章类型映射。 |
-| `projects` | `IoriProject[]` | `[]` | 项目卡片列表，每项为 `{ name: string; description: string; link?: string; icon?: string \| { svg: string } }`。`icon` 可填 Simple Icons 名称（如 `'vuedotjs'`）、简短文本/Emoji 或 `{ svg }`；省略时显示项目名称首字。 |
+| `projects` | `IoriProject[]` | `[]` | 项目列表，每项为 `{ name: string; description: string; link?: string; icon?: string \| { svg: string } }`。`icon` 可填 Simple Icons 名称（如 `'vuedotjs'`）、简短文本/Emoji 或 `{ svg }`，显示在名称前；省略时不显示图标。 |
 | `sidenotes` | `boolean` | `true` | 读者还没有点过边注开关时，边注默认展开（`true`）还是收起（`false`）。读者点过之后以读者的选择为准。想让某篇文章的脚注留在文末，请在该篇 frontmatter 写 `sidenotes: false`。 |
 | `translation` | `IoriTranslationConfig` | `undefined` | 文章按需翻译：翻译接口地址与可选语言，见[文章翻译](#post-translation)。 |
 | `labels` | `Partial<IoriLabels>` | 按 `lang` 提供中英文默认值 | 覆盖主题内置界面文案（`lang` 以 `zh` 开头时默认中文，其余为英文）。 |
@@ -217,7 +217,7 @@ iori 会在正文下方以卡片网格渲染 `themeConfig.projects` 中的所有
 | `recent` | `number` | `4` | 首页展示的最新文章篇数；设为 `0` 隐藏首页文章列表。 |
 | `archive` | `string \| false` | `'/posts/'` | 自动生成归档页的路由；设为 `false` 不生成。 |
 | `tags` | `string \| false` | `'/tags/'` | 自动生成标签总览页与单标签页的路由前缀；设为 `false` 不生成。 |
-| `types` | `Record<string, string>` | 中文 `{ blog: '文章', note: '笔记', talk: '演讲' }`；英文 `{ blog: 'Blog', note: 'Note', talk: 'Talk' }` | 文章 `type` frontmatter 键对应的显示名称，会与内置默认值合并。`blog` 为默认类型，在列表与文章页不显示胶囊标签。 |
+| `types` | `Record<string, string>` | 中文 `{ blog: '文章', note: '笔记', talk: '演讲' }`；英文 `{ blog: 'Blog', note: 'Note', talk: 'Talk' }` | 文章 `type` frontmatter 键对应的显示名称，会与内置默认值合并。`blog` 为默认类型，在列表与文章页不显示类型标签。 |
 
 `themeConfig.labels` 支持覆盖的全部键（带 `{n}` 的项会替换为对应数字）：
 
@@ -250,7 +250,7 @@ iori 声明并校验的 frontmatter 字段如下（核心自带的 `title`、`de
 | `lang` | `string` | 否 | 文章语言与站点默认语言不同时填写（如中文站里的英文文章写 `lang: en`），会在列表显示语言标识并为文章根节点设置 `lang` 属性。 |
 | `draft` | `boolean` | 否 | `true` 标记为草稿：开发可见，生产构建时排除出列表、标签、订阅源与站点地图并注入 `noindex`。 |
 | `link` | `string` | 否 | 完整 URL。用于发表在站外的文章，列表直接外链跳转。 |
-| `event` | `string` | 否 | 演讲场合名称（如 `VueConf China 2025`），在文章列表与文章页头部显示为胶囊标签。 |
+| `event` | `string` | 否 | 演讲场合名称（如 `VueConf China 2025`），在文章列表与文章页头部显示为标签文字。 |
 | `image` | `string` | 否 | 封面图，支持站内路径（如 `/images/cover.png`）或完整 URL。 |
 | `duration` | `string` | 否 | 覆盖自动计算的阅读时间文本（如 `35 分钟`）。默认按中文 400 字/分钟、英文 200 词/分钟、代码块折半计算，至少 1 分钟。 |
 | `sidenotes` | `boolean` | 否 | `false` 让本篇文章的脚注留在文末，不转为边注。 |
@@ -267,8 +267,8 @@ iori 声明并校验的 frontmatter 字段如下（核心自带的 `title`、`de
 [^1]: 边注会在 Markdown 编译阶段被挪到对应段落旁边。
 ```
 
-- **宽屏（视口宽度 `>= 1240px`）**：每条边注会以独立的浮动卡片悬挂在正文右侧空白处，与引用它的段落顶部对齐；
-- **窄屏（视口宽度 `< 1240px`）**：边注收进正文流中，显示在对应段落下方，以左侧细竖线区分；
+- **宽屏（视口宽度 `>= 1380px`）**：每条边注以纯文字放在正文右侧空白处，前面是强调色编号，与引用它的段落顶部对齐；
+- **窄屏（视口宽度 `< 1380px`）**：边注收进正文流中，显示在对应段落下方，以左侧细竖线区分；
 - **收起与记住偏好**：只要文章包含脚注，文章头部元信息右侧就会出现「边注」切换按钮，点击可随时收起或展开边注。读者的选择会保存在 `localStorage` 的 `kawapress:iori-sidenotes` 中跨页面保留（打印页面时仍会自动展开）。读者还没点过开关时的默认状态由 `themeConfig.sidenotes` 决定，设为 `false` 则默认收起。
 
 如果某篇文章脚注较多、希望回归传统文末脚注，在该篇 frontmatter 写 `sidenotes: false` 即可。

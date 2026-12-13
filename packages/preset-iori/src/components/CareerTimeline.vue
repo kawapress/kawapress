@@ -82,7 +82,7 @@ function isCurrent(item: IoriCareerTimelineItem, index: number): boolean {
           </p>
 
           <div v-if="item.tags?.length" class="iori-timeline__tags">
-            <span v-for="tag in item.tags" :key="tag" class="iori-chip">{{ tag }}</span>
+            <span v-for="tag in item.tags" :key="tag" class="iori-label">{{ tag }}</span>
           </div>
         </div>
       </li>

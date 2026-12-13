@@ -124,9 +124,9 @@ function formatLangLabel(template: string, langLabel: string): string {
       <div class="iori-post__meta">
         <time v-if="date" class="iori-post__date" :datetime="date">{{ date }}</time>
         <span v-if="duration">· {{ duration }}</span>
-        <span v-if="typeName" class="iori-chip">{{ typeName }}</span>
-        <span v-if="post?.event" class="iori-chip">{{ post.event }}</span>
-        <span v-if="post?.draft" class="iori-chip iori-chip--draft">{{ theme.labels.draft }}</span>
+        <span v-if="typeName" class="iori-label">{{ typeName }}</span>
+        <span v-if="post?.event" class="iori-label">{{ post.event }}</span>
+        <span v-if="post?.draft" class="iori-label iori-label--draft">{{ theme.labels.draft }}</span>
         <span class="iori-post__spacer" />
         <PostTranslationBar
           v-if="theme.translation && postSlug"
@@ -231,11 +231,11 @@ function formatLangLabel(template: string, langLabel: string): string {
         <span v-if="updated">{{ theme.labels.updated }} <time :datetime="updated">{{ updated }}</time></span>
       </div>
       <nav v-if="current.previous || current.next" class="iori-pager">
-        <a v-if="current.previous" class="iori-card" :href="postLink(current.previous.route)">
+        <a v-if="current.previous" class="iori-pager__link" :href="postLink(current.previous.route)">
           <span class="iori-pager__label">← {{ theme.labels.previousPost }}</span>
           <span class="iori-pager__title">{{ current.previous.title }}</span>
         </a>
-        <a v-if="current.next" class="iori-card iori-pager__next" :href="postLink(current.next.route)">
+        <a v-if="current.next" class="iori-pager__link iori-pager__next" :href="postLink(current.next.route)">
           <span class="iori-pager__label">{{ theme.labels.nextPost }} →</span>
           <span class="iori-pager__title">{{ current.next.title }}</span>
         </a>
