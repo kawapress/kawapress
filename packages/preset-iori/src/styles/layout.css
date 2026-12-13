@@ -419,7 +419,7 @@
     grid-template-columns: auto minmax(0, 1fr);
     align-items: baseline;
     gap: 20px;
-    padding: 11px 0;
+    padding: 6px 0;
   }
 
   .iori-row__date {
@@ -553,8 +553,7 @@
     font-style: italic;
     font-weight: 400;
     line-height: 1;
-    color: color-mix(in oklab, var(--iori-fg) 7%, transparent);
-    -webkit-text-stroke: 1.25px color-mix(in oklab, var(--iori-fg) 26%, transparent);
+    color: color-mix(in oklab, var(--iori-fg) 9%, transparent);
     pointer-events: none;
     user-select: none;
   }
