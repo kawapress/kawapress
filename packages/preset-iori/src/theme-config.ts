@@ -261,7 +261,7 @@ const ZH_LABELS: IoriLabels = {
 }
 
 const EN_TYPES: IoriPostTypes = { blog: 'Blog', note: 'Note', talk: 'Talk' }
-const ZH_TYPES: IoriPostTypes = { blog: '文章', note: '笔记', talk: '演讲' }
+const ZH_TYPES: IoriPostTypes = { blog: '博文', note: '笔记', talk: '演讲' }
 
 function isChinese(lang: string | undefined): boolean {
   return (lang ?? '').toLowerCase().startsWith('zh')

@@ -217,7 +217,7 @@ iori 会在正文下方以文字列表渲染 `themeConfig.projects` 中的所有
 | `recent` | `number` | `4` | 首页展示的最新文章篇数；设为 `0` 隐藏首页文章列表。 |
 | `archive` | `string \| false` | `'/posts/'` | 自动生成归档页的路由；设为 `false` 不生成。 |
 | `tags` | `string \| false` | `'/tags/'` | 自动生成标签总览页与单标签页的路由前缀；设为 `false` 不生成。 |
-| `types` | `Record<string, string>` | 中文 `{ blog: '文章', note: '笔记', talk: '演讲' }`；英文 `{ blog: 'Blog', note: 'Note', talk: 'Talk' }` | 文章 `type` frontmatter 键对应的显示名称，会与内置默认值合并。`blog` 为默认类型，在列表与文章页不显示类型标签。 |
+| `types` | `Record<string, string>` | 中文 `{ blog: '博文', note: '笔记', talk: '演讲' }`；英文 `{ blog: 'Blog', note: 'Note', talk: 'Talk' }` | 文章 `type` frontmatter 键对应的显示名称，会与内置默认值合并。`blog` 为默认类型，在列表与文章页不显示类型标签。 |
 
 `themeConfig.labels` 支持覆盖的全部键（带 `{n}` 的项会替换为对应数字）：
 

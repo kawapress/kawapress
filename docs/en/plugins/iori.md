@@ -217,7 +217,7 @@ Fields of `themeConfig.posts`:
 | `recent` | `number` | `4` | Number of recent posts listed on the home page; `0` hides the section. |
 | `archive` | `string \| false` | `'/posts/'` | Route of the generated archive page; `false` disables generation. |
 | `tags` | `string \| false` | `'/tags/'` | Route prefix of the generated tag overview and tag pages; `false` disables generation. |
-| `types` | `Record<string, string>` | English `{ blog: 'Blog', note: 'Note', talk: 'Talk' }`; Chinese `{ blog: '文章', note: '笔记', talk: '演讲' }` | Display names for post `type` frontmatter values, merged over the defaults. `blog` is the default type and does not display a label. |
+| `types` | `Record<string, string>` | English `{ blog: 'Blog', note: 'Note', talk: 'Talk' }`; Chinese `{ blog: '博文', note: '笔记', talk: '演讲' }` | Display names for post `type` frontmatter values, merged over the defaults. `blog` is the default type and does not display a label. |
 
 All keys supported in `themeConfig.labels` (`{n}` is replaced with the number):
 
