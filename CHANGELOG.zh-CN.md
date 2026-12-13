@@ -6,6 +6,50 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ## [Unreleased]
 
+## [2026-12-13] - preset-iori 0.5.0
+
+发布：`@kawapress/preset-iori` 0.5.0。
+
+### 破坏性变更
+
+- **preset-iori**：小标签、卡片和胶囊按钮改成了纯文字，一部分类名随之变化。覆盖过 iori 样式的站点作者需要改选择器；没有为这些类写过自定义 CSS 的站点不用改。
+
+  | 以前 | 现在 |
+  | --- | --- |
+  | `.iori-chip`、`.iori-chip--draft` | `.iori-label`、`.iori-label--draft` |
+  | 项目列表里的 `.iori-card`、`.iori-card__name`、`.iori-card__desc`、`.iori-card__icon` | `.iori-project`、`.iori-project__name`、`.iori-project__desc`、`.iori-project__icon` |
+  | `.iori-pager .iori-card` | `.iori-pager__link` |
+  | `.iori-tabs`、`.iori-tab` | `.iori-filters`、`.iori-filter` |
+  | `.iori-row__time`、`.iori-row__go` | 已移除 |
+
+  ```diff
+  - .iori-chip { color: teal; }
+  + .iori-label { color: teal; }
+  ```
+
+- **preset-iori**：归档页的类型筛选从 `role="tab"` 加 `aria-selected` 改成带 `aria-pressed` 的按钮。按 `tab` 角色查找它们的测试或脚本要改成查找 `button`。
+- **preset-iori**：没有配置 `icon` 的项目不再显示名称首字。想在名称前保留标记，请配置 `icon`。
+
+### 变更
+
+- **preset-iori**：文章列表里的草稿标识、文章类型、演讲场合和语言，从带边框的小标签改成跟在标题后、以中点分隔的灰色文字，手机上换到标题下一行。鼠标移到一行上时只给标题加下划线；整行底色、其他行变淡和行尾箭头都去掉了。发布在站外的文章在标题后显示 `↗`。
+- **preset-iori**：文章列表不再显示阅读时间，文章页头部仍然显示。
+- **preset-iori**：项目从带边框的卡片改成“名称 + 一句描述”的文字列表，图标与文字等大，放在名称前。
+- **preset-iori**：归档页的类型筛选改成一行文字按钮，选中项带强调色下划线。水印年份独占每组上方的一条留白，不再压在文章标题上。
+- **preset-iori**：标签页从胶囊改成 `#标签` 文字链接加篇数。
+- **preset-iori**：上一篇、下一篇从卡片改成文字链接；边注开关和翻译语言选择改成文字按钮。
+- **preset-iori**：右侧留白里的边注改成不带边框和阴影的纯文字，挂到右侧的视口宽度从 1240px 改为 1380px。
+
+### 修复
+
+- **preset-iori**：视口宽度在 1240px 到 1380px 之间时，780px 正文旁的边注会超出窗口右边。现在留白不够时边注留在段落下方。
+- **preset-iori**：顶栏图标按钮和脚注编号的可点击区域加大，引文出处一行的对比度提高。
+
+### 迁移
+
+1. 在站点的 CSS 里搜索上表中的类名并改名。
+2. 如果依赖过项目名称首字，给每个项目配置 `icon`。
+
 ## [2026-12-12] - plugin-og-image 0.2.2
 
 发布：`@kawapress/plugin-og-image` 0.2.2。
@@ -552,7 +596,8 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 - CSS 目标浏览器改为原生支持 `light-dark()` 的版本，主题覆盖 Token 不再在生产构建中丢失颜色。
 - 发布时某个版本已经在 npm 上，不再让整次发布失败。
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-12-12-og-image...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-12-13-iori-plain-text...HEAD
+[2026-12-13]: https://github.com/kawapress/kawapress/compare/v2026-12-12-og-image...v2026-12-13-iori-plain-text
 [2026-12-12]: https://github.com/kawapress/kawapress/compare/v0.10.5...v2026-12-12-og-image
 [0.10.5]: https://github.com/kawapress/kawapress/compare/v2026-12-10-iori-translation...v0.10.5
 [2026-12-10]: https://github.com/kawapress/kawapress/compare/v0.10.4...v2026-12-10-iori-translation

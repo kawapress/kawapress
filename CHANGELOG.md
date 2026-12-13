@@ -6,6 +6,50 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [2026-12-13] - preset-iori 0.5.0
+
+Published: `@kawapress/preset-iori` 0.5.0.
+
+### Breaking changes
+
+- **preset-iori**: several class names changed because chips, cards and pills are now plain text. Site authors who override iori's styles must rename their selectors; sites without custom CSS for these classes need no change.
+
+  | Before | After |
+  | --- | --- |
+  | `.iori-chip`, `.iori-chip--draft` | `.iori-label`, `.iori-label--draft` |
+  | `.iori-card` in the project list, `.iori-card__name`, `.iori-card__desc`, `.iori-card__icon` | `.iori-project`, `.iori-project__name`, `.iori-project__desc`, `.iori-project__icon` |
+  | `.iori-pager .iori-card` | `.iori-pager__link` |
+  | `.iori-tabs`, `.iori-tab` | `.iori-filters`, `.iori-filter` |
+  | `.iori-row__time`, `.iori-row__go` | removed |
+
+  ```diff
+  - .iori-chip { color: teal; }
+  + .iori-label { color: teal; }
+  ```
+
+- **preset-iori**: the archive type filters are buttons with `aria-pressed` instead of `role="tab"` with `aria-selected`. Tests or scripts that find them by the `tab` role must look for `button`.
+- **preset-iori**: a project without `icon` no longer shows the first character of its name. Set `icon` to keep a mark before the name.
+
+### Changed
+
+- **preset-iori**: in post lists, the draft mark, post type, talk event and language are gray text after a middle dot instead of bordered chips, and move under the title on phones. Hovering a row underlines its title; the row background, the dimming of other rows and the trailing arrow are gone. A post published elsewhere shows `↗` after its title.
+- **preset-iori**: post lists no longer show the reading time. It stays in the post header.
+- **preset-iori**: projects are a text list of name and description instead of bordered cards, with the icon at text size before the name.
+- **preset-iori**: the archive type filters are a line of text buttons, and the selected one is underlined in the accent color. The watermark year has its own band above each group and no longer sits on a post title.
+- **preset-iori**: the tags page lists `#tag` links with a count instead of pills.
+- **preset-iori**: previous and next posts are text links instead of cards; the sidenotes toggle and the translation language picker are text buttons.
+- **preset-iori**: sidenotes in the right margin are plain text without a border or shadow, and move there from a viewport width of 1380px instead of 1240px.
+
+### Fixed
+
+- **preset-iori**: between 1240px and 1380px wide, sidenotes beside a 780px column ran past the right edge of the window. They now stay under the paragraph until the margin has room.
+- **preset-iori**: the header icon buttons and footnote references have a larger click area, and the source line of a block quote has more contrast.
+
+### Migration
+
+1. Search your site's CSS for the class names in the table above and rename them.
+2. Give each project an `icon` if you relied on the first character of its name.
+
 ## [2026-12-12] - plugin-og-image 0.2.2
 
 Published: `@kawapress/plugin-og-image` 0.2.2.
@@ -552,7 +596,8 @@ What changes for each kind of user:
 - The CSS target is a browser that supports `light-dark()`, so theme override tokens no longer lose their colors in production builds.
 - A release no longer fails when a version is already on npm.
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-12-12-og-image...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-12-13-iori-plain-text...HEAD
+[2026-12-13]: https://github.com/kawapress/kawapress/compare/v2026-12-12-og-image...v2026-12-13-iori-plain-text
 [2026-12-12]: https://github.com/kawapress/kawapress/compare/v0.10.5...v2026-12-12-og-image
 [0.10.5]: https://github.com/kawapress/kawapress/compare/v2026-12-10-iori-translation...v0.10.5
 [2026-12-10]: https://github.com/kawapress/kawapress/compare/v0.10.4...v2026-12-10-iori-translation
