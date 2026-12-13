@@ -606,7 +606,8 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 - CSS 目标浏览器改为原生支持 `light-dark()` 的版本，主题覆盖 Token 不再在生产构建中丢失颜色。
 - 发布时某个版本已经在 npm 上，不再让整次发布失败。
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-12-13-iori-plain-text...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-12-13-iori-0.5.1...HEAD
+[2026-12-13-2]: https://github.com/kawapress/kawapress/compare/v2026-12-13-iori-plain-text...v2026-12-13-iori-0.5.1
 [2026-12-13]: https://github.com/kawapress/kawapress/compare/v2026-12-12-og-image...v2026-12-13-iori-plain-text
 [2026-12-12]: https://github.com/kawapress/kawapress/compare/v0.10.5...v2026-12-12-og-image
 [0.10.5]: https://github.com/kawapress/kawapress/compare/v2026-12-10-iori-translation...v0.10.5

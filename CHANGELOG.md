@@ -606,7 +606,8 @@ What changes for each kind of user:
 - The CSS target is a browser that supports `light-dark()`, so theme override tokens no longer lose their colors in production builds.
 - A release no longer fails when a version is already on npm.
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-12-13-iori-plain-text...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-12-13-iori-0.5.1...HEAD
+[2026-12-13-2]: https://github.com/kawapress/kawapress/compare/v2026-12-13-iori-plain-text...v2026-12-13-iori-0.5.1
 [2026-12-13]: https://github.com/kawapress/kawapress/compare/v2026-12-12-og-image...v2026-12-13-iori-plain-text
 [2026-12-12]: https://github.com/kawapress/kawapress/compare/v0.10.5...v2026-12-12-og-image
 [0.10.5]: https://github.com/kawapress/kawapress/compare/v2026-12-10-iori-translation...v0.10.5
