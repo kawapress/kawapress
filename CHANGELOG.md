@@ -6,6 +6,16 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [2026-12-13] - preset-iori 0.5.1
+
+Published: `@kawapress/preset-iori` 0.5.1.
+
+### Changed
+
+- **preset-iori**: the watermark year in the archive is a light solid fill instead of an outline.
+- **preset-iori**: post rows on the home page, the archive and tag pages sit closer together.
+- **preset-iori**: the default Chinese name of the `blog` post type is `博文` instead of `文章`, so the archive filter no longer repeats the page title `文章`. Set `themeConfig.posts.types.blog` to keep the old name.
+
 ## [2026-12-13] - preset-iori 0.5.0
 
 Published: `@kawapress/preset-iori` 0.5.0.

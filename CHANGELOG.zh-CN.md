@@ -6,6 +6,16 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ## [Unreleased]
 
+## [2026-12-13] - preset-iori 0.5.1
+
+发布：`@kawapress/preset-iori` 0.5.1。
+
+### 变更
+
+- **preset-iori**：归档页的水印年份从线框改成浅色实心。
+- **preset-iori**：首页、归档页和标签页的文章列表行距收紧。
+- **preset-iori**：`blog` 类型的默认中文名从“文章”改为“博文”，归档页的类型筛选不再和页面标题“文章”重名。想保留原来的名字，配置 `themeConfig.posts.types.blog`。
+
 ## [2026-12-13] - preset-iori 0.5.0
 
 发布：`@kawapress/preset-iori` 0.5.0。
