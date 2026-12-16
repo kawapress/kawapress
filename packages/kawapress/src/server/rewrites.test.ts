@@ -41,10 +41,10 @@ Read the [theme guide](../theme/guide.md).
       expect(intro).toContain('href="/core/intro"')
 
       expect(await readFile(join(root, 'dist/theme/guide.html'), 'utf8')).toContain('Theme guide')
-      // The Markdown copy for LLMs sits at the rewritten path too, so the link
-      // it keeps as written still reaches the theme guide.
+      // The Markdown copy for LLMs sits at the rewritten path too, and its link
+      // resolves from there to the theme guide's Markdown copy.
       expect(await readFile(join(root, 'dist/core/intro.md'), 'utf8'))
-        .toContain('[theme guide](../theme/guide.md)')
+        .toContain('[theme guide](/theme/guide.md)')
       expect(await readFile(join(root, 'dist/theme/guide.md'), 'utf8')).toContain('Theme guide')
       await expect(readFile(join(root, 'dist/packages/core/src/intro.html'), 'utf8')).rejects.toThrow()
     }

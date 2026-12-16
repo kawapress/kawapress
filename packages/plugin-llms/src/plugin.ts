@@ -75,7 +75,7 @@ export function llmsPlugin(
           const bundle = await importModule<SsgMarkdownBundle>(
             SSG_MD_ENTRY_OUTPUT_PATH,
           )
-          const rendered = await renderMarkdownPages(bundle, getPages())
+          const rendered = await renderMarkdownPages(bundle, getPages(), getSite())
           const artifacts = await createLlmsArtifacts(rendered, getSite(), options)
           for (const [path, content] of artifacts) {
             await emitFile(path, content)

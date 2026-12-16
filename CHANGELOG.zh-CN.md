@@ -6,6 +6,10 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ## [Unreleased]
 
+### 修复
+
+- **plugin-llms**：页面 `.md` 里指向其他页面的链接，现在指向那些页面的 `.md`，不再指向 HTML。旧版本页面里的这些链接和 HTML 页面一样留在同一版本内。
+
 ## [0.10.8] - 2026-12-16
 
 发布：`kawapress`、`create-kawapress`、`@kawapress/preset-nagi` 0.10.8，`@kawapress/plugin-code-block` 0.10.0，`@kawapress/plugin-llms` 0.11.0，`@kawapress/plugin-search` 0.11.0。
