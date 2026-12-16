@@ -1,7 +1,7 @@
 {
   "name": "@kawapress/plugin-code-block",
   "type": "module",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Language labels, file names, copy controls, line numbers, folding, and line wrapping for KawaPress code blocks",
   "license": "MIT",
   "homepage": "https://kawapress.dev/",

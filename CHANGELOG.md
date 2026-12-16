@@ -6,6 +6,29 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.10.8] - 2026-12-16
+
+Published: `kawapress`, `create-kawapress` and `@kawapress/preset-nagi` 0.10.8, `@kawapress/plugin-code-block` 0.10.0, `@kawapress/plugin-llms` 0.11.0, `@kawapress/plugin-search` 0.11.0.
+
+### Added
+
+- Versioned docs: with `versions` in the config, the latest version stays at the site root and each earlier version lives in a folder under every locale folder, such as `/v1/guide/start` and `/en/v1/guide/start`. Internal links starting with `/` on an earlier version's pages point into the same version. New `resolveVersionIndex()`, `withVersion()`, `withoutVersion()` and `useVersion()`.
+- WebMCP: AI assistants in the browser can call tools the site registers. By default the site offers `get_site_info`, `list_pages`, `get_current_page` and `navigate`. `webmcp: false` turns them all off, and `webmcp.exposedTo` lets other secure origins discover them. Plugins register tools with the new Runtime Plugin method `api.webMcpTool()`, site components with `useWebMcpTool()`.
+- Local images in Markdown get `width` and `height` at build time, so the browser reserves their space before they load and the text no longer jumps.
+- **preset-nagi**: a version menu sits next to the language menu. On an earlier version, a notice at the top of the page says a newer version exists and links to it. The sidebar, navigation and logo links stay in the current version.
+- **preset-nagi**: frontmatter `tags` labels a page; the tags show under the title and next to its sidebar links. `new`, `beta`, `experimental` and `deprecated` are built in; `themeConfig.tags` changes their text and color or defines your own.
+- **plugin-code-block**: `:fold` collapses a long code block to 15 lines (`:fold=N` sets the count), with an Expand / Collapse button at the bottom. The option `fold: N` collapses every block longer than N lines, `foldLines` sets how many lines stay visible, and `:no-fold` opts a block out. The copy button always copies the whole code.
+- **plugin-code-block**: `:wrap` wraps the lines of one code block, the option `wrap: true` turns it on for the whole site, and `:no-wrap` opts a block out. With line numbers on as well, each number lines up with the start of its line.
+- **plugin-llms**: a new WebMCP tool, `get_page`, reads the Markdown of any page.
+- **plugin-search**: a new WebMCP tool, `search_docs`, searches the local index of the current language (and version).
+
+### Changed
+
+- **plugin-search**: sites with `versions` get one search index per language and version, and search only the current version.
+- **plugin-llms**: on sites with `versions`, the root `llms.txt` and `llms-full.txt` cover only the latest version, and each earlier version writes its own `llms.txt` and `llms-full.txt` in its folder. The `sections` and `llmsTxt` callbacks also receive `version`.
+- **plugin-llms**, **plugin-search**: require `kawapress` 0.10.8 or later.
+- **preset-nagi**: uses the new `@kawapress/plugin-code-block`, `@kawapress/plugin-llms` and `@kawapress/plugin-search`.
+
 ## [0.10.7] - 2026-12-16
 
 Published: `kawapress`, `create-kawapress` and `@kawapress/preset-nagi` 0.10.7, `@kawapress/plugin-code-block` 0.9.0, `@kawapress/plugin-file-tree` 0.2.0, `@kawapress/preset-iori` 0.5.2.
@@ -629,7 +652,8 @@ What changes for each kind of user:
 - The CSS target is a browser that supports `light-dark()`, so theme override tokens no longer lose their colors in production builds.
 - A release no longer fails when a version is already on npm.
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.7...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.8...HEAD
+[0.10.8]: https://github.com/kawapress/kawapress/compare/v0.10.7...v0.10.8
 [0.10.7]: https://github.com/kawapress/kawapress/compare/v0.10.6...v0.10.7
 [0.10.6]: https://github.com/kawapress/kawapress/compare/v2026-12-13-iori-0.5.1...v0.10.6
 [2026-12-13-2]: https://github.com/kawapress/kawapress/compare/v2026-12-13-iori-plain-text...v2026-12-13-iori-0.5.1

@@ -6,6 +6,29 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ## [Unreleased]
 
+## [0.10.8] - 2026-12-16
+
+发布：`kawapress`、`create-kawapress`、`@kawapress/preset-nagi` 0.10.8，`@kawapress/plugin-code-block` 0.10.0，`@kawapress/plugin-llms` 0.11.0，`@kawapress/plugin-search` 0.11.0。
+
+### 新增
+
+- 版本化文档：在配置里写 `versions`，最新版本留在站点根下，旧版本各放进每个语言目录下的一个文件夹（如 `/v1/guide/start`、`/en/v1/guide/start`）。旧版本页面里以 `/` 开头的站内链接自动指向同一版本。新增 `resolveVersionIndex()`、`withVersion()`、`withoutVersion()` 与 `useVersion()`。
+- WebMCP：浏览器里的 AI 助手可以直接调用站点登记的工具，默认提供 `get_site_info`、`list_pages`、`get_current_page` 和 `navigate`。配置 `webmcp: false` 全部关闭，`webmcp.exposedTo` 允许指定的其他安全来源发现这些工具。插件用新的 Runtime Plugin 方法 `api.webMcpTool()` 登记工具，站点组件用 `useWebMcpTool()`。
+- Markdown 中引用本地图片时，构建会自动补上 `width` 和 `height`，图片加载前就占好位置，正文不再跳动。
+- **preset-nagi**：版本菜单放在语言菜单旁边；阅读旧版本时，正文顶部提示还有更新的版本，并给出前往最新版本的链接。侧边栏、导航与 Logo 链接都留在当前版本内。
+- **preset-nagi**：frontmatter `tags` 给页面加标签，显示在标题下和侧边栏的链接旁。内置 `new`、`beta`、`experimental`、`deprecated` 四种，用 `themeConfig.tags` 修改文字和颜色，或定义自己的标签。
+- **plugin-code-block**：`:fold` 把长代码块收起到 15 行（`:fold=N` 指定行数），底部有「展开 / 收起」按钮；选项 `fold: N` 让超过 N 行的代码块自动收起，`foldLines` 设置收起后露出的行数，`:no-fold` 单独关闭。复制按钮始终复制完整代码。
+- **plugin-code-block**：`:wrap` 让单个代码块自动换行，选项 `wrap: true` 全站开启，`:no-wrap` 单独关闭。换行与行号同时开启时，行号对齐每一行的开头。
+- **plugin-llms**：新增 WebMCP 工具 `get_page`，读取任意页面的 Markdown。
+- **plugin-search**：新增 WebMCP 工具 `search_docs`，在当前语言（和版本）的本地索引中全文搜索。
+
+### 变更
+
+- **plugin-search**：配置了 `versions` 的站点按「语言 + 版本」分别建立搜索索引，只搜索当前版本。
+- **plugin-llms**：配置了 `versions` 的站点，根下的 `llms.txt` 与 `llms-full.txt` 只包含最新版本，每个旧版本在自己的目录下输出 `llms.txt` 与 `llms-full.txt`；`sections` 与 `llmsTxt` 回调多收到 `version`。
+- **plugin-llms**、**plugin-search**：需要 `kawapress` 0.10.8 或更高。
+- **preset-nagi**：使用新版 `@kawapress/plugin-code-block`、`@kawapress/plugin-llms` 与 `@kawapress/plugin-search`。
+
 ## [0.10.7] - 2026-12-16
 
 发布：`kawapress`、`create-kawapress`、`@kawapress/preset-nagi` 0.10.7，`@kawapress/plugin-code-block` 0.9.0，`@kawapress/plugin-file-tree` 0.2.0，`@kawapress/preset-iori` 0.5.2。
@@ -629,7 +652,8 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 - CSS 目标浏览器改为原生支持 `light-dark()` 的版本，主题覆盖 Token 不再在生产构建中丢失颜色。
 - 发布时某个版本已经在 npm 上，不再让整次发布失败。
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.7...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.8...HEAD
+[0.10.8]: https://github.com/kawapress/kawapress/compare/v0.10.7...v0.10.8
 [0.10.7]: https://github.com/kawapress/kawapress/compare/v0.10.6...v0.10.7
 [0.10.6]: https://github.com/kawapress/kawapress/compare/v2026-12-13-iori-0.5.1...v0.10.6
 [2026-12-13-2]: https://github.com/kawapress/kawapress/compare/v2026-12-13-iori-plain-text...v2026-12-13-iori-0.5.1

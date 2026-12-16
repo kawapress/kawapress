@@ -8,4 +8,4 @@
 - `006-plugin-typedoc/`：TypeDoc 集成插件
 - `007-plugin-openapi/`：OpenAPI 集成插件（含 Arazzo 旅程）
 - `008-preset-iori/`：iori 个人博客预设
-- `009-rspress-parity/`：代码块折叠与换行、图片尺寸、页面标签、WebMCP、版本化文档
+- `009-rspress-parity/`（done）：代码块折叠与换行、图片尺寸、页面标签、WebMCP、版本化文档

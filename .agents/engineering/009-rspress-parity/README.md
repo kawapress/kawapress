@@ -1,6 +1,6 @@
 # 009 文档体验补齐（第一批）
 
-- 状态：进行中
+- 状态：完成（0.10.8）
 - 关联规约：`core-product` 7.7（代码块折叠与换行）、7.12（图片尺寸）、第八章 nagi 页面标签；`.agents/specs/webmcp/`；`.agents/specs/versioned-docs/`
 - 相关规则：`.agents/rules/parallel-delivery.md`
 
