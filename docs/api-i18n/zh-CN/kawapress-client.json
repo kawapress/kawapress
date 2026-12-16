@@ -183,6 +183,36 @@
       "text": "渲染当前页面；路由在页面表里找不到时，渲染“页面不存在”。第一个页面还在加载时什么都不渲染，应用要等它加载完才挂载，所以读者不会看到空白外框。"
     }
   },
+  "WebMcpTool": {
+    "summary": {
+      "original": "A tool a browser agent can call through WebMCP.",
+      "text": "浏览器里的 AI 助手可以通过 WebMCP 调用的工具。"
+    },
+    "member.name": {
+      "original": "Name the agent calls the tool by: 1 to 128 ASCII letters, digits, `_`,\n`-` and `.`. It must be unique across the site.",
+      "text": "AI 助手调用工具时用的名字：1–128 个 ASCII 字母、数字、`_`、`-`、`.`，整站唯一。"
+    },
+    "member.title": {
+      "original": "Short title the browser can show to the visitor.",
+      "text": "浏览器可以展示给访问者的简短标题。"
+    },
+    "member.description": {
+      "original": "What the tool does and when to use it, written for the agent.",
+      "text": "写给 AI 助手看的说明：工具做什么、什么时候用。"
+    },
+    "member.inputSchema": {
+      "original": "JSON Schema of the input object.",
+      "text": "输入对象的 JSON Schema。"
+    },
+    "member.annotations": {
+      "original": "Hints such as `{ readOnlyHint: true }`.",
+      "text": "行为提示，例如 `{ readOnlyHint: true }`。"
+    },
+    "member.execute": {
+      "original": "Runs the tool. The result must survive `JSON.stringify`. Only the browser\nruns it; a server render never does.",
+      "text": "执行工具。返回值必须能被 `JSON.stringify` 序列化。只在浏览器里执行，服务端渲染从不执行。"
+    }
+  },
   "resolveLocaleIndex": {
     "summary": {
       "original": "Finds the locale key a route path belongs to. `root` owns every path outside the\nother locale prefixes; the longest matching prefix wins.",
@@ -319,6 +349,48 @@
     "usage.0.example.0": {
       "original": "```ts\nimport { useThemeConfig } from 'kawapress/client'\n\nconst theme = useThemeConfig()\nconsole.log(Object.keys(theme.value))\n```",
       "text": "```ts\nimport { useThemeConfig } from 'kawapress/client'\n\nconst theme = useThemeConfig()\nconsole.log(Object.keys(theme.value))\n```"
+    }
+  },
+  "useWebMcpTool": {
+    "summary": {
+      "original": "Offers a WebMCP tool to browser agents while the calling component is\nmounted, for a tool that only exists on some pages, such as an interactive\nexample. The tool takes the same fields as `api.webMcpTool()` and is taken\nback when the component unmounts. Nothing happens when the site sets\n`webmcp: false` or the browser has no WebMCP.",
+      "text": "在调用它的组件挂载期间，把一个 WebMCP 工具提供给浏览器里的 AI 助手，适合只在部分页面存在的工具，例如一个交互式示例。参数与 `api.webMcpTool()` 相同，组件卸载时撤销。站点设置 `webmcp: false` 或浏览器不支持 WebMCP 时什么都不做。"
+    },
+    "description": {
+      "original": "A name that is already taken is an error in development; a production build\nwarns and leaves the tool out.",
+      "text": "名字已被占用时，开发模式直接报错；生产构建给出警告并跳过这个工具。"
+    },
+    "usage.0.param.tool": {
+      "original": "The tool: name, description, input schema and `execute()`.",
+      "text": "要登记的工具：名字、说明、输入 Schema 与 `execute()`。"
+    },
+    "usage.0.field.tool.name": {
+      "original": "Name the agent calls the tool by: 1 to 128 ASCII letters, digits, `_`,\n`-` and `.`. It must be unique across the site.",
+      "text": "AI 助手调用工具时用的名字：1–128 个 ASCII 字母、数字、`_`、`-`、`.`，整站唯一。"
+    },
+    "usage.0.field.tool.title": {
+      "original": "Short title the browser can show to the visitor.",
+      "text": "浏览器可以展示给访问者的简短标题。"
+    },
+    "usage.0.field.tool.description": {
+      "original": "What the tool does and when to use it, written for the agent.",
+      "text": "写给 AI 助手看的说明：工具做什么、什么时候用。"
+    },
+    "usage.0.field.tool.inputSchema": {
+      "original": "JSON Schema of the input object.",
+      "text": "输入对象的 JSON Schema。"
+    },
+    "usage.0.field.tool.annotations": {
+      "original": "Hints such as `{ readOnlyHint: true }`.",
+      "text": "行为提示，例如 `{ readOnlyHint: true }`。"
+    },
+    "usage.0.field.tool.execute": {
+      "original": "Runs the tool. The result must survive `JSON.stringify`. Only the browser\nruns it; a server render never does.",
+      "text": "执行工具。返回值必须能被 `JSON.stringify` 序列化。只在浏览器里执行，服务端渲染从不执行。"
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport { useWebMcpTool } from 'kawapress/client'\nimport { shallowRef } from 'vue'\n\nconst count = shallowRef(0)\nuseWebMcpTool({\n  name: 'read_counter',\n  description: 'Returns the value of the counter on this page.',\n  annotations: { readOnlyHint: true },\n  execute: () => ({ count: count.value }),\n})\n```",
+      "text": "```ts\nimport { useWebMcpTool } from 'kawapress/client'\nimport { shallowRef } from 'vue'\n\nconst count = shallowRef(0)\nuseWebMcpTool({\n  name: 'read_counter',\n  description: 'Returns the value of the counter on this page.',\n  annotations: { readOnlyHint: true },\n  execute: () => ({ count: count.value }),\n})\n```"
     }
   },
   "withBase": {

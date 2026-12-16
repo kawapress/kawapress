@@ -1,6 +1,7 @@
 import type { OutletRegistry } from '../core/outlet'
 import type { BuiltPageTable, PageTable } from '../core/page-manifest'
 import type { SiteData } from '../core/site'
+import type { WebMcpPageListItem } from '../core/webmcp'
 import type { ClientManifest, PageChunkAssets } from './page-assets'
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
@@ -12,8 +13,9 @@ import { parseJson, stringifyJson } from '../core/json'
 import { NOT_FOUND_ROUTE_PATH } from '../core/not-found'
 import { findUnconsumedOutletItems, formatUnconsumedOutletWarnings } from '../core/outlet'
 import { pageChunkFileName, pageChunkHash } from '../core/page-chunk'
-import { pageTableFileName } from '../core/page-manifest'
+import { pageTableFileName, WEBMCP_PAGE_LIST_EXPORT, webMcpPageListFileName } from '../core/page-manifest'
 import { ENTRY_CLIENT_INPUT, SERVER_ENTRY_FILE, SERVER_OUT_DIR } from '../generator/vite/entries'
+import { renderPageListModule } from '../generator/vite/plugins/webmcp-pages'
 import { collectPageAssets, collectPageChunk, findClientEntry } from './page-assets'
 import { renderHtmlTemplate } from './template'
 
@@ -32,13 +34,14 @@ interface ServerBundle {
   /** Route path → module id of the page, as the client manifest knows it. */
   pageModules: Record<string, string>
   site: SiteData
+  loadWebMcpPageList: () => Promise<WebMcpPageListItem[]>
 }
 
 export async function prerenderPages(root: string): Promise<void> {
   const distDir = join(root, 'dist')
   const serverDir = join(root, SERVER_OUT_DIR)
   const serverEntry = join(serverDir, SERVER_ENTRY_FILE)
-  const { render, getOutletRegistry, pages, pageModules, site } = await import(
+  const { render, getOutletRegistry, pages, pageModules, site, loadWebMcpPageList } = await import(
     pathToFileURL(serverEntry).href,
   ) as ServerBundle
 
@@ -57,7 +60,10 @@ export async function prerenderPages(root: string): Promise<void> {
   // that was just written: page chunk hashes only exist here.
   const chunks = createPageChunks(Object.keys(pages), pageModules, manifest, entryKey)
   const pageTable = createPageTable(chunks)
-  const pageTableUrl = await writePageTable(distDir, pageTable, site.base)
+  const pageListUrl = site.webmcp === false
+    ? undefined
+    : await writeHashedFile(distDir, webMcpPageListFileName, renderPageListModule(await loadWebMcpPageList()), site.base)
+  const pageTableUrl = await writePageTable(distDir, pageTable, site.base, pageListUrl)
 
   const paths = [...Object.keys(pages), NOT_FOUND_ROUTE_PATH]
   const renderedOutlets = new Set<string>()
@@ -151,19 +157,37 @@ function createPageTable(chunks: ReadonlyMap<string, PageChunkAssets>): BuiltPag
 /**
  * Writes the page table next to the page chunks and returns the URL the HTML has
  * to point at. The file name carries a hash of its own content, so editing one
- * page revalidates the table and that page only.
+ * page revalidates the table and that page only. The table also names the
+ * WebMCP page list file, which keeps that hashed name out of every chunk.
  */
 async function writePageTable(
   distDir: string,
   table: BuiltPageTable,
   base: string,
+  pageListUrl: string | undefined,
 ): Promise<string> {
   const source = `export default ${stringifyJson(table, {
     label: 'the page table',
     path: 'pages',
-  })}\n`
+  })}\n${
+    pageListUrl === undefined
+      ? ''
+      : `export const ${WEBMCP_PAGE_LIST_EXPORT} = ${stringifyJson(pageListUrl, {
+        label: 'the page table',
+        path: WEBMCP_PAGE_LIST_EXPORT,
+      })}\n`}`
+  return writeHashedFile(distDir, pageTableFileName, source, base)
+}
+
+/** Writes `source` under a name with a hash of its content; returns its URL. */
+async function writeHashedFile(
+  distDir: string,
+  fileName: (hash: string) => string,
+  source: string,
+  base: string,
+): Promise<string> {
   const hash = createHash('sha256').update(source).digest('base64url').slice(0, 8)
-  const relativePath = pageTableFileName(hash)
+  const relativePath = fileName(hash)
   const file = join(distDir, relativePath)
   await mkdir(dirname(file), { recursive: true })
   await writeFile(file, source)

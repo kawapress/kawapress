@@ -18,6 +18,7 @@ import { markdownPlugin } from './plugins/markdown'
 import { virtualPagesPlugin } from './plugins/pages'
 import { virtualRuntimePluginsPlugin } from './plugins/runtime-plugins'
 import { virtualSitePlugin } from './plugins/site'
+import { webMcpPagesPlugin } from './plugins/webmcp-pages'
 
 const require = createRequire(import.meta.url)
 const VUE_PACKAGE_PATH = 'vue/package.json'
@@ -210,11 +211,17 @@ function createBasePlugins(
       base: siteConfig.base,
       head: [...siteConfig.head],
       locales: siteConfig.locales,
+      webmcp: siteConfig.webmcp,
       ...(
         siteConfig.themeConfig === undefined
           ? {}
           : { themeConfig: siteConfig.themeConfig }
       ),
+    }),
+    webMcpPagesPlugin({
+      registry,
+      scope: resolveMarkdownPageScope(siteConfig),
+      enabled: siteConfig.webmcp !== false,
     }),
     devDeadLinksPlugin({
       pageLoader,

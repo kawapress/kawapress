@@ -33,6 +33,7 @@ async function collectOutletItems(
     },
     router: () => {},
     vueApp: () => {},
+    webMcpTool: () => {},
   })
   return items
 }

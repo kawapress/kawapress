@@ -27,6 +27,7 @@ description: 按扩展位置编写 KawaPress 插件，使用生成侧与运行�
 | 安装 Vue 插件或全局组件 | Runtime Plugin 的 `vueApp()` |
 | 将界面挂载到主题预留的位置 | Runtime Plugin 的 `prependToOutlet()` / `appendToOutlet()` |
 | 添加导航守卫或运行时路由行为 | Runtime Plugin 的 `router()` |
+| 让浏览器里的 AI 助手调用插件能力 | Runtime Plugin 的 `webMcpTool()` |
 | 提供一套开箱即用的完整体验 | Preset |
 
 一个能力可以使用表中的多个位置，但应该作为一个插件包交付。
@@ -679,7 +680,7 @@ import { defineRuntimePlugin } from 'kawapress'
 export default defineRuntimePlugin({
   name: '@acme/kawapress-plugin-notes',
   setup(api) {
-    // 所有的运行侧 API (api.vueApp, api.prependToOutlet, api.appendToOutlet, api.router) 都在这里调用
+    // 所有的运行侧 API (api.vueApp, api.prependToOutlet, api.appendToOutlet, api.router, api.webMcpTool) 都在这里调用
   },
 })
 ```
@@ -805,6 +806,62 @@ export default defineRuntimePlugin({
 ```
 
 `Router` 只覆盖文档站需要的能力（跳转、读取当前路由、导航前后钩子），没有 `addRoute()`、命名路由、动态参数与重定向。新增页面请添加 Markdown 文件；如果你需要页面清单，用 Generator Plugin 发布自己的虚拟模块。
+
+### `api.webMcpTool()` {#webmcp-tool}
+
+`webMcpTool()` 把一个工具通过 [WebMCP](/guide/ai-ready-documentation#webmcp) 提供给浏览器里的 AI 助手。它适合插件自己拥有数据的能力，例如搜索插件登记 `search_docs`，LLMS 插件登记 `get_page`：
+
+```ts
+// src/runtime-plugin.ts
+import type { Router } from 'kawapress'
+import { defineRuntimePlugin } from 'kawapress'
+
+export default defineRuntimePlugin({
+  name: '@acme/kawapress-plugin-notes',
+  setup(api) {
+    let router: Router | undefined
+    api.router((value) => {
+      router = value
+    })
+
+    api.webMcpTool({
+      name: 'list_notes',
+      title: 'List notes',
+      description: 'Lists the notes of the page the reader is on.',
+      inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+      annotations: { readOnlyHint: true },
+      async execute(_input, { signal }) {
+        const path = router?.currentRoute.value.path ?? '/'
+        const response = await fetch(`/notes${path}.json`, { signal })
+        if (!response.ok) {
+          return { error: `No notes for ${path}.` }
+        }
+        return { notes: await response.json() }
+      },
+    })
+  },
+})
+```
+
+工具的字段：
+
+| 字段 | 说明 |
+| --- | --- |
+| `name` | 必填。1–128 个字符，只能使用 ASCII 字母、数字、`_`、`-` 和 `.`，整站唯一 |
+| `description` | 必填。写给 AI 助手看：工具做什么、什么时候用 |
+| `title` | 可选。浏览器可以展示给访问者的简短标题 |
+| `inputSchema` | 可选。输入对象的 JSON Schema |
+| `annotations` | 可选。行为提示，只读工具写 `{ readOnlyHint: true }` |
+| `execute(input, { signal })` | 必填。执行工具，返回值必须能被 `JSON.stringify` 序列化 |
+
+使用时注意：
+
+- **校验与报错**：名字不合规，或与其他插件、KawaPress 自己的工具重名时，`setup()` 直接报错，错误信息同时给出两边的插件名。KawaPress 的工具记作 `kawapress`。
+- **登记时机**：工具在浏览器里、页面 hydration 完成后统一登记，App 卸载时一并撤销。服务端渲染只收集、从不执行 `execute()`。
+- **自动跳过**：站点设置 `webmcp: false`，或浏览器不支持 WebMCP 时，什么都不登记，也不报错。
+- **输入与返回**：浏览器不会按 `inputSchema` 校验输入，也不会补默认值，`execute()` 需要自己处理。AI 助手能改正的问题建议返回 `{ error: '…' }`；抛出的错误只会以「调用失败」交给 AI 助手。请求网络时把 `signal` 传下去，AI 助手取消调用时请求随之中止。
+
+只在部分页面存在的工具，请在组件里使用 `kawapress/client` 的 [`useWebMcpTool()`](/guide/ai-ready-documentation#use-webmcp-tool)。
 
 ### 运行侧的注意事项 {#runtime-notes}
 

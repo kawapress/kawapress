@@ -1,4 +1,4 @@
-import type { OutletItemInput, OutletName, RuntimePlugin } from 'kawapress'
+import type { OutletItemInput, OutletName, RuntimePlugin, WebMcpTool } from 'kawapress'
 import { describe, expect, it, vi } from 'vitest'
 import Search from './components/Search.vue'
 import runtimePlugin from './runtime-plugin'
@@ -17,6 +17,19 @@ describe('search runtime plugin', () => {
     expect(items[0].item.id).toBe('trigger')
     expect(items[0].item.component).toBe(Search)
   })
+
+  it('offers the search_docs WebMCP tool', async () => {
+    const tools: WebMcpTool[] = []
+    await runtimePlugin.setup({
+      prependToOutlet: () => {},
+      appendToOutlet: () => {},
+      router: () => {},
+      vueApp: () => {},
+      webMcpTool: tool => tools.push(tool),
+    })
+
+    expect(tools.map(tool => [tool.name, tool.annotations?.readOnlyHint])).toEqual([['search_docs', true]])
+  })
 })
 
 async function collectOutletItems(
@@ -32,6 +45,7 @@ async function collectOutletItems(
     },
     router: () => {},
     vueApp: () => {},
+    webMcpTool: () => {},
   })
   return items
 }

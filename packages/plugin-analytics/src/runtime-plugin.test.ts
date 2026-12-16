@@ -106,5 +106,6 @@ async function setup(router: (handler: (router: Router) => void) => void): Promi
     appendToOutlet: () => {},
     router,
     vueApp: () => {},
+    webMcpTool: () => {},
   })
 }

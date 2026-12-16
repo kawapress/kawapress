@@ -1,4 +1,5 @@
 import type { OutletRegistry } from '../../core/outlet'
+import type { WebMcpPageListItem } from '../../core/webmcp'
 import { createHead } from '@unhead/vue/server'
 import { renderToString } from '@vue/server-renderer'
 import consola from 'consola'
@@ -9,6 +10,11 @@ import RouterView from '../router/RouterView'
 
 export { pageModules, pages }
 export { site } from 'virtual:kawapress-site'
+
+/** Every page for the `list_pages` WebMCP tool; prerendering writes it to a file of its own. */
+export async function loadWebMcpPageList(): Promise<WebMcpPageListItem[]> {
+  return (await import('virtual:kawapress-webmcp-pages')).pageList
+}
 
 export interface RenderResult {
   html: string

@@ -16,6 +16,7 @@ describe('algolia search runtime plugin', () => {
       appendToOutlet: (outlet, item) => items.push({ side: 'append', outlet, item }),
       router: () => {},
       vueApp: () => {},
+      webMcpTool: () => {},
     })
 
     expect(items).toEqual([{

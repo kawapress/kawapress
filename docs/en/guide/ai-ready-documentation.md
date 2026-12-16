@@ -289,3 +289,89 @@ const markdown = `## Install commands
 ```
 
 The browser keeps the interactive tabs, while the generated `.md` receives a concise and complete install command. The same component can therefore present the right form to both human readers and AI tools.
+
+## Let Browser Agents Call the Docs {#webmcp}
+
+[WebMCP](https://webmachinelearning.github.io/webmcp/) is a set of browser interfaces for web pages: a page registers what it can do as "tools", each with a name, a description, an input format and a function that runs it. An AI agent in the browser calls these tools directly instead of reading the page and guessing which button to press.
+
+Every KawaPress site registers a set of read-only documentation tools by default. Agents use them to read the site info, list pages, read the Markdown of a page, search the full text and open a page. When the browser has no WebMCP, nothing is registered and the page works as usual.
+
+::: info The standard is still moving
+WebMCP is a W3C Community Group draft, and the browser interface still changes. KawaPress supports both `document.modelContext` and the `navigator.modelContext` of earlier browsers, so a site needs no code for either.
+:::
+
+### Default Tools {#webmcp-tools}
+
+| Tool | From | Purpose |
+| --- | --- | --- |
+| `get_site_info` | KawaPress | Site title, description, `base`, every language and the current one |
+| `list_pages` | KawaPress | Pages of the current language, filtered by title and description, in pages |
+| `get_current_page` | KawaPress | The page the reader is on: route, title, description, headings and frontmatter |
+| `navigate` | KawaPress | Opens a page of the site in the reader's tab and returns that page |
+| `get_page` | `@kawapress/plugin-llms` | The Markdown of any page, from the address the "Copy page" button uses |
+| `search_docs` | `@kawapress/plugin-search` | Full-text search over the local search index of the current language |
+
+`get_page` and `search_docs` are registered by their plugins. nagi enables both; a site without one of these plugins has no such tool.
+
+The page list is downloaded the first time an agent calls `list_pages`. It adds no JavaScript to what a reader downloads when opening a page.
+
+### Turn WebMCP Off or Allow Other Origins {#configure-webmcp}
+
+`webmcp: false` in the site config turns every WebMCP tool off, including the ones plugins and components register:
+
+```ts
+// kawapress.config.ts
+import { defineConfig } from 'kawapress'
+
+export default defineConfig({
+  webmcp: false,
+})
+```
+
+By default the tools are visible to pages of the site only. When another website embeds the site in an iframe and needs to discover the tools, add its origin to `exposedTo`:
+
+```ts
+// kawapress.config.ts
+import { defineConfig } from 'kawapress'
+
+export default defineConfig({
+  webmcp: {
+    exposedTo: ['https://portal.example.com'],
+  },
+})
+```
+
+Each `exposedTo` entry must be an `https:` address or a local address such as `http://localhost`. Anything else fails when the config is loaded, with the position of the entry.
+
+### Register a Tool from a Component {#use-webmcp-tool}
+
+A capability that exists on some pages only, such as an interactive example, can register a tool from its component with `useWebMcpTool()`. The tool is registered once the component is mounted and taken back when it unmounts:
+
+```vue
+<script setup lang="ts">
+import { useWebMcpTool } from 'kawapress/client'
+import { shallowRef } from 'vue'
+
+const count = shallowRef(0)
+
+useWebMcpTool({
+  name: 'read_counter',
+  description: 'Returns the value of the counter in this example.',
+  inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+  annotations: { readOnlyHint: true },
+  execute: () => ({ count: count.value }),
+})
+</script>
+
+<template>
+  <button type="button" @click="count++">
+    {{ count }}
+  </button>
+</template>
+```
+
+A tool name has 1 to 128 characters of ASCII letters, digits, `_`, `-` and `.`, and is unique across the site. A name that is already taken is an error in development; a production build warns and leaves the tool out.
+
+`description` is written for the agent: what the tool does and when to use it. The fields, types and ranges of the input belong in `inputSchema`. The browser does not check the input against `inputSchema`, so `execute()` checks it itself. For a problem the agent can fix, such as a page that does not exist, return `{ error: '…' }` with the reason instead of throwing: a thrown error reaches the agent only as a failed call.
+
+For tools a plugin registers for the whole site, see [Plugin Development](/en/plugins/plugin-development#webmcp-tool).

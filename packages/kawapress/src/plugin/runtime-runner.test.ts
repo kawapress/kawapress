@@ -177,3 +177,61 @@ describe('runtime plugin outlets', () => {
     )
   })
 })
+
+describe('createRuntimePluginRunner WebMCP tools', () => {
+  const tool = (name: string) => ({
+    name,
+    description: 'A tool.',
+    execute: () => ({}),
+  })
+
+  it('hands every plugin tool to the app with the plugin name', async () => {
+    const added: [string, string][] = []
+    await createRuntimePluginRunner([
+      defineRuntimePlugin({
+        name: '@acme/plugin-a',
+        setup(api) {
+          api.webMcpTool(tool('read_a'))
+        },
+      }),
+    ], { addWebMcpTool: (owner, value) => added.push([owner, value.name]) })
+
+    expect(added).toEqual([['@acme/plugin-a', 'read_a']])
+  })
+
+  it('rejects an invalid tool name in setup', async () => {
+    const runner = createRuntimePluginRunner([
+      defineRuntimePlugin({
+        name: '@acme/plugin-broken',
+        setup(api) {
+          api.webMcpTool(tool('read docs'))
+        },
+      }),
+    ])
+
+    await expect(runner).rejects.toThrow(
+      '[@acme/plugin-broken / runtime / webMcpTool] KawaPress: WebMCP tool name "read docs" of plugin "@acme/plugin-broken" must be 1 to 128 characters',
+    )
+  })
+
+  it('names both plugins when two tools share a name', async () => {
+    const runner = createRuntimePluginRunner([
+      defineRuntimePlugin({
+        name: '@acme/plugin-a',
+        setup(api) {
+          api.webMcpTool(tool('search_docs'))
+        },
+      }),
+      defineRuntimePlugin({
+        name: '@acme/plugin-b',
+        setup(api) {
+          api.webMcpTool(tool('search_docs'))
+        },
+      }),
+    ])
+
+    await expect(runner).rejects.toThrow(
+      '[@acme/plugin-b / runtime / webMcpTool] KawaPress: WebMCP tool "search_docs" of plugin "@acme/plugin-b" has the same name as a tool of plugin "@acme/plugin-a".',
+    )
+  })
+})

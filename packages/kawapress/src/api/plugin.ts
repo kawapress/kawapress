@@ -6,6 +6,7 @@ import type { FrontmatterSchema } from '../core/frontmatter-schema'
 import type { OutletItemInput, OutletName } from '../core/outlet'
 import type { Router } from '../core/router'
 import type { ResolvedSiteConfig, SiteConfig } from '../core/site'
+import type { WebMcpTool } from '../core/webmcp'
 import type { MaybePromise, RegisterPluginPages } from './plugin-pages'
 
 export type { MaybePromise } from './plugin-pages'
@@ -183,7 +184,7 @@ export function definePlugin(plugin: KawaPressPlugin): KawaPressPlugin {
 export type RuntimePluginHandler<T> = (value: T) => MaybePromise<void>
 
 /**
- * What `setup(api)` of a Runtime Plugin receives: methods to place components in outlets and to reach the Vue app and the router.
+ * What `setup(api)` of a Runtime Plugin receives: methods to place components in outlets, to reach the Vue app and the router, and to offer WebMCP tools.
  * @category Plugins
  */
 export interface RuntimePluginAPI {
@@ -195,6 +196,15 @@ export interface RuntimePluginAPI {
   vueApp: (handler: RuntimePluginHandler<App>) => void
   /** Gets the router, for example to add a navigation hook. */
   router: (handler: RuntimePluginHandler<Router>) => void
+  /**
+   * Offers a tool to browser agents through WebMCP. Tools are handed to the
+   * browser once the page is hydrated and taken back when the app unmounts;
+   * a server render only collects them. A name that is not 1 to 128 ASCII
+   * letters, digits, `_`, `-` and `.`, or that another plugin already uses, is
+   * an error. Nothing is registered when the site sets `webmcp: false` or the
+   * browser has no WebMCP.
+   */
+  webMcpTool: (tool: WebMcpTool) => void
 }
 
 /**

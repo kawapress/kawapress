@@ -1,4 +1,4 @@
-import type { OutletItemInput, OutletName, RuntimePlugin } from 'kawapress'
+import type { OutletItemInput, OutletName, RuntimePlugin, WebMcpTool } from 'kawapress'
 import { describe, expect, it, vi } from 'vitest'
 import LlmsActions from './components/LlmsActions.vue'
 import runtimePlugin from './runtime-plugin'
@@ -16,6 +16,19 @@ describe('llms runtime plugin', () => {
     expect(items[0].item.id).toBe('page-actions')
     expect(items[0].item.component).toBe(LlmsActions)
   })
+
+  it('offers the get_page WebMCP tool', async () => {
+    const tools: WebMcpTool[] = []
+    await runtimePlugin.setup({
+      prependToOutlet: () => {},
+      appendToOutlet: () => {},
+      router: () => {},
+      vueApp: () => {},
+      webMcpTool: tool => tools.push(tool),
+    })
+
+    expect(tools.map(tool => [tool.name, tool.annotations?.readOnlyHint])).toEqual([['get_page', true]])
+  })
 })
 
 async function collectOutletItems(
@@ -31,6 +44,7 @@ async function collectOutletItems(
     },
     router: () => {},
     vueApp: () => {},
+    webMcpTool: () => {},
   })
   return items
 }

@@ -17,6 +17,7 @@ declare module 'kawapress' {
 const site: SiteData = {
   title: 'KawaPress',
   base: '/kawapress/',
+  webmcp: false,
   head: [['meta', { name: 'theme-color', content: '#ffffff' }]],
   themeConfig: {
     menu: 'Menu',

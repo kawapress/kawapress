@@ -185,7 +185,7 @@ export default definePlugin({
 | 方法 | 调用时机 | 得到的对象 |
 |---|---|---|
 | `config(handler)` | 站点配置归一化之前 | 用户写的原始、可修改的 KawaPress Config，默认值尚未补上 |
-| `configResolved(handler)` | 全部 `config()` 之后、配置归一化完成时，早于 `markdown()` 与 `vite()` | 冻结的只读 `ResolvedSiteConfig`：`root`（绝对路径）、`title`、`description`、`base`（以 `/` 开头结尾）、`srcDir`、`srcExclude`、`rewrites`、`publicDir`、`head`、`themeConfig`、`locales`（未配置时为英文 `root`） |
+| `configResolved(handler)` | 全部 `config()` 之后、配置归一化完成时，早于 `markdown()` 与 `vite()` | 冻结的只读 `ResolvedSiteConfig`：`root`（绝对路径）、`title`、`description`、`base`（以 `/` 开头结尾）、`srcDir`、`srcExclude`、`rewrites`、`publicDir`、`head`、`themeConfig`、`locales`（未配置时为英文 `root`）、`webmcp`（`false` 或 `{ exposedTo }`） |
 | `markdown(handler)` | Markdown 编译器创建时 | 真实 `MarkdownExit` 实例 |
 | `pages(route, source)` | 收集站点页面时（开发期在这组页面的依赖变化后单独重新执行） | `route` 是网址模板；`source` 是文件模板，或接收 `{ command, read, glob }` 的生成函数，返回每页的参数、`markdown` 与可选 `frontmatter` |
 | `frontmatter(schema)` | `setup()` 时登记，校验每个页面之前 | 插件读取的 frontmatter 字段规则：Zod 对象或其他 Standard Schema，见 8.1 |
@@ -253,13 +253,14 @@ export default defineRuntimePlugin({
 })
 ```
 
-Runtime Plugin 有三个注册方法：
+Runtime Plugin 有四个注册方法：
 
 | 方法 | 得到的对象 | 用途 |
 |---|---|---|
 | `vueApp(handler)` | 真实 Vue `App` | `app.use`、全局组件、provide、errorHandler 等 |
 | `router(handler)` | Core 的站内 `Router` | 导航守卫与站内跳转 |
 | `prependToOutlet(outlet, { id, component })`、`appendToOutlet(outlet, { id, component })` | 无 | 把插件界面放到主题内容的前面或后面，见第六章 6.1 |
+| `webMcpTool(tool)` | 无 | 通过 WebMCP 把工具提供给浏览器里的 AI 助手；名字整站唯一，hydration 后统一登记，见 `.agents/specs/webmcp/` |
 
 执行时机：
 
@@ -273,7 +274,7 @@ Runtime Plugin 有三个注册方法：
 
 规则：
 
-- 三个方法都按需使用；Runtime Plugin 不需要为未使用的能力注册空 handler。
+- 这些方法都按需使用；Runtime Plugin 不需要为未使用的能力注册空 handler。
 - handler 可以同步或异步。
 - Runtime Plugin 在每个 Vue App 实例上执行：SSR 每次渲染创建新 App，浏览器启动时创建一次。
 - Runtime Plugin 代码已经位于 Vite module graph，可以静态导入 `.vue`、CSS 和普通 Vue plugin，并直接传真实对象。
@@ -707,10 +708,11 @@ interface KawaPressConfig {
   locales?: Record<string, LocaleConfig>
   plugins?: KawaPressPlugin[]
   deadLinks?: false | DeadLinkConfig
+  webmcp?: false | { exposedTo?: string[] }
 }
 ```
 
-`head` 与 `deadLinks` 的规则见 `.agents/specs/core-extensions/` 第一、二节。
+`head` 与 `deadLinks` 的规则见 `.agents/specs/core-extensions/` 第一、二节。`webmcp` 默认开启，归一化结果进入 `ResolvedSiteConfig.webmcp` 与浏览器端站点数据，规则见 `.agents/specs/webmcp/`。
 
 `srcExclude` 是相对 `srcDir` 的 glob 列表（picomatch 语法，匹配点开头的路径），命中的 Markdown 文件不是页面：不生成路由与构建入口，不进入搜索索引与 nagi 自动侧边栏。它只决定"哪些文件是页面"，文件仍可被 include 或 Data Loader 读取。只接受相对路径字符串组成的数组，其他取值在配置加载时报错。
 

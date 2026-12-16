@@ -384,6 +384,10 @@
       "original": "Every locale; a site without `locales` has an English `root` locale.",
       "text": "所有语言；没有写 `locales` 的站点有一个英文的 `root` 语言。"
     },
+    "usage.0.field.site.webmcp": {
+      "original": "WebMCP tools, or `false` when the site turned them off.",
+      "text": "WebMCP 工具的设置；站点关闭时为 `false`。"
+    },
     "usage.0.example.0": {
       "original": "```ts\nimport { definePlugin } from 'kawapress'\nimport { listSitePages } from 'kawapress/generator'\n\nexport default definePlugin({\n  name: 'count-pages',\n  setup(api) {\n    api.configResolved(async (site) => {\n      const pages = await listSitePages(site)\n      console.log(pages.length)\n    })\n  },\n})\n```",
       "text": "```ts\nimport { definePlugin } from 'kawapress'\nimport { listSitePages } from 'kawapress/generator'\n\nexport default definePlugin({\n  name: 'count-pages',\n  setup(api) {\n    api.configResolved(async (site) => {\n      const pages = await listSitePages(site)\n      console.log(pages.length)\n    })\n  },\n})\n```"
@@ -501,6 +505,10 @@
     "usage.0.field.site.locales": {
       "original": "Every locale; a site without `locales` has an English `root` locale.",
       "text": "所有语言；没有写 `locales` 的站点有一个英文的 `root` 语言。"
+    },
+    "usage.0.field.site.webmcp": {
+      "original": "WebMCP tools, or `false` when the site turned them off.",
+      "text": "WebMCP 工具的设置；站点关闭时为 `false`。"
     },
     "usage.0.param.listener": {
       "original": "Called each time the pages change.",
@@ -682,6 +690,10 @@
       "original": "Every locale; a site without `locales` has an English `root` locale.",
       "text": "所有语言；没有写 `locales` 的站点有一个英文的 `root` 语言。"
     },
+    "usage.0.field.site.webmcp": {
+      "original": "WebMCP tools, or `false` when the site turned them off.",
+      "text": "WebMCP 工具的设置；站点关闭时为 `false`。"
+    },
     "usage.0.example.0": {
       "original": "```ts\nimport { definePlugin } from 'kawapress'\nimport { resolveMarkdownPageScope } from 'kawapress/generator'\n\nexport default definePlugin({\n  name: 'scope',\n  setup(api) {\n    api.configResolved((site) => {\n      console.log(resolveMarkdownPageScope(site).sourceRoot)\n    })\n  },\n})\n```",
       "text": "```ts\nimport { definePlugin } from 'kawapress'\nimport { resolveMarkdownPageScope } from 'kawapress/generator'\n\nexport default definePlugin({\n  name: 'scope',\n  setup(api) {\n    api.configResolved((site) => {\n      console.log(resolveMarkdownPageScope(site).sourceRoot)\n    })\n  },\n})\n```"
@@ -759,6 +771,10 @@
     "usage.0.field.config.frontmatter": {
       "original": "Frontmatter checking: rules for the site's own keys, and whether a page\nthat breaks a rule fails the build. Defaults to `{ level: 'error' }`;\n`false` turns the check off.",
       "text": "frontmatter 检查：站点自己字段的规则，以及页面违反规则时是否让构建失败。默认是 `{ level: 'error' }`；设为 `false` 就关闭检查。"
+    },
+    "usage.0.field.config.webmcp": {
+      "original": "Tools browser agents can call through WebMCP: Core's site tools and the\nones plugins and components add. On by default; `false` turns every tool\noff. `exposedTo` lists other secure origins that may discover the tools.",
+      "text": "浏览器里的 AI 助手可以通过 WebMCP 调用的工具：Core 的站点工具，加上插件和组件登记的工具。默认开启；写 `false` 关闭全部工具。`exposedTo` 列出还允许发现这些工具的其他安全来源。"
     },
     "usage.0.param.options": {
       "original": "The site root, and whether the dev server runs.",

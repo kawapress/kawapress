@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { usePageData, useRoute, useSite } from 'kawapress/client'
 import { computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
+import { markdownUrl } from '../markdown-url'
 
 interface Labels {
   actions: string
@@ -233,26 +234,6 @@ watch(() => route.value.path, () => {
   clearTransientState()
   closeMenu()
 }, { flush: 'sync' })
-
-function markdownUrl(routePath: string, locale: string, base: string): string {
-  let path: string
-  if (routePath === '/') {
-    path = '/index.md'
-  }
-  else if (locale !== 'root' && routePath === `/${locale}`) {
-    path = `/${locale}/index.md`
-  }
-  else if (routePath.endsWith('/')) {
-    path = `${routePath}index.md`
-  }
-  else {
-    path = `${routePath}.md`
-  }
-
-  return base === '/'
-    ? path
-    : `${base.replace(/\/$/, '')}${path}`
-}
 </script>
 
 <template>

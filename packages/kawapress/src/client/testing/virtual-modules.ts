@@ -10,6 +10,7 @@ export const site = {
   head: [],
   locales: { root: { label: 'English', lang: 'en', link: '/' } },
   themeConfig: {},
+  webmcp: { exposedTo: [] },
 }
 
 export const pages = {}
@@ -17,3 +18,5 @@ export const pages = {}
 export const pageModules = {}
 
 export const runtimePlugins = []
+
+export const pageList = []
