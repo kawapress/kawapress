@@ -1,8 +1,8 @@
 import type MiniSearch from 'minisearch'
 import type { LocalSearchResult, SearchDocument } from '../search'
 import { useLocale } from 'kawapress/client'
-import { searchIndexLoaders } from 'virtual:kawapress-search-index'
 import { computed, onScopeDispose, readonly, shallowRef, watch } from 'vue'
+import { loadLocalSearchIndex } from '../search-index-loader'
 
 export type LocalSearchStatus = 'loading' | 'ready' | 'error'
 
@@ -28,19 +28,11 @@ export function useLocalSearch() {
     index.value = null
 
     try {
-      const loader = searchIndexLoaders[localeIndex.value]
-        ?? searchIndexLoaders.root
-      if (!loader) {
-        throw new Error(`Missing search index for locale ${JSON.stringify(localeIndex.value)}`)
-      }
-      const [{ loadSearchIndex }, indexModule] = await Promise.all([
-        import('../search'),
-        loader(),
-      ])
+      const loaded = await loadLocalSearchIndex(localeIndex.value)
       if (!active || currentRequest !== requestId) {
         return
       }
-      index.value = loadSearchIndex(indexModule.default)
+      index.value = loaded
       status.value = 'ready'
     }
     catch (error) {
