@@ -50,7 +50,10 @@ interface KawapressConfig {
 
 - `kawapress` 主入口导出 `resolveVersionIndex(path, site)`：返回当前路由所属旧版本的 `path`，最新版本返回 `undefined`。站内没有页面的外部版本（填了 `link`）永远不会被识别。
 - `withVersion(link, versionIndex, site)`：把一个不含 `base` 的站内根绝对路由放进指定版本（插入在 locale 前缀之后）；已经带有某个版本段、外部地址、页内 hash 原样返回。主题与插件需要给配置里的链接加版本时都用它，不自己拼路径。
-- 生成侧通过 `kawapress/generator` 使用同一组函数。
+- `withoutVersion(path, site)` 是 `withVersion()` 的逆操作：去掉本站提供的版本段，其他路径原样返回。主题按它比较配置里的路径前缀与 `activeMatch`。
+- 三个函数的 `site` 参数是 `VersionedSite`（`{ locales, versions? }`），`ResolvedSiteConfig` 与浏览器端 `SiteData` 都满足。
+- 生成侧通过 `kawapress/generator` 使用同一组函数，`kawapress/client` 同样导出它们。
+- 只有指向页面的链接参与版本处理：最后一段没有扩展名或扩展名为 `.md` / `.html`；`/logo.png` 这类文件链接各版本共用。
 
 ### Markdown 链接
 
@@ -81,6 +84,8 @@ interface VersionContext {
 }
 ```
 
+`VersionContext` 另有 `withVersion(link)` 与 `withoutVersion(path)` 两个绑定当前站点与当前版本的辅助函数，主题处理 `nav`、Logo 与手写侧边栏链接时用它们，不需要读取原始站点数据。
+
 「这一页在某个版本里是否存在」用 Core 浏览器端已有的页面表判断，不额外下载数据。版本首页是当前 locale 首页加上版本段。
 
 ### WebMCP
@@ -97,8 +102,8 @@ interface VersionContext {
 
 ## 五、插件
 
-- `@kawapress/plugin-search`：索引按「locale + 版本」拆成独立的懒加载模块，搜索只返回当前范围的结果；`search_docs` 工具同样默认当前范围。
-- `@kawapress/plugin-llms`：根下的 `llms.txt`、`llms-full.txt` 与目录全文只包含最新版本；每个旧版本在 `<locale 前缀>/<版本>/` 下输出自己的 `llms.txt` 与 `llms-full.txt`。页面 `.md` 不变。nagi 传给 llms 的分组按同样的范围计算。
+- `@kawapress/plugin-search`：索引按「locale + 版本」拆成独立的懒加载模块（最新版本的键是 locale key，旧版本是 `<locale>/<版本>`），搜索只返回当前范围的结果；`search_docs` 工具同样默认当前范围。
+- `@kawapress/plugin-llms`：根下的 `llms.txt`、`llms-full.txt` 与目录全文只包含最新版本；每个旧版本在 `<locale 前缀>/<版本>/` 下输出自己的 `llms.txt` 与 `llms-full.txt`（标题后附版本名，例如 `# Docs (v1)`；旧版本不输出目录全文）。旧版本页面 `.md` 开头的提示指向该版本的 `llms.txt`。`sections(context)` 与 `llmsTxt(context)` 的上下文增加 `version`（旧版本的 path，最新版本为 `undefined`）。页面 `.md` 不变。nagi 传给 llms 的分组按同样的范围计算。
 - `@kawapress/plugin-sitemap` 与其他插件不变。
 
 ## 六、文档与验证

@@ -185,7 +185,7 @@ export default definePlugin({
 | 方法 | 调用时机 | 得到的对象 |
 |---|---|---|
 | `config(handler)` | 站点配置归一化之前 | 用户写的原始、可修改的 KawaPress Config，默认值尚未补上 |
-| `configResolved(handler)` | 全部 `config()` 之后、配置归一化完成时，早于 `markdown()` 与 `vite()` | 冻结的只读 `ResolvedSiteConfig`：`root`（绝对路径）、`title`、`description`、`base`（以 `/` 开头结尾）、`srcDir`、`srcExclude`、`rewrites`、`publicDir`、`head`、`themeConfig`、`locales`（未配置时为英文 `root`）、`webmcp`（`false` 或 `{ exposedTo }`） |
+| `configResolved(handler)` | 全部 `config()` 之后、配置归一化完成时，早于 `markdown()` 与 `vite()` | 冻结的只读 `ResolvedSiteConfig`：`root`（绝对路径）、`title`、`description`、`base`（以 `/` 开头结尾）、`srcDir`、`srcExclude`、`rewrites`、`publicDir`、`head`、`themeConfig`、`locales`（未配置时为英文 `root`）、`webmcp`（`false` 或 `{ exposedTo }`）、`versions`（未配置时为 `undefined`） |
 | `markdown(handler)` | Markdown 编译器创建时 | 真实 `MarkdownExit` 实例 |
 | `pages(route, source)` | 收集站点页面时（开发期在这组页面的依赖变化后单独重新执行） | `route` 是网址模板；`source` 是文件模板，或接收 `{ command, read, glob }` 的生成函数，返回每页的参数、`markdown` 与可选 `frontmatter` |
 | `frontmatter(schema)` | `setup()` 时登记，校验每个页面之前 | 插件读取的 frontmatter 字段规则：Zod 对象或其他 Standard Schema，见 8.1 |
@@ -709,10 +709,11 @@ interface KawaPressConfig {
   plugins?: KawaPressPlugin[]
   deadLinks?: false | DeadLinkConfig
   webmcp?: false | { exposedTo?: string[] }
+  versions?: VersionsConfig
 }
 ```
 
-`head` 与 `deadLinks` 的规则见 `.agents/specs/core-extensions/` 第一、二节。`webmcp` 默认开启，归一化结果进入 `ResolvedSiteConfig.webmcp` 与浏览器端站点数据，规则见 `.agents/specs/webmcp/`。
+`head` 与 `deadLinks` 的规则见 `.agents/specs/core-extensions/` 第一、二节。`webmcp` 默认开启，归一化结果进入 `ResolvedSiteConfig.webmcp` 与浏览器端站点数据，规则见 `.agents/specs/webmcp/`。`versions` 配置多版本文档，路径模型、归一化与各层行为见 `.agents/specs/versioned-docs/`。
 
 `srcExclude` 是相对 `srcDir` 的 glob 列表（picomatch 语法，匹配点开头的路径），命中的 Markdown 文件不是页面：不生成路由与构建入口，不进入搜索索引与 nagi 自动侧边栏。它只决定"哪些文件是页面"，文件仍可被 include 或 Data Loader 读取。只接受相对路径字符串组成的数组，其他取值在配置加载时报错。
 
@@ -851,7 +852,7 @@ nagi 的主要滚动区域统一使用 `OsScroll`，配置 `os-theme-nagi`、离
 
 nagi 默认组合的 llms 可用顶层 `llms: false` 整体关闭，包括页面操作按钮；站点有既有生成流程时不必隐藏其 UI。nagi 只有一个由 Runtime Plugin 静态导入的 `theme.css` 主题入口；它先以 `layer(kawa.theme)` 导入 `overlayscrollbars.css`，再按顺序导入 `styles/preflight.css`（`kawa.base` 层的重置）、`styles/vars.css`、`styles/base.css`、`styles/layout.css`、`styles/content.css` 与 `styles/responsive.css`，后五个文件的全部规则位于 `kawa.theme` 层。主题 SFC 负责结构、状态和无障碍语义，不存放非 scoped 全局样式；稳定的主题组件 class 统一使用 `.nagi-*` 命名空间并集中维护，方便用户覆盖。Markdown 排版只作用于 `.nagi-doc` 边界，按照 VitePress 默认主题的标题、段落、列表、引用、表格、行内代码和代码块节奏适配，不把正文行高泄漏到整个应用或第三方 Vue 组件。代码块与 Code Group 在所有断点都保持与正文相同的左右内边距和圆角，不向视口左右边缘拉满；独立代码块与 Code Group 外壳使用 1px 主题分隔色边框，让浅色模式的代码区域能从页面背景中轻微分离，Code Group 内部代码块不重复套框。NavBar 在桌面端提供语言菜单、明暗模式切换按钮，以及 `socialLinks` 图标链接。语言菜单默认只显示图标，点击后弹出浮层列出全部语言，当前语言高亮。明暗模式未选择时跟随站点的 `themeConfig.appearance`（`auto` 默认跟随系统，`light` 或 `dark` 指定初始外观），用户点击后在 `light` 与 `dark` 间切换并保存到浏览器，保存的选择优先于站点默认值。保存位置 `localStorage['kawapress:appearance']`（值为 `light` 或 `dark`）是公开契约，供截图与无障碍扫描等自动化固定外观，不得随意改名。首页 Hero 不重复展示社交链接。NavBar 在 Logo 右侧显示 `themeConfig.nav` 配置的主导航链接：每项含 `text`、`link` 与可选的 `activeMatch`；`activeMatch` 是路由前缀，当前路由在该前缀之下时此项高亮并带 `aria-current="page"`，未设置时只在自己的页面高亮。链接是可序列化数据，随 locale 的 `themeConfig` 浅合并覆盖，各语言可以指向各自语言下的页面。链接使用普通 `<a>`，由 Core 的链接拦截器接管站内跳转。导航容器的无障碍名称 `navLinksLabel` 内置中英文，可覆盖。`themeConfig.sidebar` 使用路径前缀对象时，与 `nav` 配合，让不同分区命中各自的 Sidebar。小于 60rem 时，NavBar 右侧保留搜索按钮与菜单按钮，语言、明暗和社交链接移入展开菜单；点击后从 Header 下方向下渐变展开导航区，展示主导航链接（排在最前）、语言列表、明暗切换与社交链接，展开区域不得盖住顶部 Header。nagi 在 SSR `<head>` 注入内容固定的同步初始化脚本，在首次绘制前恢复保存的根元素 class；Runtime Plugin 在客户端模块求值、Vue hydration 之前再次同步同一状态。图标与明暗图片始终保持相同 DOM 节点，只通过 CSS 切换显示，不能根据客户端状态条件渲染不同节点。
 
-nagi 文档布局使用两级响应式断点：小于 60rem 时隐藏桌面 Sidebar，在正文工具条显示 Menu 并用带遮罩的左侧抽屉承载全站目录；60rem 至 80rem 保留桌面 Sidebar，只在工具条显示当前页目录；80rem 及以上隐藏工具条，在正文右侧显示独立当前页目录。文档正文默认最大宽度为 54rem；右侧目录退出布局时，正文可以使用释放后的目录宽度，最大扩展到 70rem。宽屏右侧目录默认展开，目录右上角提供无边框的面板收起图标；收起后目录完全退出布局，正文最大宽度同步使用释放出的全部空间，并在导航栏下方、距视口右上边缘留有安全间距的位置固定显示另一个无边框面板展开图标；没有可显示标题的页面直接回收目录空间。收起状态在当前 Vue App 的站内跳转期间保留，重新加载页面后恢复默认展开。Menu 抽屉、NavBar 导航展开区、目录下拉和遮罩必须支持 Escape、焦点、`aria-expanded`、路由后关闭及 `prefers-reduced-motion`。nagi只定义一次必填的 `ResolvedNagiThemeConfig`，公开的 `NagiThemeConfig` 由 `Partial<ResolvedNagiThemeConfig>` 得到。nagi根据 Core 当前 locale 的 `lang` 内置中文与英文的 `sidebarMenuLabel`、`sidebarResizeLabel`、`navMenuLabel`、`navLinksLabel`、`outlineLabel`、`outlineCollapseLabel`、`outlineExpandLabel`、`returnToTopLabel`、`langMenuLabel`、`appearanceLabel`、`previousPageLabel`、`nextPageLabel`、`notFoundMessage`、`notFoundHomeLabel`、`footerLicenseText` 和 `footerPoweredByText`；其他语言回退英文。404 页的返回链接指向当前语言首页，并带上站点 `base`。用户无需在 `kawapress.config.ts` 重复配置内置语言文案，但仍可在顶层或 locale 的 `themeConfig` 中按需覆盖。nagi 不建立主题私有虚拟配置模块。
+nagi 文档布局使用两级响应式断点：小于 60rem 时隐藏桌面 Sidebar，在正文工具条显示 Menu 并用带遮罩的左侧抽屉承载全站目录；60rem 至 80rem 保留桌面 Sidebar，只在工具条显示当前页目录；80rem 及以上隐藏工具条，在正文右侧显示独立当前页目录。文档正文默认最大宽度为 54rem；右侧目录退出布局时，正文可以使用释放后的目录宽度，最大扩展到 70rem。宽屏右侧目录默认展开，目录右上角提供无边框的面板收起图标；收起后目录完全退出布局，正文最大宽度同步使用释放出的全部空间，并在导航栏下方、距视口右上边缘留有安全间距的位置固定显示另一个无边框面板展开图标；没有可显示标题的页面直接回收目录空间。收起状态在当前 Vue App 的站内跳转期间保留，重新加载页面后恢复默认展开。Menu 抽屉、NavBar 导航展开区、目录下拉和遮罩必须支持 Escape、焦点、`aria-expanded`、路由后关闭及 `prefers-reduced-motion`。nagi只定义一次必填的 `ResolvedNagiThemeConfig`，公开的 `NagiThemeConfig` 由 `Partial<ResolvedNagiThemeConfig>` 得到。nagi根据 Core 当前 locale 的 `lang` 内置中文与英文的 `sidebarMenuLabel`、`sidebarResizeLabel`、`navMenuLabel`、`navLinksLabel`、`outlineLabel`、`outlineCollapseLabel`、`outlineExpandLabel`、`returnToTopLabel`、`langMenuLabel`、`versionMenuLabel`、`outdatedVersionNotice`、`latestVersionLinkText`、`appearanceLabel`、`previousPageLabel`、`nextPageLabel`、`notFoundMessage`、`notFoundHomeLabel`、`footerLicenseText` 和 `footerPoweredByText`；其他语言回退英文。404 页的返回链接指向当前语言首页，并带上站点 `base`。用户无需在 `kawapress.config.ts` 重复配置内置语言文案，但仍可在顶层或 locale 的 `themeConfig` 中按需覆盖。nagi 不建立主题私有虚拟配置模块。
 
 Markdown 编译阶段为 h1 至 h6 输出稳定、去重的 `id` 与 `.header-anchor` 永久链接；pageData outline 收集 h1 至 h3，nagi 当前页目录排除页面 h1 并递归显示 h2/h3。目录链接必须指向真实标题锚点，不能只生成无目标的 UI。目录根据正文滚动容器的当前位置高亮对应章节，左侧指示条落在 active 标题旁；移动端工具条下拉目录与桌面右侧目录使用同一套高亮。SSR 与 hydration 初始状态默认把第一个可显示标题设为 active 并显示指示条，浏览器接管后再按实际滚动位置更新，不能从“无 active”闪变为“有 active”。URL 带标题 hash 刷新时，nagi 在 SSR `<head>` 注入内容固定的同步初始化脚本：脚本在正文首次绘制前读取 `location.hash`，并在对应目录链接出现时把 active 与 `aria-current` 移到准确条目；客户端 setup 读取同一初始化结果，使 hydration 与预先调整后的 DOM 一致。
 

@@ -121,6 +121,13 @@ export const guideSidebars = defineLocalizedSidebars({
           },
           link: '/guide/internationalization',
         },
+        {
+          text: {
+            zhCN: '版本化文档',
+            en: 'Versioned Docs',
+          },
+          link: '/guide/versioned-docs',
+        },
       ],
     },
   ],

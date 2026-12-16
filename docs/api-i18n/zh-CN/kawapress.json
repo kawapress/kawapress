@@ -521,6 +521,10 @@
     "member.webmcp": {
       "original": "Tools browser agents can call through WebMCP: Core's site tools and the\nones plugins and components add. On by default; `false` turns every tool\noff. `exposedTo` lists other secure origins that may discover the tools.",
       "text": "浏览器里的 AI 助手可以通过 WebMCP 调用的工具：Core 的站点工具，加上插件和组件登记的工具。默认开启；写 `false` 关闭全部工具。`exposedTo` 列出还允许发现这些工具的其他安全来源。"
+    },
+    "member.versions": {
+      "original": "Several versions of the docs side by side. The latest lives at the site\nroot; each earlier one is a folder after the locale prefix, for example\n`v1/guide/start.md` and `en/v1/guide/start.md`.",
+      "text": "同时提供多个版本的文档。最新版本放在站点根下；每个旧版本是语言前缀之后的一个文件夹，例如 `v1/guide/start.md` 与 `en/v1/guide/start.md`。"
     }
   },
   "KawapressPreset": {
@@ -1147,6 +1151,10 @@
     "member.webmcp": {
       "original": "WebMCP tools, or `false` when the site turned them off.",
       "text": "WebMCP 工具的设置；站点关闭时为 `false`。"
+    },
+    "member.versions": {
+      "original": "The versions of the docs; `undefined` when the site has one version.",
+      "text": "文档的各个版本；站点只有一个版本时为 `undefined`。"
     }
   },
   "ResolvedSiteData": {
@@ -1197,6 +1205,38 @@
     "member.localeHead": {
       "original": "`<head>` tags of the current locale, rendered after the site tags.",
       "text": "当前语言的 `<head>` 标签，渲染在站点标签之后。"
+    }
+  },
+  "ResolvedVersion": {
+    "summary": {
+      "original": "An earlier version after the site config is resolved.",
+      "text": "站点配置解析后的一个旧版本。"
+    },
+    "member.path": {
+      "original": "Folder name and URL segment of the version.",
+      "text": "版本的文件夹名，也是 URL 中的那一段。"
+    },
+    "member.label": {
+      "original": "Name shown in the version menu.",
+      "text": "版本菜单里显示的名字。"
+    },
+    "member.link": {
+      "original": "Absolute URL of a version deployed elsewhere.",
+      "text": "部署在别处的版本的完整网址。"
+    }
+  },
+  "ResolvedVersionsConfig": {
+    "summary": {
+      "original": "`versions` after the site config is resolved.",
+      "text": "站点配置解析后的 `versions`。"
+    },
+    "member.latest": {
+      "original": "Name of the version served at the site root.",
+      "text": "站点根下那个版本的名字。"
+    },
+    "member.previous": {
+      "original": "Earlier versions, newest first.",
+      "text": "旧版本，从新到旧排列。"
     }
   },
   "ResolvedWebMcpConfig": {
@@ -1429,6 +1469,10 @@
     "member.webmcp": {
       "original": "WebMCP tools, or `false` when the site turned them off.",
       "text": "WebMCP 工具的设置；站点关闭时为 `false`。"
+    },
+    "member.versions": {
+      "original": "The versions of the docs; absent when the site has one version.",
+      "text": "文档的各个版本；站点只有一个版本时不存在。"
     }
   },
   "SitePage": {
@@ -1519,6 +1563,78 @@
     "member.options": {
       "original": "Extra options of the loader.",
       "text": "加载器的额外选项。"
+    }
+  },
+  "VersionConfig": {
+    "summary": {
+      "original": "One earlier version of the docs in `versions.previous`.",
+      "text": "`versions.previous` 中的一个旧版本。"
+    },
+    "member.path": {
+      "original": "Folder name and URL segment of the version, for example `v1`.",
+      "text": "版本的文件夹名，也是 URL 中的那一段，例如 `v1`。"
+    },
+    "member.label": {
+      "original": "Name shown in the version menu. Defaults to `path`.",
+      "text": "版本菜单里显示的名字，默认等于 `path`。"
+    },
+    "member.link": {
+      "original": "Absolute URL of a version deployed elsewhere. The site then has no pages\nof it, and the version menu links straight there.",
+      "text": "部署在别处的版本的完整网址。此时站内没有它的页面，版本菜单直接链接过去。"
+    }
+  },
+  "VersionLink": {
+    "summary": {
+      "original": "A version of the docs the visitor can switch to, with the link to the current page in it.",
+      "text": "读者可以切换到的一个文档版本，以及当前页面在该版本中的链接。"
+    },
+    "member.path": {
+      "original": "Version segment of the URL; `undefined` for the latest version.",
+      "text": "URL 中的版本段；最新版本为 `undefined`。"
+    },
+    "member.label": {
+      "original": "Name of the version.",
+      "text": "版本的名字。"
+    },
+    "member.link": {
+      "original": "The current page in this version, with the site base. When the version has\nno such page, its home in the current locale; for a version deployed\nelsewhere, its `link`.",
+      "text": "当前页面在该版本中的地址（带站点 base）。该版本没有这一页时为它在当前语言下的首页；部署在别处的版本为它的 `link`。"
+    },
+    "member.latest": {
+      "original": "Whether this is the version served at the site root.",
+      "text": "是否是站点根下的那个版本。"
+    },
+    "member.external": {
+      "original": "Whether the version is deployed elsewhere.",
+      "text": "该版本是否部署在别处。"
+    }
+  },
+  "VersionedSite": {
+    "summary": {
+      "original": "The part of the site config that decides which locale and which version a\nroute belongs to. Both `ResolvedSiteConfig` and the browser's `SiteData` fit it.",
+      "text": "站点配置中决定一个路由属于哪种语言、哪个版本的那部分。`ResolvedSiteConfig` 与浏览器端的 `SiteData` 都符合它。"
+    },
+    "member.locales": {
+      "original": "The languages of the site, by key.",
+      "text": "站点的各种语言，按键索引。"
+    },
+    "member.versions": {
+      "original": "The versions of the docs; `undefined` when the site has one version.",
+      "text": "文档的各个版本；站点只有一个版本时为 `undefined`。"
+    }
+  },
+  "VersionsConfig": {
+    "summary": {
+      "original": "Several versions of the docs served side by side: the latest at the site\nroot, each earlier one in a folder of its own after the locale prefix.",
+      "text": "同时提供的多个文档版本：最新版本放在站点根下，每个旧版本在语言前缀之后各占一个文件夹。"
+    },
+    "member.latest": {
+      "original": "Name of the version served at the site root, for example `v2`.",
+      "text": "站点根下那个版本的名字，例如 `v2`。"
+    },
+    "member.previous": {
+      "original": "Earlier versions, newest first; the version menu keeps this order. A string is `{ path: string }`.",
+      "text": "旧版本，从新到旧排列；版本菜单沿用这个顺序。字符串等同于 `{ path: string }`。"
     }
   },
   "WatchDataLoader": {
@@ -1820,6 +1936,10 @@
       "original": "Tools browser agents can call through WebMCP: Core's site tools and the\nones plugins and components add. On by default; `false` turns every tool\noff. `exposedTo` lists other secure origins that may discover the tools.",
       "text": "浏览器里的 AI 助手可以通过 WebMCP 调用的工具：Core 的站点工具，加上插件和组件登记的工具。默认开启；写 `false` 关闭全部工具。`exposedTo` 列出还允许发现这些工具的其他安全来源。"
     },
+    "usage.0.field.config.versions": {
+      "original": "Several versions of the docs side by side. The latest lives at the site\nroot; each earlier one is a folder after the locale prefix, for example\n`v1/guide/start.md` and `en/v1/guide/start.md`.",
+      "text": "同时提供多个版本的文档。最新版本放在站点根下；每个旧版本是语言前缀之后的一个文件夹，例如 `v1/guide/start.md` 与 `en/v1/guide/start.md`。"
+    },
     "usage.0.example.0": {
       "original": "```ts\nimport { defineConfig } from 'kawapress'\n\nexport default defineConfig({\n  title: 'My Site',\n  locales: { root: { label: 'English', lang: 'en' } },\n})\n```",
       "text": "```ts\nimport { defineConfig } from 'kawapress'\n\nexport default defineConfig({\n  title: 'My Site',\n  locales: { root: { label: 'English', lang: 'en' } },\n})\n```"
@@ -2005,6 +2125,10 @@
     "usage.0.field.presetConfig.webmcp": {
       "original": "Tools browser agents can call through WebMCP: Core's site tools and the\nones plugins and components add. On by default; `false` turns every tool\noff. `exposedTo` lists other secure origins that may discover the tools.",
       "text": "浏览器里的 AI 助手可以通过 WebMCP 调用的工具：Core 的站点工具，加上插件和组件登记的工具。默认开启；写 `false` 关闭全部工具。`exposedTo` 列出还允许发现这些工具的其他安全来源。"
+    },
+    "usage.0.field.presetConfig.versions": {
+      "original": "Several versions of the docs side by side. The latest lives at the site\nroot; each earlier one is a folder after the locale prefix, for example\n`v1/guide/start.md` and `en/v1/guide/start.md`.",
+      "text": "同时提供多个版本的文档。最新版本放在站点根下；每个旧版本是语言前缀之后的一个文件夹，例如 `v1/guide/start.md` 与 `en/v1/guide/start.md`。"
     },
     "usage.0.example.0": {
       "original": "```ts\nimport { definePreset } from 'kawapress'\n\nexport const myPreset = definePreset({\n  title: 'Docs',\n  head: [['meta', { name: 'author', content: 'Me' }]],\n})\n```",
@@ -2321,6 +2445,36 @@
       "text": "```ts\nimport { resolvePageMetadata } from 'kawapress'\n\nconst meta = resolvePageMetadata(\n  { description: 'Hello' },\n  [{ level: 1, title: 'Intro' }],\n)\n```"
     }
   },
+  "resolveVersionIndex": {
+    "summary": {
+      "original": "Finds the earlier version a route belongs to: the first segment after the\nlocale prefix, when it names a version of `versions.previous` that the site\nserves itself. A version with a `link` lives elsewhere and is never found.",
+      "text": "找出一个路由所属的旧版本：语言前缀之后的第一段，且它是 `versions.previous` 中由本站提供的版本。填了 `link` 的版本在别处，永远不会被识别。"
+    },
+    "usage.0.returns": {
+      "original": "The version's `path`; `undefined` for the latest version.",
+      "text": "该版本的 `path`；最新版本为 `undefined`。"
+    },
+    "usage.0.param.path": {
+      "original": "The route path without the site base, for example `/en/v1/guide`.",
+      "text": "不带站点 base 的路由路径，例如 `/en/v1/guide`。"
+    },
+    "usage.0.param.site": {
+      "original": "The site config, or the browser's site data.",
+      "text": "站点配置，或浏览器端的站点数据。"
+    },
+    "usage.0.field.site.locales": {
+      "original": "The languages of the site, by key.",
+      "text": "站点的各种语言，按键索引。"
+    },
+    "usage.0.field.site.versions": {
+      "original": "The versions of the docs; `undefined` when the site has one version.",
+      "text": "文档的各个版本；站点只有一个版本时为 `undefined`。"
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport { resolveVersionIndex } from 'kawapress'\n\nconst site = {\n  locales: { root: { label: '简体中文' }, en: { label: 'English' } },\n  versions: { latest: 'v2', previous: [{ path: 'v1', label: 'v1' }] },\n}\nconst version = resolveVersionIndex('/en/v1/guide/start', site)\n//    ^?\n```",
+      "text": "```ts\nimport { resolveVersionIndex } from 'kawapress'\n\nconst site = {\n  locales: { root: { label: '简体中文' }, en: { label: 'English' } },\n  versions: { latest: 'v2', previous: [{ path: 'v1', label: 'v1' }] },\n}\nconst version = resolveVersionIndex('/en/v1/guide/start', site)\n//    ^?\n```"
+    }
+  },
   "stringifyJson": {
     "summary": {
       "original": "Checks that a value can be written as JSON and returns its JSON text.",
@@ -2399,6 +2553,40 @@
       "text": "```ts\nimport { withBase } from 'kawapress'\n\nconst href = withBase('/guide/start', '/docs/')\n//    ^?\n```"
     }
   },
+  "withVersion": {
+    "summary": {
+      "original": "Puts a route of the site into a version: the version segment goes right\nafter the locale prefix. Links that already carry a version segment,\nexternal URLs, `#` anchors and relative links come back unchanged, and so\ndoes every link when `versionIndex` is `undefined`, the latest version.",
+      "text": "把站内路由放进某个版本：版本段插在语言前缀之后。已经带有版本段的链接、外部地址、`#` 锚点和相对链接原样返回；`versionIndex` 为 `undefined`（最新版本）时所有链接都原样返回。"
+    },
+    "usage.0.returns": {
+      "original": "The route in that version, for example `/en/v1/guide/start`.",
+      "text": "该版本中的路由，例如 `/en/v1/guide/start`。"
+    },
+    "usage.0.param.link": {
+      "original": "A route without the site base, for example `/en/guide/start`.",
+      "text": "不带站点 base 的路由，例如 `/en/guide/start`。"
+    },
+    "usage.0.param.versionIndex": {
+      "original": "The version's `path`, as `resolveVersionIndex()` returns it.",
+      "text": "版本的 `path`，即 `resolveVersionIndex()` 的返回值。"
+    },
+    "usage.0.param.site": {
+      "original": "The site config, or the browser's site data.",
+      "text": "站点配置，或浏览器端的站点数据。"
+    },
+    "usage.0.field.site.locales": {
+      "original": "The languages of the site, by key.",
+      "text": "站点的各种语言，按键索引。"
+    },
+    "usage.0.field.site.versions": {
+      "original": "The versions of the docs; `undefined` when the site has one version.",
+      "text": "文档的各个版本；站点只有一个版本时为 `undefined`。"
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport { withVersion } from 'kawapress'\n\nconst site = {\n  locales: { root: { label: '简体中文' }, en: { label: 'English' } },\n  versions: { latest: 'v2', previous: [{ path: 'v1', label: 'v1' }] },\n}\nconst link = withVersion('/en/guide/start', 'v1', site)\n//    ^?\n```",
+      "text": "```ts\nimport { withVersion } from 'kawapress'\n\nconst site = {\n  locales: { root: { label: '简体中文' }, en: { label: 'English' } },\n  versions: { latest: 'v2', previous: [{ path: 'v1', label: 'v1' }] },\n}\nconst link = withVersion('/en/guide/start', 'v1', site)\n//    ^?\n```"
+    }
+  },
   "withoutBase": {
     "summary": {
       "original": "Takes the site `base` off a path, or returns `undefined` when the path is not under it.",
@@ -2419,6 +2607,36 @@
     "usage.0.example.0": {
       "original": "```ts\nimport { withoutBase } from 'kawapress'\n\nconst route = withoutBase('/docs/guide/start', '/docs/')\n//    ^?\n```",
       "text": "```ts\nimport { withoutBase } from 'kawapress'\n\nconst route = withoutBase('/docs/guide/start', '/docs/')\n//    ^?\n```"
+    }
+  },
+  "withoutVersion": {
+    "summary": {
+      "original": "Takes the version segment off a route, the inverse of [`withVersion`](api:kawapress!withVersion).\nA theme compares configured links and prefixes against this form, which is\nthe same for every version.",
+      "text": "去掉路由中的版本段，是 [`withVersion`](api:kawapress!withVersion) 的逆操作。主题用这种在各版本中都相同的形式比较配置里的链接与前缀。"
+    },
+    "usage.0.returns": {
+      "original": "The route of the latest version, for example `/en/guide/start`.",
+      "text": "最新版本中的路由，例如 `/en/guide/start`。"
+    },
+    "usage.0.param.path": {
+      "original": "A route without the site base, for example `/en/v1/guide/start`.",
+      "text": "不带站点 base 的路由，例如 `/en/v1/guide/start`。"
+    },
+    "usage.0.param.site": {
+      "original": "The site config, or the browser's site data.",
+      "text": "站点配置，或浏览器端的站点数据。"
+    },
+    "usage.0.field.site.locales": {
+      "original": "The languages of the site, by key.",
+      "text": "站点的各种语言，按键索引。"
+    },
+    "usage.0.field.site.versions": {
+      "original": "The versions of the docs; `undefined` when the site has one version.",
+      "text": "文档的各个版本；站点只有一个版本时为 `undefined`。"
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport { withoutVersion } from 'kawapress'\n\nconst site = {\n  locales: { root: { label: '简体中文' } },\n  versions: { latest: 'v2', previous: [{ path: 'v1', label: 'v1' }] },\n}\nconst route = withoutVersion('/v1/guide/start', site)\n//    ^?\n```",
+      "text": "```ts\nimport { withoutVersion } from 'kawapress'\n\nconst site = {\n  locales: { root: { label: '简体中文' } },\n  versions: { latest: 'v2', previous: [{ path: 'v1', label: 'v1' }] },\n}\nconst route = withoutVersion('/v1/guide/start', site)\n//    ^?\n```"
     }
   }
 }
