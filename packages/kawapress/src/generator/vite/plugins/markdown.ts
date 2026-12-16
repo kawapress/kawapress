@@ -30,7 +30,7 @@ export function markdownPlugin(
 
       const pluginSourcePath = pluginPageSourcePath(file)
       if (pluginSourcePath !== undefined) {
-        return loadPluginPage(pageLoader, registry, pluginSourcePath)
+        return loadPluginPage(pageLoader, registry, pluginSourcePath, dependency => this.addWatchFile(dependency))
       }
 
       const source = await readFile(file, 'utf8')
@@ -38,7 +38,7 @@ export function markdownPlugin(
         source,
         pageLoader.resolveFilePage(file),
       )
-      // An edit to an included file or a code snippet then updates the page.
+      // An edit to an included file, a code snippet or an image then updates the page.
       for (const dependency of dependencies) {
         this.addWatchFile(dependency)
       }
@@ -51,6 +51,7 @@ async function loadPluginPage(
   pageLoader: MarkdownPageLoader,
   registry: SitePageRegistry,
   sourcePath: string,
+  watch: (dependency: string) => void,
 ): Promise<string> {
   const page = (await registry.list()).find(candidate => (
     candidate.origin === 'plugin' && candidate.sourcePath === sourcePath
@@ -60,7 +61,8 @@ async function loadPluginPage(
       `KawaPress: no plugin adds the page ${JSON.stringify(sourcePath)}. A plugin's pages() may have stopped returning it.`,
     )
   }
-  const { html, env, pageData } = await pageLoader.load(await page.readSource(), page)
+  const { html, env, pageData, dependencies } = await pageLoader.load(await page.readSource(), page)
+  dependencies.forEach(watch)
   // Relative assets of a page made from a file start at that file's directory.
   const template = page.sourceDirectory === undefined
     ? html

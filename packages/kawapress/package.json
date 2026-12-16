@@ -80,6 +80,7 @@
     "citty": "catalog:node",
     "consola": "catalog:node",
     "gray-matter": "catalog:markdown",
+    "image-size": "catalog:node",
     "jiti": "catalog:node",
     "markdown-exit": "catalog:markdown",
     "markdown-it-anchor": "catalog:markdown",

@@ -5,9 +5,10 @@ import type { FrontmatterChecker, FrontmatterReport } from './frontmatter-check'
 import type { LinkRegistry } from './link-registry'
 import type { ParsedMarkdown } from './markdown'
 import type { ExpandedMarkdownSource } from './markdown-source'
-import { resolve } from 'node:path'
+import { dirname, resolve } from 'node:path'
 import { markdownPagePathToRoutePath } from '../core/markdown-route'
 import { assertPageDataSerializable } from '../core/site'
+import { readFileStamp } from './image-dimensions'
 import { createLinkRegistry } from './link-registry'
 import { createMarkdownCompiler, parseMarkdown } from './markdown'
 import { expandMarkdownSource } from './markdown-source'
@@ -16,10 +17,15 @@ import { markdownFileToSourcePath, resolvePagePathRewriter } from './page-path'
 interface CachedPage {
   source: string
   parsed: Promise<LoadedMarkdownPage>
+  /** Stamp of each local image the page shows, filled once the page is compiled. */
+  images: Map<string, string | undefined>
 }
 
 export interface LoadedMarkdownPage extends ParsedMarkdown {
-  /** Files the page reads through `<!--@include-->` and `<<<`, as absolute paths. */
+  /**
+   * Files the page reads through `<!--@include-->` and `<<<`, and the local
+   * images it shows, as absolute paths.
+   */
   dependencies: string[]
 }
 
@@ -31,6 +37,8 @@ export interface PageLoadTarget {
   sourcePath: string
   pagePath: string
   routePath: string
+  /** Directory relative assets of a plugin page made from a file start from. */
+  sourceDirectory?: string | undefined
 }
 
 export interface MarkdownPageLoader {
@@ -56,6 +64,8 @@ export interface MarkdownPageLoaderOptions {
   root: string
   base: string
   srcDir: string
+  /** Absolute public directory, where root-absolute image URLs are found. */
+  publicDir?: string | undefined
   srcExclude?: readonly string[]
   rewrites?: PageRewrites | undefined
   pluginRunner: GeneratorPluginRunner
@@ -74,6 +84,7 @@ export function createMarkdownPageLoader(
   const registry = createLinkRegistry()
   const mdPromise = createMarkdownCompiler({
     base: options.base,
+    publicDir: options.publicDir,
     pluginRunner: options.pluginRunner,
   })
   const cache = new Map<string, CachedPage>()
@@ -110,10 +121,11 @@ export function createMarkdownPageLoader(
       }
       const { source, dependencies, lineOrigins } = expanded
       const cached = cache.get(page.sourcePath)
-      if (cached?.source === source) {
+      if (cached?.source === source && !haveImagesChanged(cached)) {
         return cached.parsed
       }
 
+      const images = new Map<string, string | undefined>()
       const parsed = mdPromise.then(async (md) => {
         const { file, sourcePath, pagePath, routePath, origin } = page
         // Relative links start from where the page is served, so a page moved
@@ -124,6 +136,7 @@ export function createMarkdownPageLoader(
           routePath,
           pagePath,
           lineOrigins,
+          file === undefined ? page.sourceDirectory : dirname(file),
         )
         registry.set({
           route: routePath,
@@ -158,10 +171,23 @@ export function createMarkdownPageLoader(
           routePath,
           pageData: result.pageData,
         })
-        return { ...result, dependencies }
+        for (const image of result.env.imageFiles ?? []) {
+          images.set(image, readFileStamp(image))
+        }
+        return { ...result, dependencies: [...dependencies, ...images.keys()] }
       })
-      cache.set(page.sourcePath, { source, parsed })
+      cache.set(page.sourcePath, { source, parsed, images })
       return parsed
     },
   }
+}
+
+/** A replaced image can change its dimensions, which the compiled page carries. */
+function haveImagesChanged(page: CachedPage): boolean {
+  for (const [file, stamp] of page.images) {
+    if (readFileStamp(file) !== stamp) {
+      return true
+    }
+  }
+  return false
 }

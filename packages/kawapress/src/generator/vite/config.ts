@@ -132,6 +132,7 @@ export function createSitePageLoader(
     root,
     base: siteConfig.base,
     srcDir: siteConfig.srcDir,
+    publicDir: resolve(root, siteConfig.srcDir, siteConfig.publicDir),
     srcExclude: siteConfig.srcExclude,
     rewrites: siteConfig.rewrites,
     pluginRunner: siteConfig.pluginRunner,

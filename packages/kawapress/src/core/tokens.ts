@@ -39,7 +39,9 @@ export const KAWA_LAYER_ORDER = '@layer kawa.base, kawa.plugin, kawa.theme;'
 /**
  * Neutral defaults emitted into every page. `light-dark()` follows the visitor's
  * color scheme; `color-scheme: light dark` must live in the same layer for the
- * function to resolve without a theme.
+ * function to resolve without a theme. Images with `width` and `height`
+ * keep their aspect ratio when a theme narrows them with `max-width`; the
+ * rule has no specificity, so any theme or site rule wins over it.
  * @category Theming
  */
 export const KAWA_DEFAULT_TOKENS = `@layer kawa.base {
@@ -62,5 +64,8 @@ export const KAWA_DEFAULT_TOKENS = `@layer kawa.base {
     --kawa-font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
     --kawa-radius: 6px;
     --kawa-shadow-overlay: 0 12px 32px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.6));
+  }
+  :where(img[width][height]) {
+    height: auto;
   }
 }`

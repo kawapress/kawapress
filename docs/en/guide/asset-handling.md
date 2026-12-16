@@ -65,6 +65,28 @@ Always reference a public asset from the site root:
 
 The URL stays `/handbook.pdf` whether the directory on disk is named `public` or `static`.
 
+## Image Dimensions {#image-dimensions}
+
+Until an image has downloaded, the browser does not know its size. It lays the image out with no height, then pushes the text below it down when the image arrives, so the page jumps while it is being read.
+
+To prevent that jump, KawaPress reads the header of each local image file at build time and adds `width` and `height` to Markdown images:
+
+```md
+![Architecture](./architecture.png)
+```
+
+```html
+<img src="..." alt="Architecture" width="1280" height="720">
+```
+
+The browser reserves the space up front. When a theme shrinks an image with `max-width: 100%`, the height shrinks with it and keeps the original aspect ratio.
+
+- Only images backed by a local file are sized: relative paths, and root paths found in the public assets directory, such as `/icon.svg`. A query or `#` fragment in the address does not affect the lookup.
+- Remote images, `data:` URLs, missing files, and unrecognized formats are left as they are.
+- An SVG uses the `width` and `height` of its root element, or its `viewBox` when they are missing.
+- Images written as HTML `<img>` and images rendered by components are not changed; add `width` and `height` yourself when you need them.
+- During development, replacing an image file updates the page with the new dimensions.
+
 ## `base` {#base}
 
 Set `base: '/kawapress/'` when the site is deployed below a subpath such as `https://example.com/kawapress/`. KawaPress adjusts static asset URLs automatically.

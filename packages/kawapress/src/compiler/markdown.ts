@@ -4,6 +4,7 @@ import type { LinkRecord } from '../core/dead-links'
 import type { PageData } from '../core/extension-points'
 import type { PageHeader } from '../core/site'
 import type { GeneratorPluginRunner } from '../plugin/generator-runner'
+import type { ImageDimensionsEnv } from './image-dimensions'
 import type { PageComponent, PageComponentEnv } from './page-components'
 import { componentPlugin } from '@mdit-vue/plugin-component'
 import { frontmatterPlugin } from '@mdit-vue/plugin-frontmatter'
@@ -19,6 +20,7 @@ import { markdownPagePathToRoutePath } from '../core/markdown-route'
 import { resolvePageMetadata } from '../core/page-metadata'
 import { createBaseMarkdown } from './base-markdown'
 import { installJsonFrontmatterCompatibility } from './frontmatter-compat'
+import { installImageDimensions } from './image-dimensions'
 import { useMarkdownItPlugin } from './markdown-it-compat'
 import {
   injectPageComponentImports,
@@ -29,7 +31,7 @@ import {
 /** Class of the permalink that KawaPress renders inside every heading. */
 const HEADER_ANCHOR_CLASS = 'header-anchor'
 
-interface MarkdownEnv extends PageComponentEnv {
+interface MarkdownEnv extends PageComponentEnv, ImageDimensionsEnv {
   path: string
   sourcePath?: string
   frontmatter?: Record<string, unknown>
@@ -58,6 +60,8 @@ export interface CompiledPage {
 
 export interface MarkdownCompilerOptions {
   base?: string
+  /** Absolute public directory, where root-absolute image URLs are found. */
+  publicDir?: string | undefined
   pluginRunner?: GeneratorPluginRunner
 }
 
@@ -87,6 +91,7 @@ export async function createMarkdownCompiler(options: MarkdownCompilerOptions = 
   installPageLinkCollector(md)
   installLinkRenderer(md, options.base ?? '/')
   installDocUnderTitleOutlet(md)
+  installImageDimensions(md, { publicDir: options.publicDir })
 
   await options.pluginRunner?.runMarkdown(md)
   return md
@@ -347,7 +352,8 @@ export interface ParsedMarkdown {
 /**
  * Compiles one page. `lineOrigins` maps each line of `src` to the line of the
  * page file it was written on, when includes and snippets were expanded into
- * `src`, so link warnings name the line the author can open.
+ * `src`, so link warnings name the line the author can open. `assetDirectory`
+ * is where relative image URLs of the page start.
  */
 export async function parseMarkdown(
   md: MarkdownExit,
@@ -355,8 +361,15 @@ export async function parseMarkdown(
   path: string,
   sourcePath?: string,
   lineOrigins?: readonly number[],
+  assetDirectory?: string,
 ): Promise<ParsedMarkdown> {
-  const env: MarkdownEnv = { path, sourcePath, links: [], headings: [] }
+  const env: MarkdownEnv = {
+    path,
+    sourcePath,
+    links: [],
+    headings: [],
+    ...(assetDirectory === undefined ? {} : { assetDirectory }),
+  }
   const html = await md.renderAsync(src, env)
 
   env.links = shiftLinksToSourceLines(src, env, lineOrigins)
