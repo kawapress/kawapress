@@ -49,6 +49,37 @@ const value = 1
     `)
   })
 
+  it('shows a file name with a file icon instead of the language label', () => {
+    const markdown = createMarkdownExit({ html: true })
+    const highlighted: string[] = []
+    markdown.options.highlight = (source, _language, attrs) => {
+      highlighted.push(attrs)
+      return `<pre class="shiki"><code>${markdown.utils.escapeHtml(source.trimEnd())}</code></pre>`
+    }
+    installCodeBlocks(markdown)
+
+    const html = markdown.render(`\`\`\`ts:line-numbers filename="src/{{ name }}.ts" {1}
+const value = 1
+\`\`\`
+`)
+
+    expect(highlighted).toEqual(['{1}'])
+    expect(html).toContain('kawa-code-block--line-numbers kawa-code-block--titled')
+    expect(html).toContain('<div class="kawa-code-block__title"><svg class="kawa-code-block__icon"')
+    expect(html).toContain('<span class="kawa-code-block__filename" v-pre>src/{{ name }}.ts</span>')
+    expect(html).not.toContain('kawa-code-block__language')
+  })
+
+  it('accepts single quotes and ignores an empty file name', () => {
+    const markdown = createMarkdownExit({ html: true })
+    installCodeBlocks(markdown)
+
+    expect(markdown.render('```sh filename=\'install.sh\'\nnpm i\n```'))
+      .toContain('<span class="kawa-code-block__filename" v-pre>install.sh</span>')
+    expect(markdown.render('```sh filename=""\nnpm i\n```'))
+      .toContain('<span class="kawa-code-block__language">Shell</span>')
+  })
+
   it('handles inherited language names, empty code, and wide line numbers', () => {
     const markdown = createMarkdownExit({ html: true })
     installCodeBlocks(markdown)

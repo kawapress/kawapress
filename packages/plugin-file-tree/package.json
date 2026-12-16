@@ -23,6 +23,11 @@
       "import": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./icons": {
+      "types": "./src/icons.ts",
+      "import": "./src/icons.ts",
+      "default": "./src/icons.ts"
+    },
     "./runtime-plugin": {
       "types": "./src/runtime-plugin.ts",
       "import": "./src/runtime-plugin.ts",
