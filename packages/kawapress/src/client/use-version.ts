@@ -3,6 +3,7 @@ import type { SiteData } from '../core/site'
 import type { VersionLink } from '../core/version-links'
 import { site } from 'virtual:kawapress-site'
 import { computed } from 'vue'
+import { resolveVersionIndex, withoutVersion, withVersion } from '../core/version'
 import { findCurrentVersion, resolveVersionLinks } from '../core/version-links'
 import { useAppRouter } from './router/injection'
 
@@ -18,6 +19,13 @@ export interface VersionContext {
   version: ComputedRef<VersionLink | undefined>
   /** Every version, latest first, each with the link to the current page in it. */
   versions: ComputedRef<VersionLink[]>
+  /**
+   * Puts a route without the site base into the current version, with
+   * `withVersion()`. Themes run configured links such as `nav` through it.
+   */
+  withVersion: (link: string) => string
+  /** Takes the version segment off a route, with `withoutVersion()`. */
+  withoutVersion: (path: string) => string
 }
 
 /**
@@ -47,5 +55,15 @@ export function useVersion(): VersionContext {
     router.currentRoute.value.path,
     versions.value,
   ))
-  return { enabled, version, versions }
+  return {
+    enabled,
+    version,
+    versions,
+    withVersion: link => withVersion(
+      link,
+      resolveVersionIndex(router.currentRoute.value.path, siteData),
+      siteData,
+    ),
+    withoutVersion: path => withoutVersion(path, siteData),
+  }
 }

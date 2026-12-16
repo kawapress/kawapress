@@ -1,4 +1,4 @@
-import type { LocaleConfig } from 'kawapress'
+import type { LocaleConfig, ResolvedVersionsConfig } from 'kawapress'
 import type { MarkdownPageScope, SitePage } from 'kawapress/generator'
 import type { Dirent } from 'node:fs'
 import type { HmrContext, ModuleNode, Plugin, ViteDevServer } from 'vite'
@@ -26,6 +26,8 @@ export interface NagiSidebarMetaPluginOptions {
   themeConfig?: object | undefined
   /** `locales` of the site config, which can each declare their own sidebar. */
   locales?: Readonly<Record<string, LocaleConfig>> | undefined
+  /** `versions` of the site config, which scope a hand-written sidebar to version-free routes. */
+  versions?: ResolvedVersionsConfig | undefined
 }
 
 export function nagiSidebarMetaPlugin(options: NagiSidebarMetaPluginOptions): Plugin {
@@ -33,6 +35,7 @@ export function nagiSidebarMetaPlugin(options: NagiSidebarMetaPluginOptions): Pl
     ...options.scope,
     themeConfig: options.themeConfig,
     locales: options.locales,
+    versions: options.versions,
   }
   /**
    * Pages and tags of the module as the browser last received them, so editing

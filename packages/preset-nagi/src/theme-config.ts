@@ -23,6 +23,15 @@ declare module 'kawapress' {
     outlineExpandLabel?: string
     returnToTopLabel?: string
     langMenuLabel?: string
+    /** Accessible name of the version menu. */
+    versionMenuLabel?: string
+    /**
+     * Notice at the top of a page of an earlier version. `{label}` is the
+     * version of the page, `{latest}` the latest version.
+     */
+    outdatedVersionNotice?: string
+    /** Text of the notice's link to the same page in the latest version. */
+    latestVersionLinkText?: string
     appearanceLabel?: string
     previousPageLabel?: string
     nextPageLabel?: string
@@ -64,6 +73,9 @@ export interface ResolvedNagiThemeConfig extends Required<Pick<ThemeConfig, | 's
   | 'outlineExpandLabel'
   | 'returnToTopLabel'
   | 'langMenuLabel'
+  | 'versionMenuLabel'
+  | 'outdatedVersionNotice'
+  | 'latestVersionLinkText'
   | 'appearanceLabel'
   | 'previousPageLabel'
   | 'nextPageLabel'
@@ -87,6 +99,9 @@ const EN_THEME_CONFIG: ResolvedNagiThemeConfig = {
   outlineExpandLabel: 'Expand page outline',
   returnToTopLabel: 'Return to top',
   langMenuLabel: 'Change language',
+  versionMenuLabel: 'Change version',
+  outdatedVersionNotice: 'You are reading the docs for {label}. The latest version is {latest}.',
+  latestVersionLinkText: 'Go to the latest version',
   appearanceLabel: 'Toggle light and dark mode',
   previousPageLabel: 'Previous page',
   nextPageLabel: 'Next page',
@@ -107,6 +122,9 @@ const ZH_THEME_CONFIG: ResolvedNagiThemeConfig = {
   outlineExpandLabel: '展开本页目录',
   returnToTopLabel: '返回顶部',
   langMenuLabel: '切换语言',
+  versionMenuLabel: '切换版本',
+  outdatedVersionNotice: '你正在阅读 {label} 的文档，最新版本是 {latest}。',
+  latestVersionLinkText: '前往最新版本',
   appearanceLabel: '切换明暗模式',
   previousPageLabel: '上一篇',
   nextPageLabel: '下一篇',
@@ -135,6 +153,9 @@ export function resolveNagiThemeConfig(
     outlineExpandLabel: config.outlineExpandLabel ?? defaults.outlineExpandLabel,
     returnToTopLabel: config.returnToTopLabel ?? defaults.returnToTopLabel,
     langMenuLabel: config.langMenuLabel ?? defaults.langMenuLabel,
+    versionMenuLabel: config.versionMenuLabel ?? defaults.versionMenuLabel,
+    outdatedVersionNotice: config.outdatedVersionNotice ?? defaults.outdatedVersionNotice,
+    latestVersionLinkText: config.latestVersionLinkText ?? defaults.latestVersionLinkText,
     appearanceLabel: config.appearanceLabel ?? defaults.appearanceLabel,
     previousPageLabel: config.previousPageLabel ?? defaults.previousPageLabel,
     nextPageLabel: config.nextPageLabel ?? defaults.nextPageLabel,

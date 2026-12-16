@@ -16,6 +16,7 @@ import DocToolbar from './DocToolbar.vue'
 import Home from './Home.vue'
 import NavigationProgress from './NavigationProgress.vue'
 import OsScroll from './OsScroll.vue'
+import OutdatedVersionNotice from './OutdatedVersionNotice.vue'
 import OutlineAside from './OutlineAside.vue'
 
 const site = useSite()
@@ -137,6 +138,7 @@ useHead(() => ({
         />
         <OsScroll ref="docScroll" class="nagi-main__scroll">
           <div class="nagi-main__content">
+            <OutdatedVersionNotice />
             <KawaOutlet name="doc">
               <article class="nagi-doc">
                 <RouterView />

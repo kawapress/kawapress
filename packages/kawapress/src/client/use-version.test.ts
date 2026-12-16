@@ -44,9 +44,13 @@ describe('useVersion', () => {
     expect(context.versions.value.map(version => version.link))
       .toEqual(['/docs/guide/start', '/docs/v1/guide/start', 'https://v0.example.com/'])
 
+    expect(context.withVersion('/guide/other#a')).toBe('/v1/guide/other#a')
+    expect(context.withoutVersion('/v1/guide/start')).toBe('/guide/start')
+
     currentRoute.value = { path: '/en/guide/start', fullPath: '/en/guide/start' } as Route
     expect(context.version.value?.latest).toBe(true)
     expect(context.versions.value[1].link).toBe('/docs/en/v1')
+    expect(context.withVersion('/en/guide/other')).toBe('/en/guide/other')
     app.unmount()
   })
 })

@@ -6,6 +6,7 @@ import LanguageMenu from './LanguageMenu.vue'
 import NavLinks from './NavLinks.vue'
 import OsScroll from './OsScroll.vue'
 import SocialLinks from './SocialLinks.vue'
+import VersionMenu from './VersionMenu.vue'
 
 const emit = defineEmits<{
   close: []
@@ -31,6 +32,7 @@ onMounted(() => {
     <OsScroll class="nagi-nav-screen__scroll">
       <div class="nagi-nav-screen__body">
         <NavLinks variant="list" @navigate="emit('close')" />
+        <VersionMenu variant="list" @navigate="emit('close')" />
         <LanguageMenu variant="list" @navigate="emit('close')" />
         <div class="nagi-nav-screen__actions">
           <AppearanceSwitch />

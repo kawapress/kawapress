@@ -1,18 +1,21 @@
 import type { LlmsSection, LlmsSectionsContext } from '@kawapress/plugin-llms'
 import type { NagiSidebarConfig, NagiSidebarItem, SidebarPage } from './sidebar'
-import { resolveLocaleIndex } from 'kawapress'
+import { resolveLocaleIndex, withoutVersion, withVersion } from 'kawapress'
 import { resolveMarkdownPageScope } from 'kawapress/generator'
 import { createSidebar, isDocumentPage, resolveConfiguredSidebar } from './sidebar'
 import { loadSidebarMeta } from './sidebar-meta-plugin'
+import { mapSidebarLinks } from './sidebar-version'
 
 /**
  * The `llms.txt` sections of a nagi site: the top-level groups of the sidebar
- * a reader of that locale sees, hand-written or automatic, in sidebar order.
+ * a reader of that locale and version sees, hand-written or automatic, in
+ * sidebar order. An earlier version reads the hand-written sidebar with its
+ * links put into that version, like the sidebar on its pages.
  */
 export async function nagiLlmsSections(
   context: LlmsSectionsContext,
 ): Promise<LlmsSection[]> {
-  const { locale, site } = context
+  const { locale, site, version } = context
   const localeKeys = Object.keys(site.locales)
   const themeConfig = {
     ...site.themeConfig,
@@ -20,18 +23,23 @@ export async function nagiLlmsSections(
   } as { sidebar?: NagiSidebarConfig }
   const sidebar = themeConfig.sidebar
 
-  const items = configuredItems(sidebar, locale, localeKeys)
+  const items = mapSidebarLinks(
+    configuredItems(sidebar, locale, localeKeys),
+    link => withVersion(link, version, site),
+  )
   const automaticPages: Record<string, SidebarPage> = {}
   for (const page of context.pages) {
     const entry = sidebarPage(page.title, page.pageData.frontmatter.layout)
-    if (resolveConfiguredSidebar(sidebar, page.routePath) === undefined && isDocumentPage(entry)) {
+    const latestRoute = withoutVersion(page.routePath, site)
+    if (resolveConfiguredSidebar(sidebar, latestRoute) === undefined && isDocumentPage(entry)) {
       automaticPages[page.routePath] = entry
     }
   }
   if (Object.keys(automaticPages).length > 0) {
     const meta = await loadSidebarMeta(resolveMarkdownPageScope(site).sourceRoot)
+    const localePrefix = locale === 'root' ? '' : `/${locale}`
     items.push(...createSidebar(automaticPages, {
-      base: locale === 'root' ? '' : `/${locale}`,
+      base: version === undefined ? localePrefix : `${localePrefix}/${version}`,
       meta,
     }))
   }

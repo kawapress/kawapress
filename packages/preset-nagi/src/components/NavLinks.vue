@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useRoute, useSite, withBase } from 'kawapress/client'
+import { useRoute, useSite, useVersion, withBase } from 'kawapress/client'
 import { useNagiThemeConfig } from '../composables/useNagiThemeConfig'
 import { isNavItemActive } from '../nav'
 
@@ -16,6 +16,7 @@ const emit = defineEmits<{
 const site = useSite()
 const route = useRoute()
 const theme = useNagiThemeConfig()
+const { withVersion, withoutVersion } = useVersion()
 </script>
 
 <template>
@@ -29,10 +30,10 @@ const theme = useNagiThemeConfig()
     <a
       v-for="item in theme.nav"
       :key="item.link"
-      :href="withBase(item.link, site.base)"
+      :href="withBase(withVersion(item.link), site.base)"
       class="nagi-nav-links__link"
-      :class="{ 'is-active': isNavItemActive(item, route.path) }"
-      :aria-current="isNavItemActive(item, route.path) ? 'page' : undefined"
+      :class="{ 'is-active': isNavItemActive(item, withoutVersion(route.path)) }"
+      :aria-current="isNavItemActive(item, withoutVersion(route.path)) ? 'page' : undefined"
       @click="emit('navigate')"
     >
       {{ item.text }}

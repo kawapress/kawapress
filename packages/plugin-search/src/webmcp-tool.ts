@@ -1,8 +1,8 @@
 import type { WebMcpTool } from 'kawapress'
 import type { LocalSearchResult } from './search'
-import { resolveLocaleIndex } from 'kawapress/client'
 import { createSearchExcerpt } from './search-highlight'
-import { loadLocalSearchIndex, searchIndexLocales } from './search-index-loader'
+import { loadLocalSearchIndex, searchIndexLocales, searchScopeOf } from './search-index-loader'
+import { searchScopeKey } from './search-scope'
 
 const DEFAULT_LIMIT = 10
 const MAX_LIMIT = 20
@@ -20,8 +20,9 @@ export interface SearchDocsResult {
 }
 
 /**
- * The `search_docs` WebMCP tool: full-text search over the local index of a
- * locale, the current one unless the agent names another. Input an agent can
+ * The `search_docs` WebMCP tool: full-text search over the local index of the
+ * current locale and version; an agent can name another locale of the same
+ * version. Input an agent can
  * fix is answered with `{ error }`.
  */
 export function createSearchDocsTool(currentPath: () => string): WebMcpTool {
@@ -53,8 +54,11 @@ export function createSearchDocsTool(currentPath: () => string): WebMcpTool {
       if (locale !== undefined && (typeof locale !== 'string' || !locales.includes(locale))) {
         return { error: `Unknown locale ${JSON.stringify(locale)}. Use one of: ${locales.join(', ')}.` }
       }
+      const current = searchScopeOf(currentPath())
+      const slash = current.indexOf('/')
+      const version = slash === -1 ? undefined : current.slice(slash + 1)
       const index = await loadLocalSearchIndex(
-        typeof locale === 'string' ? locale : resolveLocaleIndex(currentPath(), locales),
+        typeof locale === 'string' ? searchScopeKey(locale, version) : current,
       )
       const hits = index.search(query.trim()).slice(0, limit) as LocalSearchResult[]
       return { results: hits.map(hit => toResult(hit, query)) }
