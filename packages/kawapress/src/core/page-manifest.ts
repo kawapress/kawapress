@@ -35,7 +35,7 @@ export type PrefetchScope = 'page' | 'all'
 export interface PageLoader {
   (): Promise<PageModule>
   /**
-   * Fetches files of the page ahead of a navigation, at the lowest priority and
+   * Fetches files of the page ahead of a navigation, at a low priority and
    * without running them: `'page'` the page chunk alone, `'all'` also the extra
    * JS and CSS the page needs. Only the browser of a build has files to fetch; a
    * dev server compiles a page when it is opened.

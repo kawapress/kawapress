@@ -93,7 +93,7 @@ test('a page whose link is in view is fetched before the reader clicks it', asyn
   await prefetched
   await expect(page.locator('article h1')).toContainText('快速开始')
   expect(
-    await page.locator('link[rel="prefetch"]').evaluateAll(
+    await page.locator('link[rel="modulepreload"][fetchpriority="low"]').evaluateAll(
       (links, pattern) => links.some(link => new RegExp(pattern).test((link as HTMLLinkElement).href)),
       pageChunkPattern(routing).source,
     ),

@@ -22,7 +22,7 @@ KawaPress 不依赖 `vue-router`。Core 自带一套只覆盖文档站需求的�
 /** 一个页面：加载函数，只在 Core 内部使用。 */
 interface PageLoader {
   (): Promise<PageModule>
-  /** 提前把页面的文件取回缓存，不执行；'page' 只取页面 chunk，'all' 连同额外 JS 与 CSS。只有 build 模式的浏览器端提供 */
+  /** 提前取回页面的文件，不执行；'page' 只取页面 chunk，'all' 连同额外 JS 与 CSS。只有 build 模式的浏览器端提供 */
   prefetch?: (scope: 'page' | 'all') => void
 }
 
@@ -124,13 +124,14 @@ interface Router {
 
 ### 3.3 链接预取
 
-弱网下一次站内跳转的等待几乎全是网络往返：页面 chunk 的中位数不到 2 KB gzip，慢的是延迟而不是体积。所以浏览器端在读者点击之前就把目标页面的文件取回缓存，点击时直接命中。实现在 `client/router/link-prefetcher.ts`，判定“这个链接是不是站内页面”与链接拦截共用 `client/router/internal-link.ts` 的 `resolveInternalLink()`。
+弱网下一次站内跳转的等待几乎全是网络往返：页面 chunk 的中位数不到 2 KB gzip，慢的是延迟而不是体积。所以浏览器端在读者点击之前就把目标页面的文件取回，点击时不再等网络。实现在 `client/router/link-prefetcher.ts`，判定“这个链接是不是站内页面”与链接拦截共用 `client/router/internal-link.ts` 的 `resolveInternalLink()`。
 
 - 两种触发方式，取多少与把握成正比：
   - **进入视口**是猜测，只取页面 chunk：每次跳转提交后（含首屏），等浏览器空闲（`requestIdleCallback`）再用 `IntersectionObserver` 观察文档里的链接，进入视口的站内链接预取一次。页面 chunk 在任何站点都很小；页面表记录的额外 JS 与 CSS 可以很大（图表库、编辑器），不为一个只是被看见的链接下载，“没用到某个功能的页面不为它付费”因此继续成立。
   - **表达意图**取页面需要的全部文件（页面 chunk、额外 JS、额外 CSS，与导航加载的集合一致）：`pointerover`、`touchstart`、`focusin` 在 `window` 上统一监听，命中站内链接立即预取。它同时覆盖跳转之后才出现的链接（下拉菜单、搜索结果、展开的侧边栏分组）。
 - 当前页面自身不预取。每个文件只请求一次，导航已经加载过的不再预取。
-- 用 `<link rel="prefetch">` 发起：浏览器以最低优先级请求，排在当前页面自身的资源之后，结果进入 HTTP 缓存，之后的 `import()` 与样式表直接命中。不支持 `prefetch` 的浏览器（`relList.supports('prefetch')` 为假）退回 `modulepreload`（JS）与 `preload`（CSS）。
+- JS 用 `<link rel="modulepreload" fetchpriority="low">` 预取，与导航时为额外 JS 插入的 `modulepreload` 共用同一份去重记录。浏览器把取回的模块放进当前文档的模块表，之后的 `import()` 直接从模块表取，不发任何请求，与服务器的缓存头无关。不用 `<link rel="prefetch">` 的原因：它只写 HTTP 缓存，资源以 `max-age=0, must-revalidate` 提供时（Cloudflare Pages 的 `*.pages.dev`、Netlify 等的默认值），点击后仍要回服务器重新验证一次，而弱网下这一次往返正是全部等待（在 Cloudflare Pages 预览站实测：预取前后切页耗时不变）。`fetchpriority="low"` 让预取排在当前页面自身的资源之后。
+- CSS 无法在不作用于当前页面的前提下提前就绪，只用 `<link rel="prefetch" as="style">` 预热 HTTP 缓存：省下下载，在允许缓存的托管上连请求也省下。不支持 `prefetch` 的浏览器（`relList.supports('prefetch')` 为假）退回 `preload`。
 - 读者开启了省流量（`navigator.connection.saveData`）或处于 2G 网络（`effectiveType` 含 `2g`）时整个预取不安装：前者是读者明确的选择，后者每个额外请求都会拖慢正在看的页面。
 - dev 模式的页面表没有 `prefetch`，预取不产生任何请求：dev server 的页面在打开时才编译。
 - 不提供关闭预取的配置项，出现真实需求时再加。

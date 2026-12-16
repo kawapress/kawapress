@@ -7,8 +7,8 @@ import { PAGE_TABLE_META } from '../core/page-manifest'
 const styleLoads = new Map<string, Promise<void>>()
 /** Module preloads already inserted by the router. */
 const preloadedModules = new Set<string>()
-/** Files already fetched ahead of a navigation. */
-const prefetchedFiles = new Set<string>()
+/** Stylesheets already fetched ahead of a navigation. */
+const prefetchedStyles = new Set<string>()
 
 /** URL of the page table, taken from the `<meta>` the prerendered HTML carries. */
 export function readPageTableUrl(doc: Document = document): string {
@@ -74,13 +74,13 @@ export function createPageLoader(
     return await import(/* @vite-ignore */ url) as PageModule
   }
   load.prefetch = (scope) => {
-    prefetchFile(url, 'script', doc)
+    preloadModule(url, doc, 'low')
     if (scope === 'all') {
       for (const href of scripts) {
-        prefetchFile(href, 'script', doc)
+        preloadModule(href, doc, 'low')
       }
       for (const href of styles) {
-        prefetchFile(href, 'style', doc)
+        prefetchStyle(href, doc)
       }
     }
   }
@@ -88,39 +88,21 @@ export function createPageLoader(
 }
 
 /**
- * Ask the browser to fetch a file it will need for a later navigation. A
- * `prefetch` link is fetched at the lowest priority, behind everything the
- * current page asks for, and lands in the HTTP cache where the later `import()`
- * or stylesheet finds it. Browsers without `prefetch` get the closest hint they
- * do support.
+ * Insert a module preload once. The browser keeps the fetched module in the
+ * module map of the document, so the later `import()` finds it there without
+ * asking the network, whatever the server says about caching. That is what
+ * makes a page fetched ahead of a click open at once even on a host that serves
+ * its assets with `max-age=0`; a `prefetch` link only fills the HTTP cache and
+ * would still pay a round trip to revalidate.
+ *
+ * `priority` is `'low'` for a file nobody asked for yet, which keeps it behind
+ * everything the current page loads.
  */
-export function prefetchFile(
+export function preloadModule(
   href: string,
-  kind: 'script' | 'style',
   doc: Document = document,
+  priority?: 'low',
 ): void {
-  if (prefetchedFiles.has(href) || preloadedModules.has(href) || styleLoads.has(href)) {
-    return
-  }
-  prefetchedFiles.add(href)
-
-  const link = doc.createElement('link')
-  if (link.relList.supports('prefetch')) {
-    link.rel = 'prefetch'
-  }
-  else if (kind === 'script') {
-    link.rel = 'modulepreload'
-  }
-  else {
-    link.rel = 'preload'
-  }
-  link.as = kind
-  link.href = href
-  doc.head.append(link)
-}
-
-/** Insert a module preload once; the later `import()` reuses it. */
-export function preloadModule(href: string, doc: Document = document): void {
   if (preloadedModules.has(href)) {
     return
   }
@@ -128,7 +110,31 @@ export function preloadModule(href: string, doc: Document = document): void {
   if (findLink(doc, 'modulepreload', href)) {
     return
   }
-  doc.head.append(createLink(doc, 'modulepreload', href))
+  const link = createLink(doc, 'modulepreload', href)
+  if (priority) {
+    link.setAttribute('fetchpriority', priority)
+  }
+  doc.head.append(link)
+}
+
+/**
+ * Ask the browser to fetch a stylesheet a later navigation will need, at the
+ * lowest priority. A stylesheet cannot be held ready the way a module can
+ * without applying it to the current page, so this only warms the HTTP cache:
+ * the navigation saves the download, and on a host that lets assets be cached
+ * the request as well. Browsers without `prefetch` get a `preload` instead.
+ */
+export function prefetchStyle(href: string, doc: Document = document): void {
+  if (prefetchedStyles.has(href) || styleLoads.has(href)) {
+    return
+  }
+  prefetchedStyles.add(href)
+
+  const link = doc.createElement('link')
+  link.rel = link.relList.supports('prefetch') ? 'prefetch' : 'preload'
+  link.as = 'style'
+  link.href = href
+  doc.head.append(link)
 }
 
 /**
