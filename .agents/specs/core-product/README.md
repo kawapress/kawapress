@@ -838,7 +838,7 @@ nagi 的 `doc` 使用固定视口应用壳：NavBar 下方由 Sidebar 与正文�
 
 nagi 在视口顶部显示一条 2px 的加载进度条（`.nagi-progress`，品牌色，层级 `--nagi-z-progress` 高于侧边栏抽屉），所有 layout 都有，包括 `layout: false`。它只跟随 `router.pendingRoute`：页面开始加载 120 ms 后仍未到达才出现，已在缓存里的页面不会让它闪一下；出现后先快后慢地增长到九成，页面到达时补满并淡出；读者在等待中改点另一个链接时进度条保持不动。它是纯视觉提示，带 `aria-hidden="true"`，`prefers-reduced-motion` 下没有增长动画。
 
-nagi 页面标签：frontmatter `tags` 是非空字符串数组（类型与 iori 的同名字段完全一致，两个 Preset 的类型增强可以共存），用来标出「新」「实验性」「已废弃」这类页面状态。内置四个关键词：`new`（tip，新 / New）、`beta`（warning，Beta）、`experimental`（warning，实验性 / Experimental）、`deprecated`（danger，已废弃 / Deprecated）；其他字符串原样显示，类型为 info。`themeConfig.tags` 是按标签名索引的 `{ text?, type? }`，可以改内置标签的文字或颜色，也可以给自定义标签起显示名和类型；它随 locale `themeConfig` 浅合并（locale 写了 `tags` 就整体替换顶层的 `tags`），所以内置文字按当前 locale 的 `lang` 取中文或英文、其他语言回退英文，自定义文字写在各 locale 里。标签出现在两处：
+nagi 页面标签：frontmatter `tags` 是字符串数组，每项为非空字符串、重复的名字只显示一次（类型与 iori 的同名字段完全一致，两个 Preset 的类型增强可以共存），用来标出「新」「实验性」「已废弃」这类页面状态。内置四个关键词：`new`（tip，新 / New）、`beta`（warning，Beta）、`experimental`（warning，实验性 / Experimental）、`deprecated`（danger，已废弃 / Deprecated）；其他字符串原样显示，类型为 info。`themeConfig.tags` 是按标签名索引的 `{ text?, type? }`，可以改内置标签的文字或颜色，也可以给自定义标签起显示名和类型；它随 locale `themeConfig` 浅合并（locale 写了 `tags` 就整体替换顶层的 `tags`），所以内置文字按当前 locale 的 `lang` 取中文或英文、其他语言回退英文，自定义文字写在各 locale 里。标签出现在两处：
 
 - 标题下：nagi Runtime Plugin 用 `prependToOutlet('doc.under-title', …)` 放一行标签，排在 LLMS 等插件按钮之前；页面没有标签时不渲染任何节点。SSG-MD 不输出它。
 - 侧边栏：链接指向的页面带标签时，在链接文字后显示小号标签，自动侧边栏与 `themeConfig.sidebar` 手写侧边栏一致，桌面与移动抽屉一致。手写条目可以写 `tags` 覆盖目标页面的标签，写 `[]` 不显示。标签是链接文字的一部分，读屏读作「快速开始 新」。
