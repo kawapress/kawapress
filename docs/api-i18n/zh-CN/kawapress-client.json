@@ -150,6 +150,10 @@
       "original": "Route the app currently shows. Read it through `useRoute()` in components.",
       "text": "应用当前显示的路由。在组件里用 `useRoute()` 读取。"
     },
+    "member.pendingRoute": {
+      "original": "Route whose page is being fetched, `null` while nothing is loading. A navigation shows the current page until the next one has arrived, so this is what a theme watches to tell the reader that the click was taken.",
+      "text": "正在取回页面的目标路由，没有页面在加载时为 `null`。导航期间屏幕上仍是当前页面，直到下一页到达，所以主题靠它告诉读者「点击已经生效」。"
+    },
     "member.push": {
       "original": "Navigates to `to` and adds a history entry.",
       "text": "跳转到 `to`，并新增一条历史记录。"

@@ -67,6 +67,41 @@
   min-height: 0;
 }
 
+/*
+ * Shown while the page of a navigation is still on its way. It grows quickly at
+ * first and ever more slowly after that, so it never claims to be done before
+ * the page is, and completes as it fades out.
+ */
+.nagi-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: var(--nagi-z-progress);
+  height: 2px;
+  background: var(--nagi-c-brand-1);
+  transform: scaleX(0.9);
+  transform-origin: left;
+  pointer-events: none;
+}
+
+.nagi-progress-enter-from {
+  transform: scaleX(0);
+}
+
+.nagi-progress-enter-active {
+  transition: transform 10s cubic-bezier(0.1, 0.7, 0.1, 1);
+}
+
+.nagi-progress-leave-active {
+  transition:
+    transform 0.2s ease-out,
+    opacity 0.2s ease-out 0.1s;
+}
+
+.nagi-progress-leave-to {
+  opacity: 0;
+  transform: scaleX(1);
+}
+
 .nagi-nav-bar {
   position: relative;
   z-index: var(--nagi-z-nav);

@@ -15,6 +15,7 @@ function createFakeRouter(): Router {
   }
   return {
     currentRoute: { value: route } as Router['currentRoute'],
+    pendingRoute: { value: null } as Router['pendingRoute'],
     push: async () => {},
     replace: async () => {},
     beforeEach: () => () => {},

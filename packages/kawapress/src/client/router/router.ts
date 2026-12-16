@@ -32,10 +32,12 @@ export interface CreateRouterOptions {
   /**
    * Called when the page module of a navigation cannot be loaded, typically a
    * stale page table after a redeploy. The navigation is then abandoned and the
-   * current page stays. Without this hook the error is rethrown, which is what a
-   * server render wants.
+   * current page stays. Returns whether the browser is leaving for a fresh
+   * document, in which case the route stays pending until that document takes
+   * over. Without this hook the error is rethrown, which is what a server render
+   * wants.
    */
-  onPageLoadError?: (error: unknown, to: Route) => void
+  onPageLoadError?: (error: unknown, to: Route) => boolean
 }
 
 /**
@@ -53,6 +55,7 @@ export function createRouter({
 }: CreateRouterOptions): AppRouterInstance {
   const currentRoute = shallowRef<Route>(resolveRoute(history.location(), pages))
   const page = shallowRef<Component | null>(null)
+  const pendingRoute = shallowRef<Route | null>(null)
   const guards: RouteGuard[] = []
   const hooks: RouteHook[] = []
   /** Counter that makes the latest navigation win over slower earlier ones. */
@@ -73,9 +76,14 @@ export function createRouter({
     const started = ++revision
 
     if (!await runGuards(to, from, started)) {
+      // A cancelled navigation still replaced the one before it, whose page is
+      // no longer awaited. A superseded one leaves the state to its successor.
+      if (started === revision) {
+        pendingRoute.value = null
+      }
       return
     }
-    // A guard may be asynchronous; a newer navigation may have started since.
+    // A newer navigation may have started while the guards were awaited.
     if (started !== revision) {
       return
     }
@@ -84,6 +92,7 @@ export function createRouter({
     // Same path means a query- or hash-only change: do not load the page again.
     if (to.path !== from.path || component === null) {
       let loaded: Component | null
+      pendingRoute.value = to
       try {
         loaded = await loadPage(to.path, pages)
       }
@@ -94,16 +103,22 @@ export function createRouter({
         // A page the table does not have is a not-found page, not a failure; only
         // a chunk that could not be fetched lands here.
         if (recover === 'reload' && onPageLoadError) {
-          onPageLoadError(error, to)
+          // The route stays pending when the document is replaced: the reader
+          // keeps seeing that the page is on its way until the new HTML arrives.
+          if (!onPageLoadError(error, to)) {
+            pendingRoute.value = null
+          }
           return
         }
+        pendingRoute.value = null
         throw error
       }
-      component = loaded
       if (started !== revision) {
         return
       }
+      component = loaded
     }
+    pendingRoute.value = null
 
     if (write !== 'none') {
       history[write](to.fullPath)
@@ -132,6 +147,7 @@ export function createRouter({
 
   return {
     currentRoute,
+    pendingRoute,
     page,
     enter: location => navigate(location, 'none', 'throw'),
     push: location => navigate(location, 'push', 'reload'),

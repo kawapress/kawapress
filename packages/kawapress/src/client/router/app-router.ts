@@ -5,6 +5,7 @@ import { resolveHydrationPlan } from '../../core/hydration-plan'
 import { NOT_FOUND_DOCUMENT_META } from '../../core/not-found'
 import { createBrowserHistory, createMemoryHistory } from './history'
 import { installLinkInterceptor } from './link-interceptor'
+import { installLinkPrefetcher } from './link-prefetcher'
 import { reloadDocument } from './reload'
 import { createRouter } from './router'
 
@@ -42,9 +43,11 @@ export function createAppRouter(pages: PageTable): AppRouter {
     // the deployment. Reload the target URL so the server answers with fresh
     // HTML instead of showing the not-found page for a page that exists.
     onPageLoadError: (error, to) => {
-      if (!reloadDocument(to.fullPath, site.base)) {
+      const reloading = reloadDocument(to.fullPath, site.base)
+      if (!reloading) {
         reportPageLoadError(error, to.path)
       }
+      return reloading
     },
   })
   // The served HTML only describes a path: static hosts ignore the query, the
@@ -57,6 +60,7 @@ export function createAppRouter(pages: PageTable): AppRouter {
     hasPage: path => Object.hasOwn(pages, path),
   })
   installLinkInterceptor(router, pages, site.base)
+  installLinkPrefetcher(router, pages, site.base)
 
   return {
     router,

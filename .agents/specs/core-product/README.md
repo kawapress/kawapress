@@ -47,6 +47,7 @@ KawaPress 期望成为一个更好的 VitePress，是由 Vue 社区成员自主�
 
 - 路由只做“公开路径 → 页面”的查表，页面表是纯数据，页面由一个统一加载函数取回。
 - 浏览器拿下地址栏的 URL 与历史记录，站内链接由一个全局点击拦截器交给路由；SSR 每次渲染只查表并加载一个页面。
+- 站内跳转在读者点击之前就开始：进入视口的站内链接提前取回页面 chunk，被指向、触摸或聚焦的链接提前取回页面需要的全部文件，都以低优先级进行，脚本取回后留在文档的模块表里，点击时不再发请求，与托管的缓存头无关；读者开启省流量或处于 2G 网络时不预取。仍需等待网络的跳转通过 `router.pendingRoute` 告诉主题“哪个页面正在路上”，由主题给出加载提示。
 - Markdown 文件路径直接决定路由；页面表进入浏览器，页面组件与 pageData 按需加载。
 - 公开 API 为 `useRoute()`、`useRouter()`、`RouterLink`、`RouterView` 与类型 `Route`、`Router`，Runtime Plugin 通过 `router(handler)` 拿到同一个 `Router`。名字与用法和 Vue Router 相同的部分保持相同，`beforeEach()` 返回 `false` 取消跳转。
 - 不提供嵌套路由、命名路由、动态参数、`addRoute()`、`getRoutes()`、别名、重定向、`scrollBehavior`、`isReady()` 与 `resolve()`。需要时再按真实需求增加。
@@ -815,6 +816,8 @@ nagi 通过 frontmatter 的 `layout` 区分页面：未填写时为 `doc`，`hom
 nagi 顶栏右侧的图标链接使用 VitePress 同款 `themeConfig.socialLinks`：每项为 `{ icon, link, ariaLabel? }`，`icon` 写 Simple Icons 名称（如 `github`、`discord`、`x`）或 `{ svg: '<svg>…</svg>' }`。各 locale 的 `themeConfig` 可以写自己的 `socialLinks`。图标名在构建期由 `@iconify-json/simple-icons` 解析成 SVG，只有站点实际用到的图标通过虚拟模块进入浏览器，首屏 SSR 就输出完整图标，不在运行时请求 iconify 服务；名称不存在、结构错误时构建直接报错。链接在新窗口打开，未写 `ariaLabel` 时以图标名作为可访问名称。nagi 不保留旧的 `githubUrl`，配置中出现该字段时报错并给出改写方式。
 
 nagi 的 `doc` 使用固定视口应用壳：NavBar 下方由 Sidebar 与正文滚动容器占满剩余高度，页面外壳和 `body` 不滚动，长正文只在右侧内容区域滚动；Sidebar 菜单过长时在自己的区域内滚动。桌面 Sidebar 的右侧分隔线可以拖拽，宽度范围为 `14rem` 至 `17rem`，默认与最大宽度均保持当前 `17rem`，因此用户只能缩窄 Sidebar 为正文腾出空间；宽度保存在浏览器并在首屏绘制前恢复，双击分隔线恢复默认，键盘方向键、Home 与 End 提供同等操作，移动端抽屉宽度不受影响。`doc` 不渲染 Footer。正文末尾根据当前已解析 Sidebar 的叶子链接顺序显示上一篇与下一篇，跨顶层分组时仍连续翻页；不显示 Edit this page on GitHub 或更新时间区域。`home` 与 `page` 在 nagi 自己的页面滚动容器内滚动并渲染 Footer；`page` 是不带正文排版与正文内边距的空白布局，主区域至少撑满滚动视口，页面根节点可直接撑满滚动区域，未命中页面按 `page` 布局处理。`themeConfig.footer: false` 关闭页脚。Footer 默认显示本地化的 MIT 许可与 KawaPress 驱动信息，年份由运行时当前年份生成：中文为“基于 MIT 许可发布”和“© {year} KawaPress 强力驱动”，英文为“Released under the MIT License”和“© {year} Powered by KawaPress”。
+
+nagi 在视口顶部显示一条 2px 的加载进度条（`.nagi-progress`，品牌色，层级 `--nagi-z-progress` 高于侧边栏抽屉），所有 layout 都有，包括 `layout: false`。它只跟随 `router.pendingRoute`：页面开始加载 120 ms 后仍未到达才出现，已在缓存里的页面不会让它闪一下；出现后先快后慢地增长到九成，页面到达时补满并淡出；读者在等待中改点另一个链接时进度条保持不动。它是纯视觉提示，带 `aria-hidden="true"`，`prefers-reduced-motion` 下没有增长动画。
 
 nagi 的主要滚动区域统一使用 `OsScroll`，配置 `os-theme-nagi`、离开时自动隐藏、轨道点击滚动和 6px 圆角滑块。`OsScroll` 是渐进增强：首屏与 hydration 期间是同一配色的 CSS 滚动条，hydration 完成后才按需加载 `overlayscrollbars` 并接管已有的滚动元素，因此 DOM 结构与滚动位置不依赖它是否已加载，SSR 与客户端输出始终一致。正文、Sidebar、Home/Page 页面不得暴露操作系统原生滚动条外观。代码块、浮层等无法包裹组件的嵌套原生滚动区使用同一套 CSS scrollbar fallback，颜色与深浅色主题变量保持一致。
 

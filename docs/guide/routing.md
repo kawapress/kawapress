@@ -272,6 +272,33 @@ export default nagi({
 
 地址栏里带有查询串或锚点时，例如 `/guide/routing?from=search#links`，静态托管仍然只按路径返回同一份 HTML，浏览器也不会把锚点发给服务器。所以 KawaPress 先按路径完成 hydration，再切换到地址栏里的完整 URL：地址栏始终是访客打开的那一条，历史记录不会多出一项，页面照常停在目标标题上。在这次切换之前，读取 `route.query` 与 `route.hash` 的代码看到的还是空值，切换之后才是真实值；需要它们参与首屏输出时，请放到 `watch` 或 `onMounted` 里读取。
 
+## 链接预取与加载提示 {#prefetch-and-loading}
+
+站内跳转要先取回目标页面的文件。网络慢的时候，这一次往返就是读者感受到的全部等待，所以 KawaPress 在点击之前就开始：
+
+- 站内链接滚动进视口后，浏览器会在空闲时提前取回它指向的页面。这一步只取页面本身那个很小的文件，页面额外依赖的脚本和样式不会因为链接被看见就下载。
+- 鼠标移到链接上、手指按下或用键盘聚焦到链接时，立即取回这个页面需要的全部文件。菜单和搜索结果里后出现的链接也靠这一条覆盖。
+
+预取的脚本以低优先级的 `<link rel="modulepreload">` 取回，排在当前页面自己的资源之后，每个文件只取一次。取回的脚本留在浏览器里随时可用，点击时不需要再发请求，所以不依赖托管服务怎么设置缓存。访客在浏览器里打开了省流量模式，或者处于 2G 网络时，KawaPress 不做任何预取。开发服务器里页面在打开时才编译，同样不预取。
+
+页面没来得及预取的那次跳转仍然要等网络。等待期间屏幕上是原来的页面，路由通过 `pendingRoute` 说明「哪个页面正在路上」。默认主题据此在视口顶部显示一条进度条：超过 120 毫秒页面还没到才出现，页面一到就消失。自己写主题或插件时可以直接读取它：
+
+```vue
+<script setup lang="ts">
+import { useRouter } from 'kawapress/client'
+
+const router = useRouter()
+</script>
+
+<template>
+  <p v-if="router.pendingRoute.value">
+    正在打开 {{ router.pendingRoute.value.path }}
+  </p>
+</template>
+```
+
+只改变查询串或锚点的跳转不需要加载页面，`pendingRoute` 始终是 `null`。
+
 ## 为什么自带路由 {#why-a-built-in-router}
 
 文档站的路由本质上是一张「路径 → 页面」的映射表，不需要匹配器、嵌套路由、命名路由或动态参数。KawaPress 因此没有引入 Vue Router，而是自带了一套只覆盖文档站需求的路由：页面表是纯数据，页面由一个统一的加载函数取回，URL 与浏览器历史由路由自己维护。
@@ -286,6 +313,8 @@ export default nagi({
 | 读取当前路由 | `useRoute()` 的 `path`、`fullPath`、`query`、`hash` |
 | 导航守卫 | `beforeEach()` 返回 `false` 取消本次跳转，`afterEach()` 在跳转完成后执行 |
 | 站内链接 | `RouterLink` 输出普通 `<a>`，全局点击拦截负责拦截站内跳转 |
+| 链接预取 | 进入视口或被指向的站内链接，目标页面会被提前取回 |
+| 加载状态 | `useRouter()` 的 `pendingRoute`：正在取回页面的目标路由，没有时为 `null` |
 | 页面容器 | `RouterView` 渲染当前页面，未命中时渲染 `NotFound` |
 
 不提供的能力：嵌套路由、命名路由、动态参数、`addRoute()`、`getRoutes()`、别名、守卫中返回新地址改跳、`scrollBehavior`、`isReady`、`resolve()`。这些能力在文档站里都不是必需的；需要时再按真实需求增加，而不是先背上一整套通用路由的复杂度。
