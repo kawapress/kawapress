@@ -4,7 +4,7 @@ import type { App, Component } from 'vue'
 import type { OutletItem, OutletName, OutletRegistry, OutletSlots } from '../../core/outlet'
 import { renderToString } from '@vue/server-renderer'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createApp, createSSRApp, defineComponent, h, nextTick } from 'vue'
+import { createApp, createSSRApp, defineComponent, h, nextTick, shallowRef } from 'vue'
 import { getOutletItems, OUTLET_NAMES } from '../../core/outlet'
 import { createOutletRenderStore, outletRegistryKey, outletRenderStoreKey } from '../outlet'
 import KawaOutlet from './KawaOutlet.vue'
@@ -157,6 +157,57 @@ describe('outlet rendering', () => {
     await nextTick()
 
     expect(warn).toHaveBeenCalledTimes(2)
+  })
+
+  it('does not warn when a page swap replaces one outlet with another', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const pageWithOutlet = (title: string): Component => defineComponent({
+      setup: () => () => h('article', [
+        h('h1', title),
+        h(KawaOutlet, { name: 'doc.under-title' }),
+      ]),
+    })
+    const pages = [pageWithOutlet('One'), pageWithOutlet('Two'), pageWithOutlet('Three')]
+    const current = shallowRef(pages[0])
+
+    mount(defineComponent({
+      setup: () => () => h('main', [h(current.value)]),
+    }))
+    await nextTick()
+
+    for (const page of [pages[1], pages[2], pages[0]]) {
+      current.value = page
+      await nextTick()
+    }
+
+    expect(document.querySelector('h1')!.textContent).toBe('One')
+    expect(warn).not.toHaveBeenCalled()
+  })
+
+  it('still warns when the page being navigated to renders an outlet twice', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const single = defineComponent({
+      setup: () => () => h(KawaOutlet, { name: 'doc' }),
+    })
+    const doubled = defineComponent({
+      setup: () => () => h('div', [
+        h(KawaOutlet, { name: 'doc' }),
+        h(KawaOutlet, { name: 'doc' }),
+      ]),
+    })
+    const current = shallowRef<Component>(single)
+
+    mount(defineComponent({
+      setup: () => () => h(current.value),
+    }))
+    await nextTick()
+    expect(warn).not.toHaveBeenCalled()
+
+    current.value = doubled
+    await nextTick()
+
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(warn.mock.calls[0][0]).toContain('"doc"')
   })
 
   it('does not warn when outlets are mounted one after another', async () => {

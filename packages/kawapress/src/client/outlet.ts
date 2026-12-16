@@ -17,9 +17,11 @@ export interface OutletRenderStore {
 }
 
 /**
- * Counts mounted outlets per app so a duplicated outlet warns once instead of
- * on every navigation, and stays silent on the server where every request
- * would repeat the same warning.
+ * Counts the outlets currently in the DOM per app, so a page that renders an
+ * outlet twice warns once instead of on every navigation, and the server, where
+ * every request would repeat the same warning, stays silent. Callers report an
+ * outlet once it is mounted and release it when its teardown starts, so the
+ * outgoing page of a navigation is never counted next to the incoming one.
  */
 export function createOutletRenderStore(): OutletRenderStore {
   const mountedCounts = new Map<OutletName, number>()
