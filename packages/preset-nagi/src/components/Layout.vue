@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useHead } from '@unhead/vue'
-import { RouterView, usePageData, useSite } from 'kawapress/client'
+import { RouterView, usePageData, useSite, useVersion } from 'kawapress/client'
 import { computed, getCurrentInstance, nextTick, provide, shallowRef, useTemplateRef, watch } from 'vue'
 import { createAppearanceInitializerScript } from '../appearance'
 import { nagiDocScrollKey } from '../composables/docScroll'
@@ -16,12 +16,13 @@ import DocToolbar from './DocToolbar.vue'
 import Home from './Home.vue'
 import NavigationProgress from './NavigationProgress.vue'
 import OsScroll from './OsScroll.vue'
-import OutdatedVersionNotice from './OutdatedVersionNotice.vue'
 import OutlineAside from './OutlineAside.vue'
+import { OutdatedVersionNotice } from './version-components'
 
 const site = useSite()
 const page = usePageData()
 const theme = useNagiThemeConfig()
+const { enabled: versionsEnabled } = useVersion()
 const pageOptions = computed(() => resolveNagiPageOptions(
   page.value?.frontmatter ?? {},
 ))
@@ -138,7 +139,7 @@ useHead(() => ({
         />
         <OsScroll ref="docScroll" class="nagi-main__scroll">
           <div class="nagi-main__content">
-            <OutdatedVersionNotice />
+            <OutdatedVersionNotice v-if="versionsEnabled" />
             <KawaOutlet name="doc">
               <article class="nagi-doc">
                 <RouterView />

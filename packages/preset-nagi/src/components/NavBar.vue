@@ -8,13 +8,13 @@ import NavLinks from './NavLinks.vue'
 import NavScreen from './NavScreen.vue'
 import SocialLinks from './SocialLinks.vue'
 import ThemeableImage from './ThemeableImage.vue'
-import VersionMenu from './VersionMenu.vue'
+import { VersionMenu } from './version-components'
 
 const site = useSite()
 const theme = useNagiThemeConfig()
 const route = useRoute()
 const screenOpen = shallowRef(false)
-const { withVersion } = useVersion()
+const { enabled: versionsEnabled, withVersion } = useVersion()
 /** Home of the current locale, in the version the reader is in. */
 const homeLink = computed(() => {
   const { link, base } = site.value
@@ -65,7 +65,7 @@ onUnmounted(() => {
           <NavLinks class="nagi-nav__links" />
           <div class="nagi-nav__controls nagi-nav__controls--desktop">
             <KawaOutlet name="layout.header.end">
-              <VersionMenu />
+              <VersionMenu v-if="versionsEnabled" />
               <LanguageMenu />
               <AppearanceSwitch />
               <SocialLinks />
