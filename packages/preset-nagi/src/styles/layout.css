@@ -380,6 +380,7 @@
 }
 
 .nagi-version-menu__external {
+  display: inline-block;
   width: 0.75rem;
   height: 0.75rem;
   margin-left: 0.25rem;
