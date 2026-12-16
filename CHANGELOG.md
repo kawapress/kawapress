@@ -6,6 +6,16 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.10.6] - 2026-12-16
+
+Published: `kawapress`, `create-kawapress` and `@kawapress/preset-nagi` 0.10.6.
+
+### Added
+
+- **kawapress**: internal links are prefetched. Once a link scrolls into view, the browser fetches the page file behind it while it is idle; pointing at a link, touching it or focusing it with the keyboard fetches everything that page needs, so a click no longer waits for the network. Nothing is prefetched for a visitor who turned on data saving or is on a 2G connection, and the dev server does not prefetch.
+- **kawapress**: `useRouter()` has a new `pendingRoute`, the route whose page is being fetched, or `null` while nothing is loading. Themes and plugins can use it to show loading feedback.
+- **preset-nagi**: a progress bar shows at the top of the viewport when a page has not arrived after 120 milliseconds, and leaves once the page is there.
+
 ## [2026-12-13] - preset-iori 0.5.1
 
 Published: `@kawapress/preset-iori` 0.5.1.
@@ -606,7 +616,8 @@ What changes for each kind of user:
 - The CSS target is a browser that supports `light-dark()`, so theme override tokens no longer lose their colors in production builds.
 - A release no longer fails when a version is already on npm.
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-12-13-iori-0.5.1...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.6...HEAD
+[0.10.6]: https://github.com/kawapress/kawapress/compare/v2026-12-13-iori-0.5.1...v0.10.6
 [2026-12-13-2]: https://github.com/kawapress/kawapress/compare/v2026-12-13-iori-plain-text...v2026-12-13-iori-0.5.1
 [2026-12-13]: https://github.com/kawapress/kawapress/compare/v2026-12-12-og-image...v2026-12-13-iori-plain-text
 [2026-12-12]: https://github.com/kawapress/kawapress/compare/v0.10.5...v2026-12-12-og-image

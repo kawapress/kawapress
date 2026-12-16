@@ -6,6 +6,16 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ## [Unreleased]
 
+## [0.10.6] - 2026-12-16
+
+发布：`kawapress`、`create-kawapress`、`@kawapress/preset-nagi` 0.10.6。
+
+### 新增
+
+- **kawapress**：站内链接预取。链接滚动进视口后，浏览器会在空闲时提前取回它指向的页面文件；鼠标移到链接上、手指按下或用键盘聚焦时，取回该页面需要的全部文件，点击后不用再等网络。访客开启了省流量模式或处于 2G 网络时不预取，开发服务器也不预取。
+- **kawapress**：`useRouter()` 新增 `pendingRoute`，值是正在取回页面的目标路由，没有页面在加载时为 `null`。主题和插件可以用它显示加载提示。
+- **preset-nagi**：页面超过 120 毫秒还没到达时，视口顶部显示一条进度条，页面到达后消失。
+
 ## [2026-12-13] - preset-iori 0.5.1
 
 发布：`@kawapress/preset-iori` 0.5.1。
@@ -606,7 +616,8 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 - CSS 目标浏览器改为原生支持 `light-dark()` 的版本，主题覆盖 Token 不再在生产构建中丢失颜色。
 - 发布时某个版本已经在 npm 上，不再让整次发布失败。
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-12-13-iori-0.5.1...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.6...HEAD
+[0.10.6]: https://github.com/kawapress/kawapress/compare/v2026-12-13-iori-0.5.1...v0.10.6
 [2026-12-13-2]: https://github.com/kawapress/kawapress/compare/v2026-12-13-iori-plain-text...v2026-12-13-iori-0.5.1
 [2026-12-13]: https://github.com/kawapress/kawapress/compare/v2026-12-12-og-image...v2026-12-13-iori-plain-text
 [2026-12-12]: https://github.com/kawapress/kawapress/compare/v0.10.5...v2026-12-12-og-image
