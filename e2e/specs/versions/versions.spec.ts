@@ -170,3 +170,12 @@ test('llms files of an earlier version live in its folder', async ({ request }) 
   expect(englishFull).toContain('Install version 1.')
   expect(englishFull).not.toContain('Install the latest version.')
 })
+
+test('page links in a .md of an earlier version stay in its .md files', async ({ request }) => {
+  const v1Page = await (await request.get(sitePath('/v1/guide/start.md'))).text()
+  expect(v1Page).toContain(`[配置](${sitePath('/v1/guide/config.md')})`)
+  expect(v1Page).toContain(`[同目录的配置](${sitePath('/v1/guide/config.md')})`)
+
+  const englishPage = await (await request.get(sitePath('/en/v1/guide/start.md'))).text()
+  expect(englishPage).toContain(`[config](${sitePath('/en/v1/guide/config.md')})`)
+})

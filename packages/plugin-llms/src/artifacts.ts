@@ -7,6 +7,7 @@ import type {
 } from './types'
 import { resolveLocaleIndex, resolveVersionIndex, withBase } from 'kawapress'
 import { createLlmsLabels } from './labels'
+import { markdownUrl } from './markdown-url'
 import { resolveSections, unsectionedPages } from './sections'
 import { normalizeMarkdown } from './ssg/html-to-markdown'
 
@@ -132,14 +133,14 @@ function enrichPage(page: RenderedPage, site: ResolvedSiteConfig): EnrichedPage 
   const order = typeof page.pageData.frontmatter.order === 'number'
     ? page.pageData.frontmatter.order
     : Number.POSITIVE_INFINITY
-  const outputPath = routeToMarkdownPath(page.routePath, locale)
+  const outputPath = markdownUrl(page.routePath, locale, '/').slice(1)
 
   return {
     ...page,
     description,
     locale,
     version,
-    markdownUrl: withBase(`/${outputPath}`, site.base),
+    markdownUrl: markdownUrl(page.routePath, locale, site.base),
     order,
     outputPath,
   }
@@ -312,19 +313,6 @@ function localeEntries(
     }
     return left.localeCompare(right)
   })
-}
-
-function routeToMarkdownPath(routePath: string, locale: string): string {
-  if (routePath === '/') {
-    return 'index.md'
-  }
-  if (locale !== 'root' && routePath === `/${locale}`) {
-    return `${locale}/index.md`
-  }
-  if (routePath.endsWith('/')) {
-    return `${routePath.slice(1)}index.md`
-  }
-  return `${routePath.slice(1)}.md`
 }
 
 /** The pages one `llms.txt` covers: a locale, in the latest or in an earlier version. */

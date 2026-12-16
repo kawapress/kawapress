@@ -1,5 +1,6 @@
 import type { PageBuildArtifact } from 'kawapress'
 import type { RenderedPage } from '../artifacts'
+import type { PageLinkContext } from './page-links'
 import { renderHtmlToMarkdown } from './html-to-markdown'
 
 export interface SsgMarkdownBundle {
@@ -17,8 +18,12 @@ export interface SsgMarkdownBundle {
 export async function renderMarkdownPages(
   bundle: SsgMarkdownBundle,
   pages: readonly PageBuildArtifact[],
+  site: PageLinkContext['site'],
 ): Promise<RenderedPage[]> {
   const output: RenderedPage[] = []
+  const markdownRoutes = new Set(pages
+    .filter(page => page.pageData.frontmatter.llms !== false)
+    .map(page => page.routePath))
   for (const page of pages) {
     if (page.pageData.frontmatter.llms === false) {
       continue
@@ -33,7 +38,12 @@ export async function renderMarkdownPages(
         routePath: page.routePath,
         sourcePath: page.sourcePath,
         pageData: page.pageData,
-        markdown: renderHtmlToMarkdown(rendered.html),
+        markdown: renderHtmlToMarkdown(rendered.html, {
+          routePath: page.routePath,
+          pagePath: page.pagePath,
+          site,
+          markdownRoutes,
+        }),
       })
     }
     catch (error) {

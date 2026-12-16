@@ -40,6 +40,8 @@ https://docs.example.com/kawapress/guide/start.md
 | `/en` | `/en/index.md` |
 | `/en/guide/start` | `/en/guide/start.md` |
 
+正文里指向站内其他页面的链接，在 `.md` 中会换成那些页面的 `.md` 地址，AI 工具顺着链接读下去，拿到的仍是 Markdown；外部链接和图片保持原样。
+
 开发服务器也会提供相同的地址。你可以在编写文档时打开这些链接，查看 AI 工具最终会读到什么。
 
 ## `llms.txt` 与 `llms-full.txt` {#llmstxt-and-llms-fulltxt}

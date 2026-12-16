@@ -6,6 +6,10 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Fixed
+
+- **plugin-llms**: links to other pages in a page's `.md` now point to those pages' `.md` files instead of their HTML. On an earlier version's pages, these links stay in that version, as they do in the HTML pages.
+
 ## [0.10.8] - 2026-12-16
 
 Published: `kawapress`, `create-kawapress` and `@kawapress/preset-nagi` 0.10.8, `@kawapress/plugin-code-block` 0.10.0, `@kawapress/plugin-llms` 0.11.0, `@kawapress/plugin-search` 0.11.0.

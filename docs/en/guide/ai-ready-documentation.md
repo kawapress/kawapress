@@ -40,6 +40,8 @@ After `kawapress build`, every page has a corresponding `.md` file.
 | `/en` | `/en/index.md` |
 | `/en/guide/start` | `/en/guide/start.md` |
 
+Links to other pages of the site point to those pages' `.md` files, so an AI tool that follows them keeps reading Markdown. External links and images stay as they are.
+
 The development server provides the same URLs. You can open them while writing to inspect exactly what an AI tool receives.
 
 ## `llms.txt` and `llms-full.txt` {#llmstxt-and-llms-fulltxt}

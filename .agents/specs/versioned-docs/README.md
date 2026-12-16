@@ -103,7 +103,7 @@ interface VersionContext {
 ## 五、插件
 
 - `@kawapress/plugin-search`：索引按「locale + 版本」拆成独立的懒加载模块（最新版本的键是 locale key，旧版本是 `<locale>/<版本>`），搜索只返回当前范围的结果；`search_docs` 工具同样默认当前范围。
-- `@kawapress/plugin-llms`：根下的 `llms.txt`、`llms-full.txt` 与目录全文只包含最新版本；每个旧版本在 `<locale 前缀>/<版本>/` 下输出自己的 `llms.txt` 与 `llms-full.txt`（标题后附版本名，例如 `# Docs (v1)`；旧版本不输出目录全文）。旧版本页面 `.md` 开头的提示指向该版本的 `llms.txt`。`sections(context)` 与 `llmsTxt(context)` 的上下文增加 `version`（旧版本的 path，最新版本为 `undefined`）。页面 `.md` 不变。nagi 传给 llms 的分组按同样的范围计算。
+- `@kawapress/plugin-llms`：根下的 `llms.txt`、`llms-full.txt` 与目录全文只包含最新版本；每个旧版本在 `<locale 前缀>/<版本>/` 下输出自己的 `llms.txt` 与 `llms-full.txt`（标题后附版本名，例如 `# Docs (v1)`；旧版本不输出目录全文）。旧版本页面 `.md` 开头的提示指向该版本的 `llms.txt`。`sections(context)` 与 `llmsTxt(context)` 的上下文增加 `version`（旧版本的 path，最新版本为 `undefined`）。页面 `.md` 里的站内页面链接与 HTML 一样留在当前版本，并指向目标页的 `.md`（规则见 `core-product` 7.9），例如 `/v1/guide/start.md` 里的 `/guide/config` 写成 `/v1/guide/config.md`。nagi 传给 llms 的分组按同样的范围计算。
 - `@kawapress/plugin-sitemap` 与其他插件不变。
 
 ## 六、文档与验证
@@ -111,7 +111,3 @@ interface VersionContext {
 - 新增指南页《版本化文档 / Versioned Docs》（中英文），放在《国际化》之后：目录结构、配置、链接自动改写、版本菜单与旧版本提示、与 i18n 的组合、搜索与 llms 的范围、外部版本。
 - E2E：新增 `e2e/fixtures/versions-site`（两个 locale、一个旧版本、一个外部版本），在 dev 与生产构建上验证：版本菜单与链接、缺页回退、旧版本提示、侧边栏范围、Markdown 链接改写、语言切换保留版本、搜索范围、llms 产物位置。
 - 文档站不启用版本（没有真实的旧版本），只在 fixture 中 dogfood。
-
-## 待确认事项
-
-- 旧版本页面的 `.md` 原样保留作者写下的链接，根绝对链接指向最新版本。SSG-MD 静态通道目前对所有页面都不改写链接（`core-product` 7.9 写的「内部页面链接指向最终 `.md`」尚未实现）；补上这一步时，旧版本页面的链接同时加上版本段。

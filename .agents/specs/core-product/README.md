@@ -637,7 +637,9 @@ Markdown source
 
 专用 SSR 使用 Vue 官方 server renderer，因此 Composition API、provide/inject、slot、异步 `setup()`、`onServerPrefetch` 与 Suspense 继续遵循普通 KawaPress SSR 语义；`onMounted` 不执行。渲染完成后，raw placeholder 直接恢复 Markdown，只有两个 placeholder 之间的动态 HTML 使用受控 serializer 转成 Markdown。非 disabled Teleport 的目标内容、弹窗、tooltip 和其他页面 UI 默认不进入正文；client-only 组件应提供明确 fallback。模块求值或 setup 顶层访问浏览器 API 仍按普通 SSR 规则报错，错误必须带页面 route，不能静默退回源文件或整页 HTML 转换。
 
-静态通道保留标题、强调、列表、表格、引用、代码 fence、fence meta、自定义容器、Alert 与 TeX 源语义，只统一换行和最终空行；它对链接、图片与 include 结果做定向改写：内部页面链接指向最终 `.md`，相对资源使用 Vite 最终可访问 URL，不能因目录 `index.md` 折叠路由而改变资源位置。Code Group 输出全部 panel，不把选中的单个 Tab 当成完整内容；Shiki 的高亮 span、代码复制 UI 与行号不进入 Markdown。
+静态通道保留标题、强调、列表、表格、引用、代码 fence、fence meta、自定义容器、Alert 与 TeX 源语义，只统一换行和最终空行；它对链接、图片与 include 结果做定向改写：内部页面链接指向最终 `.md`，相对资源使用 Vite 最终可访问 URL，不能因目录 `index.md` 折叠路由而改变资源位置。
+
+站内页面链接在两条通道里都改写为目标页 `.md` 的最终 URL（带站点 `base`，保留 query 与 hash），与 `llms.txt` 列出的地址同源（`markdownUrl()`）。静态通道处理作者写下的行内链接、链接引用定义与原生 `<a href>`，解析方式与 HTML 页面相同：相对链接从页面重写后的源路径（`pagePath`）出发；旧版本页面上以 `/` 开头的链接经 `withVersion()` 放进当前版本；locale 前缀保持作者所写。动态通道处理 Vue 渲染出的 `<a href>`，它们已带 `base` 与版本段，只去掉 `base` 后换算。只有目标是拥有 `.md` 的页面（未设置 `llms: false`）才改写；外部链接、`#` 锚点、资源文件与没有 `.md` 的页面保持原样，代码 fence 与行内代码中的内容不动。Code Group 输出全部 panel，不把选中的单个 Tab 当成完整内容；Shiki 的高亮 span、代码复制 UI 与行号不进入 Markdown。
 
 插件从 `@kawapress/plugin-llms/client` 公开 `SsgMarkdown` 组件。自定义 Vue 组件可以检查 `import.meta.env.SSG_MD`，在专用分支导入该组件直接交付 Markdown 字符串；这条显式适配优先于通用动态 HTML serializer。nagi、Code Group、Container、GitHub Alerts、Code Block 与 MathJax 等官方内容组件或语法必须提供稳定的 Markdown 语义，不能从 nagi 的视觉 DOM 和 CSS class 猜回内容。
 

@@ -1,9 +1,13 @@
+import type { PageLinkContext } from './page-links'
 import { NodeHtmlMarkdown } from 'node-html-markdown'
-import { parse } from 'node-html-parser'
+import { parse, TextNode } from 'node-html-parser'
 import {
   SSG_MD_RAW_ATTRIBUTE,
   SSG_MD_ROOT_ATTRIBUTE,
 } from '../constants'
+import { markdownLines } from './markdown-lines'
+import { rewriteMarkdownLinks } from './markdown-links'
+import { resolvePageMarkdownLink } from './page-links'
 
 const converter = new NodeHtmlMarkdown({
   bulletMarker: '-',
@@ -24,7 +28,12 @@ const converter = new NodeHtmlMarkdown({
     : base ?? { surroundingNewlines: 2 },
 })
 
-export function renderHtmlToMarkdown(html: string): string {
+/**
+ * Turns the SSG-MD render of a page into Markdown. With `links`, in-site page
+ * links of both channels point at the `.md` copies of their pages: the
+ * Markdown the author wrote and the links Vue rendered.
+ */
+export function renderHtmlToMarkdown(html: string, links?: PageLinkContext): string {
   const document = parse(html)
   const root = document.querySelector(`[${SSG_MD_ROOT_ATTRIBUTE}]`)
   if (!root) {
@@ -35,6 +44,21 @@ export function renderHtmlToMarkdown(html: string): string {
 
   for (const anchor of root.querySelectorAll('a.header-anchor')) {
     anchor.remove()
+  }
+  if (links) {
+    for (const anchor of root.querySelectorAll('a[href]')) {
+      const url = resolvePageMarkdownLink(anchor.getAttribute('href')!, links, 'rendered')
+      if (url !== undefined) {
+        anchor.setAttribute('href', url)
+      }
+    }
+    for (const raw of root.querySelectorAll(`[${SSG_MD_RAW_ATTRIBUTE}]`)) {
+      const markdown = rewriteMarkdownLinks(
+        raw.textContent,
+        href => resolvePageMarkdownLink(href, links, 'authored'),
+      )
+      raw.set_content(new TextNode(escapeHtmlText(markdown), raw))
+    }
   }
   const markdown = converter.translate(root.innerHTML)
   return normalizeMarkdown(markdown)
@@ -50,44 +74,20 @@ export function normalizeMarkdown(markdown: string): string {
 
 function collapseBlankLines(markdown: string): string {
   const output: string[] = []
-  let fence: { character: string, length: number } | undefined
-
-  for (const line of markdown.split('\n')) {
-    if (fence) {
+  for (const { line, code } of markdownLines(markdown)) {
+    if (code || line.trim()) {
       output.push(line)
-      if (isClosingFence(line, fence)) {
-        fence = undefined
-      }
-      continue
     }
-
-    const opening = line.match(/^\s*(`{3,}|~{3,})/)
-    if (opening) {
-      fence = {
-        character: opening[1][0],
-        length: opening[1].length,
-      }
-      output.push(line)
-      continue
+    else if (output.at(-1) !== '') {
+      output.push('')
     }
-
-    if (!line.trim()) {
-      if (output.at(-1) !== '') {
-        output.push('')
-      }
-      continue
-    }
-    output.push(line)
   }
-
   return output.join('\n')
 }
 
-function isClosingFence(
-  line: string,
-  fence: { character: string, length: number },
-): boolean {
-  const value = line.trim()
-  return value.length >= fence.length
-    && [...value].every(character => character === fence.character)
+function escapeHtmlText(text: string): string {
+  return text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
 }

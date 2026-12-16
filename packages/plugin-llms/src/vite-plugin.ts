@@ -149,6 +149,7 @@ async function serveDevArtifact(
   const rendered = await renderMarkdownPages(
     bundle,
     pages.filter(page => activeRoutes.has(page.routePath)),
+    options.getSite(),
   )
   const artifacts = await createLlmsArtifacts(
     rendered,

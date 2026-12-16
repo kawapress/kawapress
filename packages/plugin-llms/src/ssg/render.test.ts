@@ -20,7 +20,11 @@ describe('renderMarkdownPages', () => {
       found: true,
     }))
 
-    const rendered = await renderMarkdownPages({ render }, [page('/guide'), page('/hidden', { llms: false })])
+    const rendered = await renderMarkdownPages(
+      { render },
+      [page('/guide'), page('/hidden', { llms: false })],
+      { base: '/', locales: { root: { label: 'English' } } },
+    )
 
     expect(render).toHaveBeenCalledTimes(1)
     expect(render).toHaveBeenCalledWith('/guide', { pageOnly: true })
