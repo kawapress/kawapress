@@ -6,7 +6,7 @@ import { resolveNagiPageOptions } from './frontmatter'
 
 describe('nagiFrontmatterSchema', () => {
   it('describes the keys nagi declares on PageFrontmatter', () => {
-    type Declared = Pick<PageFrontmatter, 'layout' | 'navbar' | 'sidebar' | 'aside' | 'outline' | 'footer' | 'pageClass' | 'hero' | 'features'>
+    type Declared = Pick<PageFrontmatter, 'layout' | 'navbar' | 'sidebar' | 'aside' | 'outline' | 'footer' | 'pageClass' | 'hero' | 'features' | 'tags'>
     expectTypeOf<z.input<typeof nagiFrontmatterSchema>>().toEqualTypeOf<Declared>()
   })
 })

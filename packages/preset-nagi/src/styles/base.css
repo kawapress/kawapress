@@ -94,4 +94,33 @@ body {
   --os-handle-perpendicular-size: 100%;
   --os-handle-interactive-area-offset: 4px;
 }
+
+/* Page tags: small pills in a semantic color, under the title and in the sidebar. */
+.nagi-tag {
+  --nagi-tag-accent: var(--kawa-c-info);
+
+  display: inline-block;
+  padding: 0 0.5rem;
+  border: 1px solid color-mix(in oklab, var(--nagi-tag-accent) 30%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--nagi-tag-accent) 12%, var(--kawa-c-bg));
+  color: var(--nagi-tag-accent);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.nagi-tag--tip {
+  --nagi-tag-accent: var(--kawa-c-success);
+}
+
+.nagi-tag--warning {
+  --nagi-tag-accent: var(--kawa-c-warning);
+}
+
+.nagi-tag--danger {
+  --nagi-tag-accent: var(--kawa-c-danger);
+}
 }

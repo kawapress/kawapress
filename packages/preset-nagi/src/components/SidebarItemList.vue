@@ -46,7 +46,9 @@ function linkHref(link: string): string {
           :aria-current="isSidebarLinkActive(item.link, activePath) ? 'page' : undefined"
           @click="emit('navigate')"
         >
-          {{ item.text }}
+          {{ item.text }}<template v-for="tag in item.resolvedTags" :key="tag.name">
+            {{ ' ' }}<span class="nagi-tag" :class="`nagi-tag--${tag.type}`">{{ tag.text }}</span>
+          </template>
         </a>
         <p v-else class="nagi-sidebar-item__text">
           {{ item.text }}

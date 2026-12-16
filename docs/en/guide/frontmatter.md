@@ -255,6 +255,70 @@ pageClass: focused-page
 
 See [Getting Started](/en/guide/getting-started) for `hero` and `features`.
 
+## Nagi Page Tags {#nagi-page-tags}
+
+Use `tags` to mark the status of a page, such as new, experimental, or deprecated:
+
+```md
+---
+tags: [new]
+---
+```
+
+Tags show in two places: under the page title, and after the page’s link in the sidebar. A page without `tags` shows none.
+
+Nagi has four built-in tags, whose text follows the current language:
+
+| Tag | English | Chinese | Color |
+| --- | --- | --- | --- |
+| `new` | New | 新 | Green |
+| `beta` | Beta | Beta | Yellow |
+| `experimental` | Experimental | 实验性 | Yellow |
+| `deprecated` | Deprecated | 已废弃 | Red |
+
+Any other name shows as written, in blue. To change the text or color of a tag, set `text` and `type` (`info`, `tip`, `warning`, or `danger`) under its name in `themeConfig.tags`:
+
+```ts
+// kawapress.config.ts
+export default nagi({
+  themeConfig: {
+    tags: {
+      deprecated: { type: 'warning' },
+      pro: { text: 'Pro', type: 'tip' },
+    },
+  },
+  locales: {
+    zh: {
+      label: '简体中文',
+      lang: 'zh-CN',
+      themeConfig: {
+        tags: {
+          deprecated: { type: 'warning' },
+          pro: { text: '专业版', type: 'tip' },
+        },
+      },
+    },
+  },
+})
+```
+
+A locale that sets `tags` replaces the top-level `tags` as a whole, so list every tag you change in each locale.
+
+An item of a hand-written sidebar can set `tags` too, in place of the tags of the page it links to. `[]` shows no tag for that item:
+
+```ts
+export default nagi({
+  themeConfig: {
+    sidebar: [
+      { text: 'Getting Started', link: '/guide/getting-started', tags: ['new'] },
+      { text: 'Config Reference', link: '/guide/config', tags: [] },
+    ],
+  },
+})
+```
+
+For your own styles, every tag has the classes `.nagi-tag` and `.nagi-tag--{type}`.
+
 ## Exclude a Page from Search {#exclude-a-page-from-search}
 
 To keep a page out of the default local search, write:

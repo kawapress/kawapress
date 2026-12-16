@@ -1,6 +1,7 @@
 ---
 title: OpenAPI 集成
 description: 根据 OpenAPI 3.x 规范生成 HTTP API 参考文档：报文即文档的接口页、资源地图、可亲手演练的 Arazzo 接口旅程、内置 Mock 试一试与版本变更页。
+tags: [new]
 ---
 
 # OpenAPI 集成

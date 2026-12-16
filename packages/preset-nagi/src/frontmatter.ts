@@ -40,6 +40,12 @@ declare module 'kawapress' {
     hero?: NagiHomeHero
     /** Feature cards of a `home` page. */
     features?: NagiHomeFeature[]
+    /**
+     * Status tags shown under the title and next to the page in the sidebar.
+     * `new`, `beta`, `experimental` and `deprecated` are built in; any other
+     * name shows as written, or as `themeConfig.tags` names it.
+     */
+    tags?: string[]
   }
 }
 

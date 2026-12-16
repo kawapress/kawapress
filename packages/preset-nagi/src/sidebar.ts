@@ -1,3 +1,5 @@
+import type { ResolvedNagiTag } from './tags'
+
 export interface NagiSidebarItem {
   text: string
   link?: string
@@ -9,6 +11,11 @@ export interface NagiSidebarItem {
    * page opens regardless.
    */
   collapsed?: boolean
+  /**
+   * Tags shown next to the link, in place of the frontmatter `tags` of the
+   * page it points at. `[]` shows none.
+   */
+  tags?: string[]
 }
 
 export interface NagiSidebarSection {
@@ -34,7 +41,12 @@ export interface DefineLocalizedSidebarsOptions<Locale extends string> {
   items: LocalizedSidebarItem<Locale>[]
 }
 
-export type SidebarItem = NagiSidebarItem
+/** A sidebar entry as nagi draws it: a configured or automatic item and the tags it shows. */
+export interface SidebarItem extends Omit<NagiSidebarItem, 'items'> {
+  items?: SidebarItem[]
+  /** Tags drawn after the link text. */
+  resolvedTags?: ResolvedNagiTag[]
+}
 
 export interface SidebarMetaEntry {
   type: 'file' | 'dir'
@@ -56,6 +68,9 @@ export interface SidebarPage {
 
 /** Pages the automatic sidebar can show, keyed by public route path. */
 export type SidebarPages = Readonly<Record<string, SidebarPage>>
+
+/** Frontmatter `tags` of every `doc` page that has some, keyed by public route path. */
+export type SidebarTags = Readonly<Record<string, string[]>>
 
 interface SidebarNode {
   segment: string
@@ -221,11 +236,13 @@ function collectSidebarPageLinks(
   })
 }
 
-function isInternalPageRoute(link: string): boolean {
+/** Whether a sidebar link points at a page of this site. */
+export function isInternalPageRoute(link: string): boolean {
   return link.startsWith('/') && !link.startsWith('//')
 }
 
-function normalizePageRoute(path: string): string {
+/** A route path without query, hash and trailing slash, the form of the keys of the page table. */
+export function normalizePageRoute(path: string): string {
   const route = path.split(/[?#]/, 1)[0]
   return route.length > 1 ? route.replace(/\/$/, '') : route
 }

@@ -49,4 +49,5 @@ export const nagiFrontmatterSchema = z.object({
     linkText: z.string().optional().describe('Text of the link at the bottom of the card.'),
     ...linkTarget,
   })).optional().describe('Feature cards of a `home` page.'),
+  tags: z.array(z.string().min(1)).optional().describe('Status tags shown under the title and in the sidebar. `new`, `beta`, `experimental` and `deprecated` are built in; other names show as written, or as `themeConfig.tags` names them.'),
 })

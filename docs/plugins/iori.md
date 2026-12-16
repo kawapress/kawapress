@@ -1,6 +1,7 @@
 ---
 title: iori 博客预设
 description: 使用 @kawapress/preset-iori 搭建极简个人博客：文章归档、标签页、边注、按页字体子集化与订阅源。
+tags: [new]
 ---
 
 # iori 博客预设

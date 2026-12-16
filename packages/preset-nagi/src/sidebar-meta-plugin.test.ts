@@ -74,14 +74,14 @@ function pluginPage(routePath: string, markdown: string): SitePage {
 
 async function renderModule(
   options: Partial<NagiSidebarMetaPluginOptions> = {},
-): Promise<{ sidebarMeta: unknown, sidebarPages: Record<string, unknown>, source: string }> {
+): Promise<{ sidebarMeta: unknown, sidebarPages: Record<string, unknown>, sidebarTags: Record<string, unknown>, source: string }> {
   const plugin = nagiSidebarMetaPlugin({ scope: siteScope(), ...sitePages([], options.scope), ...options })
   const load = plugin.load as (id: string) => Promise<string | undefined>
   const source = await load(RESOLVED_ID) ?? ''
   const module = await import(
     `data:text/javascript,${encodeURIComponent(source)}`,
-  ) as { sidebarMeta: unknown, sidebarPages: Record<string, unknown> }
-  return { sidebarMeta: module.sidebarMeta, sidebarPages: module.sidebarPages, source }
+  ) as { sidebarMeta: unknown, sidebarPages: Record<string, unknown>, sidebarTags: Record<string, unknown> }
+  return { sidebarMeta: module.sidebarMeta, sidebarPages: module.sidebarPages, sidebarTags: module.sidebarTags, source }
 }
 
 describe('the automatic sidebar page list', () => {
@@ -187,6 +187,60 @@ describe('the automatic sidebar page list', () => {
     await writePage('_meta.json', '[{ "type": "file", "name": "guide", "collapsed": true }]\n')
 
     await expect(renderModule()).rejects.toThrow('item 0.collapsed must be a boolean on a "dir" item')
+  })
+})
+
+describe('page tags of the sidebar module', () => {
+  it('carries the tags of document pages only, as route to tag names', async () => {
+    await writePage('index.md', '---\nlayout: home\ntags: [new]\n---\n\n# Home\n')
+    await writePage('guide/a.md', '---\ntags: [new, beta, new]\n---\n\n# A\n')
+    await writePage('guide/b.md', '# B\n')
+    await writePage('guide/c.md', '---\ntags: []\n---\n\n# C\n')
+    await writePage('guide/d.md', '---\ntags: deprecated\n---\n\n# D\n')
+
+    const { sidebarPages, sidebarTags } = await renderModule()
+
+    expect(sidebarTags).toEqual({ '/guide/a': ['new', 'beta'] })
+    // The page list keeps its own two fields; tags travel separately.
+    expect(sidebarPages['/guide/a']).toEqual({ title: 'A' })
+  })
+
+  it('carries the tags of pages a hand-written sidebar shows', async () => {
+    await writePage('guide/a.md', '---\ntags: [experimental]\n---\n\n# A\n')
+    await writePage('guide/b.md', '# B\n')
+    await writePage('api/c.md', '---\ntags: [deprecated]\n---\n\n# C\n')
+
+    const { sidebarPages, sidebarTags } = await renderModule({
+      themeConfig: { sidebar: { '/guide/': [{ text: 'Guide', items: [] }] } },
+    })
+
+    expect(sidebarPages).toEqual({ '/api/c': { title: 'C' } })
+    expect(sidebarTags).toEqual({
+      '/guide/a': ['experimental'],
+      '/api/c': ['deprecated'],
+    })
+  })
+
+  it('replaces the module when the tags of a page change', async () => {
+    await writePage('guide/a.md', '---\ntags: [beta]\n---\n\n# A\n')
+    const { plugin, server } = await createLoadedPlugin({ themeConfig: { sidebar: [{ text: 'Guide', items: [] }] } })
+    await writePage('guide/a.md', '---\ntags: [new]\n---\n\n# A\n')
+
+    const modules = await update(plugin, server, join(siteDirectory, 'src/guide/a.md'))
+
+    expect(server.invalidated).toBe(1)
+    expect(moduleIds(modules)).toContain(RESOLVED_ID)
+  })
+
+  it('keeps the module when a page a hand-written sidebar shows changes anything but its tags', async () => {
+    await writePage('guide/a.md', '---\ntags: [beta]\n---\n\n# A\n')
+    const { plugin, server } = await createLoadedPlugin({ themeConfig: { sidebar: [{ text: 'Guide', items: [] }] } })
+    await writePage('guide/a.md', '---\ntags: [beta]\n---\n\n# Renamed\n')
+
+    const modules = await update(plugin, server, join(siteDirectory, 'src/guide/a.md'))
+
+    expect(server.invalidated).toBe(0)
+    expect(modules).toBeUndefined()
   })
 })
 
@@ -316,11 +370,11 @@ function createFakeServer(): {
   return state
 }
 
-async function createLoadedPlugin(): Promise<{
+async function createLoadedPlugin(options: Partial<NagiSidebarMetaPluginOptions> = {}): Promise<{
   plugin: ReturnType<typeof nagiSidebarMetaPlugin>
   server: ReturnType<typeof createFakeServer>
 }> {
-  const plugin = nagiSidebarMetaPlugin({ scope: siteScope(), ...sitePages() })
+  const plugin = nagiSidebarMetaPlugin({ scope: siteScope(), ...sitePages(), ...options })
   const load = plugin.load as (id: string) => Promise<string | undefined>
   await load(RESOLVED_ID)
   return { plugin, server: createFakeServer() }

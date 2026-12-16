@@ -64,7 +64,9 @@ function toggle(): void {
         :aria-current="isActive ? 'page' : undefined"
         @click="emit('navigate')"
       >
-        {{ item.text }}
+        {{ item.text }}<template v-for="tag in item.resolvedTags" :key="tag.name">
+          {{ ' ' }}<span class="nagi-tag" :class="`nagi-tag--${tag.type}`">{{ tag.text }}</span>
+        </template>
       </a>
       <p v-else-if="!isCollapsible" class="nagi-sidebar-item__text">
         {{ item.text }}

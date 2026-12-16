@@ -1,5 +1,6 @@
 import type { AppearancePreference, FooterConfig, NavItem, SiteImage, SiteLogo, SocialLink, ThemeConfig } from 'kawapress'
 import type { NagiSidebarConfig } from './sidebar'
+import type { NagiTagsConfig } from './tags'
 import { resolveLogoImage } from 'kawapress'
 
 /** One link in the top navigation bar. */
@@ -44,6 +45,12 @@ declare module 'kawapress' {
     socialLinks?: SocialLink[]
     nav?: NavItem[]
     sidebar?: NagiSidebarConfig
+    /**
+     * Text and color of page tags, keyed by the name written in frontmatter
+     * `tags`. Changes a built-in tag or names a tag of the site's own. A
+     * locale that sets `tags` replaces the whole map of the site.
+     */
+    tags?: NagiTagsConfig
   }
 }
 
@@ -63,7 +70,7 @@ export interface ResolvedNagiThemeConfig extends Required<Pick<ThemeConfig, | 's
   | 'notFoundMessage'
   | 'notFoundHomeLabel'
   | 'footerLicenseText'
-  | 'footerPoweredByText'>>, Pick<ThemeConfig, 'appearance' | 'socialLinks' | 'nav' | 'sidebar'> {
+  | 'footerPoweredByText'>>, Pick<ThemeConfig, 'appearance' | 'socialLinks' | 'nav' | 'sidebar' | 'tags'> {
   /** Whether home and page layouts show the footer. */
   footer: boolean
   /** The image of `themeConfig.logo`, if it has one. */
@@ -160,6 +167,9 @@ export function resolveNagiThemeConfig(
   }
   if (config.sidebar !== undefined) {
     resolved.sidebar = config.sidebar
+  }
+  if (config.tags !== undefined) {
+    resolved.tags = config.tags
   }
   return resolved
 }
