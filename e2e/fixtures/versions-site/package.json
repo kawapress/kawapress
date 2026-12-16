@@ -1,0 +1,13 @@
+{
+  "name": "@kawapress/e2e-versions-site",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "kawapress build",
+    "dev": "kawapress dev",
+    "preview": "kawapress preview"
+  },
+  "devDependencies": {
+    "kawapress": "workspace:*"
+  }
+}

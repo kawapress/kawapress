@@ -50,3 +50,15 @@ export const referenceOrigin = `http://localhost:${referencePort}`
 export const blogPort = Number(process.env.E2E_BLOG_PORT ?? 4176)
 
 export const blogOrigin = `http://localhost:${blogPort}`
+
+/**
+ * The versioned docs fixture (`e2e/fixtures/versions-site`) runs twice: as a
+ * production build and as a dev server, so the same specs cover both.
+ */
+export const versionsPort = Number(process.env.E2E_VERSIONS_PORT ?? 4177)
+
+export const versionsOrigin = `http://localhost:${versionsPort}`
+
+export const versionsDevPort = Number(process.env.E2E_VERSIONS_DEV_PORT ?? 5177)
+
+export const versionsDevOrigin = `http://localhost:${versionsDevPort}`

@@ -11,6 +11,10 @@ import {
   referenceOrigin,
   referencePort,
   sitePath,
+  versionsDevOrigin,
+  versionsDevPort,
+  versionsOrigin,
+  versionsPort,
 } from './support/site'
 
 /**
@@ -105,6 +109,30 @@ export default defineConfig({
         NODE_ENV: 'production',
       },
     },
+    {
+      // Two languages and two versions of the same docs, built for production.
+      command: `pnpm --dir ./fixtures/versions-site build && pnpm --dir ./fixtures/versions-site preview --port ${versionsPort}`,
+      url: `${versionsOrigin}${sitePath('/')}`,
+      timeout: 180_000,
+      reuseExistingServer: false,
+      stderr: 'pipe',
+      env: {
+        KAWAPRESS_E2E: '1',
+        NODE_ENV: 'production',
+      },
+    },
+    {
+      // The same versioned site on the dev server.
+      command: `rm -rf ./fixtures/versions-site/node_modules/.vite && pnpm --dir ./fixtures/versions-site dev --port ${versionsDevPort}`,
+      url: `${versionsDevOrigin}${sitePath('/')}`,
+      timeout: 120_000,
+      reuseExistingServer: false,
+      stderr: 'pipe',
+      env: {
+        KAWAPRESS_E2E: '1',
+        NODE_ENV: 'development',
+      },
+    },
   ],
   use: {
     // The code copy spec reads the clipboard back from the page.
@@ -128,6 +156,7 @@ export default defineConfig({
         /katex\.spec\.ts/,
         /reference-theme\//,
         /iori\//,
+        /versions\//,
       ],
     },
     {
@@ -144,6 +173,16 @@ export default defineConfig({
       name: 'iori',
       use: { baseURL: blogOrigin },
       testMatch: /iori\/.*\.spec\.ts/,
+    },
+    {
+      name: 'versions-site',
+      use: { baseURL: versionsOrigin },
+      testMatch: /versions\/.*\.spec\.ts/,
+    },
+    {
+      name: 'versions-site-dev',
+      use: { baseURL: versionsDevOrigin },
+      testMatch: /versions\/.*\.spec\.ts/,
     },
     {
       name: 'reference-theme',

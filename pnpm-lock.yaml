@@ -473,6 +473,12 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/kawapress
 
+  e2e/fixtures/versions-site:
+    devDependencies:
+      kawapress:
+        specifier: workspace:*
+        version: link:../../../packages/kawapress
+
   packages/create-kawapress:
     dependencies:
       '@clack/prompts':
