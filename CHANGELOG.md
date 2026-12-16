@@ -6,8 +6,13 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.10.9] - 2026-12-17
+
+Published: `kawapress`, `create-kawapress` and `@kawapress/preset-nagi` 0.10.9, `@kawapress/plugin-llms` 0.11.1.
+
 ### Fixed
 
+- In development, moving to another page no longer logs a false warning that an outlet such as `doc.under-title` is mounted more than once.
 - **plugin-llms**: links to other pages in a page's `.md` now point to those pages' `.md` files instead of their HTML. On an earlier version's pages, these links stay in that version, as they do in the HTML pages.
 
 ## [0.10.8] - 2026-12-16
@@ -656,7 +661,8 @@ What changes for each kind of user:
 - The CSS target is a browser that supports `light-dark()`, so theme override tokens no longer lose their colors in production builds.
 - A release no longer fails when a version is already on npm.
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.8...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.9...HEAD
+[0.10.9]: https://github.com/kawapress/kawapress/compare/v0.10.8...v0.10.9
 [0.10.8]: https://github.com/kawapress/kawapress/compare/v0.10.7...v0.10.8
 [0.10.7]: https://github.com/kawapress/kawapress/compare/v0.10.6...v0.10.7
 [0.10.6]: https://github.com/kawapress/kawapress/compare/v2026-12-13-iori-0.5.1...v0.10.6

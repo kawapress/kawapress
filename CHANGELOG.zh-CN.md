@@ -6,8 +6,13 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ## [Unreleased]
 
+## [0.10.9] - 2026-12-17
+
+发布：`kawapress`、`create-kawapress`、`@kawapress/preset-nagi` 0.10.9，`@kawapress/plugin-llms` 0.11.1。
+
 ### 修复
 
+- 开发模式下切换页面时，不再误报 `doc.under-title` 等 Outlet 挂载了不止一次。
 - **plugin-llms**：页面 `.md` 里指向其他页面的链接，现在指向那些页面的 `.md`，不再指向 HTML。旧版本页面里的这些链接和 HTML 页面一样留在同一版本内。
 
 ## [0.10.8] - 2026-12-16
@@ -656,7 +661,8 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 - CSS 目标浏览器改为原生支持 `light-dark()` 的版本，主题覆盖 Token 不再在生产构建中丢失颜色。
 - 发布时某个版本已经在 npm 上，不再让整次发布失败。
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.8...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.9...HEAD
+[0.10.9]: https://github.com/kawapress/kawapress/compare/v0.10.8...v0.10.9
 [0.10.8]: https://github.com/kawapress/kawapress/compare/v0.10.7...v0.10.8
 [0.10.7]: https://github.com/kawapress/kawapress/compare/v0.10.6...v0.10.7
 [0.10.6]: https://github.com/kawapress/kawapress/compare/v2026-12-13-iori-0.5.1...v0.10.6

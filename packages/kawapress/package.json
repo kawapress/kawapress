@@ -1,7 +1,7 @@
 {
   "name": "kawapress",
   "type": "module",
-  "version": "0.10.8",
+  "version": "0.10.9",
   "description": "A Vue-centric static site generator",
   "license": "MIT",
   "homepage": "https://kawapress.dev/",
