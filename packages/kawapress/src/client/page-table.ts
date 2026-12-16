@@ -7,6 +7,8 @@ import { PAGE_TABLE_META } from '../core/page-manifest'
 const styleLoads = new Map<string, Promise<void>>()
 /** Module preloads already inserted by the router. */
 const preloadedModules = new Set<string>()
+/** Files already fetched ahead of a navigation. */
+const prefetchedFiles = new Set<string>()
 
 /** URL of the page table, taken from the `<meta>` the prerendered HTML carries. */
 export function readPageTableUrl(doc: Document = document): string {
@@ -60,15 +62,61 @@ export function createPageLoader(
   doc: Document = document,
 ): PageLoader {
   const [hash, js = [], css = []] = typeof entry === 'string' ? [entry] : entry
+  const url = withBase(pageChunkFileName(path, hash), base)
+  const scripts = js.map(href => withBase(href, base))
+  const styles = css.map(href => withBase(href, base))
 
-  return async () => {
-    const url = withBase(pageChunkFileName(path, hash), base)
-    for (const href of js) {
-      preloadModule(withBase(href, base), doc)
+  const load: PageLoader = async () => {
+    for (const href of scripts) {
+      preloadModule(href, doc)
     }
-    await Promise.all(css.map(href => loadStyle(withBase(href, base), doc)))
+    await Promise.all(styles.map(href => loadStyle(href, doc)))
     return await import(/* @vite-ignore */ url) as PageModule
   }
+  load.prefetch = (scope) => {
+    prefetchFile(url, 'script', doc)
+    if (scope === 'all') {
+      for (const href of scripts) {
+        prefetchFile(href, 'script', doc)
+      }
+      for (const href of styles) {
+        prefetchFile(href, 'style', doc)
+      }
+    }
+  }
+  return load
+}
+
+/**
+ * Ask the browser to fetch a file it will need for a later navigation. A
+ * `prefetch` link is fetched at the lowest priority, behind everything the
+ * current page asks for, and lands in the HTTP cache where the later `import()`
+ * or stylesheet finds it. Browsers without `prefetch` get the closest hint they
+ * do support.
+ */
+export function prefetchFile(
+  href: string,
+  kind: 'script' | 'style',
+  doc: Document = document,
+): void {
+  if (prefetchedFiles.has(href) || preloadedModules.has(href) || styleLoads.has(href)) {
+    return
+  }
+  prefetchedFiles.add(href)
+
+  const link = doc.createElement('link')
+  if (link.relList.supports('prefetch')) {
+    link.rel = 'prefetch'
+  }
+  else if (kind === 'script') {
+    link.rel = 'modulepreload'
+  }
+  else {
+    link.rel = 'preload'
+  }
+  link.as = kind
+  link.href = href
+  doc.head.append(link)
 }
 
 /** Insert a module preload once; the later `import()` reuses it. */

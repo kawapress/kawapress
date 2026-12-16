@@ -20,7 +20,11 @@ KawaPress 不依赖 `vue-router`。Core 自带一套只覆盖文档站需求的�
 
 ```ts
 /** 一个页面：加载函数，只在 Core 内部使用。 */
-type PageLoader = () => Promise<PageModule>
+interface PageLoader {
+  (): Promise<PageModule>
+  /** 提前把页面的文件取回缓存，不执行；'page' 只取页面 chunk，'all' 连同额外 JS 与 CSS。只有 build 模式的浏览器端提供 */
+  prefetch?: (scope: 'page' | 'all') => void
+}
 
 /** 路由路径 → 加载函数 */
 export const pages: Record<string, PageLoader>
@@ -84,6 +88,8 @@ interface Route {
 ```ts
 interface Router {
   readonly currentRoute: Readonly<ShallowRef<Route>>
+  /** 正在取回页面的目标路由；没有页面在加载时为 null */
+  readonly pendingRoute: Readonly<ShallowRef<Route | null>>
   push: (to: string) => Promise<void>
   replace: (to: string) => Promise<void>
   /** 返回 false 取消本次跳转 */
@@ -103,27 +109,49 @@ interface Router {
 6. 更新 `currentRoute` 并写入浏览器历史记录（`push` 调用 `pushState`，`replace` 调用 `replaceState`）。在 `history.state` 中保存滚动位置等信息由主题层自行处理，路由层只保证在 `popstate` 触发时正确恢复对应路由。
 7. 执行注册的 `afterEach` 钩子。
 
+`pendingRoute` 让主题能告诉读者“点击已经生效，页面正在路上”：跳转期间屏幕上仍是原来的页面，没有这个状态读者看不到任何变化。它的取值规则：
+
+- 第 4 步开始加载页面时设为目标路由，页面取回（或确认未命中）后、提交 `currentRoute` 之前清空。仅 hash 或 query 变化的跳转不加载页面，始终为 `null`。
+- 新的跳转顶替旧的跳转时，直接从旧目标换成新目标，中间不经过 `null`，主题的加载提示不会闪一下。
+- 守卫取消一次跳转时清空：被它顶替的那次加载结果已经作废。
+- 页面模块加载失败并改为整页加载时保持不变，直到新文档接管；无法整页加载（目标就是当前文档）时清空。
+
+`beforeEach` 与 `afterEach` 不足以实现加载提示：被守卫取消、加载失败的跳转都不会触发 `afterEach`。
+
 浏览器前进与后退：监听 `popstate` 事件，按上述相同流程加载目标页，但不追加新的历史记录。
 
 全局链接拦截器的判定规则：按键修饰符、`target`、`download` 属性、外链、跨域请求、base 之外的路径均不拦截；其余链接查页面表，页面表中不存在的路径交还给浏览器执行整页加载。
 
-### 3.3 内置组件
+### 3.3 链接预取
+
+弱网下一次站内跳转的等待几乎全是网络往返：页面 chunk 的中位数不到 2 KB gzip，慢的是延迟而不是体积。所以浏览器端在读者点击之前就把目标页面的文件取回缓存，点击时直接命中。实现在 `client/router/link-prefetcher.ts`，判定“这个链接是不是站内页面”与链接拦截共用 `client/router/internal-link.ts` 的 `resolveInternalLink()`。
+
+- 两种触发方式，取多少与把握成正比：
+  - **进入视口**是猜测，只取页面 chunk：每次跳转提交后（含首屏），等浏览器空闲（`requestIdleCallback`）再用 `IntersectionObserver` 观察文档里的链接，进入视口的站内链接预取一次。页面 chunk 在任何站点都很小；页面表记录的额外 JS 与 CSS 可以很大（图表库、编辑器），不为一个只是被看见的链接下载，“没用到某个功能的页面不为它付费”因此继续成立。
+  - **表达意图**取页面需要的全部文件（页面 chunk、额外 JS、额外 CSS，与导航加载的集合一致）：`pointerover`、`touchstart`、`focusin` 在 `window` 上统一监听，命中站内链接立即预取。它同时覆盖跳转之后才出现的链接（下拉菜单、搜索结果、展开的侧边栏分组）。
+- 当前页面自身不预取。每个文件只请求一次，导航已经加载过的不再预取。
+- 用 `<link rel="prefetch">` 发起：浏览器以最低优先级请求，排在当前页面自身的资源之后，结果进入 HTTP 缓存，之后的 `import()` 与样式表直接命中。不支持 `prefetch` 的浏览器（`relList.supports('prefetch')` 为假）退回 `modulepreload`（JS）与 `preload`（CSS）。
+- 读者开启了省流量（`navigator.connection.saveData`）或处于 2G 网络（`effectiveType` 含 `2g`）时整个预取不安装：前者是读者明确的选择，后者每个额外请求都会拖慢正在看的页面。
+- dev 模式的页面表没有 `prefetch`，预取不产生任何请求：dev server 的页面在打开时才编译。
+- 不提供关闭预取的配置项，出现真实需求时再加。
+
+### 3.4 内置组件
 
 - `RouterView`：渲染当前页面的组件；`found` 为 `false` 时渲染全局 `NotFound` 组件。
 - `RouterLink`：接收不含 base 的路由路径 `to`，渲染为 `<a href="withBase(to)">`；当目标路径与当前路径一致时附带 `aria-current="page"`。点击事件统一交给全局链接拦截处理，组件本身不注册独立的点击监听，在 setup 阶段也不做任何与页面总数相关的计算。
 
-### 3.4 首次渲染与 Hydration
+### 3.5 首次渲染与 Hydration
 
 - 浏览器启动阶段，按静态 HTML 对应的路径（不含 query 与 hash；404 页面统一对应 `/404`）同步确定当前路由，在 `await` 该页面的加载函数执行完毕后再挂载（mount）应用。首屏渲染的 `currentRoute` 与 SSR 完全一致。
 - 应用挂载完成后，再将地址栏中的 query 与 hash 写入 `currentRoute`。该过程不触发页面重复加载，也不产生新的历史记录。对于 404 页面，挂载完成后将其 `path` 更新为地址栏中的实际路径，`found` 保持为 `false`。
 - 百分号编码的页面路径：挂载完成后通过 `replaceState` 改为解码后的标准路径。
 - 不包装 history。`core/hydration-plan.ts` 只有纯函数逻辑（推导首屏路径与挂载后需补齐的 URL），由单元测试覆盖。
 
-### 3.5 SSR 支持
+### 3.6 SSR 支持
 
 每次执行 `render(url)` 时直接创建新的路由实例：内部只执行查表与单页加载，不构建任何匹配结构，因此每页渲染的路由开销与页数无关（#20）。通过 `found` 字段判断是否命中。
 
-### 3.6 页面滚动
+### 3.7 页面滚动
 
 路由层不负责页面滚动：由主题（nagi）统一管理独立的滚动区域、锚点定位与回到顶部逻辑。
 
@@ -155,7 +183,9 @@ Runtime Plugin 的 `router(handler)` 同样注入上述 `Router` 实例。插件
   - 导航至包含页面级 `<style>` 的页面时，样式在内容出现前已生效；
   - Twoslash 页面浮层功能正常可用；
   - 仅变更 hash 的同页跳转不会重新加载页面模块；
-  - 百分号编码的 URL 路径会被无刷新替换为解码后的路径。
+  - 百分号编码的 URL 路径会被无刷新替换为解码后的路径；
+  - 侧边栏中可见链接指向的页面 chunk 在没有任何点击的情况下被请求；
+  - 页面 chunk 迟迟不到时，nagi 显示顶部进度条且原页面保持可读，页面到达后进度条消失。
 - 构建校验：
   - 页面表中普通页面条目仅包含一个文件名；
   - 包含页面级 CSS 的页面条目准确记录其专用的 CSS 资源；

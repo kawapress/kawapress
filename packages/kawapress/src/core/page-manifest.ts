@@ -21,11 +21,27 @@ export interface PageSummary {
 }
 
 /**
+ * How much of a page is fetched ahead of a navigation. The page chunk is small
+ * on every site, so it is worth fetching on a guess; what a page imports beyond
+ * it can be large and waits until the reader shows interest in that page.
+ */
+export type PrefetchScope = 'page' | 'all'
+
+/**
  * Loads one page module. A dev server and the SSR build import the Markdown
  * module; the browser of a build fetches the chunk file recorded in the page
  * table.
  */
-export type PageLoader = () => Promise<PageModule>
+export interface PageLoader {
+  (): Promise<PageModule>
+  /**
+   * Fetches files of the page ahead of a navigation, at the lowest priority and
+   * without running them: `'page'` the page chunk alone, `'all'` also the extra
+   * JS and CSS the page needs. Only the browser of a build has files to fetch; a
+   * dev server compiles a page when it is opened.
+   */
+  prefetch?: (scope: PrefetchScope) => void
+}
 
 /** Every page of the site, keyed by public route path. */
 export type PageTable = Record<string, PageLoader>

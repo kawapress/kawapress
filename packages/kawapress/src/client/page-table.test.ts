@@ -1,11 +1,12 @@
 // @vitest-environment happy-dom
 
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   createPageLoader,
   createPageTable,
   loadPageTable,
   loadStyle,
+  prefetchFile,
   preloadModule,
   readPageTableUrl,
 } from './page-table'
@@ -165,5 +166,91 @@ describe('preloadModule', () => {
     preloadModule('/assets/from-html.js')
 
     expect(links('modulepreload')).toHaveLength(1)
+  })
+})
+
+/** What the browser answers when asked whether it knows `<link rel="prefetch">`. */
+function stubPrefetchSupport(supported: boolean): void {
+  const tokenList = Object.getPrototypeOf(document.createElement('link').relList) as DOMTokenList
+  vi.spyOn(tokenList, 'supports').mockReturnValue(supported)
+}
+
+describe('page prefetch', () => {
+  beforeEach(() => stubPrefetchSupport(true))
+  afterEach(() => vi.restoreAllMocks())
+
+  it('asks for the page chunk alone on a guess', () => {
+    const loader = createPageLoader(
+      '/guide/guessed',
+      ['guessedHash', ['assets/guessed-helper.js'], ['assets/guessed.css']],
+      '/docs/',
+    )
+
+    loader.prefetch?.('page')
+
+    expect(links('prefetch').map(link => [link.getAttribute('href'), link.as])).toEqual([
+      ['/docs/assets/pages/guide/guessed-guessedHash.js', 'script'],
+    ])
+  })
+
+  it('asks for everything the page needs once the reader wants it', () => {
+    const loader = createPageLoader(
+      '/guide/ahead',
+      ['aheadHash', ['assets/ahead-helper.js'], ['assets/ahead.css']],
+      '/docs/',
+    )
+
+    loader.prefetch?.('page')
+    loader.prefetch?.('all')
+
+    expect(links('prefetch').map(link => [link.getAttribute('href'), link.as])).toEqual([
+      ['/docs/assets/pages/guide/ahead-aheadHash.js', 'script'],
+      ['/docs/assets/ahead-helper.js', 'script'],
+      ['/docs/assets/ahead.css', 'style'],
+    ])
+  })
+
+  it('asks for a file once, however many pages share it', () => {
+    const first = createPageLoader('/guide/one', ['oneHash', ['assets/shared-ahead.js'], []], BASE)
+    const second = createPageLoader('/guide/two', ['twoHash', ['assets/shared-ahead.js'], []], BASE)
+
+    first.prefetch?.('all')
+    first.prefetch?.('all')
+    second.prefetch?.('all')
+
+    expect(links('prefetch').map(link => link.getAttribute('href'))).toEqual([
+      '/assets/pages/guide/one-oneHash.js',
+      '/assets/shared-ahead.js',
+      '/assets/pages/guide/two-twoHash.js',
+    ])
+  })
+
+  it('leaves alone what a navigation already loaded', async () => {
+    preloadModule('/assets/already-here.js')
+    const style = loadStyle('/assets/already-here.css')
+    links('stylesheet')[0].dispatchEvent(new Event('load'))
+    await style
+
+    prefetchFile('/assets/already-here.js', 'script')
+    prefetchFile('/assets/already-here.css', 'style')
+
+    expect(links('prefetch')).toHaveLength(0)
+  })
+
+  it('falls back to a preload where the browser has no prefetch', () => {
+    stubPrefetchSupport(false)
+    // A head outside any document: the test environment fetches a connected preload.
+    const doc = {
+      createElement: (tag: string) => document.createElement(tag),
+      head: document.createElement('head'),
+    } as unknown as Document
+
+    prefetchFile('/assets/no-prefetch.js', 'script', doc)
+    prefetchFile('/assets/no-prefetch.css', 'style', doc)
+
+    expect(Array.from(doc.head.querySelectorAll('link'), link => [link.rel, link.getAttribute('href'), link.as])).toEqual([
+      ['modulepreload', '/assets/no-prefetch.js', 'script'],
+      ['preload', '/assets/no-prefetch.css', 'style'],
+    ])
   })
 })

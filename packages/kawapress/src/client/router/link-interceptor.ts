@@ -1,7 +1,6 @@
 import type { PageTable } from '../../core/page-manifest'
 import type { Router } from '../../core/router'
-import { decodeUrlPathname, withoutBase } from '../../core/base'
-import { canonicalRoutePath } from '../../core/route-path'
+import { resolveInternalLink } from './internal-link'
 
 /**
  * Sends clicks on internal links through the router instead of the browser.
@@ -27,33 +26,13 @@ export function installLinkInterceptor(
     }
 
     const anchor = (event.target as Element | null)?.closest('a')
-    if (!anchor || anchor.target || anchor.hasAttribute('download')) {
-      return
-    }
-
-    const href = anchor.getAttribute('href')
-    // A bare fragment is handled by the browser: it moves the scroll container
-    // of the current page without touching the router.
-    if (!href || href.startsWith('#')) {
-      return
-    }
-
-    // Anything that does not resolve to this origin keeps its default
-    // behaviour: another site, but also `mailto:`, `tel:` or `javascript:`,
-    // whose URLs have no origin.
-    const url = new URL(anchor.href)
-    if (url.origin !== window.location.origin) {
-      return
-    }
-
-    const sitePath = withoutBase(decodeUrlPathname(url.pathname), base)
-    const routePath = sitePath === undefined ? undefined : canonicalRoutePath(sitePath)
-    if (routePath === undefined || !Object.hasOwn(pages, routePath)) {
+    const link = anchor ? resolveInternalLink(anchor, pages, base) : undefined
+    if (!link) {
       return
     }
 
     event.preventDefault()
-    void router.push(`${routePath}${url.search}${url.hash}`).catch((error: unknown) => {
+    void router.push(link.fullPath).catch((error: unknown) => {
       console.error('[KawaPress] Navigation failed:', error)
     })
   })

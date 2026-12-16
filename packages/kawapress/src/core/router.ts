@@ -43,6 +43,12 @@ export type RouteHook = (to: Route, from: Route) => void
 export interface Router {
   /** Route the app currently shows. Read it through `useRoute()` in components. */
   readonly currentRoute: Readonly<ShallowRef<Route>>
+  /**
+   * Route whose page is being fetched, `null` while nothing is loading. A
+   * navigation shows the current page until the next one has arrived, so this is
+   * what a theme watches to tell the reader that the click was taken.
+   */
+  readonly pendingRoute: Readonly<ShallowRef<Route | null>>
   /** Navigates to `to` and adds a history entry. */
   push: (to: string) => Promise<void>
   /** Navigates to `to` and replaces the current history entry. */

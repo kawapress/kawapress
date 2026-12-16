@@ -1,5 +1,6 @@
 import type { Component } from 'vue'
 import type { PageModule, PageTable } from '../../core/page-manifest'
+import type { Route } from '../../core/router'
 import type { RouteHistory } from './history'
 import { describe, expect, it, vi } from 'vitest'
 import { createRouter } from './router'
@@ -66,7 +67,7 @@ function setup(initial = '/', table?: PageTable) {
     '/guide/routing': page(Routing),
   }
   const { history, writes, go } = createFakeHistory(initial)
-  const onPageLoadError = vi.fn()
+  const onPageLoadError = vi.fn<(error: unknown, to: Route) => boolean>(() => false)
   const router = createRouter({ pages, history, onPageLoadError })
   return { router, writes, go, pages, onPageLoadError }
 }
@@ -195,6 +196,98 @@ describe('createRouter', () => {
 
     expect(router.currentRoute.value.path).toBe('/guide/intro')
     expect(writes).toEqual([])
+  })
+
+  it('reports the route whose page is being fetched', async () => {
+    const slow = deferred<PageModule>()
+    const { router } = setup('/', { '/slow': () => slow.promise })
+    expect(router.pendingRoute.value).toBeNull()
+
+    const navigation = router.push('/slow#part')
+    await vi.waitFor(() => {
+      expect(router.pendingRoute.value).toMatchObject({ path: '/slow', hash: '#part' })
+    })
+    // The page on screen is still the one the reader left.
+    expect(router.currentRoute.value.path).toBe('/')
+
+    slow.resolve({ default: Routing })
+    await navigation
+    expect(router.pendingRoute.value).toBeNull()
+  })
+
+  it('has nothing pending for a hash-only navigation', async () => {
+    const { router } = setup('/')
+    await router.push('/guide/routing')
+    const seen: (string | null)[] = []
+    router.beforeEach(() => {
+      seen.push(router.pendingRoute.value?.path ?? null)
+    })
+
+    const navigation = router.push('/guide/routing#details')
+    await Promise.resolve()
+    seen.push(router.pendingRoute.value?.path ?? null)
+    await navigation
+
+    expect(seen).toEqual([null, null])
+  })
+
+  it('keeps the later route pending when an earlier page loads first', async () => {
+    const first = deferred<PageModule>()
+    const second = deferred<PageModule>()
+    const { router } = setup('/', {
+      '/first': () => first.promise,
+      '/second': () => second.promise,
+    })
+
+    const earlier = router.push('/first')
+    const later = router.push('/second')
+    first.resolve({ default: Intro })
+    await earlier
+
+    expect(router.pendingRoute.value?.path).toBe('/second')
+    second.resolve({ default: Routing })
+    await later
+    expect(router.pendingRoute.value).toBeNull()
+  })
+
+  it('stops waiting for a page when a guard cancels the navigation after it', async () => {
+    const slow = deferred<PageModule>()
+    const { router } = setup('/', {
+      '/slow': () => slow.promise,
+      '/guide/intro': page(Intro),
+    })
+    const waiting = router.push('/slow')
+    await vi.waitFor(() => expect(router.pendingRoute.value?.path).toBe('/slow'))
+
+    router.beforeEach(() => false)
+    await router.push('/guide/intro')
+
+    expect(router.pendingRoute.value).toBeNull()
+    slow.resolve({ default: Routing })
+    await waiting
+    expect(router.currentRoute.value.path).toBe('/')
+  })
+
+  it('stays pending while the browser loads a fresh document for a broken page', async () => {
+    const { router, onPageLoadError } = setup('/', {
+      '/broken': () => Promise.reject(new Error('chunk is gone')),
+    })
+    onPageLoadError.mockReturnValue(true)
+
+    await router.push('/broken')
+
+    expect(router.pendingRoute.value?.path).toBe('/broken')
+  })
+
+  it('has nothing pending once a broken page could not be recovered', async () => {
+    const { router, onPageLoadError } = setup('/', {
+      '/broken': () => Promise.reject(new Error('chunk is gone')),
+    })
+    onPageLoadError.mockReturnValue(false)
+
+    await router.push('/broken')
+
+    expect(router.pendingRoute.value).toBeNull()
   })
 
   it('runs guards and hooks in registration order with both routes', async () => {

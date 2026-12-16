@@ -15,6 +15,7 @@ const pages: PageTable = {
 
 const router: Router = {
   currentRoute: { value: { path: '/', fullPath: '/', query: {}, hash: '', found: true } } as Router['currentRoute'],
+  pendingRoute: { value: null } as Router['pendingRoute'],
   push,
   replace: async () => {},
   beforeEach: () => () => {},

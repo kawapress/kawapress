@@ -272,6 +272,33 @@ The initial request and production build therefore share SSR semantics, while la
 
 When the address bar carries a query or an anchor, such as `/guide/routing?from=search#links`, a static host still answers with the HTML of the path alone, and browsers never send the anchor to the server. KawaPress therefore hydrates that path first and switches the router to the full URL right after: the address bar keeps what the visitor typed, no extra history entry appears, and the page still lands on the target heading. Until that switch, code that reads `route.query` or `route.hash` sees empty values; read them after hydration, for instance inside `watch` or `onMounted`, when their output has to reflect the URL.
 
+## Link prefetch and loading feedback {#prefetch-and-loading}
+
+A navigation inside the site first has to fetch the files of the target page. On a slow network that one round trip is all the waiting a reader notices, so KawaPress starts before the click:
+
+- Once an internal link scrolls into view, the browser fetches the page behind it while it is idle. Only the small file of the page itself is fetched; the extra scripts and styles a page depends on are not downloaded just because its link was seen.
+- Pointing at a link, touching it or focusing it with the keyboard fetches everything that page needs at once. This also covers links that show up later, such as the ones in a menu or in search results.
+
+Prefetching uses `<link rel="prefetch">`, which the browser handles at the lowest priority, so it never competes with the page being read; every file is fetched once. KawaPress prefetches nothing for a visitor who turned on data saving in the browser or who is on a 2G connection. The dev server compiles a page when it is opened and does not prefetch either.
+
+A navigation to a page that was not prefetched in time still waits for the network. The previous page stays on screen meanwhile, and the router reports which page is on its way through `pendingRoute`. The default theme uses it to show a progress bar at the top of the viewport: it appears when the page has not arrived after 120 milliseconds and leaves as soon as the page is there. Your own theme or plugin can read it directly:
+
+```vue
+<script setup lang="ts">
+import { useRouter } from 'kawapress/client'
+
+const router = useRouter()
+</script>
+
+<template>
+  <p v-if="router.pendingRoute.value">
+    Opening {{ router.pendingRoute.value.path }}
+  </p>
+</template>
+```
+
+A navigation that only changes the query or the hash loads no page, so `pendingRoute` stays `null`.
+
 ## Why a built-in router? {#why-a-built-in-router}
 
 Routing in a documentation site is a lookup table from a path to a page. It needs no matcher, no nested routes, no named routes and no dynamic parameters. KawaPress therefore does not pull in Vue Router: it ships a small router that covers exactly what a documentation site needs. The page table is plain data, one loader fetches a page, and the router owns the URL and the browser history.
@@ -286,6 +313,8 @@ What the built-in router covers:
 | The current route | `path`, `fullPath`, `query` and `hash` from `useRoute()` |
 | Guards | `beforeEach()` cancels a navigation by returning `false`; `afterEach()` runs once it committed |
 | Internal links | `RouterLink` renders a plain `<a>`; one global click listener turns internal clicks into navigations |
+| Link prefetch | The page behind an internal link is fetched ahead of time once the link is in view or pointed at |
+| Loading state | `pendingRoute` on `useRouter()`: the route whose page is being fetched, `null` otherwise |
 | Page container | `RouterView` renders the current page, and `NotFound` when nothing matched |
 
 What it does not provide: nested routes, named routes, dynamic parameters, `addRoute()`, `getRoutes()`, aliases, redirects from a guard, `scrollBehavior`, `isReady()` and `resolve()`. None of them is needed to serve documentation, and each one can be added when a real need shows up instead of carrying a whole general-purpose router up front.
