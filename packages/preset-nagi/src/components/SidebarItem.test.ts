@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import type { App } from 'vue'
-import type { NagiSidebarItem } from '../sidebar'
+import type { SidebarItem as SidebarItemData } from '../sidebar'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createApp, h, nextTick } from 'vue'
 import SidebarItem from './SidebarItem.vue'
@@ -164,7 +164,37 @@ function items(): HTMLUListElement {
   return document.querySelector<HTMLUListElement>('.nagi-sidebar-item__items')!
 }
 
-function mount(value: NagiSidebarItem, activePath: string): number[] {
+describe('sidebar item tags', () => {
+  it('writes the tags of a link after its text, inside the link', () => {
+    mount({
+      text: 'Group',
+      link: '/guide/',
+      resolvedTags: [{ name: 'beta', text: 'Beta', type: 'warning' }],
+      items: [
+        {
+          text: 'Getting Started',
+          link: '/guide/start',
+          resolvedTags: [
+            { name: 'new', text: 'New', type: 'tip' },
+            { name: 'deprecated', text: 'Deprecated', type: 'danger' },
+          ],
+        },
+        { text: 'Routing', link: '/guide/routing' },
+      ],
+    }, '/guide/routing')
+
+    const links = document.querySelectorAll<HTMLAnchorElement>('.nagi-sidebar-item__link')
+    // Screen readers read the tag as part of the link: "Getting Started New Deprecated".
+    expect(links[0]!.textContent).toBe('Group Beta')
+    expect(links[1]!.textContent).toBe('Getting Started New Deprecated')
+    expect(links[2]!.textContent).toBe('Routing')
+    expect([...links[1]!.querySelectorAll('.nagi-tag')].map(tag => tag.className))
+      .toEqual(['nagi-tag nagi-tag--tip', 'nagi-tag nagi-tag--danger'])
+    expect(links[2]!.querySelector('.nagi-tag')).toBeNull()
+  })
+})
+
+function mount(value: SidebarItemData, activePath: string): number[] {
   const navigations: number[] = []
   app = createApp({
     render: () => h(SidebarItem, {

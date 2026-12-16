@@ -1,6 +1,7 @@
 ---
 title: iori Blog Preset
 description: Build a minimalist personal blog with @kawapress/preset-iori — post archive, tag pages, sidenotes, per-page font subsetting, and feeds.
+tags: [new]
 ---
 
 # iori Blog Preset

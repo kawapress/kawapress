@@ -1,6 +1,7 @@
 ---
 title: OpenAPI
 description: Generate HTTP API reference docs from OpenAPI 3.x specs with example-first operation pages, a resource map, interactive Arazzo journeys, mock "Try it", and versioned API change pages.
+tags: [new]
 ---
 
 # OpenAPI

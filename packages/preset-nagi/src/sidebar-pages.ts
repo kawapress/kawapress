@@ -1,6 +1,6 @@
 import type { LocaleConfig } from 'kawapress'
 import type { MarkdownPageScope, SitePage } from 'kawapress/generator'
-import type { NagiSidebarConfig, SidebarPage, SidebarPages } from './sidebar'
+import type { NagiSidebarConfig, SidebarPage, SidebarPages, SidebarTags } from './sidebar'
 import { resolveLocaleIndex } from 'kawapress'
 import {
   createPageSummaryReader,
@@ -8,6 +8,7 @@ import {
   readMarkdownSource,
 } from 'kawapress/generator'
 import { isDocumentPage, resolveConfiguredSidebar } from './sidebar'
+import { readPageTags } from './tags'
 
 /** Where the Markdown files of the site are and which pages a hand-written sidebar shows. */
 export interface SidebarPageScope extends MarkdownPageScope {
@@ -17,16 +18,30 @@ export interface SidebarPageScope extends MarkdownPageScope {
   locales?: Record<string, LocaleConfig> | undefined
 }
 
+/** What the sidebar module carries: the pages of the automatic sidebar and the tags of every `doc` page. */
+export interface SidebarData {
+  pages: SidebarPages
+  tags: SidebarTags
+}
+
+/** What one page adds to {@link SidebarData}. */
+export interface SidebarPageEntry {
+  /** Set when the automatic sidebar shows the page. */
+  page?: SidebarPage
+  /** Set when the page is a `doc` page with tags, whichever sidebar shows it. */
+  tags?: string[]
+}
+
 export interface SidebarPageReader {
-  /** Every page the automatic sidebar shows, keyed by route path. */
-  readAll: () => Promise<SidebarPages>
-  /** The entry `readAll` gives for one Markdown file, read from disk. Plugin pages have no file. */
-  readChanged: (file: string) => Promise<SidebarPage | undefined>
+  /** The sidebar data of every page, keyed by route path. */
+  readAll: () => Promise<SidebarData>
+  /** The entry of one Markdown file, read from disk. Plugin pages have no file. */
+  readChanged: (file: string) => Promise<SidebarPageEntry>
 }
 
 /**
- * Reads what the automatic sidebar needs from the page sources: the title, the
- * layout, and whether a hand-written sidebar covers the route. Reading a page
+ * Reads what the sidebar needs from the page sources: the title, the layout,
+ * the tags, and whether a hand-written sidebar covers the route. Reading a page
  * never renders it, so no `pageData()` handler and no Markdown plugin runs.
  */
 export function createSidebarPageReader(
@@ -40,28 +55,47 @@ export function createSidebarPageReader(
     routePath: string,
     cacheKey: string,
     source: string,
-  ): SidebarPage | undefined {
-    if (isCoveredByConfiguredSidebar(scope, routePath)) {
-      return
+  ): SidebarPageEntry {
+    const covered = isCoveredByConfiguredSidebar(scope, routePath)
+    // A page a hand-written sidebar shows only matters for its tags, and a
+    // source that never spells `tags` has none, so it needs no parsing.
+    if (covered && !source.includes('tags')) {
+      return {}
     }
-
-    const { title, layout } = summaryReader.read(source, cacheKey)
+    const { title, layout, frontmatter } = summaryReader.read(source, cacheKey)
     if (!isDocumentPage({ title, layout })) {
-      return
+      return {}
     }
-    // Only the two fields the sidebar reads, so a richer summary costs nothing.
-    return layout === undefined ? { title } : { title, layout }
+    const entry: SidebarPageEntry = {}
+    const tags = readPageTags(frontmatter)
+    if (tags !== undefined) {
+      entry.tags = tags
+    }
+    if (!covered) {
+      // Only the two fields the sidebar reads, so a richer summary costs nothing.
+      entry.page = layout === undefined ? { title } : { title, layout }
+    }
+    return entry
   }
 
   return {
     async readAll() {
       const scope = getScope()
       const pages = await listPages()
-      const entries = await Promise.all(pages.map(async (page) => {
-        const entry = readPage(scope, page.routePath, page.file ?? page.sourcePath, await page.readSource())
-        return entry === undefined ? [] : [[page.routePath, entry] as [string, SidebarPage]]
-      }))
-      return Object.fromEntries(entries.flat())
+      const entries = await Promise.all(pages.map(async page => [
+        page.routePath,
+        readPage(scope, page.routePath, page.file ?? page.sourcePath, await page.readSource()),
+      ] as const))
+      const data: { pages: Record<string, SidebarPage>, tags: Record<string, string[]> } = { pages: {}, tags: {} }
+      for (const [routePath, entry] of entries) {
+        if (entry.page !== undefined) {
+          data.pages[routePath] = entry.page
+        }
+        if (entry.tags !== undefined) {
+          data.tags[routePath] = entry.tags
+        }
+      }
+      return data
     },
     async readChanged(file) {
       const scope = getScope()

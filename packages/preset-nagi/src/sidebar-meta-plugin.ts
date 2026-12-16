@@ -2,8 +2,8 @@ import type { LocaleConfig } from 'kawapress'
 import type { MarkdownPageScope, SitePage } from 'kawapress/generator'
 import type { Dirent } from 'node:fs'
 import type { HmrContext, ModuleNode, Plugin, ViteDevServer } from 'vite'
-import type { SidebarMeta, SidebarMetaEntry, SidebarMetaItem, SidebarPages } from './sidebar'
-import type { SidebarPageReader, SidebarPageScope } from './sidebar-pages'
+import type { SidebarMeta, SidebarMetaEntry, SidebarMetaItem } from './sidebar'
+import type { SidebarData, SidebarPageEntry, SidebarPageReader, SidebarPageScope } from './sidebar-pages'
 import { readdir, readFile } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, relative, sep } from 'node:path'
 import { parseJson, stringifyJson } from 'kawapress'
@@ -35,10 +35,10 @@ export function nagiSidebarMetaPlugin(options: NagiSidebarMetaPluginOptions): Pl
     locales: options.locales,
   }
   /**
-   * Page list of the module as the browser last received it, so editing a page
-   * only refreshes the browser when the sidebar would show something else.
+   * Pages and tags of the module as the browser last received them, so editing
+   * a page only refreshes the browser when the sidebar would show something else.
    */
-  let pages: SidebarPages | undefined
+  let data: SidebarData | undefined
   const pageReader: SidebarPageReader = createSidebarPageReader(() => scope, options.listPages)
   const isPage = (file: string) => isMarkdownPage(file, scope)
   /**
@@ -58,12 +58,12 @@ export function nagiSidebarMetaPlugin(options: NagiSidebarMetaPluginOptions): Pl
    * something else. A plugin page whose body changed keeps its HMR update.
    */
   const refreshPages = async (server: ViteDevServer): Promise<void> => {
-    const previous = pages
+    const previous = data
     const next = await pageReader.readAll()
     if (previous !== undefined && JSON.stringify(previous) === JSON.stringify(next)) {
       return
     }
-    pages = undefined
+    data = undefined
     if (invalidateModule(server)) {
       server.hot.send({ type: 'full-reload' })
     }
@@ -81,8 +81,8 @@ export function nagiSidebarMetaPlugin(options: NagiSidebarMetaPluginOptions): Pl
         return
       }
       const meta = await loadSidebarMeta(scope.sourceRoot)
-      pages = await pageReader.readAll()
-      return renderSidebarMetaModule(meta, pages)
+      data = await pageReader.readAll()
+      return renderSidebarMetaModule(meta, data)
     },
     configureServer(server) {
       // A page that is added, removed or comes from a plugin is in no module
@@ -99,26 +99,30 @@ export function nagiSidebarMetaPlugin(options: NagiSidebarMetaPluginOptions): Pl
       if (isMetaFile(context.file, scope.sourceRoot)) {
         return hotUpdate(context, context.server)
       }
-      if (!isPage(context.file) || !pages) {
+      if (!isPage(context.file) || !data) {
         return
       }
 
       const routePath = markdownFileToRoutePath(context.file, scope.sourceRoot, scope.rewrites)
-      if (isSameEntry(pages[routePath], await pageReader.readChanged(context.file))) {
+      if (isSameEntry(data, routePath, await pageReader.readChanged(context.file))) {
         return
       }
 
-      pages = undefined
+      data = undefined
       return hotUpdate(context, context.server)
     },
   }
 }
 
 function isSameEntry(
-  previous: SidebarPages[string] | undefined,
-  next: SidebarPages[string] | undefined,
+  data: SidebarData,
+  routePath: string,
+  next: SidebarPageEntry,
 ): boolean {
-  return previous?.title === next?.title && previous?.layout === next?.layout
+  const previous = data.pages[routePath]
+  return previous?.title === next.page?.title
+    && previous?.layout === next.page?.layout
+    && JSON.stringify(data.tags[routePath]) === JSON.stringify(next.tags)
 }
 
 /**
@@ -134,15 +138,19 @@ function invalidateModule(server: ViteDevServer): ModuleNode | undefined {
   return virtualModule
 }
 
-function renderSidebarMetaModule(meta: SidebarMeta, pages: SidebarPages): string {
+function renderSidebarMetaModule(meta: SidebarMeta, data: SidebarData): string {
   return [
     `export const sidebarMeta = ${stringifyJson(meta, {
       label: 'nagi sidebar metadata',
       path: 'sidebarMeta',
     })}`,
-    `export const sidebarPages = ${stringifyJson(pages, {
+    `export const sidebarPages = ${stringifyJson(data.pages, {
       label: 'nagi sidebar pages',
       path: 'sidebarPages',
+    })}`,
+    `export const sidebarTags = ${stringifyJson(data.tags, {
+      label: 'nagi sidebar tags',
+      path: 'sidebarTags',
     })}`,
     '',
   ].join('\n')

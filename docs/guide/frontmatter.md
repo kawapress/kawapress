@@ -255,6 +255,70 @@ pageClass: focused-page
 
 `hero` 和 `features` 的写法见[快速开始](/guide/getting-started)。
 
+## nagi 页面标签 {#nagi-page-tags}
+
+用 `tags` 给页面标上状态，例如「新」「实验性」「已废弃」：
+
+```md
+---
+tags: [new]
+---
+```
+
+标签显示在两个地方：页面标题下方，以及侧边栏里这个页面的链接后面。没有写 `tags` 的页面不显示任何标签。
+
+nagi 内置四个标签，文字会跟着当前语言切换：
+
+| 标签 | 中文 | 英文 | 颜色 |
+| --- | --- | --- | --- |
+| `new` | 新 | New | 绿色 |
+| `beta` | Beta | Beta | 黄色 |
+| `experimental` | 实验性 | Experimental | 黄色 |
+| `deprecated` | 已废弃 | Deprecated | 红色 |
+
+其他名字会原样显示，颜色为蓝色。想改文字或颜色，在 `themeConfig.tags` 里按标签名设置 `text` 和 `type`（`info`、`tip`、`warning`、`danger`）：
+
+```ts
+// kawapress.config.ts
+export default nagi({
+  themeConfig: {
+    tags: {
+      deprecated: { type: 'warning' },
+      pro: { text: '专业版', type: 'tip' },
+    },
+  },
+  locales: {
+    en: {
+      label: 'English',
+      lang: 'en-US',
+      themeConfig: {
+        tags: {
+          deprecated: { type: 'warning' },
+          pro: { text: 'Pro', type: 'tip' },
+        },
+      },
+    },
+  },
+})
+```
+
+某个语言写了 `tags`，会整个替换顶层的 `tags`，所以要在每个语言里写全。
+
+手写侧边栏的条目也可以写 `tags`，代替目标页面自己的标签；写 `[]` 表示这一条不显示标签：
+
+```ts
+export default nagi({
+  themeConfig: {
+    sidebar: [
+      { text: '快速开始', link: '/guide/getting-started', tags: ['new'] },
+      { text: '配置参考', link: '/guide/config', tags: [] },
+    ],
+  },
+})
+```
+
+想自己写样式时，每个标签带有 `.nagi-tag` 和 `.nagi-tag--{type}` 两个 class。
+
 ## 从搜索中排除页面 {#exclude-a-page-from-search}
 
 不想让页面进入默认本地搜索时，写：

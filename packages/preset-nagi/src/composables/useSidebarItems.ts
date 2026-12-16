@@ -1,12 +1,21 @@
 import type { ComputedRef } from 'vue'
-import type { NagiSidebarItem, SidebarPages } from '../sidebar'
+import type { SidebarItem, SidebarPages } from '../sidebar'
 import { resolveLocaleIndex, useLocale, useRoute } from 'kawapress/client'
-import { sidebarMeta, sidebarPages } from 'virtual:kawapress-nagi-sidebar-meta'
+import { sidebarMeta, sidebarPages, sidebarTags } from 'virtual:kawapress-nagi-sidebar-meta'
 import { computed } from 'vue'
 import { createSidebar, resolveConfiguredSidebar } from '../sidebar'
+import { attachSidebarTags } from '../sidebar-tags'
 import { useNagiThemeConfig } from './useNagiThemeConfig'
+import { useTagResolver } from './useTagResolver'
 
-export function useSidebarItems(): ComputedRef<NagiSidebarItem[]> {
+/** The sidebar of the current route, hand-written or automatic, with the tags of its links. */
+export function useSidebarItems(): ComputedRef<SidebarItem[]> {
+  const items = useUntaggedSidebarItems()
+  const resolveTag = useTagResolver()
+  return computed(() => attachSidebarTags(items.value, sidebarTags, resolveTag.value))
+}
+
+function useUntaggedSidebarItems(): ComputedRef<SidebarItem[]> {
   const route = useRoute()
   const theme = useNagiThemeConfig()
   const { localeIndex, locales } = useLocale()

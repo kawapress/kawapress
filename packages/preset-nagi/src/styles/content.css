@@ -66,6 +66,13 @@
   opacity: 1;
 }
 
+.nagi-page-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0.5rem 0 0;
+}
+
 .nagi-doc :where(p, img, summary) {
   margin: 1rem 0;
 }
