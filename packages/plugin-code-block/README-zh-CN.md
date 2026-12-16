@@ -1,6 +1,6 @@
 # @kawapress/plugin-code-block
 
-给代码块加上语言标签、文件名、复制按钮和可选的行号。
+给代码块加上语言标签、文件名、复制按钮、可选的行号、折叠和自动换行。
 
 [![npm version](https://img.shields.io/npm/v/@kawapress/plugin-code-block?label=npm&color=42b883)](https://www.npmjs.com/package/@kawapress/plugin-code-block) · [English](https://github.com/kawapress/kawapress/blob/main/packages/plugin-code-block/README.md)
 
@@ -12,6 +12,8 @@
 - 文件名：`filename="src/index.ts"` 在代码块顶部显示文件图标和文件名，图标在构建时选好。
 - 复制按钮。用 `[!code --]` 标成删除的行不会被复制。
 - 可选的行号：`:no-line-numbers` 让单个代码块不显示行号，`:line-numbers=5` 从别的数字开始。
+- 折叠长代码：`:fold` 或 `:fold=8` 只露出开头几行，底部有「展开」按钮；`fold` 选项让超过一定行数的代码块自动收起。
+- 自动换行：`:wrap` 让过长的行折到下一行显示，不再左右滚动。
 - 文字跟着页面语言走，内置中文和英文。
 
 ## 安装
@@ -49,6 +51,11 @@ export default defineConfig({
 | `languageLabels` | 改写某个语言显示的名字。 |
 | `copyLabels` | 改写所有语言的复制按钮文字。 |
 | `localeCopyLabels` | 改写某一种语言的复制按钮文字。 |
+| `wrap` | 让每个代码块自动换行，单个代码块可以用 `:no-wrap` 关闭，默认关闭。 |
+| `fold` | 超过这个行数的代码块自动收起，单个代码块可以用 `:no-fold` 关闭。 |
+| `foldLines` | 收起后露出的行数，默认 15。 |
+| `foldLabels` | 改写所有语言的折叠按钮文字（`expand`、`collapse`）。 |
+| `localeFoldLabels` | 改写某一种语言的折叠按钮文字。 |
 
 ## 文档
 

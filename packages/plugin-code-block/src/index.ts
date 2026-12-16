@@ -4,72 +4,44 @@ import type {
 } from 'kawapress'
 import type { MarkdownExit } from 'markdown-exit'
 import type { FenceInfo } from './fence-info'
-import { renderIcon, resolveCodeFileIconName } from '@kawapress/plugin-file-tree/icons'
-import { definePlugin, resolveLocaleIndex } from 'kawapress'
+import type { CodeBlockLabelOptions, CodeBlockLabels } from './labels'
+import type { CodeBlockFold } from './render'
+import { definePlugin } from 'kawapress'
 import { parseFenceInfo } from './fence-info'
+import { createLanguageLabels, ENGLISH_LABELS, resolveLabels } from './labels'
+import { countCodeLines, renderCodeBlock } from './render'
 
-export interface CodeBlockCopyLabels {
-  copy: string
-  copied: string
-}
+export type {
+  CodeBlockCopyLabels,
+  CodeBlockFoldLabels,
+} from './labels'
 
-export interface CodeBlockPluginOptions {
+export interface CodeBlockPluginOptions extends CodeBlockLabelOptions {
   /** Show line numbers unless a fence opts out with `:no-line-numbers`. */
   lineNumbers?: boolean
   /** Override visible labels for language identifiers. */
   languageLabels?: Record<string, string>
-  /** Override copy feedback for every locale. */
-  copyLabels?: Partial<CodeBlockCopyLabels>
-  /** Override copy feedback for one KawaPress locale key. */
-  localeCopyLabels?: Record<string, Partial<CodeBlockCopyLabels>>
+  /** Wrap long lines unless a fence opts out with `:no-wrap`. */
+  wrap?: boolean
+  /** Lines left visible when a block is folded. Default 15. */
+  foldLines?: number
+  /** Fold every block longer than this many lines unless it opts out with `:no-fold`. */
+  fold?: number
 }
 
 interface CodeBlockRenderEnv {
   path?: string
+  /** Set while plugin-llms renders a page to Markdown, which has no browser UI. */
+  ssgMarkdown?: boolean
+  /** Fold IDs handed out so far on this page. */
+  kawaCodeBlockFoldCount?: number
 }
 
 interface InstallCodeBlockOptions extends CodeBlockPluginOptions {
-  resolveCopyLabels?: (env: CodeBlockRenderEnv) => CodeBlockCopyLabels
+  resolveLabels?: (env: CodeBlockRenderEnv) => CodeBlockLabels
 }
 
-interface RenderedLineNumbers {
-  digits: number
-  html: string
-}
-
-const ENGLISH_COPY_LABELS: CodeBlockCopyLabels = {
-  copy: 'Copy code',
-  copied: 'Copied',
-}
-
-const CHINESE_COPY_LABELS: CodeBlockCopyLabels = {
-  copy: '复制代码',
-  copied: '已复制',
-}
-
-const DEFAULT_LANGUAGE_LABELS: Record<string, string> = {
-  bash: 'Bash',
-  css: 'CSS',
-  diff: 'Diff',
-  html: 'HTML',
-  javascript: 'JavaScript',
-  js: 'JavaScript',
-  json: 'JSON',
-  jsx: 'JSX',
-  markdown: 'Markdown',
-  md: 'Markdown',
-  plaintext: 'Text',
-  shell: 'Shell',
-  sh: 'Shell',
-  text: 'Text',
-  ts: 'TypeScript',
-  tsx: 'TSX',
-  typescript: 'TypeScript',
-  txt: 'Text',
-  vue: 'Vue',
-  yaml: 'YAML',
-  yml: 'YAML',
-}
+const DEFAULT_FOLD_LINES = 15
 
 export function codeBlockPlugin(
   options: CodeBlockPluginOptions = {},
@@ -85,11 +57,7 @@ export function codeBlockPlugin(
       api.markdown((markdown) => {
         installCodeBlocks(markdown, {
           ...options,
-          resolveCopyLabels: env => resolveCopyLabels(
-            env.path ?? '/',
-            locales,
-            options,
-          ),
+          resolveLabels: env => resolveLabels(env.path ?? '/', locales, options),
         })
       })
     },
@@ -103,15 +71,15 @@ export function installCodeBlocks(
   options: InstallCodeBlockOptions = {},
 ): void {
   const renderFence = markdown.renderer.rules.fence
-  const languageLabels = new Map([
-    ...Object.entries(DEFAULT_LANGUAGE_LABELS),
-    ...Object.entries(normalizeLanguageLabels(options.languageLabels)),
-  ])
+  const languageLabels = createLanguageLabels(options.languageLabels)
 
   markdown.renderer.rules.fence = (tokens, index, renderOptions, env, renderer) => {
     const token = tokens[index]
     const originalInfo = token.info
-    const info = parseFenceInfo(originalInfo, options.lineNumbers ?? false)
+    const info = parseFenceInfo(originalInfo, {
+      lineNumbers: options.lineNumbers ?? false,
+      wrap: options.wrap ?? false,
+    })
     token.info = info.normalized
 
     let rendered: string | Promise<string>
@@ -125,124 +93,67 @@ export function installCodeBlocks(
       throw error
     }
 
-    const copyLabels = options.resolveCopyLabels?.(env as CodeBlockRenderEnv) ?? ENGLISH_COPY_LABELS
-    const wrap = (html: string): string => renderCodeBlock(
-      html,
-      token.content,
+    const renderEnv = (env ?? {}) as CodeBlockRenderEnv
+    const labels = options.resolveLabels?.(renderEnv) ?? ENGLISH_LABELS
+    const interactive = !renderEnv.ssgMarkdown
+    // The ID is taken before an asynchronous renderer settles, so IDs follow document order.
+    const foldId = interactive && mayFold(info, options)
+      ? nextFoldId(renderEnv)
+      : undefined
+    const decorate = (html: string): string => renderCodeBlock(html, token.content, {
       info,
-      copyLabels,
+      labels,
       languageLabels,
-    )
+      wrap: interactive && info.wrap,
+      fold: foldId
+        ? resolveFold(info, countCodeLines(html, token.content), options, foldId)
+        : undefined,
+    })
     if (typeof rendered === 'string') {
       token.info = originalInfo
-      return wrap(rendered)
+      return decorate(rendered)
     }
     return rendered
-      .then(wrap)
+      .then(decorate)
       .finally(() => {
         token.info = originalInfo
       })
   }
 }
 
-function renderCodeBlock(
-  rendered: string,
-  source: string,
+function mayFold(info: FenceInfo, options: CodeBlockPluginOptions): boolean {
+  return info.fold ?? positiveInteger(options.fold) !== undefined
+}
+
+function nextFoldId(env: CodeBlockRenderEnv): string {
+  const count = (env.kawaCodeBlockFoldCount ?? 0) + 1
+  env.kawaCodeBlockFoldCount = count
+  return `kawa-code-block-${count}`
+}
+
+/**
+ * Decides whether a block folds and to how many lines. A block that already
+ * fits in the visible lines gets no fold UI.
+ */
+function resolveFold(
   info: FenceInfo,
-  labels: CodeBlockCopyLabels,
-  languageLabels: Map<string, string>,
-): string {
-  const languageId = info.language || 'text'
-  const languageLabel = languageLabels.get(languageId) ?? languageId
-  const lineNumbers = info.lineNumbers
-    ? renderLineNumbers(rendered, source, info.startLine)
-    : undefined
-  const modeClass = [
-    info.lineNumbers ? ' kawa-code-block--line-numbers' : '',
-    info.filename ? ' kawa-code-block--titled' : '',
-  ].join('')
-  const lineNumberStyle = lineNumbers
-    ? ` style="--kawa-code-block-line-number-digits:${lineNumbers.digits}"`
-    : ''
-  // A file name already tells the reader what the code is, so it replaces the language label.
-  const heading = info.filename
-    ? renderTitle(info.filename, languageId)
-    : `<span class="kawa-code-block__language">${escapeHtml(languageLabel)}</span>`
-
-  return `<div class="kawa-code-block language-${escapeAttribute(languageId)}${modeClass}" data-language="${escapeAttribute(languageId)}"${lineNumberStyle}>${heading}<button class="kawa-code-block__copy" type="button" aria-label="${escapeAttribute(labels.copy)}" title="${escapeAttribute(labels.copy)}" data-copy-label="${escapeAttribute(labels.copy)}" data-copied-label="${escapeAttribute(labels.copied)}"><span class="kawa-code-block__copy-status" aria-live="polite"></span></button><div class="kawa-code-block__body">${rendered}${lineNumbers?.html ?? ''}</div></div>\n`
-}
-
-function renderTitle(filename: string, languageId: string): string {
-  const icon = renderIcon(resolveCodeFileIconName(filename, languageId), 'kawa-code-block__icon')
-  return `<div class="kawa-code-block__title">${icon}<span class="kawa-code-block__filename" v-pre>${escapeHtml(filename)}</span></div>`
-}
-
-function renderLineNumbers(
-  rendered: string,
-  source: string,
-  startLine: number,
-): RenderedLineNumbers {
-  const code = source.replace(/\r?\n$/, '')
-  const lineCount = getRenderedLineCount(rendered)
-    ?? code.split(/\r?\n/).length
-  const lastLine = startLine + lineCount - 1
-  const lines = Array.from({ length: lineCount }, (_, index) => (
-    `<span class="kawa-code-block__line-number">${startLine + index}</span>`
-  )).join('')
-  return {
-    digits: Math.max(String(startLine).length, String(lastLine).length),
-    html: `<div class="kawa-code-block__line-numbers" aria-hidden="true">${lines}</div>`,
-  }
-}
-
-function getRenderedLineCount(rendered: string): number | undefined {
-  const match = rendered.match(
-    /\bdata-kawa-line-count=(?:"(\d+)"|'(\d+)')/,
-  )
-  if (!match) {
+  lineCount: number,
+  options: CodeBlockPluginOptions,
+  id: string,
+): CodeBlockFold | undefined {
+  const autoFoldAbove = positiveInteger(options.fold)
+  const folded = info.fold ?? (autoFoldAbove !== undefined && lineCount > autoFoldAbove)
+  if (!folded) {
     return
   }
-  const count = Number.parseInt(match[1] ?? match[2], 10)
-  return count > 0 ? count : undefined
+  const lines = info.foldLines
+    ?? positiveInteger(options.foldLines)
+    ?? DEFAULT_FOLD_LINES
+  return lineCount > lines ? { lines, id } : undefined
 }
 
-function resolveCopyLabels(
-  path: string,
-  locales: Record<string, LocaleConfig>,
-  options: CodeBlockPluginOptions,
-): CodeBlockCopyLabels {
-  const localeIndex = resolveLocaleIndex(path, Object.keys(locales))
-  const language = locales[localeIndex]?.lang
-  const builtIn = language?.toLowerCase().startsWith('zh')
-    ? CHINESE_COPY_LABELS
-    : ENGLISH_COPY_LABELS
-
-  return {
-    ...builtIn,
-    ...options.copyLabels,
-    ...options.localeCopyLabels?.[localeIndex],
-  }
-}
-
-function normalizeLanguageLabels(
-  labels: Record<string, string> | undefined,
-): Record<string, string> {
-  return Object.fromEntries(
-    Object.entries(labels ?? {}).map(([language, label]) => (
-      [language.toLowerCase(), label]
-    )),
-  )
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-}
-
-function escapeAttribute(value: string): string {
-  return escapeHtml(value)
-    .replaceAll('"', '&quot;')
-    .replaceAll('\'', '&#39;')
+function positiveInteger(value: number | undefined): number | undefined {
+  return value !== undefined && Number.isInteger(value) && value > 0
+    ? value
+    : undefined
 }

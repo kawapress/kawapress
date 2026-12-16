@@ -1,6 +1,6 @@
 # @kawapress/plugin-code-block
 
-A language label, a file name, a copy button and optional line numbers for code blocks.
+A language label, a file name, a copy button, optional line numbers, folding and line wrapping for code blocks.
 
 [![npm version](https://img.shields.io/npm/v/@kawapress/plugin-code-block?label=npm&color=42b883)](https://www.npmjs.com/package/@kawapress/plugin-code-block) · [简体中文](https://github.com/kawapress/kawapress/blob/main/packages/plugin-code-block/README-zh-CN.md)
 
@@ -12,6 +12,8 @@ A language label, a file name, a copy button and optional line numbers for code 
 - A file name: `filename="src/index.ts"` shows a file icon and the file name at the top of the block, with the icon chosen at build time.
 - A copy button. Lines marked as removed with `[!code --]` are left out of the copied text.
 - Optional line numbers, with `:no-line-numbers` to opt one block out and `:line-numbers=5` to start at another number.
+- Folding for long blocks: `:fold` or `:fold=8` shows the first lines with an Expand button, and the `fold` option folds every block above a length.
+- Line wrapping: `:wrap` wraps long lines instead of scrolling sideways.
 - Labels follow the page language. English and Chinese are built in.
 
 ## Install
@@ -49,6 +51,11 @@ It works on code that a highlighter such as `@kawapress/plugin-shiki` has alread
 | `languageLabels` | Override the visible name of a language. |
 | `copyLabels` | Override the copy button texts for every language. |
 | `localeCopyLabels` | Override the copy button texts for one language. |
+| `wrap` | Wrap long lines in every block unless it opts out with `:no-wrap`. Default off. |
+| `fold` | Fold every block longer than this many lines unless it opts out with `:no-fold`. |
+| `foldLines` | Lines a folded block shows. Default 15. |
+| `foldLabels` | Override the fold button texts (`expand`, `collapse`) for every language. |
+| `localeFoldLabels` | Override the fold button texts for one language. |
 
 ## Documentation
 

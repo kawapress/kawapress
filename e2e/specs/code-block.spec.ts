@@ -81,6 +81,38 @@ test('a Twoslash page downloads floating-vue', async ({ page }) => {
   expect(await fetchedFloatingVue(page)).not.toEqual([])
 })
 
+// This page shows a folded example in its "Code Folding" section.
+test('a folded code block expands, folds again, and copies all of its code', async ({ page }) => {
+  await page.goto(sitePath(twoslashPage))
+
+  const block = page.locator('.kawa-code-block--foldable').first()
+  const toggle = block.locator('.kawa-code-block__fold-toggle')
+  const code = block.locator('pre code')
+  await expect(block).toHaveAttribute('data-folded')
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await expect(block.locator(`#${await toggle.getAttribute('aria-controls')}`)).toHaveCount(1)
+  const foldedHeight = await code.evaluate(element => element.getBoundingClientRect().height)
+
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  await expect(block).not.toHaveAttribute('data-folded')
+  await expect.poll(() => code.evaluate(element => element.getBoundingClientRect().height))
+    .toBeGreaterThan(foldedHeight)
+
+  await toggle.click()
+  await expect(block).toHaveAttribute('data-folded')
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+
+  const expected = await code.evaluate(element => [...element.children]
+    .filter(child => child.classList.contains('line'))
+    .map(line => line.textContent ?? '')
+    .join('\n'))
+  await block.locator('.kawa-code-block__copy').click()
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toBe(expected)
+  expect(expected).toContain('export function formatDuration')
+})
+
 /**
  * Reads every script the page fetched and returns the ones that carry
  * floating-vue, so the check does not depend on chunk names or on how Vite

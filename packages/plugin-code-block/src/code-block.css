@@ -289,7 +289,149 @@
     );
   }
 
+  .kawa-code-block--wrap pre > code {
+    width: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  /*
+   * Wrapped Shiki lines number themselves with a counter, so each number sits
+   * on the first visual row of its line. Generated content is neither copied
+   * nor selected.
+   */
+  .kawa-code-block--line-counter pre > code {
+    counter-reset: kawa-code-line var(--kawa-code-block-line-start, 0);
+  }
+
+  .kawa-code-block--line-counter pre > code > .line {
+    position: relative;
+    display: inline-block;
+    width: 100%;
+    vertical-align: top;
+  }
+
+  .kawa-code-block--line-counter pre > code > .line::after {
+    position: absolute;
+    top: 0;
+    /* Lines the same distance from the code as the separate number column. */
+    right: calc(100% + 1.75rem);
+    color: var(--kawa-c-text-3);
+    font-style: normal;
+    font-weight: 400;
+    white-space: nowrap;
+    content: counter(kawa-code-line);
+    counter-increment: kawa-code-line;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* Highlighted and diff lines reach 1.5rem past the code on both sides. */
+  .kawa-code-block--line-counter pre > code > .line:is(.highlighted, .diff)::after {
+    right: calc(100% + 0.25rem);
+  }
+
+  .kawa-code-block--foldable {
+    scroll-margin-top: 1.5rem;
+  }
+
+  .kawa-code-block--foldable pre > code {
+    overflow: visible clip;
+    transition: height 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    interpolate-size: allow-keywords;
+  }
+
+  .kawa-code-block[data-folded] pre > code {
+    height: calc(var(--kawa-code-block-fold-lines) * 1lh);
+  }
+
+  /* The column spans exactly the code area, so it folds with the code. */
+  .kawa-code-block--foldable .kawa-code-block__line-numbers {
+    overflow: hidden;
+  }
+
+  .kawa-code-block__fold {
+    display: flex;
+    justify-content: center;
+    padding: 0 1.5rem 0.75rem;
+  }
+
+  .kawa-code-block[data-folded] .kawa-code-block__fold {
+    position: absolute;
+    z-index: 1;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    padding-top: 3.5rem;
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      var(--kawa-c-bg-soft) 65%
+    );
+    pointer-events: none;
+  }
+
+  .kawa-code-block__fold-toggle {
+    display: inline-flex;
+    gap: 0.375rem;
+    align-items: center;
+    padding: 0.25rem 0.75rem;
+    color: var(--kawa-c-text-2);
+    border: 1px solid var(--kawa-c-divider);
+    border-radius: 999px;
+    background: var(--kawa-c-bg);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.5rem;
+    cursor: pointer;
+    pointer-events: auto;
+    transition:
+      color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .kawa-code-block__fold-toggle:hover {
+    color: var(--kawa-c-text-1);
+    border-color: var(--kawa-c-brand);
+  }
+
+  .kawa-code-block__fold-toggle:focus-visible {
+    outline: 2px solid var(--kawa-c-brand);
+    outline-offset: 0.125rem;
+  }
+
+  .kawa-code-block__fold-toggle::after {
+    width: 0.75rem;
+    height: 0.75rem;
+    background-color: currentcolor;
+    content: '';
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='m213.66 101.66-80 80a8 8 0 0 1-11.32 0l-80-80a8 8 0 0 1 11.32-11.32L128 164.69l74.34-74.35a8 8 0 0 1 11.32 11.32'/%3E%3C/svg%3E") center / contain no-repeat;
+    transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .kawa-code-block__fold-toggle[aria-expanded='true']::after {
+    transform: rotate(180deg);
+  }
+
+  .kawa-code-block__fold-toggle[aria-expanded='true'] .kawa-code-block__fold-expand,
+  .kawa-code-block__fold-toggle[aria-expanded='false'] .kawa-code-block__fold-collapse {
+    display: none;
+  }
+
+  @media print {
+    .kawa-code-block[data-folded] pre > code {
+      height: auto;
+    }
+
+    .kawa-code-block__fold {
+      display: none;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    .kawa-code-block--foldable pre > code,
+    .kawa-code-block__fold-toggle,
+    .kawa-code-block__fold-toggle::after,
     .kawa-code-block code .line:is(.highlighted, .diff),
     .kawa-code-block .has-focused-lines .line:not(.has-focus),
     .kawa-code-block__copy,
