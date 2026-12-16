@@ -31,6 +31,7 @@ export function nagiThemePlugin(): KawaPressPlugin {
           onPagesChange: listener => onSitePagesChange(resolved, listener),
           themeConfig: site.themeConfig,
           locales: site.locales,
+          versions: site.versions,
         }))
         config.plugins.push(nagiSocialIconsPlugin({
           themeConfig: site.themeConfig,

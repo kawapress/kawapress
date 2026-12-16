@@ -5,7 +5,8 @@ const loadedLocales = vi.hoisted((): string[] => [])
 
 vi.mock('kawapress/client', async () => {
   const { resolveLocaleIndex } = await import('../../kawapress/src/core/locale')
-  return { resolveLocaleIndex }
+  const { resolveVersionIndex } = await import('../../kawapress/src/core/version')
+  return { resolveLocaleIndex, resolveVersionIndex }
 })
 
 vi.mock('virtual:kawapress-search-index', () => {

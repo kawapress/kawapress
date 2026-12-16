@@ -1,5 +1,5 @@
 import type { MarkdownItContainerOptions } from '@mdit/plugin-container'
-import type { PageFrontmatter } from 'kawapress'
+import type { PageFrontmatter, VersionedSite } from 'kawapress'
 import type { MarkdownPageScope, SitePage } from 'kawapress/generator'
 import type { MarkdownExit, Token } from 'markdown-exit'
 import type { ModuleNode, Plugin, ViteDevServer } from 'vite'
@@ -14,6 +14,7 @@ import {
   resolveHeadingTitle,
   resolveLocaleIndex,
   resolvePageMetadata,
+  resolveVersionIndex,
   stringifyJson,
   useMarkdownItPlugin,
 } from 'kawapress'
@@ -21,6 +22,7 @@ import { isMarkdownPage, readMarkdownSource } from 'kawapress/generator'
 import { createMarkdownExit } from 'markdown-exit'
 import anchorPlugin from 'markdown-it-anchor'
 import { createSearchIndex } from './search'
+import { listSearchScopeKeys, searchScopeKey } from './search-scope'
 
 export const SEARCH_INDEX_MODULE_ID = 'virtual:kawapress-search-index'
 const RESOLVED_MODULE_ID = `\0${SEARCH_INDEX_MODULE_ID}`
@@ -55,6 +57,8 @@ interface SearchIndexPluginOptions {
   locales: string[]
   localeLanguages?: Record<string, string | undefined>
   callouts?: SearchCalloutOptions
+  /** Locales and versions of the site; each version of each locale gets an index of its own. */
+  site?: VersionedSite
 }
 
 interface SearchMarkdownEnv {
@@ -70,6 +74,8 @@ interface CreateSearchDocumentsOptions {
 
 interface LoadSearchIndexesOptions {
   localeLanguages?: Record<string, string | undefined>
+  /** Locales and versions of the site, which split each locale's index by version. */
+  site?: VersionedSite
   callouts?: SearchCalloutOptions
   /** Receives every file the pages read through includes and snippets. */
   dependencies?: Set<string>
@@ -156,6 +162,7 @@ export function searchIndexPlugin(
   options: SearchIndexPluginOptions,
 ): Plugin {
   const localeIndexes = [...new Set(['root', ...options.locales])]
+  const scopeKeys = listSearchScopeKeys(localeIndexes, options.site?.versions)
   const { scope } = options
   let indexVersion = 0
   let cachedIndexes: Promise<Record<string, string>> | undefined
@@ -172,6 +179,7 @@ export function searchIndexPlugin(
         localeLanguages: options.localeLanguages,
         callouts: options.callouts,
         dependencies,
+        ...(options.site ? { site: options.site } : {}),
       },
     ))
   }
@@ -205,7 +213,7 @@ export function searchIndexPlugin(
     },
     async load(id) {
       if (id === RESOLVED_MODULE_ID) {
-        const loaders = localeIndexes.map((locale) => {
+        const loaders = scopeKeys.map((locale) => {
           const indexId = `${INDEX_MODULE_PREFIX}${encodeURIComponent(locale)}?v=${indexVersion}`
           return `${JSON.stringify(locale)}: () => import(${JSON.stringify(indexId)})`
         })
@@ -251,15 +259,16 @@ export async function loadSearchIndexes(
   locales: string[],
   options: LoadSearchIndexesOptions = {},
 ): Promise<Record<string, string>> {
-  const localeIndexes = Object.fromEntries(locales.map(locale => (
-    [locale, createSearchIndex()]
+  const localeIndexes = Object.fromEntries(listSearchScopeKeys(locales, options.site?.versions).map(key => (
+    [key, createSearchIndex()]
   )))
 
   for (const page of pages) {
     const { routePath: route } = page
     const source = await readPageSource(page, sourceRoot, options.dependencies)
     const locale = resolveLocaleIndex(route, locales)
-    const index = localeIndexes[locale]
+    const version = options.site ? resolveVersionIndex(route, options.site) : undefined
+    const index = localeIndexes[searchScopeKey(locale, version)]
     if (index) {
       index.addAll(createSearchDocuments(
         source,

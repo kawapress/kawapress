@@ -3,6 +3,7 @@ import type { MarkdownExit, Token } from 'markdown-exit'
 import type { LinkRecord } from '../core/dead-links'
 import type { PageData } from '../core/extension-points'
 import type { PageHeader } from '../core/site'
+import type { VersionedSite } from '../core/version'
 import type { GeneratorPluginRunner } from '../plugin/generator-runner'
 import type { ImageDimensionsEnv } from './image-dimensions'
 import type { PageComponent, PageComponentEnv } from './page-components'
@@ -18,6 +19,7 @@ import { resolveHeadingTitle } from '../core/heading-title'
 import { stringifyJsonForScript } from '../core/json'
 import { markdownPagePathToRoutePath } from '../core/markdown-route'
 import { resolvePageMetadata } from '../core/page-metadata'
+import { resolveVersionIndex, withVersion } from '../core/version'
 import { createBaseMarkdown } from './base-markdown'
 import { installJsonFrontmatterCompatibility } from './frontmatter-compat'
 import { installImageDimensions } from './image-dimensions'
@@ -62,6 +64,11 @@ export interface MarkdownCompilerOptions {
   base?: string
   /** Absolute public directory, where root-absolute image URLs are found. */
   publicDir?: string | undefined
+  /**
+   * Locales and versions of the site. Root-absolute links on a page of an
+   * earlier version then point into that version.
+   */
+  versionedSite?: VersionedSite | undefined
   pluginRunner?: GeneratorPluginRunner
 }
 
@@ -89,7 +96,7 @@ export async function createMarkdownCompiler(options: MarkdownCompilerOptions = 
   useMarkdownItPlugin(md, headersPlugin, { level: [1, 2, 3] })
   installHeadingTitles(md)
   installPageLinkCollector(md)
-  installLinkRenderer(md, options.base ?? '/')
+  installLinkRenderer(md, options.base ?? '/', options.versionedSite)
   installDocUnderTitleOutlet(md)
   installImageDimensions(md, { publicDir: options.publicDir })
 
@@ -249,7 +256,11 @@ function installPageLinkCollector(md: MarkdownExit): void {
   })
 }
 
-function installLinkRenderer(md: MarkdownExit, base: string): void {
+function installLinkRenderer(
+  md: MarkdownExit,
+  base: string,
+  versionedSite: VersionedSite | undefined,
+): void {
   const defaultRender = md.renderer.rules.link_open
   md.renderer.rules.link_open = (tokens, index, options, env, renderer) => {
     const markdownEnv = env as MarkdownEnv
@@ -270,6 +281,7 @@ function installLinkRenderer(md: MarkdownExit, base: string): void {
         markdownEnv,
         base,
         token.attrIndex('download') < 0,
+        versionedSite,
       )
       token.attrSet('href', link.href)
       if (!isHeaderAnchor(token)) {
@@ -301,9 +313,17 @@ function resolveInternalLink(
   env: MarkdownEnv,
   base: string,
   normalizePage: boolean,
+  versionedSite: VersionedSite | undefined,
 ): ResolvedInternalLink {
   if (href.startsWith('#')) {
     return { href, target: href }
+  }
+  if (versionedSite?.versions && href.startsWith('/') && normalizePage && isPageHref(href)) {
+    // A root-absolute page link written on a page of an earlier version means
+    // the same page of that version; relative links already stay inside it,
+    // and files such as `/logo.png` are shared by every version.
+    const version = resolveVersionIndex(env.path, versionedSite)
+    href = withVersion(href, version, versionedSite)
   }
 
   const sourcePath = env.sourcePath ?? inferMarkdownSourcePath(env.path)
@@ -317,6 +337,14 @@ function resolveInternalLink(
     : resolved.pathname)
   const target = `${pathname}${resolved.search}${resolved.hash}`
   return { href: withBase(target, base), target }
+}
+
+/** Whether a link names a page rather than a file: no extension, or `.md` / `.html`. */
+function isPageHref(href: string): boolean {
+  const pathname = href.split(/[?#]/, 1)[0]
+  const name = pathname.slice(pathname.lastIndexOf('/') + 1)
+  const dot = name.lastIndexOf('.')
+  return dot <= 0 || /^\.(?:md|html)$/i.test(name.slice(dot))
 }
 
 function recordLink(

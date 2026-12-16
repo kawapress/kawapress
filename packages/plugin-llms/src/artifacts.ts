@@ -1,11 +1,11 @@
-import type { LocaleConfig, ResolvedSiteConfig } from 'kawapress'
+import type { LocaleConfig, ResolvedSiteConfig, ResolvedVersion } from 'kawapress'
 import type {
   LlmsFullTextFile,
   LlmsPage,
   LlmsPluginOptions,
   LlmsTxtSection,
 } from './types'
-import { resolveLocaleIndex, withBase } from 'kawapress'
+import { resolveLocaleIndex, resolveVersionIndex, withBase } from 'kawapress'
 import { createLlmsLabels } from './labels'
 import { resolveSections, unsectionedPages } from './sections'
 import { normalizeMarkdown } from './ssg/html-to-markdown'
@@ -34,11 +34,13 @@ export async function createLlmsArtifacts(
     )
   }
 
-  for (const [locale, localeConfig] of localeEntries(site.locales)) {
+  for (const scope of listScopes(site)) {
+    const { locale, localeConfig, version } = scope
     const pages = enabledPages
-      .filter(page => page.locale === locale)
+      .filter(page => page.locale === locale && page.version === version?.path)
       .sort(comparePages)
-    const title = localeConfig.title ?? site.title
+    const siteTitle = localeConfig.title ?? site.title
+    const title = version ? `${siteTitle} (${version.label})` : siteTitle
     // The same summary as the description meta of the locale's pages.
     const description = localeConfig.description ?? site.description
     const publicPages = pages.map<LlmsPage>(page => ({
@@ -51,16 +53,20 @@ export async function createLlmsArtifacts(
     }))
     const lang = localeConfig.lang ?? 'en'
     const labels = createLlmsLabels(lang)
+    const versionContext = version ? { version: version.path } : {}
     const sections = await resolveSections(options.sections, {
       locale,
       lang,
       site,
       pages: publicPages,
+      ...versionContext,
     })
-    const folders = groupByFolder(pages, locale, sections)
+    // Folder full texts are for the latest version; an earlier version keeps
+    // to its own llms.txt and llms-full.txt.
+    const folders = version ? [] : groupByFolder(pages, locale, sections)
     const fullTextFiles: LlmsFullTextFile[] = []
     for (const folder of folders) {
-      const path = localeOutputPath(locale, `${folder.name}/llms-full.txt`)
+      const path = scopeOutputPath(scope, `${folder.name}/llms-full.txt`)
       output.set(path, renderLlmsFull(`${title}: ${folder.title}`, description, folder.pages))
       fullTextFiles.push({
         title: folder.title,
@@ -74,7 +80,7 @@ export async function createLlmsArtifacts(
       pages: publicPages,
       sections,
       fullText: {
-        url: withBase(`/${localeOutputPath(locale, 'llms-full.txt')}`, site.base),
+        url: withBase(`/${scopeOutputPath(scope, 'llms-full.txt')}`, site.base),
         pageCount: pages.length,
       },
       fullTextFiles,
@@ -88,15 +94,16 @@ export async function createLlmsArtifacts(
       sections,
       fullTextFiles,
       defaultContent,
+      ...versionContext,
       ...(description === undefined ? {} : { description }),
     })
 
     output.set(
-      localeOutputPath(locale, 'llms.txt'),
+      scopeOutputPath(scope, 'llms.txt'),
       normalizeMarkdown(customized ?? defaultContent),
     )
     output.set(
-      localeOutputPath(locale, 'llms-full.txt'),
+      scopeOutputPath(scope, 'llms-full.txt'),
       renderLlmsFull(title, description, pages),
     )
   }
@@ -107,6 +114,8 @@ export async function createLlmsArtifacts(
 interface EnrichedPage extends RenderedPage {
   description?: string
   locale: string
+  /** Path of the earlier version the page belongs to; `undefined` for the latest. */
+  version: string | undefined
   markdownUrl: string
   outputPath: string
   order: number
@@ -114,6 +123,7 @@ interface EnrichedPage extends RenderedPage {
 
 function enrichPage(page: RenderedPage, site: ResolvedSiteConfig): EnrichedPage {
   const locale = resolveLocaleIndex(page.routePath, Object.keys(site.locales))
+  const version = resolveVersionIndex(page.routePath, site)
   const description = typeof page.pageData.frontmatter.llmsTxt === 'string'
     ? page.pageData.frontmatter.llmsTxt
     : typeof page.pageData.frontmatter.description === 'string'
@@ -128,6 +138,7 @@ function enrichPage(page: RenderedPage, site: ResolvedSiteConfig): EnrichedPage 
     ...page,
     description,
     locale,
+    version,
     markdownUrl: withBase(`/${outputPath}`, site.base),
     order,
     outputPath,
@@ -267,14 +278,9 @@ function injectPageHint(
   site: ResolvedSiteConfig,
 ): string {
   const locale = site.locales[page.locale]
-  const llmsUrl = withBase(
-    `/${localeOutputPath(page.locale, 'llms.txt')}`,
-    site.base,
-  )
-  const fullUrl = withBase(
-    `/${localeOutputPath(page.locale, 'llms-full.txt')}`,
-    site.base,
-  )
+  const scope = { locale: page.locale, version: page.version === undefined ? undefined : { path: page.version } }
+  const llmsUrl = withBase(`/${scopeOutputPath(scope, 'llms.txt')}`, site.base)
+  const fullUrl = withBase(`/${scopeOutputPath(scope, 'llms-full.txt')}`, site.base)
   const chinese = /^zh(?:-|$)/i.test(locale?.lang ?? '')
   const hint = chinese
     ? `> 本页是 ${page.pageData.title} 的 Markdown 正文。站点索引见 [llms.txt](${llmsUrl})，完整文档见 [llms-full.txt](${fullUrl})。`
@@ -321,6 +327,32 @@ function routeToMarkdownPath(routePath: string, locale: string): string {
   return `${routePath.slice(1)}.md`
 }
 
-function localeOutputPath(locale: string, file: string): string {
-  return locale === 'root' ? file : `${locale}/${file}`
+/** The pages one `llms.txt` covers: a locale, in the latest or in an earlier version. */
+interface OutputScope {
+  locale: string
+  localeConfig: LocaleConfig
+  version?: ResolvedVersion
+}
+
+/**
+ * Every locale in the latest version first, then every locale in each earlier
+ * version the site serves itself, in the order of `versions.previous`.
+ */
+function listScopes(site: ResolvedSiteConfig): OutputScope[] {
+  const locales = localeEntries(site.locales)
+  const latest = locales.map(([locale, localeConfig]) => ({ locale, localeConfig }))
+  const previous = (site.versions?.previous ?? [])
+    .filter(version => version.link === undefined)
+    .flatMap(version => locales.map(([locale, localeConfig]) => ({ locale, localeConfig, version })))
+  return [...latest, ...previous]
+}
+
+/** Path of a file of a scope: under the locale prefix, then under the version folder. */
+function scopeOutputPath(
+  scope: { locale: string, version?: { path: string } | undefined },
+  file: string,
+): string {
+  const locale = scope.locale === 'root' ? '' : `${scope.locale}/`
+  const version = scope.version ? `${scope.version.path}/` : ''
+  return `${locale}${version}${file}`
 }

@@ -4,6 +4,7 @@ import type { PageHeader, SiteData } from '../../core/site'
 import type { WebMcpPageListItem, WebMcpTool } from '../../core/webmcp'
 import { withBase, withoutBase } from '../../core/base'
 import { getLocaleHome, getLocaleIndex, resolveSiteDataByPath } from '../../core/locale'
+import { localeRoutePrefix, resolveVersionIndex, withVersion } from '../../core/version'
 import { getPageData } from '../page-data'
 import { resolveRoute } from '../router/route'
 import {
@@ -49,6 +50,9 @@ export function createCoreWebMcpTools(options: CoreWebMcpToolsOptions): WebMcpTo
         properties: {
           query: { type: 'string', description: 'Words to look for in page titles and descriptions.' },
           locale: { type: 'string', description: 'Locale key from get_site_info.' },
+          ...(site.versions === undefined
+            ? {}
+            : { version: { type: 'string', description: 'Version path from get_site_info; the latest version\'s label for the latest one.' } }),
           limit: { type: 'integer', minimum: 1, maximum: 100, default: 50, description: 'Most pages to return.' },
           offset: { type: 'integer', minimum: 0, default: 0, description: 'Pages to skip, for paging.' },
         },
@@ -59,10 +63,12 @@ export function createCoreWebMcpTools(options: CoreWebMcpToolsOptions): WebMcpTo
         const values = readInputObject(input)
         const query = readOptionalString(values, 'query')?.trim().toLocaleLowerCase() ?? ''
         const locale = readLocale(site, values, currentPath())
+        const version = readVersion(site, values, currentPath())
         const limit = readInteger(values, 'limit', { min: 1, max: 100, fallback: 50 })
         const offset = readInteger(values, 'offset', { min: 0, fallback: 0 })
         const matches = (await loadPageList()).filter(page =>
           getLocaleIndex(site, page.path) === locale
+          && resolveVersionIndex(page.path, site) === version
           && (!query
             || page.title.toLocaleLowerCase().includes(query)
             || (page.description?.toLocaleLowerCase().includes(query) ?? false)),
@@ -123,6 +129,27 @@ function describeSite(site: SiteData, path: string) {
       ...(locale.lang === undefined ? {} : { lang: locale.lang }),
       link: withBase(getLocaleHome(site, key), site.base),
     })),
+    ...describeVersions(site, resolved.localeIndex, path),
+  }
+}
+
+/** The `version` and `versions` fields, for a site that sets `versions`. */
+function describeVersions(site: SiteData, localeIndex: string, path: string) {
+  if (!site.versions) {
+    return {}
+  }
+  const home = localeRoutePrefix(localeIndex) || '/'
+  return {
+    version: resolveVersionIndex(path, site) ?? null,
+    versions: [
+      { path: null, label: site.versions.latest, latest: true, link: withBase(home, site.base) },
+      ...site.versions.previous.map(version => ({
+        path: version.path,
+        label: version.label,
+        latest: false,
+        link: version.link ?? withBase(withVersion(home, version.path, site), site.base),
+      })),
+    ],
   }
 }
 
@@ -160,6 +187,31 @@ function readLocale(site: SiteData, input: Record<string, unknown>, path: string
     )
   }
   return locale
+}
+
+/**
+ * The version `list_pages` lists: the current one by default, an earlier one
+ * by its path, or the latest one by its label.
+ */
+function readVersion(site: SiteData, input: Record<string, unknown>, path: string): string | undefined {
+  const version = readOptionalString(input, 'version')
+  if (version === undefined) {
+    return resolveVersionIndex(path, site)
+  }
+  const versions = site.versions
+  if (!versions) {
+    throw new ToolInputError('This site has a single version; leave out version.')
+  }
+  if (version === versions.latest) {
+    return undefined
+  }
+  const local = versions.previous.filter(item => item.link === undefined).map(item => item.path)
+  if (!local.includes(version)) {
+    throw new ToolInputError(
+      `Unknown version ${JSON.stringify(version)}. Use one of: ${[versions.latest, ...local].join(', ')}.`,
+    )
+  }
+  return version
 }
 
 /** A path an agent wrote, as a route location: the origin and the site base taken off. */

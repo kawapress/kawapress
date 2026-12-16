@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { useRoute, useSite } from 'kawapress/client'
-import { onMounted, onUnmounted, shallowRef, watch } from 'vue'
+import { useRoute, useSite, useVersion, withBase, withoutBase } from 'kawapress/client'
+import { computed, onMounted, onUnmounted, shallowRef, watch } from 'vue'
 import { useNagiThemeConfig } from '../composables/useNagiThemeConfig'
 import AppearanceSwitch from './AppearanceSwitch.vue'
 import LanguageMenu from './LanguageMenu.vue'
@@ -8,11 +8,19 @@ import NavLinks from './NavLinks.vue'
 import NavScreen from './NavScreen.vue'
 import SocialLinks from './SocialLinks.vue'
 import ThemeableImage from './ThemeableImage.vue'
+import { VersionMenu } from './version-components'
 
 const site = useSite()
 const theme = useNagiThemeConfig()
 const route = useRoute()
 const screenOpen = shallowRef(false)
+const { enabled: versionsEnabled, withVersion } = useVersion()
+/** Home of the current locale, in the version the reader is in. */
+const homeLink = computed(() => {
+  const { link, base } = site.value
+  const home = withoutBase(link, base)
+  return home === undefined ? link : withBase(withVersion(home), base)
+})
 
 let desktopQuery: MediaQueryList | undefined
 
@@ -42,7 +50,7 @@ onUnmounted(() => {
       <header class="nagi-nav">
         <div class="nagi-nav__start">
           <KawaOutlet name="layout.header.start">
-            <a :href="site.link" class="nagi-nav__title">
+            <a :href="homeLink" class="nagi-nav__title">
               <ThemeableImage
                 v-if="theme.logo"
                 :image="theme.logo"
@@ -57,6 +65,7 @@ onUnmounted(() => {
           <NavLinks class="nagi-nav__links" />
           <div class="nagi-nav__controls nagi-nav__controls--desktop">
             <KawaOutlet name="layout.header.end">
+              <VersionMenu v-if="versionsEnabled" />
               <LanguageMenu />
               <AppearanceSwitch />
               <SocialLinks />

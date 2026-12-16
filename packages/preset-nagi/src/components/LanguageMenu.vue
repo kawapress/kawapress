@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { useLocale, useRoute } from 'kawapress/client'
-import { computed, onUnmounted, shallowRef, useId, useTemplateRef, watch } from 'vue'
+import { useLocale } from 'kawapress/client'
+import { computed, useId, useTemplateRef } from 'vue'
+import { useDropdownMenu } from '../composables/useDropdownMenu'
 import { useNagiThemeConfig } from '../composables/useNagiThemeConfig'
 import NagiLanguageIcon from './NagiLanguageIcon.vue'
 
@@ -14,40 +15,12 @@ const emit = defineEmits<{
   navigate: []
 }>()
 
-const route = useRoute()
 const theme = useNagiThemeConfig()
 const { localeIndex, locales } = useLocale()
-const open = shallowRef(false)
 const root = useTemplateRef<HTMLElement>('root')
+const open = useDropdownMenu(root)
 const menuId = useId()
 const isDropdown = computed(() => props.variant === 'dropdown')
-
-watch(() => route.value.fullPath, () => {
-  open.value = false
-})
-
-function onDocumentPointerDown(event: PointerEvent): void {
-  if (!root.value?.contains(event.target as Node)) {
-    open.value = false
-  }
-}
-
-watch(open, (isOpen) => {
-  if (import.meta.env.SSR) {
-    return
-  }
-  if (isOpen) {
-    document.addEventListener('pointerdown', onDocumentPointerDown)
-    return
-  }
-  document.removeEventListener('pointerdown', onDocumentPointerDown)
-})
-
-onUnmounted(() => {
-  if (!import.meta.env.SSR) {
-    document.removeEventListener('pointerdown', onDocumentPointerDown)
-  }
-})
 
 function onSelect(): void {
   open.value = false

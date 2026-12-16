@@ -32,9 +32,11 @@ export interface LlmsSection {
 
 export interface LlmsSectionsContext {
   locale: string
+  /** Path of the earlier version this `llms.txt` covers; `undefined` for the latest version. */
+  version?: string
   lang: string
   site: ResolvedSiteConfig
-  /** The pages of this locale that `llms.txt` lists. */
+  /** The pages of this locale and version that `llms.txt` lists. */
   pages: readonly LlmsPage[]
 }
 
@@ -55,6 +57,8 @@ export interface LlmsFullTextFile {
 
 export interface LlmsTxtContext {
   locale: string
+  /** Path of the earlier version this `llms.txt` covers; `undefined` for the latest version. */
+  version?: string
   lang: string
   title: string
   description?: string

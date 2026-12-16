@@ -1,7 +1,7 @@
-import type { LocaleConfig } from 'kawapress'
+import type { LocaleConfig, ResolvedVersionsConfig } from 'kawapress'
 import type { MarkdownPageScope, SitePage } from 'kawapress/generator'
 import type { NagiSidebarConfig, SidebarPage, SidebarPages, SidebarTags } from './sidebar'
-import { resolveLocaleIndex } from 'kawapress'
+import { resolveLocaleIndex, withoutVersion } from 'kawapress'
 import {
   createPageSummaryReader,
   markdownFileToRoutePath,
@@ -15,7 +15,9 @@ export interface SidebarPageScope extends MarkdownPageScope {
   /** Site `themeConfig`, as the site config declares it; only `sidebar` is read. */
   themeConfig?: object | undefined
   /** Site locales, whose `themeConfig` can replace the site sidebar. */
-  locales?: Record<string, LocaleConfig> | undefined
+  locales?: Readonly<Record<string, LocaleConfig>> | undefined
+  /** Site versions; a hand-written sidebar matches the route without its version. */
+  versions?: ResolvedVersionsConfig | undefined
 }
 
 /** What the sidebar module carries: the pages of the automatic sidebar and the tags of every `doc` page. */
@@ -115,7 +117,8 @@ function isCoveredByConfiguredSidebar(
   routePath: string,
 ): boolean {
   const sidebar = resolveSidebar(scope, routePath)
-  return resolveConfiguredSidebar(sidebar, routePath) !== undefined
+  const latestRoute = withoutVersion(routePath, { locales: scope.locales ?? {}, versions: scope.versions })
+  return resolveConfiguredSidebar(sidebar, latestRoute) !== undefined
 }
 
 function resolveSidebar(

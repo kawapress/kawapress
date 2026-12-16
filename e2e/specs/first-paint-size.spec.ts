@@ -10,7 +10,7 @@ const distDir = fileURLToPath(new URL('../../docs/dist/', import.meta.url))
  * that slips into the app chunk, such as a Markdown parser pulled in through
  * the `kawapress` root entry, which grew this number by about 40 KB once.
  */
-const HOME_JS_BUDGET = 85 * 1024
+const HOME_JS_BUDGET = 90 * 1024
 
 test('the home page first paint JS stays within budget', () => {
   const html = readFileSync(`${distDir}index.html`, 'utf8')

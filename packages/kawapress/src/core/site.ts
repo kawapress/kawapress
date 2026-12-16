@@ -1,5 +1,6 @@
 import type { PageData, ThemeConfig } from './extension-points'
 import type { HeadConfig } from './head'
+import type { ResolvedVersionsConfig } from './version'
 import type { ResolvedWebMcpConfig } from './webmcp'
 import { assertJsonSerializable } from './json'
 
@@ -100,6 +101,8 @@ export interface ResolvedSiteConfig {
   readonly locales: Readonly<Record<string, LocaleConfig>>
   /** WebMCP tools, or `false` when the site turned them off. */
   readonly webmcp: ResolvedWebMcpConfig
+  /** The versions of the docs; `undefined` when the site has one version. */
+  readonly versions?: ResolvedVersionsConfig
 }
 
 /**
@@ -121,6 +124,8 @@ export interface SiteData {
   locales: Record<string, LocaleConfig>
   /** WebMCP tools, or `false` when the site turned them off. */
   webmcp: ResolvedWebMcpConfig
+  /** The versions of the docs; absent when the site has one version. */
+  versions?: ResolvedVersionsConfig
 }
 
 /**

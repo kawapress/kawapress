@@ -33,6 +33,7 @@ export function searchPlugin(options: SearchPluginOptions = {}): KawaPressPlugin
             )),
           ),
           callouts: options,
+          site: resolved,
         }))
       })
     },

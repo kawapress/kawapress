@@ -4,6 +4,7 @@ import type { ThemeConfig } from '../core/extension-points'
 import type { FrontmatterConfig } from '../core/frontmatter-schema'
 import type { HeadConfig } from '../core/head'
 import type { LocaleConfig, PageRewrites } from '../core/site'
+import type { VersionsConfig } from '../core/version'
 import type { WebMcpConfig } from '../core/webmcp'
 import type { KawaPressPlugin } from './plugin'
 
@@ -61,6 +62,12 @@ export interface KawapressConfig {
    * off. `exposedTo` lists other secure origins that may discover the tools.
    */
   webmcp?: false | WebMcpConfig
+  /**
+   * Several versions of the docs side by side. The latest lives at the site
+   * root; each earlier one is a folder after the locale prefix, for example
+   * `v1/guide/start.md` and `en/v1/guide/start.md`.
+   */
+  versions?: VersionsConfig
 }
 
 /**

@@ -116,6 +116,15 @@ export type {
 } from './core/theme-fields'
 export { KAWA_DEFAULT_TOKENS, KAWA_LAYER_ORDER, KAWA_TOKEN_NAMES } from './core/tokens'
 export type { KawaTokenName } from './core/tokens'
+export { resolveVersionIndex, withoutVersion, withVersion } from './core/version'
+export type {
+  ResolvedVersion,
+  ResolvedVersionsConfig,
+  VersionConfig,
+  VersionedSite,
+  VersionsConfig,
+} from './core/version'
+export type { VersionLink } from './core/version-links'
 export type {
   ResolvedWebMcpConfig,
   WebMcpConfig,
