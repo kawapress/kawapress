@@ -148,6 +148,7 @@ function getMarkdown(
 ): Promise<MarkdownExit> {
   state.markdownPromise ??= createMarkdownCompiler({
     base: context.site.base,
+    versionedSite: context.site,
     pluginRunner: context.pluginRunner,
   })
   return state.markdownPromise

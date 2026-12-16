@@ -24,6 +24,7 @@ export function createDataLoaderContext(
     head: [...config.head],
     locales: config.locales,
     webmcp: config.webmcp,
+    ...(config.versions === undefined ? {} : { versions: config.versions }),
     ...(config.themeConfig === undefined
       ? {}
       : { themeConfig: config.themeConfig }),

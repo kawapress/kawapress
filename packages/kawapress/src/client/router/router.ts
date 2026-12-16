@@ -16,6 +16,8 @@ type HistoryWrite = 'push' | 'replace' | 'none'
 export interface AppRouterInstance extends Router {
   /** Component of the current route; `null` for the not-found page. */
   readonly page: Readonly<ShallowRef<Component | null>>
+  /** Whether the page table has a page for the route path `path`. */
+  hasPage: (path: string) => boolean
   /**
    * Resolves `location`, loads its page and commits it without writing a
    * history entry. Used for the route the served HTML was rendered with and for
@@ -149,6 +151,7 @@ export function createRouter({
     currentRoute,
     pendingRoute,
     page,
+    hasPage: path => Object.hasOwn(pages, path),
     enter: location => navigate(location, 'none', 'throw'),
     push: location => navigate(location, 'push', 'reload'),
     replace: location => navigate(location, 'replace', 'reload'),

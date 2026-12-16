@@ -13,6 +13,7 @@ import { coreFrontmatterSchema, createFrontmatterRules, isStandardSchema } from 
 import { isPlainObject, resolveHeadConfig } from '../core/head'
 import { createGeneratorPluginRunner } from '../plugin/generator-runner'
 import { createSitePageRegistry, registerSitePages } from './site-pages'
+import { resolveVersionsConfig } from './versions-config'
 import { resolveWebMcpConfig } from './webmcp-config'
 
 /** The resolved site config plus what only the generator itself uses. */
@@ -85,6 +86,7 @@ export async function resolveSiteConfig(
   const locales = normalizeLocales(site.locales ?? DEFAULT_LOCALES)
   const deadLinks = resolveDeadLinks(userConfig.deadLinks)
   const webmcp = resolveWebMcpConfig(userConfig.webmcp)
+  const versions = resolveVersionsConfig(userConfig.versions, locales)
 
   const resolved: ResolvedSiteConfig = Object.freeze({
     root: resolve(options.root ?? process.cwd()),
@@ -99,6 +101,7 @@ export async function resolveSiteConfig(
     themeConfig: site.themeConfig ?? {},
     locales,
     webmcp,
+    ...(versions === undefined ? {} : { versions }),
   })
   const pageRegistry = createSitePageRegistry({
     site: resolved,

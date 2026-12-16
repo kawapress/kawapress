@@ -136,6 +136,7 @@ export function createSitePageLoader(
     publicDir: resolve(root, siteConfig.srcDir, siteConfig.publicDir),
     srcExclude: siteConfig.srcExclude,
     rewrites: siteConfig.rewrites,
+    versionedSite: { locales: siteConfig.locales, versions: siteConfig.versions },
     pluginRunner: siteConfig.pluginRunner,
     ...(siteConfig.frontmatterLevel === false
       ? {}
@@ -212,6 +213,7 @@ function createBasePlugins(
       head: [...siteConfig.head],
       locales: siteConfig.locales,
       webmcp: siteConfig.webmcp,
+      ...(siteConfig.versions === undefined ? {} : { versions: siteConfig.versions }),
       ...(
         siteConfig.themeConfig === undefined
           ? {}

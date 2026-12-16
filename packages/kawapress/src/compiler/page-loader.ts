@@ -1,5 +1,6 @@
 import type { PageOrigin } from '../api/plugin'
 import type { PageRewrites } from '../core/site'
+import type { VersionedSite } from '../core/version'
 import type { GeneratorPluginRunner } from '../plugin/generator-runner'
 import type { FrontmatterChecker, FrontmatterReport } from './frontmatter-check'
 import type { LinkRegistry } from './link-registry'
@@ -68,6 +69,8 @@ export interface MarkdownPageLoaderOptions {
   publicDir?: string | undefined
   srcExclude?: readonly string[]
   rewrites?: PageRewrites | undefined
+  /** Locales and versions, which put root-absolute links of an earlier version into it. */
+  versionedSite?: VersionedSite
   pluginRunner: GeneratorPluginRunner
   /** Checks the frontmatter of each page before the `pageData()` handlers run. */
   frontmatter?: {
@@ -85,6 +88,7 @@ export function createMarkdownPageLoader(
   const mdPromise = createMarkdownCompiler({
     base: options.base,
     publicDir: options.publicDir,
+    versionedSite: options.versionedSite,
     pluginRunner: options.pluginRunner,
   })
   const cache = new Map<string, CachedPage>()

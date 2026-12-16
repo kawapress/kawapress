@@ -389,6 +389,37 @@ const focused = true
       `)
   })
 
+  it('puts root-absolute page links of an earlier version into that version', async () => {
+    const versioned = await createMarkdownCompiler({
+      versionedSite: {
+        locales: { root: { label: '中文' }, en: { label: 'English' } },
+        versions: { latest: 'v2', previous: [{ path: 'v1', label: 'v1' }] },
+      },
+    })
+    const source = `
+[Root](/guide/start#install)
+[Locale](/en/guide/start)
+[Versioned](/v1/guide/other)
+[Relative](./other.md)
+[File](/files/manual.pdf)
+[External](https://example.com/guide)
+`
+    const old = await parseMarkdown(versioned, source, '/en/v1/guide/current', '/en/v1/guide/current.md')
+    expect(old.html).toContain('href="/v1/guide/start#install"')
+    expect(old.html).toContain('href="/en/v1/guide/start"')
+    expect(old.html).toContain('href="/v1/guide/other"')
+    expect(old.html).toContain('href="/en/v1/guide/other"')
+    expect(old.html).toContain('href="/files/manual.pdf"')
+    expect(old.env.links?.slice(0, 2).map(({ href, target }) => ({ href, target }))).toEqual([
+      { href: '/guide/start#install', target: '/v1/guide/start#install' },
+      { href: '/en/guide/start', target: '/en/v1/guide/start' },
+    ])
+
+    const latest = await parseMarkdown(versioned, source, '/guide/current', '/guide/current.md')
+    expect(latest.html).toContain('href="/guide/start#install"')
+    expect(latest.html).toContain('href="/en/guide/start"')
+  })
+
   it('resolves encoded relative links from the Markdown source path', async () => {
     const { code } = await compileMarkdownToVue(
       mdWithBase,
