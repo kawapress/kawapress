@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { OutletName } from '../../core/outlet'
-import { computed, onUnmounted } from 'vue'
+import { computed, onBeforeUnmount, onMounted } from 'vue'
 import { assertOutletName, getOutletSlots } from '../../core/outlet'
 import { recordRenderedOutlet, useOutletRegistry, useOutletRenderStore } from '../outlet'
 
@@ -19,9 +19,11 @@ const registry = useOutletRegistry('<KawaOutlet>')
 // `slots` stays unset when the name check above throws; Vue still renders once after that.
 const slots = computed(() => getOutletSlots(registry, props.name))
 
+// Counted only while in the DOM: on a page swap Vue sets up the new page before
+// the old one's `onUnmounted` runs, but always tears it down before `onMounted`.
 const renderStore = useOutletRenderStore()
-renderStore?.mount(props.name)
-onUnmounted(() => renderStore?.unmount(props.name))
+onMounted(() => renderStore?.mount(props.name))
+onBeforeUnmount(() => renderStore?.unmount(props.name))
 
 recordRenderedOutlet(props.name)
 </script>
