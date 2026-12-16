@@ -339,6 +339,110 @@ export default nagi({
 
 开启后，可以使用 `:no-line-numbers` 关闭某一个代码块的行号。
 
+### 折叠长代码 {#code-folding}
+
+代码很长、读者通常只需要看开头时，在语言名称后加上 `:fold`，代码块会先收起，只露出前 15 行，底部有一个「展开」按钮。写成 `:fold=N` 可以让这一块只露出 N 行：
+
+````md
+```ts:fold=8
+// 这里是一段很长的代码
+```
+````
+
+实际效果如下：
+
+```ts:fold=8
+interface Duration {
+  hours: number
+  minutes: number
+  seconds: number
+}
+
+function toDuration(totalSeconds: number): Duration {
+  const hours = Math.floor(totalSeconds / 3600)
+  const minutes = Math.floor((totalSeconds % 3600) / 60)
+  const seconds = totalSeconds % 60
+  return { hours, minutes, seconds }
+}
+
+function pad(value: number): string {
+  return String(value).padStart(2, '0')
+}
+
+export function formatDuration(totalSeconds: number): string {
+  const { hours, minutes, seconds } = toDuration(totalSeconds)
+  if (hours > 0) {
+    return `${hours}:${pad(minutes)}:${pad(seconds)}`
+  }
+  return `${minutes}:${pad(seconds)}`
+}
+```
+
+展开后按钮留在代码块底部，点一下就能重新收起；如果代码块的开头已经滚出屏幕，收起时页面会滚回代码块顶部。收起只影响显示，复制按钮始终复制完整代码，打印页面时也会显示全部内容。代码行数没有超过要露出的行数时，`:fold` 不起作用，也不会出现按钮。
+
+想让全站所有很长的代码块都自动收起，可以在 nagi 配置中设置 `fold`。下面的配置会让超过 30 行的代码块收起到 15 行：
+
+```ts
+import { nagi } from 'kawapress/nagi'
+
+export default nagi({
+  codeBlock: {
+    fold: 30,
+    foldLines: 15,
+  },
+})
+```
+
+`foldLines` 是收起后露出的行数，默认 15。开启自动收起后，可以用 `:no-fold` 让某一个代码块保持展开。
+
+按钮文案内置中文和英文，会跟随当前页面语言。需要换成别的文字时，用 `foldLabels` 修改所有语言的文案，或用 `localeFoldLabels` 按 locale 键单独修改：
+
+```ts
+import { nagi } from 'kawapress/nagi'
+
+export default nagi({
+  codeBlock: {
+    foldLabels: { expand: '查看全部', collapse: '收起' },
+    localeFoldLabels: {
+      en: { expand: 'Show all', collapse: 'Show less' },
+    },
+  },
+})
+```
+
+### 自动换行 {#line-wrapping}
+
+代码块默认不换行，过长的行可以左右滚动。在语言名称后加上 `:wrap`，过长的行会折到下一行显示，不再出现横向滚动条：
+
+````md
+```ts:wrap
+const tip = '很长的一行……'
+```
+````
+
+实际效果如下：
+
+```ts:wrap:line-numbers
+const tip = '开启自动换行后，再长的一行也会留在代码块里，按代码块的宽度折到下一行显示，读者不必左右拖动滚动条，也不会把整个页面撑宽。网址这类没有空格的长串同样会断开：https://kawapress.dev/guide/markdown-extensions#line-wrapping'
+console.log(tip)
+```
+
+换行和行号一起使用时，每个行号对齐它那一行的第一段文字。想让全站代码块默认换行，在 nagi 配置中写上 `codeBlock: { wrap: true }`，再用 `:no-wrap` 让某一个代码块保持不换行。
+
+### 组合指令 {#combining-directives}
+
+`:line-numbers`、`:fold`、`:wrap` 和它们的 `:no-` 写法可以连在语言名称后面，也可以用空格隔开，顺序不限。下面两种写法效果相同：
+
+````md
+```ts:wrap:fold=8:line-numbers
+```
+
+```ts :wrap :fold=8 :line-numbers
+```
+````
+
+它们可以和 `filename="…"`、高亮行 `{1,3}`、代码组的 `[标签]` 等写法一起使用，互不影响。
+
 ### 代码标注 {#code-annotations}
 
 代码标注只改变需要关注的行，不会把控制文字显示给读者。它们写在当前语言支持的注释中，例如 JavaScript 的 `//`、Shell 的 `#` 或 HTML 的 `<!-- -->`。

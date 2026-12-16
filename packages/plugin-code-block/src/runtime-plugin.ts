@@ -2,6 +2,7 @@ import { defineRuntimePlugin } from 'kawapress'
 import './code-block.css'
 
 const COPY_BUTTON_SELECTOR = '.kawa-code-block__copy'
+const FOLD_TOGGLE_SELECTOR = '.kawa-code-block__fold-toggle'
 const COPY_IGNORE_SELECTOR = '.kawa-code-block__copy-ignore, .diff.remove'
 const copiedTimeouts = new WeakMap<HTMLButtonElement, number>()
 let installed = false
@@ -11,13 +12,14 @@ export default defineRuntimePlugin({
   setup(api) {
     api.vueApp(() => {
       if (!import.meta.env.SSR) {
-        installCodeBlockCopyHandler()
+        installCodeBlockHandlers()
       }
     })
   },
 })
 
-export function installCodeBlockCopyHandler(): void {
+/** Handles copy and fold buttons of every code block through one document listener. */
+export function installCodeBlockHandlers(): void {
   if (installed) {
     return
   }
@@ -27,23 +29,72 @@ export function installCodeBlockCopyHandler(): void {
     if (!(target instanceof Element)) {
       return
     }
+    const foldToggle = target.closest<HTMLButtonElement>(FOLD_TOGGLE_SELECTOR)
+    if (foldToggle) {
+      toggleFold(foldToggle)
+      return
+    }
     const button = target.closest<HTMLButtonElement>(COPY_BUTTON_SELECTOR)
-    if (!button) {
-      return
+    if (button) {
+      copyCodeBlock(button)
     }
-    const code = button
-      .closest<HTMLElement>('.kawa-code-block')
-      ?.querySelector<HTMLElement>('pre code')
-    if (!code) {
-      return
-    }
-
-    void copyText(readCodeText(code))
-      .then(() => {
-        showCopiedFeedback(button)
-      })
-      .catch(() => {})
   })
+}
+
+function copyCodeBlock(button: HTMLButtonElement): void {
+  const code = button
+    .closest<HTMLElement>('.kawa-code-block')
+    ?.querySelector<HTMLElement>('pre code')
+  if (!code) {
+    return
+  }
+
+  void copyText(readCodeText(code))
+    .then(() => {
+      showCopiedFeedback(button)
+    })
+    .catch(() => {})
+}
+
+/**
+ * Expands or folds the block that owns the button. Folding a block whose top
+ * has scrolled above the viewport brings the top back into view, so the
+ * reader is not left far below the shortened block.
+ */
+export function toggleFold(button: HTMLButtonElement): void {
+  const block = button.closest<HTMLElement>('.kawa-code-block')
+  if (!block) {
+    return
+  }
+  const fold = !block.hasAttribute('data-folded')
+  block.toggleAttribute('data-folded', fold)
+  button.setAttribute('aria-expanded', String(!fold))
+  if (fold && block.getBoundingClientRect().top < visibleTop(block)) {
+    block.scrollIntoView({
+      block: 'start',
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    })
+  }
+}
+
+/**
+ * Top edge of the area the block scrolls in: the nearest scrolling ancestor
+ * (themes may scroll the page inside their own viewport), else the window.
+ */
+function visibleTop(block: HTMLElement): number {
+  for (let element = block.parentElement; element; element = element.parentElement) {
+    if (element === document.body || element === document.documentElement) {
+      break
+    }
+    if (/auto|scroll/.test(getComputedStyle(element).overflowY)) {
+      return Math.max(0, element.getBoundingClientRect().top)
+    }
+  }
+  return 0
+}
+
+function prefersReducedMotion(): boolean {
+  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 }
 
 export function readCodeText(code: HTMLElement): string {

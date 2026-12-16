@@ -339,6 +339,110 @@ export default nagi({
 
 Once enabled, use `:no-line-numbers` to disable them for one code block.
 
+### Code Folding {#code-folding}
+
+When a block is long and readers usually only need its start, add `:fold` after the language. The block starts folded to its first 15 lines, with an Expand button at the bottom. Write `:fold=N` to show N lines for this block:
+
+````md
+```ts:fold=8
+// A long piece of code
+```
+````
+
+The result is:
+
+```ts:fold=8
+interface Duration {
+  hours: number
+  minutes: number
+  seconds: number
+}
+
+function toDuration(totalSeconds: number): Duration {
+  const hours = Math.floor(totalSeconds / 3600)
+  const minutes = Math.floor((totalSeconds % 3600) / 60)
+  const seconds = totalSeconds % 60
+  return { hours, minutes, seconds }
+}
+
+function pad(value: number): string {
+  return String(value).padStart(2, '0')
+}
+
+export function formatDuration(totalSeconds: number): string {
+  const { hours, minutes, seconds } = toDuration(totalSeconds)
+  if (hours > 0) {
+    return `${hours}:${pad(minutes)}:${pad(seconds)}`
+  }
+  return `${minutes}:${pad(seconds)}`
+}
+```
+
+After expanding, the button stays at the bottom of the block so it can fold it again. If the top of the block has scrolled out of view, folding scrolls the page back to it. Folding only changes what is shown: the copy button always copies the full code, and printed pages show everything. When the code has no more lines than the visible count, `:fold` has no effect and no button appears.
+
+To fold every long block on the site, set `fold` in the nagi configuration. This folds blocks longer than 30 lines down to 15 lines:
+
+```ts
+import { nagi } from 'kawapress/nagi'
+
+export default nagi({
+  codeBlock: {
+    fold: 30,
+    foldLines: 15,
+  },
+})
+```
+
+`foldLines` is the number of lines a folded block shows, 15 by default. With automatic folding on, `:no-fold` keeps one block expanded.
+
+The button text comes in English and Chinese and follows the current page language. Use `foldLabels` to change it for every language, or `localeFoldLabels` to change it for one locale key:
+
+```ts
+import { nagi } from 'kawapress/nagi'
+
+export default nagi({
+  codeBlock: {
+    foldLabels: { expand: 'Show all', collapse: 'Show less' },
+    localeFoldLabels: {
+      root: { expand: '查看全部', collapse: '收起' },
+    },
+  },
+})
+```
+
+### Line Wrapping {#line-wrapping}
+
+Code blocks do not wrap by default, so long lines scroll sideways. Add `:wrap` after the language to wrap long lines onto the next row instead, with no horizontal scrollbar:
+
+````md
+```ts:wrap
+const tip = 'A very long line…'
+```
+````
+
+The result is:
+
+```ts:wrap:line-numbers
+const tip = 'With wrapping on, even a very long line stays inside the code block and continues on the next row at the width of the block, so readers never drag a scrollbar sideways and the page never grows wider. Long strings without spaces, such as URLs, break too: https://kawapress.dev/en/guide/markdown-extensions#line-wrapping'
+console.log(tip)
+```
+
+With line numbers on as well, each number lines up with the first row of its line. To wrap every block on the site, set `codeBlock: { wrap: true }` in the nagi configuration, then use `:no-wrap` to keep one block unwrapped.
+
+### Combining Directives {#combining-directives}
+
+`:line-numbers`, `:fold`, `:wrap`, and their `:no-` forms can follow the language directly or be separated by spaces, in any order. These two fences behave the same:
+
+````md
+```ts:wrap:fold=8:line-numbers
+```
+
+```ts :wrap :fold=8 :line-numbers
+```
+````
+
+They work together with `filename="…"`, highlighted lines such as `{1,3}`, and code group `[labels]`.
+
 ### Code Annotations {#code-annotations}
 
 Code annotations draw attention to selected lines without showing their control text to readers. Put them in comments supported by the current language, such as `//` in JavaScript, `#` in Shell, or `<!-- -->` in HTML.
