@@ -388,6 +388,8 @@
   .nagi-sidebar-drawer-leave-active,
   .nagi-backdrop-enter-active,
   .nagi-backdrop-leave-active,
+  .nagi-progress-enter-active,
+  .nagi-progress-leave-active,
   .nagi-nav__menu-icon span {
     transition-duration: 0s;
   }

@@ -104,6 +104,7 @@
     --nagi-z-nav: 30;
     --nagi-z-backdrop: 50;
     --nagi-z-sidebar: 60;
+    --nagi-z-progress: 70;
     --nagi-shadow-3: 0 12px 32px light-dark(
       oklch(0.1 0.01 286 / 10%),
       oklch(0.05 0.01 286 / 45%)

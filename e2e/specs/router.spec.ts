@@ -76,6 +76,59 @@ test('two clicks in quick succession end on the second page', async ({ page }) =
   expect(await readMarker(page)).toBe('kept')
 })
 
+/** Matches the request for the page chunk of one route. */
+function pageChunkPattern(route: string): RegExp {
+  return new RegExp(`/assets/pages${route}-[^/]+\\.js$`)
+}
+
+test('a page whose link is in view is fetched before the reader clicks it', async ({ page }) => {
+  const prefetched = page.waitForRequest(pageChunkPattern(routing))
+
+  await page.goto(sitePath(gettingStarted))
+  await expect(
+    page.locator('.nagi-sidebar--desktop').getByRole('link', { name: '路由', exact: true }),
+  ).toBeVisible()
+
+  // Nothing was clicked: the sidebar link alone is the reason for this request.
+  await prefetched
+  await expect(page.locator('article h1')).toContainText('快速开始')
+  expect(
+    await page.locator('link[rel="prefetch"]').evaluateAll(
+      (links, pattern) => links.some(link => new RegExp(pattern).test((link as HTMLLinkElement).href)),
+      pageChunkPattern(routing).source,
+    ),
+  ).toBe(true)
+})
+
+test('a page that is slow to arrive shows a progress bar until it is there', async ({ page }) => {
+  // Every request for the page is held back, the one a visible link starts
+  // ahead of time included, so the click has to wait for the network.
+  let release!: () => void
+  const held = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  await page.route(pageChunkPattern(routing), async (route) => {
+    await held
+    await route.continue()
+  })
+  await page.goto(sitePath(gettingStarted))
+  await expect(page.locator('article h1')).toContainText('快速开始')
+  await expect(page.locator('.nagi-progress')).toHaveCount(0)
+
+  await page
+    .locator('.nagi-sidebar--desktop')
+    .getByRole('link', { name: '路由', exact: true })
+    .click()
+
+  await expect(page.locator('.nagi-progress')).toBeVisible()
+  // The page the reader left stays readable while the next one loads.
+  await expect(page.locator('article h1')).toContainText('快速开始')
+
+  release()
+  await expect(page.locator('article h1')).toContainText('路由')
+  await expect(page.locator('.nagi-progress')).toHaveCount(0)
+})
+
 test('a hash-only navigation on the same page loads no page chunk again', async ({ page }) => {
   await page.goto(sitePath(routing))
   await expect(page.locator('article h1')).toContainText('路由')

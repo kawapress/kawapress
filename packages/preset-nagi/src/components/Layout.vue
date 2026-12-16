@@ -14,6 +14,7 @@ import { sidebarWidthInitializerScript } from '../sidebar-width'
 import DocNavigation from './DocNavigation.vue'
 import DocToolbar from './DocToolbar.vue'
 import Home from './Home.vue'
+import NavigationProgress from './NavigationProgress.vue'
 import OsScroll from './OsScroll.vue'
 import OutlineAside from './OutlineAside.vue'
 
@@ -87,6 +88,7 @@ useHead(() => ({
     class="nagi-bare"
     :class="pageOptions.pageClass"
   >
+    <NavigationProgress />
     <RouterView />
   </div>
   <div
@@ -94,6 +96,7 @@ useHead(() => ({
     class="nagi"
     :class="[`nagi--${layout}`, pageOptions.pageClass]"
   >
+    <NavigationProgress />
     <NavBar v-if="pageOptions.navbar" />
 
     <div
