@@ -116,4 +116,11 @@ export type {
 } from './core/theme-fields'
 export { KAWA_DEFAULT_TOKENS, KAWA_LAYER_ORDER, KAWA_TOKEN_NAMES } from './core/tokens'
 export type { KawaTokenName } from './core/tokens'
+export type {
+  ResolvedWebMcpConfig,
+  WebMcpConfig,
+  WebMcpTool,
+  WebMcpToolAnnotations,
+  WebMcpToolExecuteContext,
+} from './core/webmcp'
 export type { SitePage } from './generator/site-pages'

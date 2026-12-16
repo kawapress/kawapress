@@ -14,7 +14,7 @@ const RESOLVED_ID = `\0${PAGES_MODULE_ID}`
  * Module the built page table is read through. The browser build points the
  * virtual module at this file, which turns the table file into page loaders.
  */
-const PAGE_TABLE_MODULE_PATH = fileURLToPath(
+export const PAGE_TABLE_MODULE_PATH = fileURLToPath(
   new URL('../../../client/page-table.ts', import.meta.url),
 )
 
@@ -108,7 +108,7 @@ function applyPagesChange(server: ViteDevServer, root: string, change: PagesChan
 }
 
 /** Whether the module is being written for the browser bundle of a build. */
-function isBrowserBuild(context: { environment?: { name: string, config: { command: string } } }): boolean {
+export function isBrowserBuild(context: { environment?: { name: string, config: { command: string } } }): boolean {
   return context.environment?.name === 'client'
     && context.environment.config.command === 'build'
 }

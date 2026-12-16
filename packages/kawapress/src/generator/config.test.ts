@@ -182,3 +182,53 @@ describe('resolveSiteConfig deadLinks', () => {
     })).rejects.toThrow('deadLinks.ignore[0] must be a string, regular expression, or function, got number')
   })
 })
+
+describe('resolveSiteConfig webmcp', () => {
+  it('is on with no extra origins by default', async () => {
+    expect((await resolveSiteConfig({})).webmcp).toEqual({ exposedTo: [] })
+    expect((await resolveSiteConfig({ webmcp: {} })).webmcp).toEqual({ exposedTo: [] })
+  })
+
+  it('stays off when the site turns it off', async () => {
+    expect((await resolveSiteConfig({ webmcp: false })).webmcp).toBe(false)
+  })
+
+  it('keeps secure origins as origins', async () => {
+    const config = await resolveSiteConfig({
+      webmcp: {
+        exposedTo: [
+          'https://embed.example/',
+          'http://localhost:5173',
+          'http://127.0.0.1:4173',
+          'http://docs.localhost',
+        ],
+      },
+    })
+    expect(config.webmcp).toEqual({
+      exposedTo: [
+        'https://embed.example',
+        'http://localhost:5173',
+        'http://127.0.0.1:4173',
+        'http://docs.localhost',
+      ],
+    })
+  })
+
+  it.each(['http://embed.example', 'embed.example', 'ftp://embed.example', ''])(
+    'rejects the insecure origin %j and names its place',
+    async (origin) => {
+      await expect(resolveSiteConfig({ webmcp: { exposedTo: ['https://ok.example', origin] } }))
+        .rejects
+        .toThrow(`KawaPress: webmcp.exposedTo[1] must be an https: origin or a local http: origin such as http://localhost:5173, got ${JSON.stringify(origin)}`)
+    },
+  )
+
+  it('rejects values of the wrong type', async () => {
+    await expect(resolveSiteConfig({ webmcp: true as never }))
+      .rejects
+      .toThrow('KawaPress: webmcp must be false or an object, got boolean in kawapress.config.ts.')
+    await expect(resolveSiteConfig({ webmcp: { exposedTo: 'https://a.example' as never } }))
+      .rejects
+      .toThrow('KawaPress: webmcp.exposedTo must be an array of origins, got string in kawapress.config.ts.')
+  })
+})

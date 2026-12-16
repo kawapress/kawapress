@@ -354,6 +354,19 @@ export default {
     }
   }, 300_000)
 
+  it('writes the WebMCP page list to a file only the page table names', async () => {
+    await createSite()
+    await buildWithoutNodeEnv()
+
+    const list = await findClientFile('assets/webmcp-pages-')
+    expect(await readClientFile(list)).toContain('"path":"/guide/one"')
+    expect(await readClientFile(await findClientFile('assets/pages-')))
+      .toContain(`export const webMcpPageList = "/${list}"`)
+    for (const file of (await listClientFiles()).filter(name => name.endsWith('.js') && !name.startsWith('assets/pages-'))) {
+      expect(await readClientFile(file), `${file} must not name the page list`).not.toContain(list)
+    }
+  }, 300_000)
+
   it('keeps the app and the entry cached when only a page changes', async () => {
     await createSite()
     await buildWithoutNodeEnv()

@@ -4,6 +4,7 @@ import type { ThemeConfig } from '../core/extension-points'
 import type { FrontmatterConfig } from '../core/frontmatter-schema'
 import type { HeadConfig } from '../core/head'
 import type { LocaleConfig, PageRewrites } from '../core/site'
+import type { WebMcpConfig } from '../core/webmcp'
 import type { KawaPressPlugin } from './plugin'
 
 /**
@@ -54,6 +55,12 @@ export interface KawapressConfig {
    * `false` turns the check off.
    */
   frontmatter?: false | FrontmatterConfig
+  /**
+   * Tools browser agents can call through WebMCP: Core's site tools and the
+   * ones plugins and components add. On by default; `false` turns every tool
+   * off. `exposedTo` lists other secure origins that may discover the tools.
+   */
+  webmcp?: false | WebMcpConfig
 }
 
 /**

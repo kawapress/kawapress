@@ -18,12 +18,14 @@ describe('github alerts runtime plugin', () => {
     const appendToOutlet = vi.fn()
     const router = vi.fn()
     const vueApp = vi.fn()
+    const webMcpTool = vi.fn()
 
-    await runtimePlugin.setup({ prependToOutlet, appendToOutlet, router, vueApp })
+    await runtimePlugin.setup({ prependToOutlet, appendToOutlet, router, vueApp, webMcpTool })
 
     expect(prependToOutlet).not.toHaveBeenCalled()
     expect(appendToOutlet).not.toHaveBeenCalled()
     expect(router).not.toHaveBeenCalled()
     expect(vueApp).not.toHaveBeenCalled()
+    expect(webMcpTool).not.toHaveBeenCalled()
   })
 })

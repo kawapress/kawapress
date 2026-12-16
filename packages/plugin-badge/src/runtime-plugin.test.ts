@@ -15,6 +15,7 @@ async function registeredBadge(): Promise<Component> {
     appendToOutlet: vi.fn(),
     router: vi.fn(),
     vueApp,
+    webMcpTool: vi.fn(),
   })
   return components.get('Badge')!
 }

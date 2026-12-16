@@ -14,6 +14,7 @@ export default defineConfig({
       'virtual:kawapress-site': virtualModuleStub,
       'virtual:kawapress-pages': virtualModuleStub,
       'virtual:kawapress-runtime-plugins': virtualModuleStub,
+      'virtual:kawapress-webmcp-pages': virtualModuleStub,
     },
   },
   test: {

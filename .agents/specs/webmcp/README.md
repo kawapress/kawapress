@@ -71,7 +71,7 @@ api.webMcpTool({
 所有 Core 工具标注 `readOnlyHint: true`，`navigate` 除外。
 
 - `get_site_info`：无输入。返回 `{ title, description?, base, url, locale, locales: [{ key, label, lang?, link }] }`，`url` 是当前站点根的绝对地址（`location.origin + base`），`locale` 是当前 locale key，标题与描述取当前 locale 的值。
-- `list_pages`：输入 `{ query?: string, locale?: string, limit?: 1–100（默认 50）, offset?: ≥0 }`。默认只列当前 locale 的页面；`query` 按标题与描述做不区分大小写的包含匹配。返回 `{ total, pages: [{ path, title, description? }] }`，`path` 不带 `base`。页面清单是 Core 生成的懒加载虚拟模块（全部页面，包括插件页面；数据来自页面摘要：标题、frontmatter 的字符串 `description`），首次执行工具时才下载，不进入首屏入口。
+- `list_pages`：输入 `{ query?: string, locale?: string, limit?: 1–100（默认 50）, offset?: ≥0 }`。默认只列当前 locale 的页面；`query` 按标题与描述做不区分大小写的包含匹配。返回 `{ total, pages: [{ path, title, description? }] }`，`path` 不带 `base`。页面清单是 Core 生成的懒加载虚拟模块（全部页面，包括插件页面；数据来自页面摘要：标题、frontmatter 的字符串 `description`），首次执行工具时才下载，不进入首屏入口。生产构建里清单由预渲染写成独立的带哈希文件，地址写在页面表文件里，客户端的虚拟模块只是读取它的加载器：改页面标题只改变清单文件与页面表，不改变 app chunk 的哈希。
 - `get_current_page`：无输入。返回 `{ path, url, title, description?, headers: [{ level, title, slug }], frontmatter }`，数据来自 `usePageData()`。
 - `navigate`：输入 `{ path: string }`（站内路由，可带 hash，可带或不带 `base`）。地址不是站内页面时返回错误说明，不跳转；否则 `router.push()`，等页面到达后返回与 `get_current_page` 相同的结构。
 

@@ -13,3 +13,8 @@ declare module 'virtual:kawapress-site' {
 declare module 'virtual:kawapress-runtime-plugins' {
   export const runtimePlugins: import('../../api/plugin').RuntimePlugin[]
 }
+
+declare module 'virtual:kawapress-webmcp-pages' {
+  /** Every page of the site, for the `list_pages` WebMCP tool. */
+  export const pageList: import('../../core/webmcp').WebMcpPageListItem[]
+}

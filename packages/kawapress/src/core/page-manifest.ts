@@ -71,3 +71,15 @@ export const PAGE_TABLE_META = 'kawapress-pages'
 export function pageTableFileName(hash: string): string {
   return `assets/pages-${hash}.js`
 }
+
+/**
+ * Name of the page table export that holds the URL of the WebMCP page list. The
+ * list is a file of its own, fetched on the first `list_pages` call, so no
+ * chunk has to know its hashed name.
+ */
+export const WEBMCP_PAGE_LIST_EXPORT = 'webMcpPageList'
+
+/** File name of the WebMCP page list inside the build output. */
+export function webMcpPageListFileName(hash: string): string {
+  return `assets/webmcp-pages-${hash}.js`
+}

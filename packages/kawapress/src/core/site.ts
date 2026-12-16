@@ -1,5 +1,6 @@
 import type { PageData, ThemeConfig } from './extension-points'
 import type { HeadConfig } from './head'
+import type { ResolvedWebMcpConfig } from './webmcp'
 import { assertJsonSerializable } from './json'
 
 /**
@@ -97,6 +98,8 @@ export interface ResolvedSiteConfig {
   readonly themeConfig: Readonly<Partial<ThemeConfig>>
   /** Every locale; a site without `locales` has an English `root` locale. */
   readonly locales: Readonly<Record<string, LocaleConfig>>
+  /** WebMCP tools, or `false` when the site turned them off. */
+  readonly webmcp: ResolvedWebMcpConfig
 }
 
 /**
@@ -116,6 +119,8 @@ export interface SiteData {
   themeConfig?: Partial<ThemeConfig>
   /** The languages of the site, by key. */
   locales: Record<string, LocaleConfig>
+  /** WebMCP tools, or `false` when the site turned them off. */
+  webmcp: ResolvedWebMcpConfig
 }
 
 /**
