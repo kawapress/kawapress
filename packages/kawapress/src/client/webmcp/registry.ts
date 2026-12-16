@@ -89,11 +89,9 @@ export function createWebMcpRegistry(options: CreateWebMcpRegistryOptions): WebM
       if (!context) {
         return
       }
-      const registered = Promise.allSettled(tools.entries().map(entry =>
-        register({ entry, signal: signals.get(entry) ?? appController.signal }),
-      ))
-      // Agents that read the tool list while it is being filled wait for it.
-      context.waitForToolsUntil?.(registered)
+      for (const entry of tools.entries()) {
+        void register({ entry, signal: signals.get(entry) ?? appController.signal })
+      }
     },
     stop() {
       appController.abort()

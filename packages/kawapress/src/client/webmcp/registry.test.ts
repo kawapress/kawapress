@@ -113,16 +113,6 @@ describe('createWebMcpRegistry', () => {
     expect(context.registrations.map(({ tool }) => tool.name)).toEqual(['late'])
   })
 
-  it('tells agents to wait until the first registrations settled', () => {
-    const waitForToolsUntil = vi.fn()
-    const context = { ...createRecordingContext(), waitForToolsUntil }
-    const registry = createWebMcpRegistry({ config: { exposedTo: [] }, findContext: () => context })
-    registry.add('kawapress', tool('a'))
-    registry.start()
-
-    expect(waitForToolsUntil).toHaveBeenCalledWith(expect.any(Promise))
-  })
-
   it('does nothing when the site turned WebMCP off', async () => {
     const findContext = vi.fn(createRecordingContext)
     const registry = createWebMcpRegistry({ config: false, findContext })

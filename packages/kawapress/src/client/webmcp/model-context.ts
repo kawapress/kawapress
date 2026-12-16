@@ -12,7 +12,6 @@ export interface ModelContextRegisterOptions {
  */
 export interface ModelContextLike {
   registerTool: (tool: Record<string, unknown>, options: ModelContextRegisterOptions) => unknown
-  waitForToolsUntil?: (promise: Promise<unknown>) => void
 }
 
 interface ModelContextHost {
