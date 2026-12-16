@@ -1,6 +1,6 @@
 # @kawapress/plugin-code-block
 
-A language label, a copy button and optional line numbers for code blocks.
+A language label, a file name, a copy button and optional line numbers for code blocks.
 
 [![npm version](https://img.shields.io/npm/v/@kawapress/plugin-code-block?label=npm&color=42b883)](https://www.npmjs.com/package/@kawapress/plugin-code-block) · [简体中文](https://github.com/kawapress/kawapress/blob/main/packages/plugin-code-block/README-zh-CN.md)
 
@@ -9,6 +9,7 @@ A language label, a copy button and optional line numbers for code blocks.
 ## Features
 
 - A language label on every code block, such as `TypeScript` or `Shell`.
+- A file name: `filename="src/index.ts"` shows a file icon and the file name at the top of the block, with the icon chosen at build time.
 - A copy button. Lines marked as removed with `[!code --]` are left out of the copied text.
 - Optional line numbers, with `:no-line-numbers` to opt one block out and `:line-numbers=5` to start at another number.
 - Labels follow the page language. English and Chinese are built in.

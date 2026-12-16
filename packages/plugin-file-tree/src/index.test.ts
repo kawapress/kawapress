@@ -1,7 +1,13 @@
 import type { TreeSyntaxError } from './index'
 import { createMarkdownExit } from 'markdown-exit'
 import { describe, expect, it } from 'vitest'
-import { renderIcon, resolveFileIconName, resolveFolderIconName } from './icons'
+import {
+  renderIcon,
+  resolveCodeFileIconName,
+  resolveFileIconName,
+  resolveFolderIconName,
+  resolveLanguageIconName,
+} from './icons'
 import { fileTreePlugin, installFileTree, parseTree } from './index'
 
 function createMarkdown() {
@@ -117,6 +123,26 @@ describe('icons', () => {
     expect(resolveFolderIconName('.github', true)).toBe('folder-github-open')
     expect(resolveFolderIconName('node_modules', false)).toBe('folder-node')
     expect(resolveFolderIconName('test', false)).toBe('folder-tests')
+  })
+
+  it('picks icons for code fence languages', () => {
+    expect(resolveLanguageIconName('ts')).toBe('typescript')
+    expect(resolveLanguageIconName('TypeScript')).toBe('typescript')
+    expect(resolveLanguageIconName('python')).toBe('python')
+    expect(resolveLanguageIconName('shell')).toBe('bash')
+    expect(resolveLanguageIconName('vue-html')).toBe('vue')
+    expect(resolveLanguageIconName('qqq')).toBeUndefined()
+  })
+
+  it('picks icons for a code file by name, then language, then the generic icon', () => {
+    expect(resolveCodeFileIconName('src/index.ts', 'js')).toBe('typescript')
+    expect(resolveCodeFileIconName('packages\\app\\package.json', 'json')).toBe('npm')
+    expect(resolveCodeFileIconName('scripts/build', 'bash')).toBe('bash')
+    expect(resolveCodeFileIconName('notes', 'qqq')).toBe('file')
+  })
+
+  it('takes a class name for icons drawn outside a file tree', () => {
+    expect(renderIcon('typescript', 'my-icon')).toMatch(/^<svg class="my-icon"/)
   })
 
   it('draws on the theme text color instead of the set near-white', () => {

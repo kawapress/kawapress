@@ -287,6 +287,26 @@ const greeting = 'Hello, KawaPress'
 
 The button briefly confirms a successful copy. Its text follows the current page language.
 
+### File Names {#file-names}
+
+When a snippet belongs to a specific file, write `filename="…"` after the language. The code block gets a bar at the top with a file icon and the file name:
+
+````md
+```ts filename="src/index.ts"
+export const greeting = 'Hello'
+```
+````
+
+This renders as:
+
+```ts filename="src/index.ts"
+export const greeting = 'Hello'
+```
+
+The file name may include folders, in single or double quotes. The icon is chosen at build time: from the file name and extension first, then from the code block language, and otherwise a generic file icon. A page only carries the icons it uses. With a file name, the code block no longer shows the language label.
+
+`filename` works together with line numbers and code annotations. Inside a code group, `[label]` in square brackets is still the tab name, independent of the file name.
+
 ### Line Numbers {#line-numbers}
 
 Add `:line-numbers` after the language to show line numbers. Append a starting value when the snippet should begin at a specific line:

@@ -250,6 +250,26 @@ const FOLDER_ALIASES: Record<string, string> = {
   layout: 'layouts',
 }
 
+/** Code fence languages whose name is not a file extension or an icon name. */
+const LANGUAGE_EXTENSIONS: Record<string, string> = {
+  'typescript': 'ts',
+  'javascript': 'js',
+  'shell': 'sh',
+  'shellscript': 'sh',
+  'console': 'sh',
+  'powershell': 'ps1',
+  'python': 'py',
+  'rust': 'rs',
+  'golang': 'go',
+  'kotlin': 'kt',
+  'ruby': 'rb',
+  'csharp': 'cs',
+  'plaintext': 'txt',
+  'plain': 'txt',
+  'text': 'txt',
+  'vue-html': 'vue',
+}
+
 function hasIcon(name: string): boolean {
   const set = loadIconSet()
   return name in set.icons || name in (set.aliases ?? {})
@@ -280,6 +300,22 @@ export function resolveFileIconName(fileName: string): string {
   return pick(FILE_NAMES[name], byPrefix, byConfig, byExtension) ?? 'file'
 }
 
+/** Catppuccin icon name for a code fence language, `undefined` when nothing fits. */
+export function resolveLanguageIconName(language: string): string | undefined {
+  const name = language.toLowerCase()
+  return pick(EXTENSIONS[LANGUAGE_EXTENSIONS[name] ?? name], name)
+}
+
+/**
+ * Catppuccin icon name for a file shown with a code fence: the file name and
+ * extension first, then the fence language, then the generic `file` icon.
+ */
+export function resolveCodeFileIconName(path: string, language: string): string {
+  const fileName = path.split(/[\\/]/).pop() ?? path
+  const byFile = resolveFileIconName(fileName)
+  return byFile === 'file' ? resolveLanguageIconName(language) ?? 'file' : byFile
+}
+
 /** Catppuccin icon name for a directory, `folder` when nothing fits. */
 export function resolveFolderIconName(directoryName: string, open: boolean): string {
   const bare = directoryName.toLowerCase().replace(/^\./, '')
@@ -291,11 +327,11 @@ export function resolveFolderIconName(directoryName: string, open: boolean): str
 }
 
 /** Inline SVG markup for a Catppuccin icon name, drawn at the surrounding font size. */
-export function renderIcon(iconName: string): string {
+export function renderIcon(iconName: string, className = 'kawa-file-tree__icon'): string {
   const set = loadIconSet()
   const icon = set.icons[set.aliases?.[iconName]?.parent ?? iconName] ?? set.icons.file!
   const width = icon.width ?? set.width ?? 16
   const height = icon.height ?? set.height ?? 16
   const body = icon.body.replaceAll(NEUTRAL_COLOR, 'currentColor')
-  return `<svg class="kawa-file-tree__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" aria-hidden="true" focusable="false">${body}</svg>`
+  return `<svg class="${className}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" aria-hidden="true" focusable="false">${body}</svg>`
 }

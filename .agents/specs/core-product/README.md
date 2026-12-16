@@ -577,6 +577,8 @@ Emoji 短代码由独立生成侧插件包 `@kawapress/plugin-emoji` 提供，�
 
 普通代码块默认不显示行号；围栏语言后的 `:line-numbers` 显式开启，`:line-numbers=N` 指定起始数字，站点全局开启后可用 `:no-line-numbers` 对单个代码块关闭。插件在调用后续 fence renderer 前只临时移除自己的指令，必须保留 Twoslash、代码组标题和其他 meta，并同时兼容同步与异步 renderer。行号由源码行数生成到 `aria-hidden` 的独立列，不进入 `<code>` 或复制文本。
 
+围栏 meta 中的 `filename="…"`（单引号或双引号）给代码块加一条标题栏，显示文件图标与文件名，并取代语言标签；它和行号指令一样在调用后续 fence renderer 前移除，代码组的 `[标签]` 仍只表示 Tab 名称。图标在构建时以内联 SVG 输出，依次按文件名与扩展名、围栏语言、通用文件图标查找；查找逻辑与图标集只在 `@kawapress/plugin-file-tree` 的 `./icons` 子路径维护一份，Code Block 依赖它而不复制。文件名文本带 `v-pre`，不参与 Vue 插值。
+
 复制按钮在 SSR HTML 中包含当前 locale 的 `aria-label`、tooltip 和 `aria-live` 状态节点；复制时优先使用 Clipboard API，失败后使用隐藏 textarea 回退。成功状态持续两秒后恢复，不能改变 SSR/client 初始节点结构。复制内容来自 `<pre><code>`，排除 `.kawa-code-block__copy-ignore` 与 diff 删除行，不包含行号。语言 label、复制文案与 locale 覆盖属于插件配置。
 
 ### 7.8 MathJax

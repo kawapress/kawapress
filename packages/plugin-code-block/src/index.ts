@@ -3,7 +3,10 @@ import type {
   LocaleConfig,
 } from 'kawapress'
 import type { MarkdownExit } from 'markdown-exit'
+import type { FenceInfo } from './fence-info'
+import { renderIcon, resolveCodeFileIconName } from '@kawapress/plugin-file-tree/icons'
 import { definePlugin, resolveLocaleIndex } from 'kawapress'
+import { parseFenceInfo } from './fence-info'
 
 export interface CodeBlockCopyLabels {
   copy: string
@@ -27,13 +30,6 @@ interface CodeBlockRenderEnv {
 
 interface InstallCodeBlockOptions extends CodeBlockPluginOptions {
   resolveCopyLabels?: (env: CodeBlockRenderEnv) => CodeBlockCopyLabels
-}
-
-interface FenceInfo {
-  language: string
-  normalized: string
-  lineNumbers: boolean
-  startLine: number
 }
 
 interface RenderedLineNumbers {
@@ -74,13 +70,6 @@ const DEFAULT_LANGUAGE_LABELS: Record<string, string> = {
   yaml: 'YAML',
   yml: 'YAML',
 }
-
-const ATTACHED_LINE_NUMBER_DIRECTIVES_RE
-  = /^([\w-]+)((?::(?:no-)?line-numbers(?:=\d+)?)+)(?=\s|$)/
-const LINE_NUMBER_DIRECTIVE_RE = /^:(no-)?line-numbers(?:=(\d+))?$/
-const LINE_NUMBER_DIRECTIVES_RE = /:(no-)?line-numbers(?:=(\d+))?/g
-const STANDALONE_LINE_NUMBER_DIRECTIVE_RE
-  = /(^|[\t ])(:(?:no-)?line-numbers(?:=\d+)?)(?=$|[\t ])/g
 
 export function codeBlockPlugin(
   options: CodeBlockPluginOptions = {},
@@ -168,51 +157,24 @@ function renderCodeBlock(
   const lineNumbers = info.lineNumbers
     ? renderLineNumbers(rendered, source, info.startLine)
     : undefined
-  const modeClass = info.lineNumbers ? ' kawa-code-block--line-numbers' : ''
+  const modeClass = [
+    info.lineNumbers ? ' kawa-code-block--line-numbers' : '',
+    info.filename ? ' kawa-code-block--titled' : '',
+  ].join('')
   const lineNumberStyle = lineNumbers
     ? ` style="--kawa-code-block-line-number-digits:${lineNumbers.digits}"`
     : ''
+  // A file name already tells the reader what the code is, so it replaces the language label.
+  const heading = info.filename
+    ? renderTitle(info.filename, languageId)
+    : `<span class="kawa-code-block__language">${escapeHtml(languageLabel)}</span>`
 
-  return `<div class="kawa-code-block language-${escapeAttribute(languageId)}${modeClass}" data-language="${escapeAttribute(languageId)}"${lineNumberStyle}><span class="kawa-code-block__language">${escapeHtml(languageLabel)}</span><button class="kawa-code-block__copy" type="button" aria-label="${escapeAttribute(labels.copy)}" title="${escapeAttribute(labels.copy)}" data-copy-label="${escapeAttribute(labels.copy)}" data-copied-label="${escapeAttribute(labels.copied)}"><span class="kawa-code-block__copy-status" aria-live="polite"></span></button><div class="kawa-code-block__body">${rendered}${lineNumbers?.html ?? ''}</div></div>\n`
+  return `<div class="kawa-code-block language-${escapeAttribute(languageId)}${modeClass}" data-language="${escapeAttribute(languageId)}"${lineNumberStyle}>${heading}<button class="kawa-code-block__copy" type="button" aria-label="${escapeAttribute(labels.copy)}" title="${escapeAttribute(labels.copy)}" data-copy-label="${escapeAttribute(labels.copy)}" data-copied-label="${escapeAttribute(labels.copied)}"><span class="kawa-code-block__copy-status" aria-live="polite"></span></button><div class="kawa-code-block__body">${rendered}${lineNumbers?.html ?? ''}</div></div>\n`
 }
 
-function parseFenceInfo(info: string, defaultLineNumbers: boolean): FenceInfo {
-  let lineNumbers = defaultLineNumbers
-  let startLine = 1
-
-  const applyDirective = (directive: string): void => {
-    const match = directive.match(LINE_NUMBER_DIRECTIVE_RE)
-    if (!match) {
-      return
-    }
-    lineNumbers = !match[1]
-    if (lineNumbers && match[2]) {
-      startLine = Number.parseInt(match[2], 10)
-    }
-  }
-
-  let normalized = info
-  const attached = normalized.match(ATTACHED_LINE_NUMBER_DIRECTIVES_RE)
-  if (attached) {
-    for (const match of attached[2].matchAll(LINE_NUMBER_DIRECTIVES_RE)) {
-      applyDirective(match[0])
-    }
-    normalized = attached[1] + normalized.slice(attached[0].length)
-  }
-  normalized = normalized.replace(
-    STANDALONE_LINE_NUMBER_DIRECTIVE_RE,
-    (_full, _spacing: string, directive: string) => {
-      applyDirective(directive)
-      return ''
-    },
-  ).trim()
-
-  return {
-    language: normalized.match(/^[\w-]+/)?.[0]?.toLowerCase() ?? '',
-    normalized,
-    lineNumbers,
-    startLine,
-  }
+function renderTitle(filename: string, languageId: string): string {
+  const icon = renderIcon(resolveCodeFileIconName(filename, languageId), 'kawa-code-block__icon')
+  return `<div class="kawa-code-block__title">${icon}<span class="kawa-code-block__filename" v-pre>${escapeHtml(filename)}</span></div>`
 }
 
 function renderLineNumbers(

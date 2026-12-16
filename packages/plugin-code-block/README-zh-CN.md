@@ -1,6 +1,6 @@
 # @kawapress/plugin-code-block
 
-给代码块加上语言标签、复制按钮和可选的行号。
+给代码块加上语言标签、文件名、复制按钮和可选的行号。
 
 [![npm version](https://img.shields.io/npm/v/@kawapress/plugin-code-block?label=npm&color=42b883)](https://www.npmjs.com/package/@kawapress/plugin-code-block) · [English](https://github.com/kawapress/kawapress/blob/main/packages/plugin-code-block/README.md)
 
@@ -9,6 +9,7 @@
 ## 特性
 
 - 每个代码块都有语言标签，例如 `TypeScript`、`Shell`。
+- 文件名：`filename="src/index.ts"` 在代码块顶部显示文件图标和文件名，图标在构建时选好。
 - 复制按钮。用 `[!code --]` 标成删除的行不会被复制。
 - 可选的行号：`:no-line-numbers` 让单个代码块不显示行号，`:line-numbers=5` 从别的数字开始。
 - 文字跟着页面语言走，内置中文和英文。

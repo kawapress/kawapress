@@ -135,6 +135,40 @@
     pointer-events: none;
   }
 
+  .kawa-code-block__title {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    min-height: 3.5rem;
+    padding: 0 3.75rem 0 1.5rem;
+    color: var(--kawa-c-text-2);
+    border-bottom: 1px solid var(--kawa-c-divider);
+    font-family: var(--kawa-font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+
+  .kawa-code-block__icon {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .kawa-code-block__filename {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The title bar holds the copy button, so the code needs no room above it. */
+  .kawa-code-block--titled pre {
+    padding-top: 1.25rem;
+  }
+
+  .kawa-code-block--titled .kawa-code-block__line-numbers {
+    top: 1.25rem;
+  }
+
   .kawa-code-block__copy {
     position: absolute;
     z-index: 2;
