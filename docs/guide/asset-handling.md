@@ -65,6 +65,28 @@ export default nagi({
 
 无论磁盘目录叫 `public` 还是 `static`，页面里的地址都保持 `/handbook.pdf`。
 
+## 图片尺寸 {#image-dimensions}
+
+图片下载完成之前，浏览器不知道它有多大，只能先按零高度排版，图片到了再把下面的文字往下推，阅读时页面会跳一下。
+
+为了避免这种跳动，构建时 KawaPress 会读取本地图片文件的头部，给 Markdown 图片自动加上 `width` 和 `height`：
+
+```md
+![架构图](./architecture.png)
+```
+
+```html
+<img src="..." alt="架构图" width="1280" height="720">
+```
+
+浏览器据此提前留出位置。主题用 `max-width: 100%` 缩小图片时，高度会按原始宽高比一起缩小。
+
+- 只处理能找到本地文件的图片：相对路径的图片，以及在公共资源目录中的根路径图片（如 `/icon.svg`）。地址里的查询参数和 `#` 片段不影响查找。
+- 远程图片、`data:` 地址、找不到的文件和无法识别的格式保持原样。
+- SVG 使用根元素的 `width` 和 `height`，没有时使用 `viewBox`。
+- 用 HTML `<img>` 写的图片和组件渲染的图片不会被改动，需要时自己写上 `width` 和 `height`。
+- 开发时替换图片文件，页面会更新为新的尺寸。
+
 ## `base` {#base}
 
 如果站点部署在子路径，例如 `https://example.com/kawapress/`，配置 `base: '/kawapress/'`。KawaPress 会自动处理静态资源地址。

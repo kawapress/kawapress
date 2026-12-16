@@ -196,6 +196,9 @@ catalogs:
     feed:
       specifier: ^6.0.0
       version: 6.0.0
+    image-size:
+      specifier: ^2.3.0
+      version: 2.3.0
     jiti:
       specifier: ^2.7.0
       version: 2.7.0
@@ -520,6 +523,9 @@ importers:
       gray-matter:
         specifier: catalog:markdown
         version: 4.0.3
+      image-size:
+        specifier: catalog:node
+        version: 2.3.0
       jiti:
         specifier: catalog:node
         version: 2.7.0
@@ -4175,6 +4181,11 @@ packages:
   ignore@7.0.6:
     resolution: {integrity: sha512-BAg6QkE8W+TuQLrrw0Ugr7HegXduRuuj8/ti2kSOc+jz1dmx8/WNcjr6XGnq5YpDWxFwwaavqD0+jIUOKelTsw==}
     engines: {node: '>= 4'}
+
+  image-size@2.3.0:
+    resolution: {integrity: sha512-OirTT5/ya5cES3zMK1MHMIZMI+ibRSbLLoggn6dKJxdGI257GjXjmTz2+a5DzCSXrItGJuJb9H4pWYVMtUQ5JQ==}
+    engines: {node: '>=22'}
+    hasBin: true
 
   image-ssim@0.2.0:
     resolution: {integrity: sha512-W7+sO6/yhxy83L0G7xR8YAc5Z5QFtYEXXRV6EaE8tuYBZJnA3gVgp3q7X7muhLZVodeb9UfvjSbwt9VJwjIYAg==}
@@ -8668,6 +8679,8 @@ snapshots:
   ignore@5.3.2: {}
 
   ignore@7.0.6: {}
+
+  image-size@2.3.0: {}
 
   image-ssim@0.2.0: {}
 

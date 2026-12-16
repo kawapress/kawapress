@@ -33,4 +33,8 @@ describe('default tokens', () => {
     expect(KAWA_DEFAULT_TOKENS).toContain('color-scheme: light dark;')
     expect(KAWA_DEFAULT_TOKENS.trimEnd().endsWith('}')).toBe(true)
   })
+
+  it('keeps the aspect ratio of sized images without adding specificity', () => {
+    expect(KAWA_DEFAULT_TOKENS).toMatch(/ {2}:where\(img\[width\]\[height\]\) \{\n {4}height: auto;\n {2}\}\n\}$/)
+  })
 })
