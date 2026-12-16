@@ -6,6 +6,19 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.10.7] - 2026-12-16
+
+Published: `kawapress`, `create-kawapress` and `@kawapress/preset-nagi` 0.10.7, `@kawapress/plugin-code-block` 0.9.0, `@kawapress/plugin-file-tree` 0.2.0, `@kawapress/preset-iori` 0.5.2.
+
+### Added
+
+- **plugin-code-block**: code blocks accept `filename="src/index.ts"`. A code block with a file name gets a bar at the top with a file icon and the file name, in place of the language label. The icon is chosen at build time: from the file name and extension, then the code block language, then a generic file icon.
+- **plugin-file-tree**: a new `@kawapress/plugin-file-tree/icons` subpath exports the functions that find a file icon by file name or code block language.
+
+### Changed
+
+- **preset-nagi**, **preset-iori**: use the new `@kawapress/plugin-code-block`, so `filename` works out of the box.
+
 ## [0.10.6] - 2026-12-16
 
 Published: `kawapress`, `create-kawapress` and `@kawapress/preset-nagi` 0.10.6.
@@ -616,7 +629,8 @@ What changes for each kind of user:
 - The CSS target is a browser that supports `light-dark()`, so theme override tokens no longer lose their colors in production builds.
 - A release no longer fails when a version is already on npm.
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.6...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.7...HEAD
+[0.10.7]: https://github.com/kawapress/kawapress/compare/v0.10.6...v0.10.7
 [0.10.6]: https://github.com/kawapress/kawapress/compare/v2026-12-13-iori-0.5.1...v0.10.6
 [2026-12-13-2]: https://github.com/kawapress/kawapress/compare/v2026-12-13-iori-plain-text...v2026-12-13-iori-0.5.1
 [2026-12-13]: https://github.com/kawapress/kawapress/compare/v2026-12-12-og-image...v2026-12-13-iori-plain-text

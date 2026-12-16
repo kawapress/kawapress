@@ -6,6 +6,19 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ## [Unreleased]
 
+## [0.10.7] - 2026-12-16
+
+发布：`kawapress`、`create-kawapress`、`@kawapress/preset-nagi` 0.10.7，`@kawapress/plugin-code-block` 0.9.0，`@kawapress/plugin-file-tree` 0.2.0，`@kawapress/preset-iori` 0.5.2。
+
+### 新增
+
+- **plugin-code-block**：代码块支持 `filename="src/index.ts"`。写了文件名的代码块顶部会出现一栏，显示文件图标和文件名，代替语言标签。图标在构建时选好：先看文件名和扩展名，再看代码块语言，最后用通用文件图标。
+- **plugin-file-tree**：新增 `@kawapress/plugin-file-tree/icons` 子路径，公开按文件名或代码块语言查找文件图标的函数。
+
+### 变更
+
+- **preset-nagi**、**preset-iori**：使用新版 `@kawapress/plugin-code-block`，默认就能用 `filename`。
+
 ## [0.10.6] - 2026-12-16
 
 发布：`kawapress`、`create-kawapress`、`@kawapress/preset-nagi` 0.10.6。
@@ -616,7 +629,8 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 - CSS 目标浏览器改为原生支持 `light-dark()` 的版本，主题覆盖 Token 不再在生产构建中丢失颜色。
 - 发布时某个版本已经在 npm 上，不再让整次发布失败。
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.6...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.7...HEAD
+[0.10.7]: https://github.com/kawapress/kawapress/compare/v0.10.6...v0.10.7
 [0.10.6]: https://github.com/kawapress/kawapress/compare/v2026-12-13-iori-0.5.1...v0.10.6
 [2026-12-13-2]: https://github.com/kawapress/kawapress/compare/v2026-12-13-iori-plain-text...v2026-12-13-iori-0.5.1
 [2026-12-13]: https://github.com/kawapress/kawapress/compare/v2026-12-12-og-image...v2026-12-13-iori-plain-text
