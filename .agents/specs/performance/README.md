@@ -103,7 +103,7 @@ overlayscrollbars 约 9 KB gzip，每页都加载。
 
 Runtime Plugin 从 `kawapress` 根入口导入 `defineRuntimePlugin`，根入口同时导出 Markdown 渲染器等生成侧能力。`kawapress` 的 `package.json` 用 `sideEffects` 只把 CSS 与 Vue 文件标为有副作用，打包器因此能丢掉浏览器用不到的模块及其依赖（markdown-exit 不声明 `sideEffects`，一旦被导入就整包保留）。Core 源码中的模块不在顶层执行有副作用的代码；入口文件除外，打包器始终保留入口。
 
-E2E 检查 docs 首页首屏 JS（HTML 引用的脚本与 modulepreload）的 gzip 体积不超过 85 KB，防止生成侧依赖再次进入浏览器。
+E2E 检查 docs 首页首屏 JS（HTML 引用的脚本与 modulepreload）的 gzip 体积不超过 90 KB，防止生成侧依赖再次进入浏览器。这类事故一次就是几十 KB，预算只需比当前体积（约 88 KB，含 WebMCP 登记与版本识别）高出几 KB；正常功能增长顶到预算时，先确认没有可以按需加载的部分，再提高预算并更新这里的数字。
 
 ### 2.10 LLMS 的 Markdown 渲染只渲染页面本身
 
@@ -167,7 +167,7 @@ docs 首页首屏 JS 为 63.6 KB gzip（`app` 62.7 KB、页面表 0.7 KB、入�
 
 - 500 页冷构建不超过 VitePress 的 1.5 倍。
 - 每多一页增加的首屏字节数（HTML 与 JS 一起计算）不超过 VitePress。
-- docs 首页首屏 JS 低于 85 KB gzip。
+- docs 首页首屏 JS 低于 90 KB gzip。
 - E2E 中没有 hydration 警告。
 
 两轮都要求：
