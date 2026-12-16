@@ -89,6 +89,7 @@ function summarizeMarkdown(md: MarkdownExit, source: string): PageSummary {
   return {
     title,
     ...(layout === undefined ? {} : { layout }),
+    frontmatter,
   }
 }
 

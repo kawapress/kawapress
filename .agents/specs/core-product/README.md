@@ -581,6 +581,12 @@ Emoji 短代码由独立生成侧插件包 `@kawapress/plugin-emoji` 提供，�
 
 复制按钮在 SSR HTML 中包含当前 locale 的 `aria-label`、tooltip 和 `aria-live` 状态节点；复制时优先使用 Clipboard API，失败后使用隐藏 textarea 回退。成功状态持续两秒后恢复，不能改变 SSR/client 初始节点结构。复制内容来自 `<pre><code>`，排除 `.kawa-code-block__copy-ignore` 与 diff 删除行，不包含行号。语言 label、复制文案与 locale 覆盖属于插件配置。
 
+长代码块折叠：围栏语言后的 `:fold` 把代码块收起到 `foldLines` 行（插件选项，默认 15），`:fold=N` 为这一块指定 N 行；插件选项 `fold: N` 让全站超过 N 行的代码块自动收起，`:no-fold` 对单块关闭。代码行数不超过可见行数时指令不生效，不输出任何折叠界面。收起的代码块在 SSR HTML 中就是收起状态（`data-folded`，高度用 `lh` 单位按行数算出），底部有渐隐遮罩和一个居中的「展开 / 收起」按钮，按钮带 `aria-expanded` 与指向代码区的 `aria-controls`（ID 在编译期按页面内序号生成，SSR 与 hydration 一致）；展开后按钮留在底部用于收起，收起时把代码块顶部滚回视口内。切换由 Runtime Plugin 复用同一个 document 事件委托处理。复制始终复制完整代码；打印样式展开全部内容；`prefers-reduced-motion` 下不做高度动画。按钮文案内置中英文，用 `foldLabels`（`expand`、`collapse`）与按 locale 键的 `localeFoldLabels` 覆盖。
+
+自动换行：`:wrap` 让单块代码自动换行（`white-space: pre-wrap` 与 `overflow-wrap: anywhere`，不出现横向滚动条），插件选项 `wrap: true` 让全站默认换行，`:no-wrap` 对单块关闭。换行与行号同时开启时，行号改由每个 Shiki `.line` 上的 CSS 计数器输出（伪元素，不进入复制文本与选区），因此每个行号对齐它那一行的第一段视觉行；没有 `.line` 结构的代码块退回独立行号列。
+
+`:fold`、`:wrap` 系列指令与 `:line-numbers` 一样可以紧跟语言书写（`ts:wrap:fold=8`）或用空白分隔，插件只在调用后续 fence renderer 前临时移除它们。SSG-MD 不输出折叠与换行界面。
+
 ### 7.8 MathJax
 
 数学公式由独立逻辑插件包 `@kawapress/plugin-mathjax` 提供，不写死在 Core、Shiki 或 nagi 的插件组合中。Generator Plugin 使用与 MarkdownIt 14 兼容的 `@mdit/plugin-mathjax` 1.1 和 MathJax 4，在 Markdown 编译期把 `$…$` 与 `$$…$$` 渲染为包含辅助 MathML 的 SVG。每个页面使用独立的同步 MathJax 实例，页面内公式编号与 `\\label`/`\\ref` 可以连续工作，页面之间不会因构建或访问顺序共享计数器和标签。站点按需安装并显式加入 `plugins`，因此默认 nagi 站点不承担 MathJax 的安装和启动成本；官方文档把本插件声明为构建期开发依赖并通过站点 Config dogfood，`kawapress` 仍是文档站唯一的框架运行依赖。
@@ -660,6 +666,17 @@ Mermaid 图表由独立逻辑插件包 `@kawapress/plugin-mermaid` 提供，nagi
 - 颜色只读公共 Token，并映射到 Pele 的 `--pele-*` 变量，明暗切换不需要重画。样式放在 `kawa.plugin` 层，稳定 class 使用 `.kawa-mermaid*`。
 - 视图按钮与缩放按钮的文字内置中英文、其他语言回退英文，允许用 `labels` 与按 locale 键的 `localeLabels` 覆盖；`defaultView` 设置站点默认视图。
 - 同一页面内多个图使用互不相同的 SVG id 前缀。Pele 不含数学排版，图里的 `$$…$$` 按 TeX 源码显示。
+
+### 7.12 图片尺寸
+
+Core 在编译期给 Markdown 图片（`![alt](src)`）补上 `width` 与 `height` 属性，让浏览器在图片下载前就预留出正确的空间，避免正文跳动（CLS）。它属于 Core 的静态资源契约，与插件组合无关，没有开关。
+
+- 只处理能对应到本地文件的地址：相对当前源文件（include 进来的内容相对被引入文件）的路径，以及在 `publicDir` 中存在的根绝对路径；解析规则与 Core 现有的 Markdown 资源 URL 处理共用一处实现。远程地址、`data:`、找不到的文件、无法识别的格式一律不动。查询串与 hash（如图片缩放的 `#no-zoom`）不影响查找。
+- 作者自己写了 `width` 或 `height`（例如通过 HTML `<img>`）时不覆盖；HTML `<img>` 与组件渲染的图片不处理。
+- 尺寸读取用 `image-size`，只读文件头；结果按绝对路径与文件修改信息缓存。SVG 取根元素的 `width`/`height`，缺省时取 `viewBox`，都没有时跳过。
+- 开发模式把图片文件登记为页面依赖：替换图片后页面重新编译，尺寸随之更新。
+- Core 在 `kawa.base` 层加一条 `:where(img[width][height]) { height: auto; }`，主题用 `max-width: 100%` 缩小图片时宽高比保持不变；它的权重为零，主题与站点 CSS 都能覆盖。
+- 搜索索引与 SSG-MD 读取 Markdown 源码，不受影响。
 
 ## 八、配置与数据
 
@@ -820,6 +837,13 @@ nagi 顶栏右侧的图标链接使用 VitePress 同款 `themeConfig.socialLinks
 nagi 的 `doc` 使用固定视口应用壳：NavBar 下方由 Sidebar 与正文滚动容器占满剩余高度，页面外壳和 `body` 不滚动，长正文只在右侧内容区域滚动；Sidebar 菜单过长时在自己的区域内滚动。桌面 Sidebar 的右侧分隔线可以拖拽，宽度范围为 `14rem` 至 `17rem`，默认与最大宽度均保持当前 `17rem`，因此用户只能缩窄 Sidebar 为正文腾出空间；宽度保存在浏览器并在首屏绘制前恢复，双击分隔线恢复默认，键盘方向键、Home 与 End 提供同等操作，移动端抽屉宽度不受影响。`doc` 不渲染 Footer。正文末尾根据当前已解析 Sidebar 的叶子链接顺序显示上一篇与下一篇，跨顶层分组时仍连续翻页；不显示 Edit this page on GitHub 或更新时间区域。`home` 与 `page` 在 nagi 自己的页面滚动容器内滚动并渲染 Footer；`page` 是不带正文排版与正文内边距的空白布局，主区域至少撑满滚动视口，页面根节点可直接撑满滚动区域，未命中页面按 `page` 布局处理。`themeConfig.footer: false` 关闭页脚。Footer 默认显示本地化的 MIT 许可与 KawaPress 驱动信息，年份由运行时当前年份生成：中文为“基于 MIT 许可发布”和“© {year} KawaPress 强力驱动”，英文为“Released under the MIT License”和“© {year} Powered by KawaPress”。
 
 nagi 在视口顶部显示一条 2px 的加载进度条（`.nagi-progress`，品牌色，层级 `--nagi-z-progress` 高于侧边栏抽屉），所有 layout 都有，包括 `layout: false`。它只跟随 `router.pendingRoute`：页面开始加载 120 ms 后仍未到达才出现，已在缓存里的页面不会让它闪一下；出现后先快后慢地增长到九成，页面到达时补满并淡出；读者在等待中改点另一个链接时进度条保持不动。它是纯视觉提示，带 `aria-hidden="true"`，`prefers-reduced-motion` 下没有增长动画。
+
+nagi 页面标签：frontmatter `tags` 是非空字符串数组（类型与 iori 的同名字段完全一致，两个 Preset 的类型增强可以共存），用来标出「新」「实验性」「已废弃」这类页面状态。内置四个关键词：`new`（tip，新 / New）、`beta`（warning，Beta）、`experimental`（warning，实验性 / Experimental）、`deprecated`（danger，已废弃 / Deprecated）；其他字符串原样显示，类型为 info。`themeConfig.tags` 是按标签名索引的 `{ text?, type? }`，可以改内置标签的文字或颜色，也可以给自定义标签起显示名和类型；它随 locale `themeConfig` 浅合并（locale 写了 `tags` 就整体替换顶层的 `tags`），所以内置文字按当前 locale 的 `lang` 取中文或英文、其他语言回退英文，自定义文字写在各 locale 里。标签出现在两处：
+
+- 标题下：nagi Runtime Plugin 用 `prependToOutlet('doc.under-title', …)` 放一行标签，排在 LLMS 等插件按钮之前；页面没有标签时不渲染任何节点。SSG-MD 不输出它。
+- 侧边栏：链接指向的页面带标签时，在链接文字后显示小号标签，自动侧边栏与 `themeConfig.sidebar` 手写侧边栏一致，桌面与移动抽屉一致。手写条目可以写 `tags` 覆盖目标页面的标签，写 `[]` 不显示。标签是链接文字的一部分，读屏读作「快速开始 新」。
+
+标签数据由 nagi 的侧边栏虚拟模块从 Core 页面摘要的 `frontmatter` 读出：只为带标签的文档页输出 `路由 → 标签名数组`，不把 frontmatter 整体送进浏览器；改标签时随侧边栏数据一起热更新。标签不进入顶部导航与搜索结果。稳定 class 为 `.nagi-tag` 与 `.nagi-tag--{type}`，颜色读公共语义 Token。
 
 nagi 的主要滚动区域统一使用 `OsScroll`，配置 `os-theme-nagi`、离开时自动隐藏、轨道点击滚动和 6px 圆角滑块。`OsScroll` 是渐进增强：首屏与 hydration 期间是同一配色的 CSS 滚动条，hydration 完成后才按需加载 `overlayscrollbars` 并接管已有的滚动元素，因此 DOM 结构与滚动位置不依赖它是否已加载，SSR 与客户端输出始终一致。正文、Sidebar、Home/Page 页面不得暴露操作系统原生滚动条外观。代码块、浮层等无法包裹组件的嵌套原生滚动区使用同一套 CSS scrollbar fallback，颜色与深浅色主题变量保持一致。
 

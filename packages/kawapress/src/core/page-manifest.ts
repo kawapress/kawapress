@@ -18,6 +18,8 @@ export interface PageSummary {
   title: string
   /** `frontmatter.layout` when it is a string or `false`. */
   layout?: string | false
+  /** The frontmatter as the author wrote it, before any plugin `pageData()` handler. */
+  frontmatter: Record<string, unknown>
 }
 
 /**

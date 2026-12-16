@@ -67,7 +67,13 @@ describe('page summary', () => {
     expect(summarize('---\nlayout: home\n---\n').layout).toBe('home')
     expect(summarize('---\nlayout: false\n---\n').layout).toBe(false)
     expect(summarize('---\nlayout: 3\n---\n').layout).toBeUndefined()
-    expect(summarize('# Heading\n')).toEqual({ title: 'Heading' })
+    expect(summarize('# Heading\n')).toEqual({ title: 'Heading', frontmatter: {} })
+  })
+
+  it('keeps the frontmatter the author wrote', () => {
+    expect(summarize('---\ntags: [new]\ndescription: Hi\n---\n# A\n').frontmatter)
+      .toEqual({ tags: ['new'], description: 'Hi' })
+    expect(summarize('{ "title": "JSON" }\n').frontmatter).toEqual({ title: 'JSON' })
   })
 
   it('caches a summary until the file content changes', () => {
