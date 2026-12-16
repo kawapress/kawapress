@@ -517,6 +517,10 @@
     "member.frontmatter": {
       "original": "Frontmatter checking: rules for the site's own keys, and whether a page\nthat breaks a rule fails the build. Defaults to `{ level: 'error' }`;\n`false` turns the check off.",
       "text": "frontmatter 检查：站点自己字段的规则，以及页面违反规则时是否让构建失败。默认是 `{ level: 'error' }`；设为 `false` 就关闭检查。"
+    },
+    "member.webmcp": {
+      "original": "Tools browser agents can call through WebMCP: Core's site tools and the\nones plugins and components add. On by default; `false` turns every tool\noff. `exposedTo` lists other secure origins that may discover the tools.",
+      "text": "浏览器里的 AI 助手可以通过 WebMCP 调用的工具：Core 的站点工具，加上插件和组件登记的工具。默认开启；写 `false` 关闭全部工具。`exposedTo` 列出还允许发现这些工具的其他安全来源。"
     }
   },
   "KawapressPreset": {
@@ -1139,6 +1143,10 @@
     "member.locales": {
       "original": "Every locale; a site without `locales` has an English `root` locale.",
       "text": "所有语言；没有写 `locales` 的站点有一个英文的 `root` 语言。"
+    },
+    "member.webmcp": {
+      "original": "WebMCP tools, or `false` when the site turned them off.",
+      "text": "WebMCP 工具的设置；站点关闭时为 `false`。"
     }
   },
   "ResolvedSiteData": {
@@ -1189,6 +1197,12 @@
     "member.localeHead": {
       "original": "`<head>` tags of the current locale, rendered after the site tags.",
       "text": "当前语言的 `<head>` 标签，渲染在站点标签之后。"
+    }
+  },
+  "ResolvedWebMcpConfig": {
+    "summary": {
+      "original": "WebMCP after the site config is resolved: `false` when the site turned it off.",
+      "text": "站点配置解析后的 WebMCP 设置：站点关闭时为 `false`。"
     }
   },
   "Route": {
@@ -1277,8 +1291,8 @@
   },
   "RuntimePluginAPI": {
     "summary": {
-      "original": "What `setup(api)` of a Runtime Plugin receives: methods to place components in outlets and to reach the Vue app and the router.",
-      "text": "Runtime Plugin 的 `setup(api)` 收到的东西：把组件放进 Outlet 的方法，以及拿到 Vue 应用和路由器的方法。"
+      "original": "What `setup(api)` of a Runtime Plugin receives: methods to place components in outlets, to reach the Vue app and the router, and to offer WebMCP tools.",
+      "text": "Runtime Plugin 的 `setup(api)` 收到的东西：把组件放进 Outlet 的方法、拿到 Vue 应用和路由器的方法，以及提供 WebMCP 工具的方法。"
     },
     "member.prependToOutlet": {
       "original": "Places a component before the theme's own content of an outlet.",
@@ -1295,6 +1309,34 @@
     "member.router": {
       "original": "Gets the router, for example to add a navigation hook.",
       "text": "拿到路由器，例如用来加一个导航钩子。"
+    },
+    "member.webMcpTool": {
+      "original": "Offers a tool to browser agents through WebMCP. Tools are handed to the\nbrowser once the page is hydrated and taken back when the app unmounts;\na server render only collects them. A name that is not 1 to 128 ASCII\nletters, digits, `_`, `-` and `.`, or that another plugin already uses, is\nan error. Nothing is registered when the site sets `webmcp: false` or the\nbrowser has no WebMCP.",
+      "text": "通过 WebMCP 把一个工具提供给浏览器里的 AI 助手。页面 hydration 完成后工具才交给浏览器，App 卸载时一并撤销；服务端渲染只收集、不登记。名字不是 1–128 个 ASCII 字母、数字、`_`、`-`、`.`，或已被其他插件占用时报错。站点设置 `webmcp: false` 或浏览器不支持 WebMCP 时什么都不登记。"
+    },
+    "member.webMcpTool.tool.name": {
+      "original": "Name the agent calls the tool by: 1 to 128 ASCII letters, digits, `_`,\n`-` and `.`. It must be unique across the site.",
+      "text": "AI 助手调用工具时用的名字：1–128 个 ASCII 字母、数字、`_`、`-`、`.`，整站唯一。"
+    },
+    "member.webMcpTool.tool.title": {
+      "original": "Short title the browser can show to the visitor.",
+      "text": "浏览器可以展示给访问者的简短标题。"
+    },
+    "member.webMcpTool.tool.description": {
+      "original": "What the tool does and when to use it, written for the agent.",
+      "text": "写给 AI 助手看的说明：工具做什么、什么时候用。"
+    },
+    "member.webMcpTool.tool.inputSchema": {
+      "original": "JSON Schema of the input object.",
+      "text": "输入对象的 JSON Schema。"
+    },
+    "member.webMcpTool.tool.annotations": {
+      "original": "Hints such as `{ readOnlyHint: true }`.",
+      "text": "行为提示，例如 `{ readOnlyHint: true }`。"
+    },
+    "member.webMcpTool.tool.execute": {
+      "original": "Runs the tool. The result must survive `JSON.stringify`. Only the browser\nruns it; a server render never does.",
+      "text": "执行工具。返回值必须能被 `JSON.stringify` 序列化。只在浏览器里执行，服务端渲染从不执行。"
     }
   },
   "RuntimePluginHandler": {
@@ -1383,6 +1425,10 @@
     "member.locales": {
       "original": "The languages of the site, by key.",
       "text": "站点的各个语言，按键索引。"
+    },
+    "member.webmcp": {
+      "original": "WebMCP tools, or `false` when the site turned them off.",
+      "text": "WebMCP 工具的设置；站点关闭时为 `false`。"
     }
   },
   "SitePage": {
@@ -1491,6 +1537,70 @@
     "member.options": {
       "original": "Extra options of the loader.",
       "text": "加载器的额外选项。"
+    }
+  },
+  "WebMcpConfig": {
+    "summary": {
+      "original": "Site config of WebMCP. `exposedTo` lists the other secure origins that may\ndiscover the site's tools, for example a page that embeds the site in an\niframe.",
+      "text": "站点的 WebMCP 配置。`exposedTo` 列出还允许发现站点工具的其他安全来源，例如用 iframe 嵌入本站的页面。"
+    },
+    "member.exposedTo": {
+      "original": "Origins, `https:` or a local `http://localhost` address, that may discover the tools.",
+      "text": "允许发现这些工具的来源，必须是 `https:` 地址或 `http://localhost` 一类本机地址。"
+    }
+  },
+  "WebMcpTool": {
+    "summary": {
+      "original": "A tool a browser agent can call through WebMCP.",
+      "text": "浏览器里的 AI 助手可以通过 WebMCP 调用的工具。"
+    },
+    "member.name": {
+      "original": "Name the agent calls the tool by: 1 to 128 ASCII letters, digits, `_`,\n`-` and `.`. It must be unique across the site.",
+      "text": "AI 助手调用工具时用的名字：1–128 个 ASCII 字母、数字、`_`、`-`、`.`，整站唯一。"
+    },
+    "member.title": {
+      "original": "Short title the browser can show to the visitor.",
+      "text": "浏览器可以展示给访问者的简短标题。"
+    },
+    "member.description": {
+      "original": "What the tool does and when to use it, written for the agent.",
+      "text": "写给 AI 助手看的说明：工具做什么、什么时候用。"
+    },
+    "member.inputSchema": {
+      "original": "JSON Schema of the input object.",
+      "text": "输入对象的 JSON Schema。"
+    },
+    "member.annotations": {
+      "original": "Hints such as `{ readOnlyHint: true }`.",
+      "text": "行为提示，例如 `{ readOnlyHint: true }`。"
+    },
+    "member.execute": {
+      "original": "Runs the tool. The result must survive `JSON.stringify`. Only the browser\nruns it; a server render never does.",
+      "text": "执行工具。返回值必须能被 `JSON.stringify` 序列化。只在浏览器里执行，服务端渲染从不执行。"
+    }
+  },
+  "WebMcpToolAnnotations": {
+    "summary": {
+      "original": "Hints that tell a browser agent how a tool behaves.",
+      "text": "告诉 AI 助手这个工具行为特点的提示。"
+    },
+    "member.readOnlyHint": {
+      "original": "The tool only reads: it changes nothing on the page or the site.",
+      "text": "工具只读取，不改变页面或站点上的任何东西。"
+    },
+    "member.[hint: string]": {
+      "original": "Other hints the browser understands.",
+      "text": "浏览器能理解的其他提示。"
+    }
+  },
+  "WebMcpToolExecuteContext": {
+    "summary": {
+      "original": "What the browser passes to `execute()` next to the input.",
+      "text": "浏览器在输入之外传给 `execute()` 的内容。"
+    },
+    "member.signal": {
+      "original": "Aborted when the agent or the visitor cancels this call.",
+      "text": "AI 助手或访问者取消这次调用时被中止。"
     }
   },
   "addPageComponent": {
@@ -1706,6 +1816,10 @@
       "original": "Frontmatter checking: rules for the site's own keys, and whether a page\nthat breaks a rule fails the build. Defaults to `{ level: 'error' }`;\n`false` turns the check off.",
       "text": "frontmatter 检查：站点自己字段的规则，以及页面违反规则时是否让构建失败。默认是 `{ level: 'error' }`；设为 `false` 就关闭检查。"
     },
+    "usage.0.field.config.webmcp": {
+      "original": "Tools browser agents can call through WebMCP: Core's site tools and the\nones plugins and components add. On by default; `false` turns every tool\noff. `exposedTo` lists other secure origins that may discover the tools.",
+      "text": "浏览器里的 AI 助手可以通过 WebMCP 调用的工具：Core 的站点工具，加上插件和组件登记的工具。默认开启；写 `false` 关闭全部工具。`exposedTo` 列出还允许发现这些工具的其他安全来源。"
+    },
     "usage.0.example.0": {
       "original": "```ts\nimport { defineConfig } from 'kawapress'\n\nexport default defineConfig({\n  title: 'My Site',\n  locales: { root: { label: 'English', lang: 'en' } },\n})\n```",
       "text": "```ts\nimport { defineConfig } from 'kawapress'\n\nexport default defineConfig({\n  title: 'My Site',\n  locales: { root: { label: 'English', lang: 'en' } },\n})\n```"
@@ -1887,6 +2001,10 @@
     "usage.0.field.presetConfig.frontmatter": {
       "original": "Frontmatter checking: rules for the site's own keys, and whether a page\nthat breaks a rule fails the build. Defaults to `{ level: 'error' }`;\n`false` turns the check off.",
       "text": "frontmatter 检查：站点自己字段的规则，以及页面违反规则时是否让构建失败。默认是 `{ level: 'error' }`；设为 `false` 就关闭检查。"
+    },
+    "usage.0.field.presetConfig.webmcp": {
+      "original": "Tools browser agents can call through WebMCP: Core's site tools and the\nones plugins and components add. On by default; `false` turns every tool\noff. `exposedTo` lists other secure origins that may discover the tools.",
+      "text": "浏览器里的 AI 助手可以通过 WebMCP 调用的工具：Core 的站点工具，加上插件和组件登记的工具。默认开启；写 `false` 关闭全部工具。`exposedTo` 列出还允许发现这些工具的其他安全来源。"
     },
     "usage.0.example.0": {
       "original": "```ts\nimport { definePreset } from 'kawapress'\n\nexport const myPreset = definePreset({\n  title: 'Docs',\n  head: [['meta', { name: 'author', content: 'Me' }]],\n})\n```",

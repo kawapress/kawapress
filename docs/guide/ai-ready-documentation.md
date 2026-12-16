@@ -289,3 +289,89 @@ const markdown = `## 安装命令
 ```
 
 浏览器继续显示交互式选项卡，生成的 `.md` 则得到简洁、完整的安装命令。这样，同一个组件可以同时为人类读者和 AI 工具提供合适的表达。
+
+## 让浏览器里的 AI 助手直接调用文档 {#webmcp}
+
+[WebMCP](https://webmachinelearning.github.io/webmcp/) 是浏览器提供给网页的一组接口：网页把自己的能力登记成「工具」，每个工具有名字、说明、输入格式和执行函数。浏览器里的 AI 助手可以直接调用这些工具，不必先读懂页面、再去猜该点哪个按钮。
+
+KawaPress 站点默认登记一组只读的文档工具。AI 助手用它们查站点信息、列出页面、读取某一页的 Markdown、全文搜索，以及打开某个页面。浏览器不支持 WebMCP 时，这些工具不会登记，页面照常工作。
+
+::: info 规范仍在演进
+WebMCP 目前是 W3C 社区组草案，浏览器接口还在变化。KawaPress 同时兼容 `document.modelContext` 与早期浏览器的 `navigator.modelContext`，站点不需要为此改动代码。
+:::
+
+### 默认工具 {#webmcp-tools}
+
+| 工具 | 来源 | 用途 |
+| --- | --- | --- |
+| `get_site_info` | KawaPress | 站点标题、简介、`base`、全部语言与当前语言 |
+| `list_pages` | KawaPress | 列出当前语言的页面，可按标题与简介过滤、分页 |
+| `get_current_page` | KawaPress | 读者正在看的页面：路由、标题、简介、标题目录与 frontmatter |
+| `navigate` | KawaPress | 在读者的标签页里打开站内页面，返回到达后的页面信息 |
+| `get_page` | `@kawapress/plugin-llms` | 读取任意页面的 Markdown，地址与「复制页面」按钮相同 |
+| `search_docs` | `@kawapress/plugin-search` | 在当前语言的本地搜索索引中全文搜索 |
+
+`get_page` 和 `search_docs` 由对应的插件登记。使用 nagi 时两个插件都已启用；没有安装某个插件的站点，就没有对应的工具。
+
+页面清单在 AI 助手第一次调用 `list_pages` 时才下载，不会增加读者打开页面时下载的 JavaScript。
+
+### 关闭 WebMCP 或允许其他来源 {#configure-webmcp}
+
+在站点配置中写 `webmcp: false`，可以关闭全部 WebMCP 工具，包括插件和组件登记的工具：
+
+```ts
+// kawapress.config.ts
+import { defineConfig } from 'kawapress'
+
+export default defineConfig({
+  webmcp: false,
+})
+```
+
+工具默认只对本站页面可见。站点被其他网站用 iframe 嵌入，并且需要让那个网站发现这些工具时，把它的来源写进 `exposedTo`：
+
+```ts
+// kawapress.config.ts
+import { defineConfig } from 'kawapress'
+
+export default defineConfig({
+  webmcp: {
+    exposedTo: ['https://portal.example.com'],
+  },
+})
+```
+
+`exposedTo` 的每一项必须是 `https:` 地址，或 `http://localhost` 一类本机地址；其他写法会在加载配置时报错，并指出是第几项。
+
+### 在组件中登记工具 {#use-webmcp-tool}
+
+只在部分页面存在的能力，例如一个交互式示例，可以在组件里用 `useWebMcpTool()` 登记工具。组件挂载后登记，卸载时撤销：
+
+```vue
+<script setup lang="ts">
+import { useWebMcpTool } from 'kawapress/client'
+import { shallowRef } from 'vue'
+
+const count = shallowRef(0)
+
+useWebMcpTool({
+  name: 'read_counter',
+  description: 'Returns the value of the counter in this example.',
+  inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+  annotations: { readOnlyHint: true },
+  execute: () => ({ count: count.value }),
+})
+</script>
+
+<template>
+  <button type="button" @click="count++">
+    {{ count }}
+  </button>
+</template>
+```
+
+工具名为 1–128 个字符，只能使用 ASCII 字母、数字、`_`、`-` 和 `.`，并且整站唯一。名字与已登记的工具重复时，开发模式直接报错，生产构建给出警告并跳过这个工具。
+
+`description` 写给 AI 助手看，说明工具做什么、什么时候用；输入的字段、类型和取值范围写进 `inputSchema`。浏览器不会按 `inputSchema` 校验输入，`execute()` 需要自己检查。AI 助手能改正的问题，例如找不到的页面，建议返回 `{ error: '…' }` 说明原因，而不是抛出错误：抛出的错误只会以「调用失败」的形式交给 AI 助手。
+
+插件登记全站工具的方法见[插件开发](/plugins/plugin-development#webmcp-tool)。

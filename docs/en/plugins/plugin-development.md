@@ -27,6 +27,7 @@ Before writing an extension, ask where the work happens:
 | Install a Vue plugin or global component | Runtime Plugin `vueApp()` |
 | Place interface pieces where the theme wants them | Runtime Plugin `prependToOutlet()` / `appendToOutlet()` |
 | Add navigation guards or runtime route behavior | Runtime Plugin `router()` |
+| Let AI agents in the browser call what the plugin offers | Runtime Plugin `webMcpTool()` |
 | Provide a complete experience ready to use | Preset |
 
 One feature may use several entries in this table, but it should still ship as one plugin package.
@@ -669,7 +670,7 @@ import { defineRuntimePlugin } from 'kawapress'
 export default defineRuntimePlugin({
   name: '@acme/kawapress-plugin-notes',
   setup(api) {
-    // All runtime APIs (api.vueApp, api.prependToOutlet, api.appendToOutlet, api.router) are called here
+    // All runtime APIs (api.vueApp, api.prependToOutlet, api.appendToOutlet, api.router, api.webMcpTool) are called here
   },
 })
 ```
@@ -793,6 +794,62 @@ api.router((router) => {
 ```
 
 The `Router` covers what a documentation site needs (navigation, the current route, hooks before and after a navigation). It has no `addRoute()`, named routes, dynamic parameters or redirects. Add a Markdown file for a new page; when you need a list of pages, publish your own virtual module from a Generator Plugin.
+
+### `api.webMcpTool()` {#webmcp-tool}
+
+`webMcpTool()` offers a tool to AI agents in the browser through [WebMCP](/en/guide/ai-ready-documentation#webmcp). It suits a capability whose data the plugin owns: the search plugin registers `search_docs`, the LLMS plugin registers `get_page`:
+
+```ts
+// src/runtime-plugin.ts
+import type { Router } from 'kawapress'
+import { defineRuntimePlugin } from 'kawapress'
+
+export default defineRuntimePlugin({
+  name: '@acme/kawapress-plugin-notes',
+  setup(api) {
+    let router: Router | undefined
+    api.router((value) => {
+      router = value
+    })
+
+    api.webMcpTool({
+      name: 'list_notes',
+      title: 'List notes',
+      description: 'Lists the notes of the page the reader is on.',
+      inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+      annotations: { readOnlyHint: true },
+      async execute(_input, { signal }) {
+        const path = router?.currentRoute.value.path ?? '/'
+        const response = await fetch(`/notes${path}.json`, { signal })
+        if (!response.ok) {
+          return { error: `No notes for ${path}.` }
+        }
+        return { notes: await response.json() }
+      },
+    })
+  },
+})
+```
+
+The fields of a tool:
+
+| Field | Meaning |
+| --- | --- |
+| `name` | Required. 1 to 128 characters of ASCII letters, digits, `_`, `-` and `.`, unique across the site |
+| `description` | Required. Written for the agent: what the tool does and when to use it |
+| `title` | Optional. A short title the browser can show to the visitor |
+| `inputSchema` | Optional. JSON Schema of the input object |
+| `annotations` | Optional. Behavior hints; a read-only tool sets `{ readOnlyHint: true }` |
+| `execute(input, { signal })` | Required. Runs the tool; the result must survive `JSON.stringify` |
+
+Keep in mind:
+
+- **Checks and errors**: an invalid name, or a name another plugin or KawaPress itself already uses, fails `setup()`, and the error names both plugins. KawaPress's own tools are reported as `kawapress`.
+- **When tools are registered**: in the browser, all at once after the page is hydrated, and taken back when the App unmounts. A server render only collects tools and never runs `execute()`.
+- **Skipped on their own**: with `webmcp: false` in the site config, or in a browser without WebMCP, nothing is registered and nothing fails.
+- **Input and result**: the browser neither checks the input against `inputSchema` nor fills defaults, so `execute()` does both. For a problem the agent can fix, return `{ error: '…' }`; a thrown error reaches the agent only as a failed call. Pass `signal` to network requests so they stop when the agent cancels the call.
+
+For a tool that exists on some pages only, use [`useWebMcpTool()`](/en/guide/ai-ready-documentation#use-webmcp-tool) from `kawapress/client` in a component.
 
 ### Runtime Notes {#runtime-notes}
 
