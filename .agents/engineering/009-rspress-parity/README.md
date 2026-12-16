@@ -22,4 +22,4 @@
 
 ## 发布
 
-一次发布：核心版本组升小版本；plugin-code-block、plugin-llms、plugin-search 各升小版本，llms 与 search 的 `kawapress` peer 下限提到新核心版本。没有新包，不需要 bootstrap。
+一次发布：核心版本组发 0.10.8（补丁号，所有插件现有的 `<0.11.0` peer 范围继续有效）；plugin-code-block、plugin-llms、plugin-search 各升小版本，llms 与 search 的 `kawapress` peer 下限提到 0.10.8。没有新包，不需要 bootstrap。
