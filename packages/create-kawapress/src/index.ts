@@ -1,6 +1,6 @@
 export type { SecondLanguage, SiteLanguage } from './languages'
 export { isSiteLanguage, languageLabel, localeKey, siteLanguages } from './languages'
-export { kawapressVersion } from './manifest'
+export { ioriVersion, kawapressVersion } from './manifest'
 export { formatProjectTitle, toProjectName } from './naming'
 export type {
   InstallDecision,
@@ -9,14 +9,17 @@ export type {
   ScaffoldArguments,
 } from './options'
 export { resolveOptions } from './options'
-export type { PackageManager } from './package-manager'
+export type { FormatNextStepsOptions, PackageManager } from './package-manager'
 export {
   detectPackageManager,
+  formatNextSteps,
   installCommand,
   isPackageManager,
   packageManagers,
   runCommand,
 } from './package-manager'
+export type { SitePreset } from './presets'
+export { isSitePreset, presetLabel, sitePresets } from './presets'
 export type { WriteProjectOptions } from './scaffold'
 export {
   assertEmptyTargetDirectory,

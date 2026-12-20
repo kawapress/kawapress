@@ -1,5 +1,6 @@
 import type { SecondLanguage, SiteLanguage } from './languages'
 import type { PackageManager } from './package-manager'
+import type { SitePreset } from './presets'
 import { basename, resolve } from 'node:path'
 import {
   isSiteLanguage,
@@ -11,11 +12,13 @@ import {
   toProjectName,
 } from './naming'
 import { detectPackageManager, isPackageManager, packageManagers } from './package-manager'
+import { isSitePreset, sitePresets } from './presets'
 
 /** Raw command line input, already parsed by citty. */
 export interface ScaffoldArguments {
   dir?: string
   title?: string
+  preset?: string
   lang?: string
   secondLang?: string
   pm?: string
@@ -43,6 +46,7 @@ export interface ResolvedOptions {
   directory: string
   projectName: string
   title: string
+  preset: SitePreset
   language: SiteLanguage
   secondLanguage: SecondLanguage
   packageManager: PackageManager
@@ -55,14 +59,16 @@ export function resolveOptions(
   context: ResolveOptionsContext,
 ): ResolvedOptions {
   const directory = resolve(context.cwd, args.dir ?? DEFAULT_PROJECT_DIRECTORY)
+  const preset = parsePreset(args.preset)
   const language = parseLanguage(args.lang)
-  const secondLanguage = parseSecondLanguage(args.secondLang, language)
+  const secondLanguage = parseSecondLanguage(args.secondLang, language, preset)
   const interactive = context.interactive && args.yes !== true
 
   return {
     directory,
     projectName: toProjectName(basename(directory)),
     title: parseTitle(args.title) ?? formatProjectTitle(basename(directory)),
+    preset,
     language,
     secondLanguage,
     packageManager: args.pm === undefined
@@ -71,6 +77,17 @@ export function resolveOptions(
     install: resolveInstall(args.install, interactive),
     interactive,
   }
+}
+
+export function parsePreset(value: string | undefined): SitePreset {
+  if (value === undefined)
+    return 'nagi'
+  if (!isSitePreset(value)) {
+    throw new Error(
+      `Unknown site preset: "${value}". Use one of: ${sitePresets.join(', ')}.`,
+    )
+  }
+  return value
 }
 
 export function parseLanguage(value: string | undefined): SiteLanguage {
@@ -87,9 +104,16 @@ export function parseLanguage(value: string | undefined): SiteLanguage {
 export function parseSecondLanguage(
   value: string | undefined,
   language: SiteLanguage,
+  preset: SitePreset = 'nagi',
 ): SecondLanguage {
   if (value === undefined || value === 'none')
     return 'none'
+  if (preset === 'iori') {
+    throw new Error(
+      'The "iori" blog preset generates a single-language site and does not support --second-lang. '
+      + 'Leave --second-lang out (or pass --second-lang none), or use --preset nagi for a multi-language site.',
+    )
+  }
   if (!isSiteLanguage(value))
     throw new Error(`Unknown second language: "${value}". Use one of: none, ${siteLanguages.join(', ')}.`)
   if (value === language) {

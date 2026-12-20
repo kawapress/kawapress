@@ -53,8 +53,24 @@ describe('askMissingValues', () => {
     const args = {
       dir: 'my-site',
       title: 'My Docs',
+      preset: 'nagi',
       lang: 'en',
       secondLang: 'none',
+    }
+
+    const answers = await askMissingValues(args, context, prompter)
+
+    expect(answers).toEqual({})
+    expect(log).toEqual({ text: [], select: [], confirm: [] })
+  })
+
+  it('asks nothing for iori when dir, title, preset, and lang came from flags', async () => {
+    const { prompter, log } = createPrompter()
+    const args = {
+      dir: 'my-blog',
+      title: 'My Blog',
+      preset: 'iori',
+      lang: 'zh-CN',
     }
 
     const answers = await askMissingValues(args, context, prompter)
@@ -88,6 +104,32 @@ describe('askMissingValues', () => {
     })
   })
 
+  it('asks for the site preset right after the site title', async () => {
+    const { prompter, log } = createPrompter({
+      text: ['my-blog', 'My Blog'],
+      select: ['iori', 'zh-CN'],
+    })
+
+    const answers = await askMissingValues({}, context, prompter)
+
+    expect(answers).toEqual({
+      dir: join(context.cwd, 'my-blog'),
+      title: 'My Blog',
+      preset: 'iori',
+      lang: 'zh-CN',
+    })
+    expect(log.select[0]).toMatchObject({
+      message: 'Site preset',
+      initialValue: 'nagi',
+      choices: [
+        { value: 'nagi', label: 'nagi — Documentation & project site' },
+        { value: 'iori', label: 'iori — Personal blog' },
+      ],
+    })
+    // `iori` is single-language, so only preset and default language were asked.
+    expect(log.select).toHaveLength(2)
+  })
+
   it('keeps a title that came from a flag', async () => {
     const { prompter, log } = createPrompter({ select: [], text: [] })
 
@@ -100,7 +142,7 @@ describe('askMissingValues', () => {
   it('offers English first and both languages', async () => {
     const { prompter, log } = createPrompter({ select: ['en', 'none'] })
 
-    await askMissingValues({ dir: 'my-site', title: 'My Docs' }, context, prompter)
+    await askMissingValues({ dir: 'my-site', title: 'My Docs', preset: 'nagi' }, context, prompter)
 
     expect(log.select[0]).toMatchObject({
       message: 'Default language',
@@ -115,7 +157,7 @@ describe('askMissingValues', () => {
   it('hides the default language from the second-language choices', async () => {
     const { prompter, log } = createPrompter({ select: ['zh-CN', 'en'] })
 
-    const answers = await askMissingValues({ dir: 'my-site', title: 'My Docs' }, context, prompter)
+    const answers = await askMissingValues({ dir: 'my-site', title: 'My Docs', preset: 'nagi' }, context, prompter)
 
     expect(answers).toEqual({ lang: 'zh-CN', secondLang: 'en' })
     expect(log.select[1]).toMatchObject({
@@ -128,10 +170,20 @@ describe('askMissingValues', () => {
     })
   })
 
+  it('skips the second-language prompt when --preset iori is passed', async () => {
+    const { prompter, log } = createPrompter({ select: ['en'] })
+
+    const answers = await askMissingValues({ dir: 'my-blog', title: 'My Blog', preset: 'iori' }, context, prompter)
+
+    expect(answers).toEqual({ lang: 'en' })
+    expect(log.select).toHaveLength(1)
+    expect(log.select[0]?.message).toBe('Default language')
+  })
+
   it('skips the questions a flag already answered', async () => {
     const { prompter, log } = createPrompter({ select: ['none'] })
 
-    const answers = await askMissingValues({ dir: 'my-site', title: 'My Docs', lang: 'en' }, context, prompter)
+    const answers = await askMissingValues({ dir: 'my-site', title: 'My Docs', preset: 'nagi', lang: 'en' }, context, prompter)
 
     expect(answers).toEqual({ secondLang: 'none' })
     expect(log.select).toHaveLength(1)

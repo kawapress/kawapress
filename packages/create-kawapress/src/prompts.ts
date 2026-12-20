@@ -1,9 +1,11 @@
 import type { SecondLanguage, SiteLanguage } from './languages'
 import type { InstallDecision, ScaffoldArguments } from './options'
+import type { SitePreset } from './presets'
 import { basename, resolve } from 'node:path'
 import { languageLabel, siteLanguages } from './languages'
 import { DEFAULT_PROJECT_DIRECTORY, formatProjectTitle } from './naming'
-import { parseLanguage } from './options'
+import { parseLanguage, parsePreset } from './options'
+import { presetLabel, sitePresets } from './presets'
 
 export interface TextQuestion {
   message: string
@@ -72,6 +74,17 @@ export async function askMissingValues(
     })
   }
 
+  if (args.preset === undefined) {
+    answers.preset = await prompter.select<SitePreset>({
+      message: 'Site preset',
+      initialValue: 'nagi',
+      choices: sitePresets.map(preset => ({
+        value: preset,
+        label: presetLabel(preset),
+      })),
+    })
+  }
+
   if (args.lang === undefined) {
     answers.lang = await prompter.select<SiteLanguage>({
       message: 'Default language',
@@ -83,7 +96,8 @@ export async function askMissingValues(
     })
   }
 
-  if (args.secondLang === undefined) {
+  const preset = parsePreset(answers.preset ?? args.preset)
+  if (preset !== 'iori' && args.secondLang === undefined) {
     const language = parseLanguage(answers.lang ?? args.lang)
     answers.secondLang = await prompter.select<SecondLanguage>({
       message: 'Second language (optional)',

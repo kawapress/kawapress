@@ -3,7 +3,7 @@ import type { ProjectDefinition } from './templates'
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { kawapressVersion } from './manifest'
+import { ioriVersion, kawapressVersion } from './manifest'
 import { renderTemplate } from './template'
 import { planProjectFiles } from './templates'
 
@@ -74,7 +74,9 @@ export async function scaffoldProject(options: ResolvedOptions): Promise<string[
     directory: options.directory,
     projectName: options.projectName,
     title: options.title,
+    preset: options.preset,
     kawapressVersion,
+    ioriVersion,
     language: options.language,
     secondLanguage: options.secondLanguage,
   })

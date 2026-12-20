@@ -8,7 +8,7 @@ Create a new KawaPress site in one command.
 
 ## Features
 
-- Asks for a site title and a default language, then writes a working site.
+- Asks for a site title, a preset (`nagi` for documentation or `iori` for a personal blog), and a language, then writes a working site.
 - Detects whether you use npm, pnpm or Yarn and prints the matching commands.
 - Can install the dependencies for you.
 - Runs without prompts when you pass the answers as arguments, so it fits scripts and CI.
@@ -23,7 +23,7 @@ cd my-kawapress-site
 npm run dev
 ```
 
-`pnpm create kawapress my-kawapress-site` and `yarn create kawapress my-kawapress-site` do the same thing.
+`pnpm create kawapress my-kawapress-site` and `yarn create kawapress my-kawapress-site` do the same thing. Pass `--preset iori` to scaffold a personal blog instead of a documentation site.
 
 ## Options
 
@@ -31,8 +31,9 @@ npm run dev
 | --- | --- |
 | `[dir]` | The directory to create the site in. |
 | `--title` | The site title. |
-| `--lang` | The default site language. |
-| `--second-lang` | A second site language, or `none`. |
+| `--preset` | The site preset: `nagi` (documentation, default) or `iori` (personal blog). |
+| `--lang` | The default site language: `en` or `zh-CN`. |
+| `--second-lang` | A second site language for `nagi`, or `none`. |
 | `--pm` | The package manager: `npm`, `pnpm`, `yarn` or `bun`. |
 | `--install / --no-install` | Install the dependencies after scaffolding, or skip it. |
 | `--yes` | Use the defaults and skip every prompt. |

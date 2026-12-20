@@ -15,6 +15,7 @@ describe('resolveOptions', () => {
     expect(options.directory).toBe(join(cwd, 'kawapress-site'))
     expect(options.projectName).toBe('kawapress-site')
     expect(options.title).toBe('Kawapress Site')
+    expect(options.preset).toBe('nagi')
     expect(options.language).toBe('en')
     expect(options.secondLanguage).toBe('none')
     expect(options.packageManager).toBe('npm')
@@ -41,6 +42,11 @@ describe('resolveOptions', () => {
     expect(resolve({ dir: 'my-site', title: '   ' }).title).toBe('My Site')
   })
 
+  it('reads the preset from --preset', () => {
+    expect(resolve({ preset: 'nagi' }).preset).toBe('nagi')
+    expect(resolve({ preset: 'iori' }).preset).toBe('iori')
+  })
+
   it('reads languages from flags', () => {
     const options = resolve({ lang: 'zh-CN', secondLang: 'en' })
 
@@ -48,8 +54,9 @@ describe('resolveOptions', () => {
     expect(options.secondLanguage).toBe('en')
   })
 
-  it('accepts none as the second language', () => {
+  it('accepts none as the second language for both presets', () => {
     expect(resolve({ secondLang: 'none' }).secondLanguage).toBe('none')
+    expect(resolve({ preset: 'iori', secondLang: 'none' }).secondLanguage).toBe('none')
   })
 
   it('reads the package manager from the flag before the user agent', () => {
@@ -69,6 +76,18 @@ describe('resolveOptions', () => {
 
     expect(options.interactive).toBe(false)
     expect(options.install).toBe(false)
+  })
+
+  it('rejects an unsupported preset', () => {
+    expect(() => resolve({ preset: 'unknown' })).toThrow(
+      'Unknown site preset: "unknown". Use one of: nagi, iori.',
+    )
+  })
+
+  it('rejects a second language with the single-language iori preset', () => {
+    expect(() => resolve({ preset: 'iori', lang: 'en', secondLang: 'zh-CN' })).toThrow(
+      'The "iori" blog preset generates a single-language site and does not support --second-lang.',
+    )
   })
 
   it('rejects an unsupported language', () => {

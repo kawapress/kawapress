@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { detectPackageManager, installCommand, isPackageManager, runCommand } from './package-manager'
+import {
+  detectPackageManager,
+  formatNextSteps,
+  installCommand,
+  isPackageManager,
+  runCommand,
+} from './package-manager'
 
 describe('detectPackageManager', () => {
   it('reads the package manager from the user agent', () => {
@@ -25,6 +31,47 @@ describe('package manager commands', () => {
     expect(installCommand('pnpm')).toBe('pnpm install')
     expect(runCommand('npm', 'dev')).toBe('npm run dev')
     expect(runCommand('bun', 'dev')).toBe('bun run dev')
+  })
+})
+
+describe('formatNextSteps', () => {
+  it('includes cd when scaffolding into a subdirectory', () => {
+    expect(formatNextSteps({
+      cwd: '/projects',
+      directory: '/projects/my-site',
+      packageManager: 'pnpm',
+      installed: false,
+    })).toBe([
+      'Next steps:',
+      '  cd my-site',
+      '  pnpm install',
+      '  pnpm run dev',
+    ].join('\n'))
+  })
+
+  it('omits cd . when scaffolding into the working directory', () => {
+    expect(formatNextSteps({
+      cwd: '/projects/my-site',
+      directory: '/projects/my-site',
+      packageManager: 'pnpm',
+      installed: false,
+    })).toBe([
+      'Next steps:',
+      '  pnpm install',
+      '  pnpm run dev',
+    ].join('\n'))
+  })
+
+  it('omits install when dependencies were already installed', () => {
+    expect(formatNextSteps({
+      cwd: '/projects/my-site',
+      directory: '/projects/my-site',
+      packageManager: 'npm',
+      installed: true,
+    })).toBe([
+      'Next steps:',
+      '  npm run dev',
+    ].join('\n'))
   })
 })
 
