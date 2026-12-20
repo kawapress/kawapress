@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { listMarkdownPages, readMarkdownSource } from 'kawapress/generator'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { createSidebar } from './sidebar'
 import {
   nagiSidebarMetaPlugin,
   SIDEBAR_META_MODULE_ID,
@@ -268,6 +269,42 @@ describe('plugin pages in the automatic sidebar', () => {
 
     expect(sidebarPages).toEqual({ '/guide/a': { title: 'A' } })
   })
+
+  it('reads numeric frontmatter.order for plugin pages while keeping disk files on _meta.json + path order', async () => {
+    await writePage('guide/z.md', '---\norder: 1\n---\n\n# Disk Z\n')
+    await writePage('guide/a.md', '# Disk A\n')
+
+    const { sidebarMeta, sidebarPages } = await renderModule(sitePages([
+      pluginPage('/api/zeta', '---\ntitle: Zeta\norder: 1\n---\n'),
+      pluginPage('/api/alpha', '---\ntitle: Alpha\norder: 2\n---\n'),
+      pluginPage('/api/unlisted', '---\ntitle: Unlisted\n---\n'),
+    ]))
+
+    expect(sidebarPages).toEqual({
+      '/guide/a': { title: 'Disk A' },
+      '/guide/z': { title: 'Disk Z' },
+      '/api/zeta': { title: 'Zeta', order: 1 },
+      '/api/alpha': { title: 'Alpha', order: 2 },
+      '/api/unlisted': { title: 'Unlisted' },
+    })
+    expect(createSidebar(sidebarPages as never, { meta: sidebarMeta as never })).toEqual([
+      {
+        text: 'Api',
+        items: [
+          { text: 'Zeta', link: '/api/zeta' },
+          { text: 'Alpha', link: '/api/alpha' },
+          { text: 'Unlisted', link: '/api/unlisted' },
+        ],
+      },
+      {
+        text: 'Guide',
+        items: [
+          { text: 'Disk A', link: '/guide/a' },
+          { text: 'Disk Z', link: '/guide/z' },
+        ],
+      },
+    ])
+  })
 })
 
 describe('dev updates of the module', () => {
@@ -302,6 +339,22 @@ describe('dev updates of the module', () => {
 
     expect(server.invalidated).toBe(0)
     expect(server.sends).toEqual([])
+  })
+
+  it('replaces the module when a plugin page changes its frontmatter order', async () => {
+    await writePage('guide/a.md', '# A\n')
+    const pages = sitePages([pluginPage('/api/core', '---\norder: 1\n---\n\n# Core\n')])
+    const plugin = nagiSidebarMetaPlugin({ scope: siteScope(), ...pages, listPages: () => pages.listPages() })
+    await (plugin.load as (id: string) => Promise<string | undefined>)(RESOLVED_ID)
+    const server = createFakeServer()
+    ;(plugin.configureServer as (server: unknown) => void)(server.server)
+    pages.listPages = sitePages([pluginPage('/api/core', '---\norder: 2\n---\n\n# Core\n')]).listPages
+
+    pages.notify()
+    await new Promise(resolve => setTimeout(resolve, 20))
+
+    expect(server.invalidated).toBe(1)
+    expect(server.sends).toEqual([{ type: 'full-reload' }])
   })
 
   it('replaces the module when a page title changes', async () => {

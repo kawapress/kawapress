@@ -387,7 +387,7 @@
     gap: 0.5rem;
     align-items: center;
     min-width: 0;
-    margin: 0 !important; /* the theme gives `summary` a block margin */
+    margin: 0;
     padding: 0.5rem 0 0.25rem;
     cursor: pointer;
     list-style: none;
@@ -445,16 +445,16 @@
     flex: 1;
     min-width: 0;
     max-height: 8rem;
-    margin: 0 !important;
-    padding: 0 !important;
+    margin: 0;
+    padding: 0;
     overflow-y: auto;
-    list-style: none !important;
+    list-style: none;
   }
 
   .kawa-playground__log-line {
     display: flex;
     gap: 0.5rem;
-    margin: 0 !important;
+    margin: 0;
     padding: 0.125rem 0;
     font-family: var(--kawa-font-mono);
     font-size: 0.75rem;

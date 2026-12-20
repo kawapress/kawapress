@@ -1,4 +1,5 @@
 import type { TreeSyntaxError } from './index'
+import { readFile } from 'node:fs/promises'
 import { createMarkdownExit } from 'markdown-exit'
 import { describe, expect, it } from 'vitest'
 import {
@@ -213,5 +214,11 @@ describe('tree fence', () => {
 describe('file tree plugin', () => {
   it('is a generator plugin named after the package', () => {
     expect(fileTreePlugin().name).toBe('@kawapress/plugin-file-tree')
+  })
+
+  it('keeps its stylesheet in @layer kawa.plugin without !important overrides', async () => {
+    const css = await readFile(new URL('./file-tree.css', import.meta.url), 'utf8')
+    expect(css).toContain('@layer kawa.plugin {')
+    expect(css).not.toContain('!important')
   })
 })

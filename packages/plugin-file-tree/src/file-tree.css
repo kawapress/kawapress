@@ -12,26 +12,20 @@
     line-height: 1.7;
   }
 
-  /*
-   * The theme restyles every `ul` in the page body from the later `kawa.theme`
-   * layer, which beats this layer for normal declarations. `!important` flips
-   * the layer order, so the tree keeps its own list reset.
-   */
   .kawa-file-tree__list {
-    margin: 0 !important;
-    padding: 0 !important;
-    list-style: none !important;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   .kawa-file-tree__list .kawa-file-tree__list {
-    margin-left: 0.55rem !important;
-    padding-left: 0.85rem !important;
+    margin-left: 0.55rem;
+    padding-left: 0.85rem;
     border-left: 1px solid var(--kawa-c-divider);
   }
 
-  /* The theme also spaces out sibling `li`s (`li + li`); the tree keeps its rows tight. */
   .kawa-file-tree__item {
-    margin: 0 !important;
+    margin: 0;
     padding: 0;
     list-style: none;
   }
@@ -54,7 +48,7 @@
     gap: 0.45rem;
     min-width: max-content;
     min-height: 1.7em; /* a row without text, such as `...`, is as tall as the others */
-    margin: 0 !important; /* the theme gives `summary` a block margin */
+    margin: 0;
     padding: 0 0.25rem;
     border-radius: 0.25rem;
     white-space: nowrap;

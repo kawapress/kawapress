@@ -57,6 +57,7 @@ export function createSidebarPageReader(
     routePath: string,
     cacheKey: string,
     source: string,
+    origin: SitePage['origin'],
   ): SidebarPageEntry {
     const covered = isCoveredByConfiguredSidebar(scope, routePath)
     // A page a hand-written sidebar shows only matters for its tags, and a
@@ -74,8 +75,16 @@ export function createSidebarPageReader(
       entry.tags = tags
     }
     if (!covered) {
-      // Only the two fields the sidebar reads, so a richer summary costs nothing.
-      entry.page = layout === undefined ? { title } : { title, layout }
+      // Disk pages take their order from `_meta.json`; plugin pages have no
+      // folder on disk and sort by `frontmatter.order` instead.
+      const order = origin === 'plugin' && typeof frontmatter.order === 'number' && Number.isFinite(frontmatter.order)
+        ? frontmatter.order
+        : undefined
+      entry.page = {
+        title,
+        ...(layout === undefined ? {} : { layout }),
+        ...(order === undefined ? {} : { order }),
+      }
     }
     return entry
   }
@@ -86,7 +95,7 @@ export function createSidebarPageReader(
       const pages = await listPages()
       const entries = await Promise.all(pages.map(async page => [
         page.routePath,
-        readPage(scope, page.routePath, page.file ?? page.sourcePath, await page.readSource()),
+        readPage(scope, page.routePath, page.file ?? page.sourcePath, await page.readSource(), page.origin),
       ] as const))
       const data: { pages: Record<string, SidebarPage>, tags: Record<string, string[]> } = { pages: {}, tags: {} }
       for (const [routePath, entry] of entries) {
@@ -102,7 +111,7 @@ export function createSidebarPageReader(
     async readChanged(file) {
       const scope = getScope()
       const routePath = markdownFileToRoutePath(file, scope.sourceRoot, scope.rewrites)
-      return readPage(scope, routePath, file, readMarkdownSource({ file, sourceRoot: scope.sourceRoot }).source)
+      return readPage(scope, routePath, file, readMarkdownSource({ file, sourceRoot: scope.sourceRoot }).source, 'file')
     },
   }
 }

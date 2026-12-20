@@ -175,4 +175,38 @@ describe('nagi sidebar metadata', () => {
       },
     })[0]?.text).toBe('Guide')
   })
+
+  it('orders plugin pages by ascending numeric order before unordered pages', () => {
+    const pages: Record<string, SidebarPage> = {
+      '/api/zeta': { title: 'Zeta', order: 1 },
+      '/api/overview': { title: 'Overview', order: 0 },
+      '/api/client': { title: 'Client', order: 2 },
+      '/api/alpha-tied': { title: 'Alpha Tied', order: 2 },
+      '/api/unlisted-b': { title: 'Unlisted B' },
+      '/api/unlisted-a': { title: 'Unlisted A' },
+      '/api/models': { title: 'Models', order: -1 },
+      '/api/models/order': { title: 'Order', order: 2 },
+      '/api/models/money': { title: 'Money', order: 1 },
+    }
+
+    expect(createSidebar(pages)).toEqual([{
+      text: 'Api',
+      items: [
+        {
+          text: 'Models',
+          link: '/api/models',
+          items: [
+            { text: 'Money', link: '/api/models/money' },
+            { text: 'Order', link: '/api/models/order' },
+          ],
+        },
+        { text: 'Overview', link: '/api/overview' },
+        { text: 'Zeta', link: '/api/zeta' },
+        { text: 'Alpha Tied', link: '/api/alpha-tied' },
+        { text: 'Client', link: '/api/client' },
+        { text: 'Unlisted A', link: '/api/unlisted-a' },
+        { text: 'Unlisted B', link: '/api/unlisted-b' },
+      ],
+    }])
+  })
 })

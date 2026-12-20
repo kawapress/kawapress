@@ -50,4 +50,5 @@ export const nagiFrontmatterSchema = z.object({
     ...linkTarget,
   })).optional().describe('Feature cards of a `home` page.'),
   tags: z.array(z.string().min(1)).optional().describe('Status tags shown under the title and in the sidebar. `new`, `beta`, `experimental` and `deprecated` are built in; other names show as written, or as `themeConfig.tags` names them.'),
+  order: z.number().finite().optional().describe('Position of a plugin-generated page among its siblings in the automatic sidebar; lower numbers come first. Disk pages use `_meta.json` instead.'),
 })
