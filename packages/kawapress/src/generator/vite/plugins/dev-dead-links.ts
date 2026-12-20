@@ -26,7 +26,7 @@ export function devDeadLinksPlugin(options: DevDeadLinksOptions): Plugin {
       server = devServer
     },
     async transform(_code, id) {
-      if (!server || options.deadLinks === false) {
+      if (!server || options.deadLinks === false || id.startsWith('\0')) {
         return
       }
       const [file, query] = id.split('?', 2)

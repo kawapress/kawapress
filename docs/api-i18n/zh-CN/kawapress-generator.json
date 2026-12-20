@@ -4,6 +4,10 @@
       "original": "Node.js helpers for Generator Plugins. They run only on the generator side;\nnever import this entry from a Runtime Plugin.",
       "text": "给 Generator Plugin 用的 Node.js 工具函数。它们只在生成端运行，千万不要在 Runtime Plugin 里引入这个入口。"
     },
+    "category.Site config": {
+      "original": "Site config",
+      "text": "站点配置"
+    },
     "category.Plugins": {
       "original": "Plugins",
       "text": "插件"
@@ -81,6 +85,28 @@
       "text": "到目前为止经过 `runPageArtifact()` 的页面。"
     }
   },
+  "LoadedSiteConfigFile": {
+    "summary": {
+      "original": "What [`loadSiteConfigFile`](api:kawapress/generator!loadSiteConfigFile) reads from a site root.",
+      "text": "[`loadSiteConfigFile`](api:kawapress/generator!loadSiteConfigFile) 从站点根目录读出来的结果。"
+    },
+    "member.root": {
+      "original": "Absolute real path of the site root.",
+      "text": "站点根目录解析后的真实绝对路径。"
+    },
+    "member.configPath": {
+      "original": "Absolute path of `kawapress.config.ts`, or `undefined` when the site has none.",
+      "text": "`kawapress.config.ts` 的绝对路径；站点没有配置文件时为 `undefined`。"
+    },
+    "member.config": {
+      "original": "Raw site config exported by `kawapress.config.ts`, or `{}` when the file is missing.",
+      "text": "`kawapress.config.ts` 导出的原始站点配置；文件不存在时为 `{}`。"
+    },
+    "member.dependencies": {
+      "original": "Absolute paths of `kawapress.config.ts` and the local modules inside `root` that it imported.",
+      "text": "`kawapress.config.ts` 以及它在 `root` 内引入的本地模块的绝对路径列表。"
+    }
+  },
   "MarkdownPage": {
     "summary": {
       "original": "One Markdown page on disk.",
@@ -151,6 +177,10 @@
     "member.layout": {
       "original": "`frontmatter.layout` when it is a string or `false`.",
       "text": "`frontmatter.layout` 是字符串或 `false` 时的值。"
+    },
+    "member.frontmatter": {
+      "original": "The frontmatter as the author wrote it, before any plugin `pageData()` handler.",
+      "text": "作者写下的原始 frontmatter，尚未经过任何插件的 `pageData()` 处理函数。"
     }
   },
   "PageSummaryReader": {
@@ -423,6 +453,24 @@
     "usage.0.example.0": {
       "original": "```ts\nimport { definePlugin } from 'kawapress'\nimport { listSitePages } from 'kawapress/generator'\n\nexport default definePlugin({\n  name: 'count-pages',\n  setup(api) {\n    api.configResolved(async (site) => {\n      const pages = await listSitePages(site)\n      console.log(pages.length)\n    })\n  },\n})\n```",
       "text": "```ts\nimport { definePlugin } from 'kawapress'\nimport { listSitePages } from 'kawapress/generator'\n\nexport default definePlugin({\n  name: 'count-pages',\n  setup(api) {\n    api.configResolved(async (site) => {\n      const pages = await listSitePages(site)\n      console.log(pages.length)\n    })\n  },\n})\n```"
+    }
+  },
+  "loadSiteConfigFile": {
+    "summary": {
+      "original": "Loads `kawapress.config.ts` from a site root the way KawaPress itself does,\nwithout running plugin hooks or applying defaults. CLI tools of plugins can\nread the raw site config and pass it to `setupGeneratorPlugins()`.",
+      "text": "按 KawaPress 自己的方式从站点根目录加载 `kawapress.config.ts`，不运行插件钩子，也不套用默认值。插件自带的命令行工具可以读出原始站点配置，再交给 `setupGeneratorPlugins()`。"
+    },
+    "usage.0.returns": {
+      "original": "The resolved root, config file path, raw config and local dependencies.",
+      "text": "解析后的根目录、配置文件路径、原始配置以及本地依赖列表。"
+    },
+    "usage.0.param.root": {
+      "original": "Path of the site root.",
+      "text": "站点根目录的路径。"
+    },
+    "usage.0.example.0": {
+      "original": "```ts\nimport { loadSiteConfigFile } from 'kawapress/generator'\n\nconst loaded = await loadSiteConfigFile('/site')\nconsole.log(loaded.configPath)\n```",
+      "text": "```ts\nimport { loadSiteConfigFile } from 'kawapress/generator'\n\nconst loaded = await loadSiteConfigFile('/site')\nconsole.log(loaded.configPath)\n```"
     }
   },
   "markdownFileToPagePath": {

@@ -54,8 +54,9 @@ export async function resolveSiteConfig(
   userConfig: KawapressConfig,
   options: ResolveSiteConfigOptions = {},
 ): Promise<GeneratorSiteConfig> {
+  const command = options.command ?? 'build'
   const plugins = userConfig.plugins ?? []
-  const pluginRunner = await createGeneratorPluginRunner(plugins)
+  const pluginRunner = await createGeneratorPluginRunner(plugins, { command })
   const site: SiteConfig = {
     title: userConfig.title,
     description: userConfig.description,
@@ -106,7 +107,7 @@ export async function resolveSiteConfig(
   const pageRegistry = createSitePageRegistry({
     site: resolved,
     pluginRunner,
-    command: options.command ?? 'build',
+    command,
   })
   registerSitePages(resolved, pageRegistry)
   await pluginRunner.runConfigResolved(resolved)
@@ -127,7 +128,7 @@ export async function resolveSiteConfig(
     pageRegistry,
     resolvedSite: resolved,
     deadLinks,
-    command: options.command ?? 'build',
+    command,
     frontmatterRules,
     frontmatterLevel: frontmatter.level,
   }

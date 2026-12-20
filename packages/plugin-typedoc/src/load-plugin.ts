@@ -1,10 +1,5 @@
-import type { KawapressConfig } from 'kawapress'
 import type { TypedocPlugin, TypedocPluginHandle } from './index'
-import { existsSync } from 'node:fs'
-import { realpath } from 'node:fs/promises'
-import { join } from 'node:path'
-import { setupGeneratorPlugins } from 'kawapress/generator'
-import { runnerImport } from 'vite'
+import { loadSiteConfigFile, setupGeneratorPlugins } from 'kawapress/generator'
 
 const CONFIG_FILE_NAME = 'kawapress.config.ts'
 
@@ -13,22 +8,15 @@ const CONFIG_FILE_NAME = 'kawapress.config.ts'
  * it, the same way `kawapress build` sets plugins up.
  */
 export async function loadTypedocPlugin(root: string): Promise<TypedocPluginHandle> {
-  const siteRoot = await realpath(root)
-  const configPath = join(siteRoot, CONFIG_FILE_NAME)
-  if (!existsSync(configPath)) {
-    throw new Error(`No ${CONFIG_FILE_NAME} found in ${siteRoot}. Run the command in the site root, or pass --root.`)
+  const loaded = await loadSiteConfigFile(root)
+  if (!loaded.configPath) {
+    throw new Error(`No ${CONFIG_FILE_NAME} found in ${loaded.root}. Run the command in the site root, or pass --root.`)
   }
-  const { module } = await runnerImport<{ default?: KawapressConfig }>(configPath, {
-    root: siteRoot,
-    resolve: { conditions: ['module'] },
-    ssr: { noExternal: ['kawapress', /^@kawapress\//] },
-  })
-  const config = module.default ?? {}
-  const plugin = config.plugins?.find(isTypedocPlugin)
+  const plugin = loaded.config.plugins?.find(isTypedocPlugin)
   if (!plugin) {
     throw new Error(`${CONFIG_FILE_NAME} does not use typedocPlugin() from @kawapress/plugin-typedoc.`)
   }
-  await setupGeneratorPlugins(config, { root: siteRoot })
+  await setupGeneratorPlugins(loaded.config, { root: loaded.root })
   return plugin.typedoc
 }
 

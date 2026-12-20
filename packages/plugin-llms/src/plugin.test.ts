@@ -81,6 +81,8 @@ Result: {{ doubled }}.
 
 <SsgMarkdown :content="'## Adapted component\\n\\nPreserved *exactly*.'" />
 
+Inline reference: <SsgMarkdown inline :content="'[\`Home\`](/) (\`inline\`)'" /> inside a sentence.
+
 <style scoped>
 .unused { color: red; }
 </style>
@@ -122,6 +124,8 @@ llms: false
       ## Adapted component
 
       Preserved *exactly*.
+
+      Inline reference: [\`Home\`](/index.md) (\`inline\`) inside a sentence.
       "
     `)
 

@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { createLinkRegistry } from '../../../compiler/link-registry'
+import { pluginPageSourcePath, resolvePluginPageId } from '../../plugin-pages'
 import { markdownPlugin } from './markdown'
 
 describe('markdownPlugin', () => {
@@ -107,5 +108,19 @@ describe('markdownPlugin', () => {
     await expect(load.call({}, '/@kawapress-page/@test/gone.md')).rejects.toThrow(
       'KawaPress: no plugin adds the page "@test/gone.md".',
     )
+  })
+
+  it('ignores virtual module ids and query strings while preserving SFC sub-requests on plugin pages', async () => {
+    const plugin = markdownPlugin({} as MarkdownPageLoader, {} as SitePageRegistry)
+    const load = plugin.load as (this: unknown, id: string) => Promise<string | null>
+
+    await expect(load.call({}, '\0virtual:demo.md')).resolves.toBeNull()
+    await expect(load.call({}, '\0/@kawapress-page/@test/api.md')).resolves.toBeNull()
+    expect(pluginPageSourcePath('\0/@kawapress-page/@test/api.md')).toBeUndefined()
+    expect(pluginPageSourcePath('virtual:sig?page=/@kawapress-page/@test/api.md')).toBeUndefined()
+    expect(pluginPageSourcePath('/@kawapress-page/@test/api.md?vue&type=style')).toBeUndefined()
+    expect(resolvePluginPageId('\0/@kawapress-page/@test/api.md', '/site')).toBeUndefined()
+    expect(resolvePluginPageId('/@kawapress-page/@test/api.md?vue&type=style', '/site'))
+      .toBe('/site/@kawapress-page/@test/api.md?vue&type=style')
   })
 })

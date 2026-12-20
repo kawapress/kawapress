@@ -189,4 +189,86 @@ describe('createGeneratorPluginRunner', () => {
     )
     await expect(run).rejects.toHaveProperty('cause', cause)
   })
+
+  it('exposes api.command in setup and every hook, defaulting to build', async () => {
+    const seen: string[] = []
+    const plugin = definePlugin({
+      name: 'command-reader',
+      setup(api) {
+        seen.push(`setup:${api.command}`)
+        api.config(() => {
+          seen.push(`config:${api.command}`)
+        })
+        api.configResolved(() => {
+          seen.push(`configResolved:${api.command}`)
+        })
+      },
+    })
+
+    const buildRunner = await createGeneratorPluginRunner([plugin])
+    await buildRunner.runConfig({})
+    await buildRunner.runConfigResolved({} as never)
+
+    const devRunner = await createGeneratorPluginRunner([plugin], { command: 'dev' })
+    await devRunner.runConfig({})
+    await devRunner.runConfigResolved({} as never)
+
+    expect(seen).toEqual([
+      'setup:build',
+      'config:build',
+      'configResolved:build',
+      'setup:dev',
+      'config:dev',
+      'configResolved:dev',
+    ])
+  })
+
+  it('collects api.pages() from setup, config and configResolved in plugin order, and rejects later calls', async () => {
+    let lateRegister: (() => void) | undefined
+    const runner = await createGeneratorPluginRunner([
+      definePlugin({
+        name: 'first',
+        setup(api) {
+          lateRegister = () => api.pages('/too-late', () => '# Late\n')
+          api.pages('/first-setup', () => '# 1\n')
+          api.configResolved(async () => {
+            await Promise.resolve()
+            api.pages('/first-resolved', () => '# 2\n')
+          })
+        },
+      }),
+      definePlugin({
+        name: 'second',
+        setup(api) {
+          api.pages('/second-setup', () => '# 3\n')
+          api.config(() => {
+            api.pages('/second-config', () => '# 4\n')
+          })
+          api.vite(() => {
+            api.pages('/second-vite', () => '# 5\n')
+          })
+        },
+      }),
+    ])
+
+    await runner.runConfig({})
+    await runner.runConfigResolved({} as never)
+
+    expect(runner.getPageRegistrations().map(entry => `${entry.pluginName}:${entry.route}`)).toEqual([
+      'first:/first-setup',
+      'first:/first-resolved',
+      'second:/second-setup',
+      'second:/second-config',
+    ])
+
+    expect(() => lateRegister?.()).toThrow(
+      'KawaPress: plugin "first" called api.pages() after configResolved(). Register pages in setup(), config() or configResolved().',
+    )
+
+    const viteRun = runner.runVite({})
+    await expect(viteRun).rejects.toThrow('[second / generator / vite] Plugin execution failed.')
+    await expect(viteRun).rejects.toThrow(
+      'KawaPress: plugin "second" called api.pages() after configResolved(). Register pages in setup(), config() or configResolved().',
+    )
+  })
 })

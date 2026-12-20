@@ -23,6 +23,9 @@ export function markdownPlugin(
       return resolvePluginPageId(id, root)
     },
     async load(id) {
+      if (id.startsWith('\0')) {
+        return null
+      }
       const [file, query] = id.split('?', 2)
       if (query || !file.endsWith('.md')) {
         return null

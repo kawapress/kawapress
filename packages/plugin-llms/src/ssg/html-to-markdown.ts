@@ -1,3 +1,4 @@
+import type { TranslatorConfig } from 'node-html-markdown'
 import type { PageLinkContext } from './page-links'
 import { NodeHtmlMarkdown } from 'node-html-markdown'
 import { parse, TextNode } from 'node-html-parser'
@@ -9,6 +10,16 @@ import { markdownLines } from './markdown-lines'
 import { rewriteMarkdownLinks } from './markdown-links'
 import { resolvePageMarkdownLink } from './page-links'
 
+function rawMarkdownConfig(textContent: string): TranslatorConfig {
+  return {
+    content: textContent,
+    noEscape: true,
+    preserveWhitespace: true,
+    recurse: false,
+    surroundingNewlines: false,
+  }
+}
+
 const converter = new NodeHtmlMarkdown({
   bulletMarker: '-',
   codeBlockStyle: 'fenced',
@@ -18,14 +29,11 @@ const converter = new NodeHtmlMarkdown({
   useInlineLinks: false,
 }, {
   div: ({ node, base }) => node.hasAttribute(SSG_MD_RAW_ATTRIBUTE)
-    ? {
-        content: node.textContent,
-        noEscape: true,
-        preserveWhitespace: true,
-        recurse: false,
-        surroundingNewlines: false,
-      }
+    ? rawMarkdownConfig(node.textContent)
     : base ?? { surroundingNewlines: 2 },
+  span: ({ node, base }) => node.hasAttribute(SSG_MD_RAW_ATTRIBUTE)
+    ? rawMarkdownConfig(node.textContent)
+    : base ?? { surroundingNewlines: false },
 })
 
 /**

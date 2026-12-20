@@ -41,7 +41,14 @@ export function pluginPageModuleId(sourcePath: string): string {
  * ```
  */
 export function pluginPageSourcePath(id: string): string | undefined {
-  const normalized = id.replaceAll('\\', '/')
+  if (id.startsWith('\0')) {
+    return undefined
+  }
+  const [file, query] = id.split('?', 2)
+  if (query) {
+    return undefined
+  }
+  const normalized = file.replaceAll('\\', '/')
   const start = normalized.indexOf(PLUGIN_PAGE_REQUEST_PREFIX)
   return start === -1
     ? undefined
@@ -55,10 +62,16 @@ export function pluginPageSourcePath(id: string): string | undefined {
  * page. Takes the request id or the resolved id; `undefined` for another id.
  */
 export function resolvePluginPageId(id: string, root: string): string | undefined {
-  const sourcePath = pluginPageSourcePath(id)
-  return sourcePath === undefined
-    ? undefined
-    : `${root.replaceAll('\\', '/').replace(/\/+$/, '')}${PLUGIN_PAGE_REQUEST_PREFIX}${sourcePath}`
+  if (id.startsWith('\0')) {
+    return undefined
+  }
+  const [file, query] = id.split('?', 2)
+  const sourcePath = pluginPageSourcePath(file)
+  if (sourcePath === undefined) {
+    return undefined
+  }
+  const resolved = `${root.replaceAll('\\', '/').replace(/\/+$/, '')}${PLUGIN_PAGE_REQUEST_PREFIX}${sourcePath}`
+  return query === undefined ? resolved : `${resolved}?${query}`
 }
 
 /** Names a `pages()` call in error messages. */

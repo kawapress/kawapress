@@ -45,13 +45,21 @@ export interface GeneratorPluginRunner {
   getPageArtifacts: () => readonly PageBuildArtifact[]
 }
 
+export interface GeneratorPluginRunnerOptions {
+  /** `dev` while serving the site, `build` for `kawapress build`. Default `build`. */
+  command?: 'dev' | 'build'
+}
+
 export async function createGeneratorPluginRunner(
   plugins: KawaPressPlugin[],
+  options: GeneratorPluginRunnerOptions = {},
 ): Promise<GeneratorPluginRunner> {
+  const command = options.command ?? 'build'
   const configHandlers = createPluginHandlerRegistry<SiteConfig>('generator', 'config')
   const configResolvedHandlers = createPluginHandlerRegistry<ResolvedSiteConfig>('generator', 'configResolved')
   const markdownHandlers = createPluginHandlerRegistry<MarkdownExit>('generator', 'markdown')
-  const pageRegistrations: PageRegistration[] = []
+  const pageRegistrationsByPlugin: PageRegistration[][] = []
+  let pagesClosed = false
   const frontmatterSchemas: FrontmatterSchemaEntry[] = []
   const pageDataHandlers = createPluginHandlerRegistry<PageData, Readonly<PageDataContext>>('generator', 'pageData', {
     afterEachHandle: assertPageDataSerializable,
@@ -75,12 +83,20 @@ export async function createGeneratorPluginRunner(
   )
 
   for (const plugin of plugins) {
+    const pluginPageRegistrations: PageRegistration[] = []
+    pageRegistrationsByPlugin.push(pluginPageRegistrations)
     const api: GeneratorPluginAPI = {
+      command,
       config: handler => configHandlers.add(plugin.name, handler),
       configResolved: handler => configResolvedHandlers.add(plugin.name, handler),
       markdown: handler => markdownHandlers.add(plugin.name, handler),
       pages: (route, source) => {
-        pageRegistrations.push({ pluginName: plugin.name, route, source })
+        if (pagesClosed) {
+          throw new Error(
+            `KawaPress: plugin ${JSON.stringify(plugin.name)} called api.pages() after configResolved(). Register pages in setup(), config() or configResolved().`,
+          )
+        }
+        pluginPageRegistrations.push({ pluginName: plugin.name, route, source })
       },
       frontmatter: (schema) => {
         frontmatterSchemas.push({ owner: plugin.name, schema })
@@ -100,20 +116,40 @@ export async function createGeneratorPluginRunner(
 
   return {
     runConfig: configHandlers.run,
-    runConfigResolved: configResolvedHandlers.run,
-    runMarkdown: markdownHandlers.run,
-    getPageRegistrations: () => pageRegistrations,
+    async runConfigResolved(config) {
+      try {
+        await configResolvedHandlers.run(config)
+      }
+      finally {
+        pagesClosed = true
+      }
+    },
+    async runMarkdown(markdown) {
+      pagesClosed = true
+      await markdownHandlers.run(markdown)
+    },
+    getPageRegistrations: () => pageRegistrationsByPlugin.flat(),
     getFrontmatterSchemas: () => frontmatterSchemas,
-    runPageData: pageDataHandlers.run,
+    async runPageData(pageData, context) {
+      pagesClosed = true
+      await pageDataHandlers.run(pageData, context)
+    },
     async runPageArtifact(artifact) {
+      pagesClosed = true
       pageArtifacts.set(artifact.sourcePath, artifact)
       await pageArtifactHandlers.run(artifact)
     },
-    runVite: viteHandlers.run,
-    runBuildArtifacts: context => buildArtifactHandlers.run({
-      pages: getPageArtifacts(),
-      ...context,
-    }),
+    async runVite(config) {
+      pagesClosed = true
+      await viteHandlers.run(config)
+    },
+    async runBuildArtifacts(context) {
+      pagesClosed = true
+      await buildArtifactHandlers.run({
+        pages: getPageArtifacts(),
+        ...context,
+      })
+    },
     getPageArtifacts,
   }
 }

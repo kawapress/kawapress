@@ -129,7 +129,7 @@ export default defineConfig({
 
 ### 生成侧 API 总览 {#generator-api}
 
-生成侧提供九个注册方法，均在 `definePlugin` 的 `setup(api)` 中调用。同一个插件内可以按需调用一个或多个方法；多个插件按在 `plugins` 数组中的顺序串行执行。
+生成侧在 `definePlugin` 的 `setup(api)` 中提供只读属性 `api.command`（当前运行模式：`'dev'` 或 `'build'`）以及九个注册方法。`api.command` 在 `setup(api)` 与任意钩子中均可直接读取；同一个插件内可以按需调用一个或多个注册方法，多个插件按在 `plugins` 数组中的顺序串行执行。
 
 一个典型的生成侧插件完整骨架如下：
 
@@ -142,6 +142,9 @@ export default function myGeneratorPlugin() {
   return definePlugin({
     name: '@acme/kawapress-plugin-notes',
     setup(api) {
+      // 读取当前命令：'dev'（开发服务器）或 'build'（生产构建）
+      const isBuild = api.command === 'build'
+
       // 1. 修改站点配置
       api.config((config) => { /* ... */ })
 
@@ -177,12 +180,15 @@ export default function myGeneratorPlugin() {
 
 ### `api.config()` {#config}
 
-`config()` 在站点配置归一化之前调用。回调函数接收用户编写的原始配置对象并可直接修改；此时默认值尚未补全（例如未配置 `locales` 时，`config.locales` 为 `undefined`）。
+`config()` 在站点配置归一化之前调用。回调函数接收用户编写的原始配置对象并可直接修改；此时默认值尚未补全（例如未配置 `locales` 时，`config.locales` 为 `undefined`）。如果某项配置改动只在生产构建生效（例如注入统计脚本），可结合 `api.command === 'build'` 判断：
 
 ```ts
 // 在 setup(api) 中：
 api.config((config) => {
   config.title ??= 'My Docs'
+  if (api.command === 'build') {
+    // 仅在生产构建（含编程式调用）时修改配置
+  }
 })
 ```
 
@@ -348,7 +354,7 @@ api.pages('/changelog/', async ({ read }) => {
 
 `pages()` 不直接接受 Vue 组件作为页面；如需在页面中渲染组件，请在生成的 Markdown 中使用标签并配合 [`addPageComponent()`](#page-components) 注册。插件页面没有对应的磁盘源文件，因此默认不显示编辑链接与最后更新时间，也不受 `rewrites` 影响；如需展示更新时间，可在 `frontmatter` 中显式设置 `lastUpdated`。
 
-KawaPress 会在所有 `configResolved()` 钩子执行完毕、首次需要页面列表时，按插件注册顺序与调用顺序各执行一次 `pages()` 分组。
+KawaPress 允许在 `setup()`、`config()` 或 `configResolved()` 中调用 `api.pages()`（例如在 `configResolved(site)` 中根据最终的 `site.locales` 为每个语言注册一组页面）。所有 `configResolved()` 钩子执行完毕后，首次需要页面列表时，框架会按插件顺序与调用顺序各执行一次 `pages()` 分组；在 `configResolved()` 结束之后再调用 `api.pages()` 会直接报错并指出插件名。
 
 如果插件需要获取整站页面（同时包含磁盘文件页面与插件页面），请使用 [`listSitePages()`](#page-list-and-title)。
 
@@ -894,7 +900,9 @@ it('renders a localized note title', async () => {
 })
 ```
 
-`host` 还提供 `runPageData()`、`runVite()` 等方法，插件 API 增加新钩子时测试也不用跟着改。`host.checkFrontmatter(frontmatter)` 按构建的方式检查一份 frontmatter，返回 `issues` 和疑似拼写错误 `typos`，可以用来测试插件交的规则。
+`host` 还提供 `runPageData()`、`runVite()` 等方法，插件 API 增加新钩子时测试也不用跟着改。第二个参数可选传入 `{ root, command }`（`command` 默认为 `'build'`，测开发模式行为时传 `{ command: 'dev' }`）。`host.checkFrontmatter(frontmatter)` 按构建的方式检查一份 frontmatter，返回 `issues` 和疑似拼写错误 `typos`，可以用来测试插件交的规则。
+
+如果插件自带命令行工具、需要从站点目录读取 `kawapress.config.ts`，请使用 `kawapress/generator` 的 `loadSiteConfigFile(root)`，再把读到的原始 `config` 传给 `setupGeneratorPlugins(loaded.config, { root: loaded.root })`，不必自行封装 Vite 模块运行器。
 
 ## 发布前检查 {#publish-checklist}
 
