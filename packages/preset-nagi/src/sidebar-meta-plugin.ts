@@ -125,6 +125,7 @@ function isSameEntry(
   const previous = data.pages[routePath]
   return previous?.title === next.page?.title
     && previous?.layout === next.page?.layout
+    && previous?.order === next.page?.order
     && JSON.stringify(data.tags[routePath]) === JSON.stringify(next.tags)
 }
 

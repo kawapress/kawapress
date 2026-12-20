@@ -46,6 +46,9 @@ declare module 'kawapress' {
      * name shows as written, or as `themeConfig.tags` names it.
      */
     tags?: string[]
+    // Position of a plugin-generated page among its siblings in the automatic
+    // sidebar; lower numbers come first. Disk pages use `_meta.json` instead.
+    order?: number
   }
 }
 

@@ -73,7 +73,7 @@
   margin: 0.5rem 0 0;
 }
 
-.nagi-doc :where(p, img, summary) {
+.nagi-doc :where(p, img, summary):where(:not([class*="kawa-"])) {
   margin: 1rem 0;
 }
 
@@ -82,18 +82,18 @@
   margin: 0;
 }
 
-.nagi-doc p {
+.nagi-doc p:where(:not([class*="kawa-"])) {
   line-height: 1.75;
 }
 
-.nagi-doc blockquote {
+.nagi-doc blockquote:where(:not([class*="kawa-"])) {
   margin: 1rem 0;
   padding-left: 1rem;
   border-left: 2px solid var(--nagi-c-divider);
   color: var(--nagi-c-text-2);
 }
 
-.nagi-doc blockquote > p {
+.nagi-doc blockquote:where(:not([class*="kawa-"])) > p:where(:not([class*="kawa-"])) {
   margin: 0;
   font-size: 1rem;
 }
@@ -184,33 +184,33 @@
   font-weight: 600;
 }
 
-/* Prose lists only: a list a plugin styles itself (`.kawa-*`) keeps its own layout. */
-.nagi-doc :where(ul, ol):not([class*="kawa-"]) {
+/* Prose lists only: a list or item a plugin styles itself (`.kawa-*`) keeps its own layout. */
+.nagi-doc :where(ul, ol):where(:not([class*="kawa-"])) {
   margin: 1rem 0;
   padding-left: 1.25rem;
 }
 
-.nagi-doc ul:not([class*="kawa-"]) {
+.nagi-doc ul:where(:not([class*="kawa-"])) {
   list-style: disc;
 }
 
-.nagi-doc ol:not([class*="kawa-"]) {
+.nagi-doc ol:where(:not([class*="kawa-"])) {
   list-style: decimal;
 }
 
-.nagi-doc :where(ul, ol):not([class*="kawa-"]) > li + li {
+.nagi-doc :where(ul, ol):where(:not([class*="kawa-"])) > li:where(:not([class*="kawa-"])) + li:where(:not([class*="kawa-"])) {
   margin-top: 0.5rem;
 }
 
-.nagi-doc li > :where(ol, ul) {
+.nagi-doc li:where(:not([class*="kawa-"])) > :where(ol, ul):where(:not([class*="kawa-"])) {
   margin: 0.5rem 0 0;
 }
 
-.nagi-doc li > p:first-child {
+.nagi-doc li:where(:not([class*="kawa-"])) > p:where(:not([class*="kawa-"])):first-child {
   margin-top: 0;
 }
 
-.nagi-doc li > p:last-child {
+.nagi-doc li:where(:not([class*="kawa-"])) > p:where(:not([class*="kawa-"])):last-child {
   margin-bottom: 0;
 }
 
@@ -298,7 +298,7 @@
   word-break: normal;
 }
 
-.nagi-doc hr {
+.nagi-doc hr:where(:not([class*="kawa-"])) {
   height: 0;
   margin: 1rem 0;
   border: 0;

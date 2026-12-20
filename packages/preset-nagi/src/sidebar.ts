@@ -64,6 +64,8 @@ export interface SidebarPage {
   title: string
   /** `frontmatter.layout` when it is a string or `false`. */
   layout?: string | false
+  /** Position of a plugin-generated page among its siblings; lower numbers come first. */
+  order?: number
 }
 
 /** Pages the automatic sidebar can show, keyed by public route path. */
@@ -77,6 +79,7 @@ interface SidebarNode {
   path: string
   text: string
   link?: string
+  order?: number
   children: Map<string, SidebarNode>
 }
 
@@ -209,6 +212,9 @@ export function createSidebar(
       if (index === segments.length - 1) {
         node.link = path
         node.text = page.title || node.text
+        if (typeof page.order === 'number' && Number.isFinite(page.order)) {
+          node.order = page.order
+        }
       }
       parentPath = path
       siblings = node.children
@@ -339,16 +345,24 @@ function toSidebarItems(
   meta: SidebarMeta,
 ): SidebarItem[] {
   const directoryMeta = meta[directoryPath || '/'] ?? []
-  const order = new Map(directoryMeta.map((item, index) => [
+  const metaOrder = new Map(directoryMeta.map((item, index) => [
     getMetaName(item),
     index,
   ]))
 
   return Array.from(nodes.values())
     .sort((a, b) => {
-      const aOrder = order.get(a.segment) ?? Number.POSITIVE_INFINITY
-      const bOrder = order.get(b.segment) ?? Number.POSITIVE_INFINITY
-      return aOrder - bOrder || a.segment.localeCompare(b.segment)
+      const aMeta = metaOrder.get(a.segment) ?? Number.POSITIVE_INFINITY
+      const bMeta = metaOrder.get(b.segment) ?? Number.POSITIVE_INFINITY
+      if (aMeta !== bMeta) {
+        return aMeta - bMeta
+      }
+      const aOrder = readPageOrder(a.order)
+      const bOrder = readPageOrder(b.order)
+      if (aOrder !== bOrder) {
+        return aOrder - bOrder
+      }
+      return a.segment.localeCompare(b.segment)
     })
     .map((node) => {
       const configured = directoryMeta.find(
@@ -367,6 +381,12 @@ function toSidebarItems(
       }
       return item
     })
+}
+
+function readPageOrder(order: number | undefined): number {
+  return typeof order === 'number' && Number.isFinite(order)
+    ? order
+    : Number.POSITIVE_INFINITY
 }
 
 function getMetaName(item: SidebarMetaItem): string {

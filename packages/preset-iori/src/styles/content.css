@@ -55,7 +55,7 @@
     display: none;
   }
 
-  .iori-content :where(a:not(.header-anchor)) {
+  .iori-content :where(a:not(.header-anchor, [class*="kawa-"], .kawa-api-signature a)) {
     text-decoration: underline;
     text-decoration-color: color-mix(in oklab, var(--iori-fg) 22%, transparent);
     text-decoration-thickness: 1px;
@@ -63,7 +63,7 @@
     transition: text-decoration-color 0.2s;
   }
 
-  .iori-content :where(a:not(.header-anchor)):hover {
+  .iori-content :where(a:not(.header-anchor, [class*="kawa-"], .kawa-api-signature a)):hover {
     text-decoration-color: var(--iori-accent);
   }
 
@@ -71,19 +71,19 @@
     font-weight: 600;
   }
 
-  .iori-content :where(ul, ol) {
+  .iori-content :where(ul, ol):where(:not([class*="kawa-"])) {
     padding-left: 1.4em;
   }
 
-  .iori-content :where(li + li) {
+  .iori-content :where(ul, ol):where(:not([class*="kawa-"])) > :where(li:not([class*="kawa-"])) + :where(li:not([class*="kawa-"])) {
     margin-top: 4px;
   }
 
-  .iori-content :where(li)::marker {
+  .iori-content :where(li:not([class*="kawa-"]))::marker {
     color: var(--iori-fg-3);
   }
 
-  .iori-content :where(hr) {
+  .iori-content :where(hr:not([class*="kawa-"])) {
     width: 64px;
     height: 1px;
     margin: 12px auto;
@@ -91,7 +91,7 @@
     background: var(--iori-line);
   }
 
-  .iori-content :where(:not(pre) > code) {
+  .iori-content :where(:not(pre)) > :where(code) {
     padding: 0.15em 0.4em;
     border-radius: 5px;
     background: color-mix(in oklab, var(--iori-accent) 8%, transparent);
@@ -100,20 +100,20 @@
     font-size: 0.84em;
   }
 
-  .iori-content :where(img, video) {
+  .iori-content :where(img, video):where(:not([class*="kawa-"])) {
     max-width: 100%;
     height: auto;
     border: 1px solid var(--iori-line);
     border-radius: 12px;
   }
 
-  .iori-content :where(figure) {
+  .iori-content :where(figure:not([class*="kawa-"])) {
     display: flex;
     flex-direction: column;
     gap: 10px;
   }
 
-  .iori-content :where(figcaption) {
+  .iori-content :where(figcaption:not([class*="kawa-"])) {
     font-size: 13px;
     text-align: center;
     color: var(--iori-fg-3);
@@ -140,7 +140,7 @@
   }
 
   /* Quote: a soft card with a large, faint quotation mark. */
-  .iori-content :where(blockquote) {
+  .iori-content :where(blockquote:not([class*="kawa-"])) {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -157,7 +157,7 @@
     text-wrap: balance;
   }
 
-  .iori-content :where(blockquote)::before {
+  .iori-content :where(blockquote:not([class*="kawa-"]))::before {
     content: '“';
     position: absolute;
     top: 18px;
@@ -169,12 +169,12 @@
     pointer-events: none;
   }
 
-  .iori-content :where(blockquote > *) {
+  .iori-content :where(blockquote:not([class*="kawa-"])) > :where(*) {
     position: relative;
     margin: 0;
   }
 
-  .iori-content :where(blockquote .iori-quote-source) {
+  .iori-content :where(blockquote) :where(.iori-quote-source) {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -185,7 +185,7 @@
     color: var(--iori-fg-2);
   }
 
-  .iori-content :where(blockquote .iori-quote-source)::before {
+  .iori-content :where(blockquote) :where(.iori-quote-source)::before {
     content: '';
     width: 20px;
     height: 1px;
