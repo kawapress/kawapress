@@ -97,6 +97,8 @@ export type PageDataHandler = (
  * @category Plugins
  */
 export interface GeneratorPluginAPI {
+  /** `dev` while serving the site, `build` for `kawapress build`. */
+  readonly command: 'dev' | 'build'
   /** Changes the site config. Values are raw here: defaults are not applied yet. */
   config: (handler: GeneratorPluginHandler<SiteConfig>) => void
   /**
@@ -109,9 +111,10 @@ export interface GeneratorPluginAPI {
   /**
    * Adds a group of pages that do not come from a Markdown file: the route
    * template first, then where the content comes from, a file template or a
-   * generator function. Groups are collected after every `configResolved()`,
-   * when the page list is first needed. A plugin can call it more than once;
-   * each call is its own group.
+   * generator function. Call it in `setup()`, `config()` or `configResolved()`;
+   * groups are collected after every `configResolved()`, when the page list is
+   * first needed, and a later call throws an error. A plugin can call it more
+   * than once; each call is its own group.
    */
   pages: RegisterPluginPages
   /**

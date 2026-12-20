@@ -14,6 +14,8 @@ export { resolveVersionIndex, withoutVersion, withVersion } from './core/version
 export type { ResolvedVersionsConfig, VersionedSite } from './core/version'
 export { parseGitLog, readGitLastUpdated } from './generator/git'
 export type { ReadGitLastUpdatedOptions } from './generator/git'
+export { loadSiteConfigFile } from './generator/load-config'
+export type { LoadedSiteConfigFile } from './generator/load-config'
 export { isMarkdownPage, listMarkdownPages, resolveMarkdownPageScope } from './generator/pages'
 export type { MarkdownPage, MarkdownPageScope } from './generator/pages'
 export { setupGeneratorPlugins } from './generator/plugin-host'

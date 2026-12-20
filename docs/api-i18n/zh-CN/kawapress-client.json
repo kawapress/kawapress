@@ -151,7 +151,7 @@
       "text": "应用当前显示的路由。在组件里用 `useRoute()` 读取。"
     },
     "member.pendingRoute": {
-      "original": "Route whose page is being fetched, `null` while nothing is loading. A navigation shows the current page until the next one has arrived, so this is what a theme watches to tell the reader that the click was taken.",
+      "original": "Route whose page is being fetched, `null` while nothing is loading. A\nnavigation shows the current page until the next one has arrived, so this is\nwhat a theme watches to tell the reader that the click was taken.",
       "text": "正在取回页面的目标路由，没有页面在加载时为 `null`。导航期间屏幕上仍是当前页面，直到下一页到达，所以主题靠它告诉读者「点击已经生效」。"
     },
     "member.push": {
@@ -285,6 +285,12 @@
     "usage.0.example.0": {
       "original": "```ts\nimport { resolveLocaleIndex } from 'kawapress'\n\nconst key = resolveLocaleIndex('/en/guide', ['root', 'en'])\n//    ^?\n```",
       "text": "```ts\nimport { resolveLocaleIndex } from 'kawapress'\n\nconst key = resolveLocaleIndex('/en/guide', ['root', 'en'])\n//    ^?\n```"
+    }
+  },
+  "resolveLogoImage": {
+    "summary": {
+      "original": "The image of a logo, if it has one: the logo itself when it is an image, or\nits mark when that is an image.",
+      "text": "Logo 里的图片（如果有的话）：Logo 本身就是图片时取它本身，或者它的图标标记是图片时取那个标记。"
     }
   },
   "resolveVersionIndex": {

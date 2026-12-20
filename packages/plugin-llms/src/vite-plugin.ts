@@ -3,9 +3,9 @@ import type { MarkdownExit } from 'markdown-exit'
 import type { DevEnvironment, Plugin } from 'vite'
 import type { LlmsPluginOptions } from './types'
 import { createRequire } from 'node:module'
-import { dirname, join } from 'node:path'
+import { dirname, isAbsolute, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { pluginPageSourcePath } from 'kawapress/generator'
+import { isMarkdownPage, pluginPageSourcePath, resolveMarkdownPageScope } from 'kawapress/generator'
 import { isRunnableDevEnvironment, normalizePath } from 'vite'
 import { createLlmsArtifacts } from './artifacts'
 import {
@@ -71,13 +71,24 @@ export { default as SsgMarkdownRoot } from ${JSON.stringify(SSG_MD_ROOT_COMPONEN
       }
     },
     async transform(code, id) {
-      if (!id.endsWith('.md')) {
+      if (id.startsWith('\0')) {
         return
       }
-      const pluginSourcePath = pluginPageSourcePath(id)
+      const [file, query] = id.split('?', 2)
+      if (query || !file.endsWith('.md')) {
+        return
+      }
+      const pluginSourcePath = pluginPageSourcePath(file)
+      if (
+        pluginSourcePath === undefined
+        && (!isAbsolute(file) || !isMarkdownPage(file, resolveMarkdownPageScope(options.getSite())))
+      ) {
+        return
+      }
+      const normalizedFile = normalizePath(file)
       const page = options.getPages().find(candidate => (
         pluginSourcePath === undefined
-          ? candidate.file === id
+          ? candidate.file !== undefined && normalizePath(candidate.file) === normalizedFile
           : candidate.sourcePath === pluginSourcePath
       ))
       if (!page) {

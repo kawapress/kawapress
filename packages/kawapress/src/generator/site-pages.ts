@@ -1,7 +1,7 @@
 import type { PluginPagesContext } from '../api/plugin-pages'
 import type { ResolvedSiteConfig } from '../core/site'
 import type { GeneratorPluginRunner } from '../plugin/generator-runner'
-import type { PageWatcher } from './plugin-page-collection'
+import type { PageWatcher, PluginPageCollection } from './plugin-page-collection'
 import type { PluginPageRecord } from './plugin-pages'
 import { readMarkdownSource } from '../compiler/markdown-source'
 import { createPageGroup } from './page-group'
@@ -161,7 +161,8 @@ function findRegistry(site: ResolvedSiteConfig): SitePageRegistry {
 export function createSitePageRegistry(options: SitePageRegistryOptions): SitePageRegistry {
   const { site, pluginRunner, command } = options
   const listeners = new Set<(change: PagesChange) => void>()
-  let ready = false
+  let collection: PluginPageCollection | undefined
+  let pendingWatcher: PageWatcher | undefined
   let filePages: Promise<RegisteredSitePage[]> | undefined
   let pages: Promise<RegisteredSitePage[]> | undefined
 
@@ -199,21 +200,8 @@ export function createSitePageRegistry(options: SitePageRegistryOptions): SitePa
     }
   }
 
-  const collection = createPluginPageCollection({
-    groups: pluginRunner.getPageRegistrations().map(registration => createPageGroup(registration, site.root)),
-    command,
-    validate: assertNoFileConflicts,
-    onChange(before, after) {
-      pages = undefined
-      const change = diffPluginPages(before, after)
-      if (change.setChanged || change.changedSources.length > 0) {
-        notify(change)
-      }
-    },
-  })
-
   const merge = async (): Promise<RegisteredSitePage[]> => {
-    if (!ready) {
+    if (!collection) {
       throw new Error(
         'KawaPress: the pages of the site are not known inside configResolved(). Read them in a later hook, such as vite() or pageData().',
       )
@@ -251,10 +239,30 @@ export function createSitePageRegistry(options: SitePageRegistryOptions): SitePa
       return () => listeners.delete(listener)
     },
     watchPluginPages(watcher) {
-      collection.watch(watcher)
+      if (collection) {
+        collection.watch(watcher)
+      }
+      else {
+        pendingWatcher = watcher
+      }
     },
     markReady() {
-      ready = true
+      collection ??= createPluginPageCollection({
+        groups: pluginRunner.getPageRegistrations().map(registration => createPageGroup(registration, site.root)),
+        command,
+        validate: assertNoFileConflicts,
+        onChange(before, after) {
+          pages = undefined
+          const change = diffPluginPages(before, after)
+          if (change.setChanged || change.changedSources.length > 0) {
+            notify(change)
+          }
+        },
+      })
+      if (pendingWatcher) {
+        collection.watch(pendingWatcher)
+        pendingWatcher = undefined
+      }
     },
   }
 }

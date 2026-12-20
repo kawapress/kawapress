@@ -25,9 +25,13 @@ afterEach(() => {
 })
 
 describe('analytics plugin head', () => {
-  it('writes every service into the site head on build', async () => {
-    stubArgv(['build'])
-    const { head } = (await setupGeneratorPlugins({ plugins: [analyticsPlugin(ALL_SERVICES)] })).site
+  it('writes every service into the site head on build via api.command', async () => {
+    // Programmatic build: process.argv has no 'build', yet command: 'build' injects scripts.
+    stubArgv(['dev'])
+    const { head } = (await setupGeneratorPlugins(
+      { plugins: [analyticsPlugin(ALL_SERVICES)] },
+      { command: 'build' },
+    )).site
 
     expect(head).toEqual([
       ['script', { async: true, src: 'https://www.googletagmanager.com/gtag/js?id=G-TEST123' }],
@@ -43,7 +47,6 @@ describe('analytics plugin head', () => {
   })
 
   it('configures gtag for the one page view the runtime sends', async () => {
-    stubArgv(['build'])
     const { head } = (await setupGeneratorPlugins({
       plugins: [analyticsPlugin({ google: { id: 'G-TEST123' } })],
     })).site
@@ -52,7 +55,6 @@ describe('analytics plugin head', () => {
   })
 
   it('keeps the head the site already has', async () => {
-    stubArgv(['build'])
     const { head } = (await setupGeneratorPlugins({
       head: [['meta', { name: 'a', content: 'b' }]],
       plugins: [analyticsPlugin({ plausible: { domain: 'example.com' } })],
@@ -62,18 +64,21 @@ describe('analytics plugin head', () => {
     expect(head[0]).toEqual(['meta', { name: 'a', content: 'b' }])
   })
 
-  it('injects nothing during dev by default', async () => {
-    stubArgv(['dev'])
-    const { head } = (await setupGeneratorPlugins({ plugins: [analyticsPlugin(ALL_SERVICES)] })).site
+  it('injects nothing during dev by default, regardless of process.argv', async () => {
+    stubArgv(['build'])
+    const { head } = (await setupGeneratorPlugins(
+      { plugins: [analyticsPlugin(ALL_SERVICES)] },
+      { command: 'dev' },
+    )).site
 
     expect(head).toEqual([])
   })
 
   it('injects during dev when asked to', async () => {
-    stubArgv(['dev'])
-    const { head } = (await setupGeneratorPlugins({
-      plugins: [analyticsPlugin({ ...ALL_SERVICES, dev: true })],
-    })).site
+    const { head } = (await setupGeneratorPlugins(
+      { plugins: [analyticsPlugin({ ...ALL_SERVICES, dev: true })] },
+      { command: 'dev' },
+    )).site
 
     expect(head).toHaveLength(5)
   })

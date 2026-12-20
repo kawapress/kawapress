@@ -159,4 +159,71 @@ describe('listSitePages', () => {
     expect(site).toBeDefined()
     await expect(early).rejects.toThrow('not known inside configResolved()')
   })
+
+  it('collects pages registered in config() and configResolved() in plugin order', async () => {
+    const host = await setup([
+      definePlugin({
+        name: '@first',
+        setup(api) {
+          api.configResolved(async (site) => {
+            await Promise.resolve()
+            for (const locale of Object.keys(site.locales)) {
+              const prefix = locale === 'root' ? '' : `/${locale}`
+              api.pages(`${prefix}/reference`, () => `# Ref (${locale})\n`)
+            }
+          })
+        },
+      }),
+      definePlugin({
+        name: '@second',
+        setup(api) {
+          api.pages('/from-setup', () => '# Setup\n')
+          api.config(() => {
+            api.pages('/from-config', () => '# Config\n')
+          })
+        },
+      }),
+    ])
+
+    const pages = (await listSitePages(host.site)).filter(page => page.origin === 'plugin')
+    expect(pages.map(page => [page.sourcePath, page.routePath])).toEqual([
+      ['@first/reference.md', '/reference'],
+      ['@first/zh/reference.md', '/zh/reference'],
+      ['@second/from-setup.md', '/from-setup'],
+      ['@second/from-config.md', '/from-config'],
+    ])
+  })
+
+  it('validates route templates registered in configResolved() and rejects calls after configResolved()', async () => {
+    await expect(setup([
+      definePlugin({
+        name: 'bad-resolved-route',
+        setup(api) {
+          api.configResolved(() => {
+            api.pages('missing-leading-slash' as never, () => '# Bad\n')
+          })
+        },
+      }),
+    ])).rejects.toThrow('the route must be a string that starts with a single "/"')
+
+    let registerLate: (() => void) | undefined
+    const host = await setup([
+      definePlugin({
+        name: 'late-caller',
+        setup(api) {
+          registerLate = () => api.pages('/late', () => '# Late\n')
+          api.vite(() => {
+            api.pages('/in-vite', () => '# In Vite\n')
+          })
+        },
+      }),
+    ])
+
+    expect(() => registerLate?.()).toThrow(
+      'KawaPress: plugin "late-caller" called api.pages() after configResolved(). Register pages in setup(), config() or configResolved().',
+    )
+    await expect(host.runVite({})).rejects.toThrow(
+      'KawaPress: plugin "late-caller" called api.pages() after configResolved(). Register pages in setup(), config() or configResolved().',
+    )
+  })
 })

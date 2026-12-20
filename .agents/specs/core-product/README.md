@@ -180,14 +180,14 @@ export default definePlugin({
 })
 ```
 
-公开九个生成侧注册方法：
+公开只读属性 `command: 'dev' | 'build'`（`setup(api)` 与任意生成侧 hook 中均可同步读取当前执行的是 `kawapress dev` 还是 `kawapress build`）与九个生成侧注册方法：
 
 | 方法 | 调用时机 | 得到的对象 |
 |---|---|---|
 | `config(handler)` | 站点配置归一化之前 | 用户写的原始、可修改的 KawaPress Config，默认值尚未补上 |
 | `configResolved(handler)` | 全部 `config()` 之后、配置归一化完成时，早于 `markdown()` 与 `vite()` | 冻结的只读 `ResolvedSiteConfig`：`root`（绝对路径）、`title`、`description`、`base`（以 `/` 开头结尾）、`srcDir`、`srcExclude`、`rewrites`、`publicDir`、`head`、`themeConfig`、`locales`（未配置时为英文 `root`）、`webmcp`（`false` 或 `{ exposedTo }`）、`versions`（未配置时为 `undefined`） |
 | `markdown(handler)` | Markdown 编译器创建时 | 真实 `MarkdownExit` 实例 |
-| `pages(route, source)` | 收集站点页面时（开发期在这组页面的依赖变化后单独重新执行） | `route` 是网址模板；`source` 是文件模板，或接收 `{ command, read, glob }` 的生成函数，返回每页的参数、`markdown` 与可选 `frontmatter` |
+| `pages(route, source)` | 在 `setup()`、`config()` 或 `configResolved()` 中登记；全部 `configResolved()` 完成后首次读取页面列表时收集（开发期在这组页面的依赖变化后单独重新执行），更晚调用报错并指出插件名 | `route` 是网址模板；`source` 是文件模板，或接收 `{ command, read, glob }` 的生成函数，返回每页的参数、`markdown` 与可选 `frontmatter` |
 | `frontmatter(schema)` | `setup()` 时登记，校验每个页面之前 | 插件读取的 frontmatter 字段规则：Zod 对象或其他 Standard Schema，见 8.1 |
 | `pageData(handler)` | 每个页面的 pageData 生成后 | 当前页面的可修改 pageData，以及只读的来源 `{ origin, file?, sourcePath }`；插件页面没有 `file` |
 | `pageArtifact(handler)` | 当前页面完成 Markdown 编译与全部 `pageData()` handler 后 | 当前源修订的只读页面构建材料 |
@@ -222,7 +222,7 @@ interface BuildArtifactsContext {
 - handler 可以同步或异步；同类 handler 按插件顺序串行执行。
 - `config()`、`markdown()`、`pageData()` 与 `vite()` 直接修改真实对象，不使用“返回局部对象再合并”的双重语义。
 - 只读取配置的插件使用 `configResolved()`，不得在插件内重复 KawaPress 的默认值与归一化规则（默认 locale、`base` 规范化、`srcDir` 默认值、站点根目录等）。需要页面范围时用 `kawapress/generator` 的 `resolveMarkdownPageScope(site)`，它与 Core 列页面使用同一规则。
-- `kawapress/generator` 的 `setupGeneratorPlugins(config, { root })` 按构建流程执行插件的 `setup()`、`config()` 与 `configResolved()`，返回解析后的 `site` 与执行其余 hook 的方法；官方插件测试通过它驱动插件，不手写伪造的 `GeneratorPluginAPI`。
+- `kawapress/generator` 的 `setupGeneratorPlugins(config, { root, command })` 按构建流程执行插件的 `setup()`、`config()` 与 `configResolved()`，返回解析后的 `site` 与执行其余 hook 的方法；官方插件测试通过它驱动插件，不手写伪造的 `GeneratorPluginAPI`。插件自带 CLI 需要读取站点的 `kawapress.config.ts` 时使用 `kawapress/generator` 的 `loadSiteConfigFile(root)`（返回真实 `root`、`configPath`、原始 `config` 与本地配置依赖 `dependencies`），再交给 `setupGeneratorPlugins()`，不在插件内重复 Vite `runnerImport` 配置加载逻辑。
 - `pageArtifact()` 只观察结果，不回写 source、pageData 或路由；同一源文件修订只产生一次材料，开发期文件变化以新材料替换旧材料。
 - `buildArtifacts()` 只在 `kawapress build` 执行。`pages` 按 `sourcePath` 稳定排序，`emitFile()` 与 `importModule()` 只接受构建输出目录内的相对路径；绝对路径、`..` 越界和与 public 或其他插件产物冲突都直接报错。`importModule()` 由 Core 在正常 Node 构建上下文执行，插件不得用 `eval`、`new Function` 或私有 Vite runner 绕过模块边界。
 - `vite()` 允许修改完整 Vite 配置；KawaPress 只保留维持渲染闭环所需的最小不变量并在最终创建 Vite 前校验。
@@ -641,7 +641,7 @@ Markdown source
 
 站内页面链接在两条通道里都改写为目标页 `.md` 的最终 URL（带站点 `base`，保留 query 与 hash），与 `llms.txt` 列出的地址同源（`markdownUrl()`）。静态通道处理作者写下的行内链接、链接引用定义与原生 `<a href>`，解析方式与 HTML 页面相同：相对链接从页面重写后的源路径（`pagePath`）出发；旧版本页面上以 `/` 开头的链接经 `withVersion()` 放进当前版本；locale 前缀保持作者所写。动态通道处理 Vue 渲染出的 `<a href>`，它们已带 `base` 与版本段，只去掉 `base` 后换算。只有目标是拥有 `.md` 的页面（未设置 `llms: false`）才改写；外部链接、`#` 锚点、资源文件与没有 `.md` 的页面保持原样，代码 fence 与行内代码中的内容不动。Code Group 输出全部 panel，不把选中的单个 Tab 当成完整内容；Shiki 的高亮 span、代码复制 UI 与行号不进入 Markdown。
 
-插件从 `@kawapress/plugin-llms/client` 公开 `SsgMarkdown` 组件。自定义 Vue 组件可以检查 `import.meta.env.SSG_MD`，在专用分支导入该组件直接交付 Markdown 字符串；这条显式适配优先于通用动态 HTML serializer。nagi、Code Group、Container、GitHub Alerts、Code Block 与 MathJax 等官方内容组件或语法必须提供稳定的 Markdown 语义，不能从 nagi 的视觉 DOM 和 CSS class 猜回内容。
+插件从 `@kawapress/plugin-llms/client` 公开 `SsgMarkdown` 组件（props：`content: string`、`inline?: boolean`）。自定义 Vue 组件可以检查 `import.meta.env.SSG_MD`，在专用分支导入该组件直接交付 Markdown 字符串：默认渲染 `<div data-kawa-ssg-md-raw>` 用于块级片段，`inline` 为 `true` 时渲染 `<span data-kawa-ssg-md-raw>` 用于段落内的行内片段（不插入块级换行），受控 serializer 同时识别带 `data-kawa-ssg-md-raw` 的 `div` 与 `span` 并统一改写其中的站内链接；这条显式适配优先于通用动态 HTML serializer。`ssgMarkdown` 环境的 `.md` transform 只处理真实磁盘站点页面与 `api.pages()` 插件页面，跳过 `\0` 虚拟模块、带查询串的模块 ID 及排除在站点页面之外的 `.md` 文件。nagi、Code Group、Container、GitHub Alerts、Code Block 与 MathJax 等官方内容组件或语法必须提供稳定的 Markdown 语义，不能从 nagi 的视觉 DOM 和 CSS class 猜回内容。
 
 `kawapress build` 在全部 Vite environment 完成后通过 `buildArtifacts()` 导入临时 SSG-MD server bundle、逐 route 渲染，再用受控 `emitFile()` 写出页面与聚合文件；临时 bundle 不进入最终部署目录。开发服务器运行同一个 `ssgMarkdown` environment，并按请求即时返回 `.md`、`llms.txt` 与 `llms-full.txt`，因此开发与构建不能使用两套质量不同的内容。每页 `.md` 默认在正文前加入简短的 AI 提示，指向当前 locale 的 `llms.txt` 与 `llms-full.txt`；全文合集只保留一次站点级提示，不在每页重复。
 

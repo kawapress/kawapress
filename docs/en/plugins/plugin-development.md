@@ -129,7 +129,7 @@ The factory function validates and normalizes options, while `setup(api)` only w
 
 ### Generator API Overview {#generator-api}
 
-There are nine generator registration methods, all called inside `setup(api)` of `definePlugin()`. A plugin can register one or multiple methods as needed; plugins execute sequentially in the order listed in `plugins`.
+Inside `setup(api)` of `definePlugin()`, `api` exposes the read-only `api.command` property (`'dev'` or `'build'`) together with nine registration methods. `api.command` can be read synchronously in `setup(api)` and in any hook; a plugin can register one or more methods as needed, and plugins execute sequentially in the order listed in `plugins`.
 
 A typical generator plugin skeleton looks like:
 
@@ -142,6 +142,9 @@ export default function myGeneratorPlugin() {
   return definePlugin({
     name: '@acme/kawapress-plugin-notes',
     setup(api) {
+      // Read the current command: 'dev' (dev server) or 'build' (production build)
+      const isBuild = api.command === 'build'
+
       // 1. Modify site configuration
       api.config((config) => { /* ... */ })
 
@@ -177,12 +180,15 @@ Below is the detailed usage for each method.
 
 ### `api.config()` {#config}
 
-`config()` runs before the site configuration is normalized. The handler receives the configuration object as the user wrote it and can change it directly; defaults are not applied yet, so `config.locales` is `undefined` on a site without `locales`.
+`config()` runs before the site configuration is normalized. The handler receives the configuration object as the user wrote it and can change it directly; defaults are not applied yet, so `config.locales` is `undefined` on a site without `locales`. When a change belongs only to production builds (such as analytics `<head>` tags), check `api.command === 'build'`:
 
 ```ts
 // Inside setup(api):
 api.config((config) => {
   config.title ??= 'My Docs'
+  if (api.command === 'build') {
+    // Runs only during production builds, including programmatic ones
+  }
 })
 ```
 
@@ -346,7 +352,7 @@ These cases fail with an error that names the plugin and the URL template, and f
 
 `pages()` does not accept a Vue component as a page. When you need a component, write it in the Markdown and import it with [`addPageComponent()`](#page-components). A plugin page has no source file, so it shows no edit link and no last-updated time, and `rewrites` does not apply to it. To show an update time, give `lastUpdated` in `frontmatter`.
 
-KawaPress runs the groups after every `configResolved()`, when the page list is first needed, once each, in plugin order and call order.
+You can call `api.pages()` in `setup()`, `config()`, or `configResolved()` (for example to register one group per locale from the final `site.locales`). After every `configResolved()` hook finishes, KawaPress collects and runs the groups once each when the page list is first needed, in plugin order and call order. Calling `api.pages()` after `configResolved()` finishes throws an error that names the plugin.
 
 A plugin that needs all pages of the site, files and plugin pages together, uses [`listSitePages()`](#page-list-and-title).
 
@@ -882,7 +888,9 @@ it('renders a localized note title', async () => {
 })
 ```
 
-`host` also provides `runPageData()`, `runVite()` and the other hooks, so tests keep working when the plugin API gains a hook. `host.checkFrontmatter(frontmatter)` checks one frontmatter object the way the build does and returns the `issues` and likely `typos`, so you can test the rules your plugin passes.
+`host` also provides `runPageData()`, `runVite()` and the other hooks, so tests keep working when the plugin API gains a hook. Pass `{ root, command }` as the optional second argument (`command` defaults to `'build'`; pass `{ command: 'dev' }` to test dev-server behavior). `host.checkFrontmatter(frontmatter)` checks one frontmatter object the way the build does and returns the `issues` and likely `typos`, so you can test the rules your plugin passes.
+
+When a plugin ships its own CLI command that needs to read `kawapress.config.ts` from a site root, call `loadSiteConfigFile(root)` from `kawapress/generator` and pass the raw `config` to `setupGeneratorPlugins(loaded.config, { root: loaded.root })` instead of running a separate Vite module runner yourself.
 
 ## Publishing Checklist {#publish-checklist}
 

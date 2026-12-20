@@ -143,4 +143,14 @@ describe('renderHtmlToMarkdown with links', () => {
     expect(markdown).toContain('/v1/guide/config.md#a')
     expect(markdown).toContain('https://example.com')
   })
+
+  it('preserves inline <span data-kawa-ssg-md-raw> Markdown without block breaks and rewrites its links', () => {
+    const html = [
+      '<div data-kawa-ssg-md-root>',
+      '<p>Call <span data-kawa-ssg-md-raw>[`GET /config`](/guide/config)</span> or <span>plain *span*</span>.</p>',
+      '</div>',
+    ].join('')
+    const markdown = renderHtmlToMarkdown(html, context('/v1/guide/start', '/v1/guide/start.md'))
+    expect(markdown).toBe('Call [`GET /config`](/v1/guide/config.md) or plain \\*span\\*.\n')
+  })
 })

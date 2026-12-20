@@ -9,12 +9,10 @@ import { analyticsOptionsPlugin } from './vite-plugin'
 export const ANALYTICS_PLUGIN_NAME = '@kawapress/plugin-analytics'
 
 /**
- * Whether this process was started by `kawapress build`.
+ * Whether the CLI arguments start `kawapress build`.
  *
- * The public plugin API does not tell `config()` which command is running
- * (Vite's `command` only exists after the site head is frozen), so the CLI
- * arguments decide. A program that calls the build in-process gets no scripts,
- * which is the safe side for analytics.
+ * Kept for CLI inspection; plugins should check `api.command === 'build'`,
+ * which also works for programmatic builds.
  */
 export function isBuildCommand(argv: readonly string[] = process.argv): boolean {
   return argv.slice(2).includes('build')
@@ -31,7 +29,7 @@ export function analyticsPlugin(options: AnalyticsPluginOptions): KawaPressPlugi
     name: ANALYTICS_PLUGIN_NAME,
     setup(api) {
       api.config((config) => {
-        if (!resolved.dev && !isBuildCommand()) {
+        if (!resolved.dev && api.command !== 'build') {
           return
         }
         config.head = [...(config.head ?? []), ...createAnalyticsHead(resolved)]
