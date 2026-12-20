@@ -8,7 +8,7 @@
 <h1 align="center">KawaPress</h1>
 
 <p align="center">
-  <strong>A Vue-first static site generator for documentation and content-focused websites.</strong>
+  <strong>A Vue-first static site generator for documentation, API references, and personal blogs.</strong>
 </p>
 
 <p align="center">
@@ -25,6 +25,10 @@
 <p align="center">
   <a href="https://kawapress.dev/en/">Documentation</a>
   ·
+  <a href="https://kawapress.dev/en/plugins/">Plugins & Presets</a>
+  ·
+  <a href="https://kawapress.dev/en/api/">API Reference</a>
+  ·
   <a href="https://github.com/kawapress/kawapress/blob/main/README.zh-CN.md">简体中文</a>
 </p>
 
@@ -32,15 +36,15 @@ If you run into any problems while using KawaPress, please [open an issue](https
 
 ## Why KawaPress?
 
-KawaPress turns Markdown into pre-rendered Vue websites. It keeps the familiar simplicity of a documentation generator while giving themes and plugins the same public extension points used by the official experience.
+KawaPress turns Markdown into pre-rendered Vue websites. It keeps the lightweight authoring feel of a Markdown generator while giving every theme, preset, and plugin the exact same public extension points used by the official experience.
 
-- **Real SSR during development** — every initial request is server-rendered, so SSR-only problems appear before build or deployment.
-- **A complete default experience** — the built-in nagi (凪) preset includes responsive documentation layouts, dark mode, local search, syntax highlighting, Twoslash, code groups, multilingual navigation, and more.
-- **Vue from end to end** — Markdown compiles into Vue components, a lightweight built-in router handles navigation, and regular Vue SFCs fit naturally into content.
-- **AI-ready output** — nagi generates page-level Markdown, locale-aware `llms.txt` and `llms-full.txt`, plus built-in copy actions.
-- **One extension model** — Generator Plugins, Runtime Plugins, and Presets cover build-time behavior, the Vue runtime, themes, and reusable product setups without private theme hooks.
+- **Real SSR during development** — every initial request is server-rendered, so SSR-only issues surface right away instead of waiting for build or deployment.
+- **Two official presets** — the built-in **nagi (凪)** preset delivers a complete experience for technical documentation and project websites, while **[`@kawapress/preset-iori`](https://kawapress.dev/en/plugins/iori) (庵)** targets minimalist personal blogs with per-page CJK font subsetting, sidenotes, RSS/Atom/JSON feeds, social share cards, and segment-by-segment post translation.
+- **Component libraries, SDKs, and HTTP APIs** — official plugins generate synced Vue component API tables, live `.vue` demos with interactive prop controls, TypeDoc references with Twoslash type-checked examples and API changelogs, and OpenAPI 3.x HTTP references with payload-first views and interactive Arazzo mock journeys.
+- **Built for AI and browser agents** — sites ship per-page `.md` mirrors, sidebar-grouped `llms.txt` and `llms-full.txt`, built-in **WebMCP** browser agent tools (`get_site_info`, `list_pages`, `get_current_page`, `get_page`, `search_docs`, `navigate`), and a TypeDoc **Agent Skill**.
+- **One public extension model** — Generator Plugins, Runtime Plugins, and Presets cover build-time pipelines, the Vue runtime, standard theme outlets, and design tokens without private kernel hooks.
 
-KawaPress is an independent project. It is not a VitePress fork or a drop-in replacement, and it intentionally does not use VitePress configuration.
+KawaPress is an independent project. It is not a VitePress fork or a drop-in replacement, and it intentionally does not use VitePress configuration. If you are moving an existing site over, follow the [VitePress migration guide](https://kawapress.dev/en/guide/migrate-from-vitepress).
 
 ## Quick Start
 
@@ -54,9 +58,14 @@ cd my-kawapress-site
 npm run dev
 ```
 
-`pnpm create kawapress my-kawapress-site` and `yarn create kawapress my-kawapress-site` do the same thing. The scaffolder asks for a site title and a default language, and can install dependencies for you.
+`pnpm create kawapress my-kawapress-site` and `yarn create kawapress my-kawapress-site` work the same way. The interactive prompt lets you choose between a **documentation site** (`nagi`, default) and a **personal blog** (`iori`), set the title and language, and optionally install dependencies. You can also select the blog preset directly from the command line:
 
-If you would rather see every file from the start, set the site up by hand:
+```sh
+npm create kawapress@latest my-blog -- --preset iori
+# or: pnpm create kawapress my-blog --preset iori
+```
+
+If you would rather wire every file by hand:
 
 ```sh
 mkdir my-kawapress-site
@@ -88,57 +97,63 @@ title: My Docs
 Welcome to my KawaPress site.
 ```
 
-Start the development server:
+Start the development server or build static files into `dist`:
 
 ```sh
 pnpm exec kawapress dev
-```
-
-Build static files into `dist`:
-
-```sh
 pnpm exec kawapress build
 ```
 
-The deployed output is static and does not require a Node.js server. npm and Yarn commands are available in the [Getting Started guide](https://kawapress.dev/en/guide/getting-started).
+The deployed output is plain static HTML, CSS, and JS—no Node.js server is needed in production. Full npm, pnpm, and Yarn instructions are in the [Getting Started guide](https://kawapress.dev/en/guide/getting-started).
 
-> If your site directly imports Vue APIs or Vue components, also install `vue` as a development dependency.
+> If your site directly imports Vue APIs or authors `.vue` components, install `vue` as a development dependency too.
 
 ## What You Get
 
-| Area | Included capability |
+| Area | Capabilities |
 | --- | --- |
-| Authoring | Markdown, frontmatter, file includes, code snippets, Vue in Markdown, file-based routing, data loaders |
-| Rendering | Shared development/build SSR semantics, hydration, client router navigation |
-| Documentation UI | nagi layouts, responsive sidebar, page outline, dark mode, i18n, social links |
-| Content | Shiki, Twoslash, code groups, code copy, containers, GitHub alerts, badges, inline TOC, emoji |
-| Discovery | Lazy local search and locale-aware navigation |
-| AI consumption | Page `.md`, `llms.txt`, `llms-full.txt`, copy actions |
-| Styling | UnoCSS integration with sensible nagi defaults |
+| **Authoring & Routing** | Markdown (with CJK-friendly emphasis), Zod / Standard Schema frontmatter validation & editor JSON Schema, file includes & code snippets, Vue in Markdown, file-based & plugin-generated (`api.pages()`) routing, smart viewport/intent link prefetching, versioned docs (`versions`), build-time data loaders |
+| **Presets & UI** | Built-in **nagi** (凪) docs & project layouts (resizable sidebar, page outline, dark mode, page status `tags`, path-based i18n); **`@kawapress/preset-iori`** (庵) personal blog (yearly archive, tag pages, sidenotes, per-page CJK font subsetting, segment translation) |
+| **Code & Media** | Shiki dual-theme highlighting, Twoslash hover types, code block `filename` title bars with file icons, `:fold` collapsible blocks, `:wrap` line wrapping, tabbed code groups, build-time local image dimensions (zero CLS), image zoom & `::: image-group` galleries, collapsible file trees, KaTeX & MathJax math, Mermaid diagrams |
+| **Vue Component Docs** | [`plugin-vue-component-meta`](https://kawapress.dev/en/plugins/vue-component-meta) (synced props/events/slots/exposed tables), [`plugin-vue-component-demo`](https://kawapress.dev/en/plugins/vue-component-demo) (standalone `.vue` demos with live prop controls), [`plugin-vue-repl`](https://kawapress.dev/en/plugins/vue-repl) (on-demand `@vue/repl`) |
+| **TypeScript & HTTP APIs** | [`plugin-typedoc`](https://kawapress.dev/en/plugins/typedoc) (task-grouped TypeScript API pages, Twoslash-checked `@example`s, `<ApiSignature>`, API snapshots & changelogs); [`plugin-openapi`](https://kawapress.dev/en/plugins/openapi) (OpenAPI 3.x payload-first views, resource map, Arazzo interactive mock journeys, snapshots & changelogs) |
+| **Discovery, SEO & Integrations** | Lazy local full-text search (per locale and version), Algolia DocSearch, `sitemap.xml`, RSS/Atom/JSON feeds, Vue-templated social share cards (`og-image`), analytics (GA, Plausible, Umami, Cloudflare), Giscus comments, UnoCSS |
+| **AI & Browser Agents** | Per-page `.md`, locale- and version-aware `llms.txt` & `llms-full.txt`, copy-page actions, **WebMCP** browser agent tools, TypeDoc **Agent Skill** |
 
-The `kawapress` package includes nagi and its official plugins. A basic site only needs this one package; advanced users can compose the individual `@kawapress/*` packages directly.
+The `kawapress` package includes `nagi` and its default plugins, so a documentation site only needs that single dependency. Additional presets (`@kawapress/preset-iori`) and specialized `@kawapress/plugin-*` packages can be installed individually as needed.
+
+## Performance
+
+KawaPress is designed to stay fast at build time and lean in the browser. On the reproducible benchmark fixture ([`bench/results/2026-12-02-4a7be6d.md`](./bench/results/2026-12-02-4a7be6d.md))—with local search, Shiki + Twoslash, and `llms.txt` artifacts all enabled by default:
+
+- **Fast cold builds** — **3.50 s** median for a 50-page site and **13.47 s** for a 500-page site.
+- **Sub-90 KB gzip first paint** — **77.1 kB** gzip on the home page and **81.4 kB** gzip on a guide page (total HTML + JS + CSS), growing by ~27 B gzip per extra page.
+- **Instant hydration & navigation** — **~94 ms** hydration (**108 ms** at 500 pages) and **~14 ms** client navigation, paired with idle viewport and pointer/focus link prefetching that respects `Save-Data` and slow connections.
 
 ## Extension Model
 
 KawaPress keeps extension boundaries explicit:
 
-- a **Generator Plugin** extends configuration, Markdown, page data, Vite, and build artifacts;
-- a **Runtime Plugin** extends the real Vue App and built-in router in both SSR and the browser;
-- a **Preset** combines configuration and plugins into a ready-to-use experience such as nagi.
+- a **Generator Plugin** extends configuration, Markdown, plugin-generated pages, frontmatter schemas, page data, Vite, and build artifacts;
+- a **Runtime Plugin** extends the real Vue App, built-in router, standard theme outlets, and WebMCP tools in both SSR and the browser;
+- a **Preset** combines configuration and an ordered plugin stack into a ready-to-use experience such as `nagi` or `iori`.
 
 A logical plugin is installed once and can provide both generator and runtime behavior. Learn more in the [Plugin System guide](https://kawapress.dev/en/plugins/plugin-system).
 
 ## Documentation
 
+- [What is KawaPress?](https://kawapress.dev/en/guide/what-is-kawapress)
 - [Getting Started](https://kawapress.dev/en/guide/getting-started)
 - [Migrating from VitePress](https://kawapress.dev/en/guide/migrate-from-vitepress)
-- [What is KawaPress?](https://kawapress.dev/en/guide/what-is-kawapress)
+- [Presets (`nagi` & `iori`)](https://kawapress.dev/en/guide/presets)
+- [AI-Ready Documentation & WebMCP](https://kawapress.dev/en/guide/ai-ready-documentation)
 - [Markdown Extensions](https://kawapress.dev/en/guide/markdown-extensions)
 - [Internationalization](https://kawapress.dev/en/guide/internationalization)
-- [Plugin System](https://kawapress.dev/en/plugins/plugin-system)
+- [Versioned Docs](https://kawapress.dev/en/guide/versioned-docs)
 - [Plugin Market](https://kawapress.dev/en/plugins/)
+- [Plugin System](https://kawapress.dev/en/plugins/plugin-system) & [Plugin Development](https://kawapress.dev/en/plugins/plugin-development)
 - [Theme Development](https://kawapress.dev/en/plugins/theme-development)
-- [Plugin Development](https://kawapress.dev/en/plugins/plugin-development)
+- [API Reference](https://kawapress.dev/en/api/)
 
 ## Contributing
 

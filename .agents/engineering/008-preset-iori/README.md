@@ -1,6 +1,6 @@
 # 008 iori 博客预设
 
-- 状态：进行中
+- 状态：done（`0.10.2` 发布 `@kawapress/preset-iori` 0.1.0，官方文档见 `docs/guide/presets.md` 与 `docs/plugins/iori.md`）
 - 关联规约：`.agents/specs/preset-iori/`；`core-product` 的「五、Preset」「6.2 Token」「8 类型扩展点」
 - 相关规则：`.agents/rules/parallel-delivery.md`、`.agents/rules/plugin-naming.md`
 

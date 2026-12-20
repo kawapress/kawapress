@@ -1,6 +1,6 @@
 # 007 OpenAPI 集成插件
 
-- 状态：已完成，待发布
+- 状态：done（已发布 `@kawapress/plugin-openapi` 0.1.0）
 - 关联 issue：#116
 - 关联规约：`.agents/specs/plugin-openapi/`；依赖 `.agents/specs/core-plugin-pages/`
 - 参照实现：`packages/plugin-typedoc`（`config()` 里按 locale 声明页面组、标签改写为页面组件、`SsgMarkdown` 输出、快照命令）

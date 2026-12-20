@@ -12,9 +12,17 @@ You write content in Markdown. KawaPress compiles it into Vue pages, applies a t
 
 - **Technical Documentation**
 
-  KawaPress includes nagi (凪) as its built-in default preset. nagi provides a documentation experience similar to the VitePress default theme, including a responsive sidebar, page outline, light and dark themes, syntax highlighting, and language switching.
+  KawaPress includes nagi (凪) as its built-in default preset. nagi provides a documentation experience similar to the VitePress default theme, including a responsive sidebar, page outline, light and dark themes, syntax highlighting, version switching, and multilingual navigation.
 
   Use nagi when you want a complete documentation interface without building a theme first.
+
+- **Vue Component Libraries, TypeScript SDKs, and HTTP APIs**
+
+  Alongside prose guides, [official plugins](/en/plugins/) turn source code and specifications directly into interactive reference pages: extract synced Vue component API tables, render standalone `.vue` demos with live prop controls, and embed on-demand Vue REPL sandboxes; generate task-grouped TypeDoc references with Twoslash type-checked examples and API changelogs; or build payload-first HTTP API docs and interactive Arazzo mock journeys from OpenAPI 3.x specs.
+
+- **Personal Blogs**
+
+  The official [iori (庵)](/en/plugins/iori) preset (`@kawapress/preset-iori`) is built for minimalist personal blogs. It pairs a quiet single-column reading layout with automatic yearly archives and tag pages, renders footnotes as margin sidenotes, subsets CJK fonts per page at build time, and ships RSS/Atom/JSON feeds and social share cards out of the box. See [Presets](/en/guide/presets).
 
 - **Project and Content Sites**
 

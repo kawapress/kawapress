@@ -171,7 +171,7 @@ This table maps VitePress default theme options to nagi:
 | VitePress `themeConfig` | Status | nagi equivalent |
 | --- | --- | --- |
 | `logo` | Same | `themeConfig.logo` (accepts a path string, `{ src, alt }`, or `{ light, dark, alt }`, and is also used as the site favicon unless `head` declares a `rel="icon"` link) |
-| `nav` | Renamed / different shape | `themeConfig.nav`: items are `{ text, link, activeMatch? }`. `activeMatch` is a route prefix string (such as `'/guide'`), not a regex; dropdown menus (`items`) are not supported |
+| `nav` | Renamed / different shape | `themeConfig.nav`: items are `{ text, link, activeMatch? }`. `activeMatch` is a route prefix string (such as `'/guide'`), not a regex; dropdown menus (`items`) are not supported (for multi-version switching, configure top-level `versions`; see [Versioned Docs](/en/guide/versioned-docs)) |
 | `sidebar` | Same | `themeConfig.sidebar`: supports an array, a path-prefix object, `{ base, items }`, and `collapsed: true \| false` on groups. Falls back to automatic sidebars from directories and `_meta.json` |
 | `socialLinks` | Same | `themeConfig.socialLinks`: `[{ icon, link, ariaLabel? }]`, where `icon` is a Simple Icons name or `{ svg }`; can be overridden per locale |
 | `search` (`provider: 'local'`) | Renamed / different shape | Included in `nagi()` by default (`@kawapress/plugin-search`) |
@@ -200,7 +200,7 @@ Most VitePress Markdown syntax works without changes:
 | Custom containers `::: tip` | Yes | Included via `@kawapress/plugin-container` (`info`, `tip`, `warning`, `danger`, `details`) |
 | GitHub alerts `> [!NOTE]` | Yes | Included via `@kawapress/plugin-github-alerts` (`NOTE`, `TIP`, `IMPORTANT`, `WARNING`, `CAUTION`) |
 | Code groups `::: code-group` | Yes | Included via `@kawapress/plugin-code-group` |
-| Code line numbers & annotations | Yes | Included via `@kawapress/plugin-shiki` and `@kawapress/plugin-code-block`: `:line-numbers`, `{1,3-5}`, `[!code highlight]`, `[!code focus]`, `[!code ++]`, `[!code --]`, `[!code warning]`, `[!code error]`, and `twoslash` |
+| Code blocks, line numbers & annotations | Yes | Included via `@kawapress/plugin-shiki` and `@kawapress/plugin-code-block`: `filename="…"` file title bars, `:line-numbers`, `:fold` (or `:fold=N`) folding, `:wrap` line wrapping, `{1,3-5}`, `[!code highlight]`, `[!code focus]`, `[!code ++]`, `[!code --]`, `[!code warning]`, `[!code error]`, and `twoslash` |
 | Code snippets `<<< path` | Yes | Built into Core; supports `#region`, `{1,3-5 lang attrs}`, `[title]`, and `@/` |
 | Markdown includes `<!--@include-->` | Yes | Built into Core; supports `#region`, `{start,end}`, nesting, and `@/` |
 | Inline table of contents `[[toc]]` | Yes | Included via `@kawapress/plugin-toc` |
@@ -322,14 +322,36 @@ const site = useSite()
 
 When you need to strip the base prefix from a URL path, use `withoutBase(path, site.base)` from `kawapress/client`.
 
+### Versioned Documentation {#versioned-docs}
+
+In VitePress, multi-version sites are usually wired up by hand with `nav` dropdowns or separate builds. KawaPress supports versioned documentation natively through top-level `versions`: the latest version stays at the site root, earlier versions live in version folders, internal links, search indexes, and `llms.txt` stay scoped to each version, and nagi renders a version switcher plus an outdated-version notice automatically:
+
+```ts
+import { nagi } from 'kawapress/nagi'
+
+export default nagi({
+  title: 'My Docs',
+  versions: {
+    latest: 'v2',
+    previous: ['v1'],
+  },
+})
+```
+
+See [Versioned Docs](/en/guide/versioned-docs) for folder layout and external version links.
+
+### Personal Blog Sites {#blog-sites}
+
+If the VitePress site you are migrating is a personal blog rather than a documentation site, switch the outer config factory to the official blog preset [`@kawapress/preset-iori`](/en/plugins/iori) (iori, 庵) instead of building a custom theme and archive routes by hand. iori provides a quiet single-column reading layout, generates yearly archives and tag pages automatically, renders footnotes as sidenotes, subsets CJK fonts per page at build time, and includes social share cards plus RSS, Atom, and JSON feeds via [`@kawapress/plugin-feed`](/en/plugins/feed).
+
+See [Presets](/en/guide/presets) for how presets work and how `nagi` and `iori` compare; if you only need a simple post list inside a documentation site, `createContentLoader()` works in any preset.
+
 ## Not Available {#not-available}
 
 The following features are not available in KawaPress:
 
 - **Team page components (`VPTeamMembers`, etc.)**: KawaPress does not include built-in team components; build team sections with regular Vue components or UnoCSS utilities.
 - **File-based dynamic routes (`[pkg].paths.ts`)**: File-level `[pkg].paths.ts` route loaders are not provided; to generate parameterized pages from data, use [`api.pages()`](/en/plugins/plugin-development#pages) in a Generator Plugin.
-- **Versioned documentation**: Built-in multi-version management and version switching are not included.
-- **Built-in blog layouts and archives**: Dedicated blog themes and archive views are not built in, though post indexes can be created with `createContentLoader()`. For RSS, Atom, and JSON Feed generation, use [`@kawapress/plugin-feed`](/en/plugins/feed).
 - **Per-page `prev` / `next` frontmatter**: Previous and next links always follow the active sidebar.
 - **`::: raw` style isolation container**: Not included.
 - **Carbon Ads integration**: Not built into nagi; mount custom components through a Runtime Plugin and an outlet such as `doc.toc`.
