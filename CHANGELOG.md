@@ -6,6 +6,31 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.10.10] - 2026-12-20
+
+Published: `kawapress`, `create-kawapress` and `@kawapress/preset-nagi` 0.10.10, `@kawapress/preset-iori` 0.5.3, `@kawapress/plugin-llms` 0.11.2, `@kawapress/plugin-file-tree` 0.2.1, `@kawapress/plugin-analytics` 0.1.4, `@kawapress/plugin-typedoc` 0.1.3, `@kawapress/plugin-vue-component-demo` 0.1.4.
+
+### Added
+
+- **kawapress**: Generator Plugins can read `api.command` (`'dev'` or `'build'`) in `setup()` and every generator hook.
+- **kawapress**: `kawapress/generator` exports `loadSiteConfigFile()` (and `LoadedSiteConfigFile`) to read `kawapress.config.ts` and its local file dependencies the same way the CLI does.
+- **create-kawapress**: `--preset nagi | iori` (and an interactive preset prompt) creates either a documentation site with `nagi` or a personal blog with `@kawapress/preset-iori`. Scaffolding into `.` omits the `cd .` step, and a directory containing only `.git` is accepted as empty.
+- **preset-nagi**: pages added by plugins (`api.pages()`) can set a numeric `order` in frontmatter to sort entries in the automatic sidebar; Markdown files on disk continue to use `_meta.json` and path order.
+- **plugin-llms**: `<SsgMarkdown>` accepts `inline` to emit raw Markdown inside a paragraph (`<span data-kawa-ssg-md-raw>`).
+
+### Changed
+
+- **plugin-typedoc**: `kawapress-typedoc` loads `kawapress.config.ts` through `loadSiteConfigFile()` from `kawapress/generator`.
+- **plugin-analytics**, **plugin-file-tree**, **plugin-typedoc**, **plugin-vue-component-demo**: require `kawapress` 0.10.10 or later.
+- **preset-nagi**: uses the new `@kawapress/plugin-llms`.
+
+### Fixed
+
+- **kawapress**: `api.pages()` calls inside `configResolved()` are now collected instead of being ignored, and calling `api.pages()` after `configResolved()` finishes throws an error naming the plugin.
+- **preset-nagi**, **preset-iori**: body typography rules skip elements carrying a `.kawa-*` class, so plugin components keep their own list, spacing, and link styles without `!important` overrides in `@kawapress/plugin-file-tree` and `@kawapress/plugin-vue-component-demo`.
+- **plugin-analytics**: checks `api.command` instead of `process.argv`, so builds started programmatically include the analytics scripts.
+- **plugin-llms**: virtual modules and module IDs with query parameters ending in `.md` are no longer treated as site Markdown pages.
+
 ## [0.10.9] - 2026-12-17
 
 Published: `kawapress`, `create-kawapress` and `@kawapress/preset-nagi` 0.10.9, `@kawapress/plugin-llms` 0.11.1.
@@ -661,7 +686,8 @@ What changes for each kind of user:
 - The CSS target is a browser that supports `light-dark()`, so theme override tokens no longer lose their colors in production builds.
 - A release no longer fails when a version is already on npm.
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.9...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.10...HEAD
+[0.10.10]: https://github.com/kawapress/kawapress/compare/v0.10.9...v0.10.10
 [0.10.9]: https://github.com/kawapress/kawapress/compare/v0.10.8...v0.10.9
 [0.10.8]: https://github.com/kawapress/kawapress/compare/v0.10.7...v0.10.8
 [0.10.7]: https://github.com/kawapress/kawapress/compare/v0.10.6...v0.10.7

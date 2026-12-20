@@ -6,6 +6,31 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ## [Unreleased]
 
+## [0.10.10] - 2026-12-20
+
+发布：`kawapress`、`create-kawapress`、`@kawapress/preset-nagi` 0.10.10，`@kawapress/preset-iori` 0.5.3，`@kawapress/plugin-llms` 0.11.2，`@kawapress/plugin-file-tree` 0.2.1，`@kawapress/plugin-analytics` 0.1.4，`@kawapress/plugin-typedoc` 0.1.3，`@kawapress/plugin-vue-component-demo` 0.1.4。
+
+### 新增
+
+- **kawapress**：Generator Plugin 可以在 `setup()` 和所有生成侧钩子中读取 `api.command`（`'dev'` 或 `'build'`）。
+- **kawapress**：`kawapress/generator` 导出 `loadSiteConfigFile()`（及 `LoadedSiteConfigFile`），用与命令行相同的方式读取 `kawapress.config.ts` 及其本地依赖文件。
+- **create-kawapress**：新增 `--preset nagi | iori` 参数与交互式预设选择，可创建 `nagi` 文档站或 `@kawapress/preset-iori` 个人博客。在当前目录 `.` 初始化时不再打印多余的 `cd .`；仅包含 `.git` 的目录视为空目录。
+- **preset-nagi**：插件通过 `api.pages()` 添加的页面可以在 frontmatter 中写数值 `order` 控制自动侧边栏顺序；磁盘上的 Markdown 文件仍按 `_meta.json` 与路径排序。
+- **plugin-llms**：`<SsgMarkdown>` 支持 `inline` 属性，在段落内输出行内原始 Markdown（`<span data-kawa-ssg-md-raw>`）。
+
+### 变更
+
+- **plugin-typedoc**：`kawapress-typedoc` 改为通过 `kawapress/generator` 的 `loadSiteConfigFile()` 读取 `kawapress.config.ts`。
+- **plugin-analytics**、**plugin-file-tree**、**plugin-typedoc**、**plugin-vue-component-demo**：需要 `kawapress` 0.10.10 或更高。
+- **preset-nagi**：使用新版 `@kawapress/plugin-llms`。
+
+### 修复
+
+- **kawapress**：在 `configResolved()` 中调用的 `api.pages()` 现在会正常收集，不再被忽略；在 `configResolved()` 结束后再调用 `api.pages()` 会报错并指明插件名。
+- **preset-nagi**、**preset-iori**：正文排版规则跳过带 `.kawa-*` class 的元素，`@kawapress/plugin-file-tree` 与 `@kawapress/plugin-vue-component-demo` 不再需要用 `!important` 覆盖主题样式。
+- **plugin-analytics**：改由 `api.command` 判断构建模式，不再读取 `process.argv`，以编程方式调用的构建也能写入统计脚本。
+- **plugin-llms**：带查询参数或虚拟前缀、以 `.md` 结尾的模块 ID 不再被误判为站点 Markdown 页面。
+
 ## [0.10.9] - 2026-12-17
 
 发布：`kawapress`、`create-kawapress`、`@kawapress/preset-nagi` 0.10.9，`@kawapress/plugin-llms` 0.11.1。
@@ -661,7 +686,8 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 - CSS 目标浏览器改为原生支持 `light-dark()` 的版本，主题覆盖 Token 不再在生产构建中丢失颜色。
 - 发布时某个版本已经在 npm 上，不再让整次发布失败。
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.9...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.10...HEAD
+[0.10.10]: https://github.com/kawapress/kawapress/compare/v0.10.9...v0.10.10
 [0.10.9]: https://github.com/kawapress/kawapress/compare/v0.10.8...v0.10.9
 [0.10.8]: https://github.com/kawapress/kawapress/compare/v0.10.7...v0.10.8
 [0.10.7]: https://github.com/kawapress/kawapress/compare/v0.10.6...v0.10.7

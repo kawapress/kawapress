@@ -727,7 +727,7 @@ importers:
         specifier: catalog:node
         version: 1.2.17
       kawapress:
-        specifier: workspace:>=0.8.3 <0.11.0
+        specifier: workspace:>=0.10.10 <0.11.0
         version: link:../kawapress
     devDependencies:
       markdown-exit:
@@ -1138,7 +1138,7 @@ importers:
   packages/plugin-vue-component-demo:
     dependencies:
       kawapress:
-        specifier: workspace:>=0.8.3 <0.11.0
+        specifier: workspace:>=0.10.10 <0.11.0
         version: link:../kawapress
     devDependencies:
       happy-dom:
