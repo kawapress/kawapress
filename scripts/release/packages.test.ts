@@ -1,6 +1,9 @@
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-import { findPackage, parseBumps, setManifestField } from './packages.mjs'
+import { applyBumps, findPackage, parseBumps, setManifestField } from './packages.mjs'
 
 const manifest = `{
   "name": "create-kawapress",
@@ -77,5 +80,40 @@ describe('parseBumps', () => {
     expect(() => parseBumps(packages, ['kawapress='])).toThrow('Expected <package>=<version>')
     expect(() => parseBumps(packages, ['kawapress=one'])).toThrow('Invalid semantic version')
     expect(() => parseBumps(packages, ['kawapress=0.3.0', 'kawapress=0.3.1'])).toThrow('listed twice')
+  })
+})
+
+describe('applyBumps', () => {
+  it('syncs both kawapressVersion and ioriVersion into create-kawapress/package.json', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'kawapress-packages-test-'))
+    try {
+      const kawapressPath = join(dir, 'kawapress.json')
+      const ioriPath = join(dir, 'iori.json')
+      const scaffolderPath = join(dir, 'create-kawapress.json')
+
+      await writeFile(kawapressPath, `{\n  "name": "kawapress",\n  "version": "0.10.9"\n}\n`)
+      await writeFile(ioriPath, `{\n  "name": "@kawapress/preset-iori",\n  "version": "0.5.2"\n}\n`)
+      await writeFile(
+        scaffolderPath,
+        `{\n  "name": "create-kawapress",\n  "version": "0.10.9",\n  "kawapressVersion": "0.10.9",\n  "ioriVersion": "0.5.2"\n}\n`,
+      )
+
+      const changed = await applyBumps(
+        [
+          { manifest: { name: 'kawapress', version: '0.10.9' }, manifestPath: kawapressPath, relativeDirectory: 'packages/kawapress' },
+          { manifest: { name: '@kawapress/preset-iori', version: '0.5.2' }, manifestPath: ioriPath, relativeDirectory: 'packages/preset-iori' },
+          { manifest: { name: 'create-kawapress', version: '0.10.9' }, manifestPath: scaffolderPath, relativeDirectory: 'packages/create-kawapress' },
+        ],
+        new Map([['@kawapress/preset-iori', '0.5.3']]),
+      )
+
+      expect(changed).toEqual(['@kawapress/preset-iori', 'create-kawapress'])
+      const updated = JSON.parse(await readFile(scaffolderPath, 'utf8'))
+      expect(updated.kawapressVersion).toBe('0.10.9')
+      expect(updated.ioriVersion).toBe('0.5.3')
+    }
+    finally {
+      await rm(dir, { force: true, recursive: true })
+    }
   })
 })

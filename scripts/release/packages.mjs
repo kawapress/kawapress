@@ -109,10 +109,13 @@ export function parseBumps(packages, requests) {
 }
 
 /**
- * Manifest fields that hold a version other than the package's own. `kawapressVersion`
- * is the `kawapress` version `create-kawapress` writes into new sites.
+ * Manifest fields that hold a version other than the package's own: `create-kawapress`
+ * writes `kawapressVersion` and `ioriVersion` into generated sites.
  */
-const EXTRA_VERSION_FIELDS = ['kawapressVersion']
+const EXTRA_VERSION_FIELDS = [
+  ['kawapressVersion', 'kawapress'],
+  ['ioriVersion', '@kawapress/preset-iori'],
+]
 
 /**
  * Rewrites one top-level `"field": "value"` line, keeping the rest of the file byte for
@@ -132,13 +135,15 @@ export function setManifestField(content, field, value) {
 }
 
 /**
- * Writes the new versions into package.json files. `kawapressVersion` always follows
- * the `kawapress` package, so a site created by `create-kawapress` gets the core
- * version that exists on npm. Returns the manifests that changed.
+ * Writes the new versions into package.json files. `kawapressVersion` and `ioriVersion`
+ * always follow their target packages, so sites created by `create-kawapress` get the
+ * versions that exist on npm. Returns the manifests that changed.
  */
 export async function applyBumps(packages, bumps) {
-  const kawapress = findPackage(packages, 'kawapress')
-  const kawapressVersion = bumps.get('kawapress') ?? kawapress.manifest.version
+  const extraVersions = EXTRA_VERSION_FIELDS.flatMap(([field, packageName]) => {
+    const target = packages.find(({ manifest }) => manifest.name === packageName)
+    return target ? [[field, bumps.get(packageName) ?? target.manifest.version]] : []
+  })
   const changed = []
 
   for (const packageInfo of packages) {
@@ -152,8 +157,8 @@ export async function applyBumps(packages, bumps) {
         throw new Error(`Could not find the version line in ${packageInfo.relativeDirectory}/package.json.`)
       content = next
     }
-    for (const field of EXTRA_VERSION_FIELDS)
-      content = setManifestField(content, field, kawapressVersion) ?? content
+    for (const [field, fieldVersion] of extraVersions)
+      content = setManifestField(content, field, fieldVersion) ?? content
 
     if (content !== original) {
       await writeFile(packageInfo.manifestPath, content)
