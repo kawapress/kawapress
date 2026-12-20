@@ -61,8 +61,8 @@ export const pluginCatalog: Record<string, PluginCatalogEntry> = {
     category: 'code',
     docs: '/guide/markdown-extensions#code-blocks',
     description: {
-      zhCN: '为代码块添加语言标签、一键复制按钮与可选行号。',
-      en: 'Language labels, copy buttons, and optional line numbers for code blocks.',
+      zhCN: '为代码块提供语言或文件名标题栏、一键复制、行号、长代码折叠与自动换行。',
+      en: 'Language or file-name bars, copy buttons, line numbers, folding, and line wrapping for code blocks.',
     },
   },
   '@kawapress/plugin-code-group': {
@@ -125,8 +125,8 @@ export const pluginCatalog: Record<string, PluginCatalogEntry> = {
     category: 'page',
     docs: '/plugins/image-zoom',
     description: {
-      zhCN: '点击正文中的图片即可放大查看细节，支持单图或整页关闭。',
-      en: 'Click Markdown images to view full-size, with per-image and per-page opt-outs.',
+      zhCN: '点击正文图片放大预览，支持单图或整页关闭，并提供并排或横向滚动的图片组。',
+      en: 'Click Markdown images to zoom, plus side-by-side or scrollable image groups with lightbox browsing.',
     },
   },
   '@kawapress/plugin-last-updated': {
@@ -141,8 +141,8 @@ export const pluginCatalog: Record<string, PluginCatalogEntry> = {
     category: 'content',
     docs: '/guide/ai-ready-documentation',
     description: {
-      zhCN: '为每页生成纯 Markdown，输出 `llms.txt` 与 `llms-full.txt`，并提供页面复制按钮。',
-      en: 'Per-page Markdown, `llms.txt` and `llms-full.txt` outputs, plus a copy-page action.',
+      zhCN: '生成每页纯 Markdown、多语言与多版本 `llms.txt` / `llms-full.txt`，提供复制操作与 WebMCP 读页工具。',
+      en: 'Per-page Markdown, locale- and version-aware `llms.txt` / `llms-full.txt`, copy actions, and a WebMCP page reader.',
     },
   },
   '@kawapress/plugin-katex': {
@@ -173,15 +173,15 @@ export const pluginCatalog: Record<string, PluginCatalogEntry> = {
     category: 'content',
     docs: '/plugins/og-image',
     description: {
-      zhCN: '构建时为每页自动生成社交分享卡片图，支持使用 Vue 组件自定义模板。',
-      en: 'Generate social share cards for every page at build time using a Vue component template.',
+      zhCN: '构建时用 Vue 组件模板为每页生成社交分享卡片图，并自动补齐 Open Graph 与 X 元标签。',
+      en: 'Generate social share cards for every page from a Vue template at build time, with Open Graph and X meta tags.',
     },
   },
   '@kawapress/plugin-search': {
     category: 'search',
     description: {
-      zhCN: '内置本地全文搜索，仅在首次打开搜索弹窗时按需加载索引。',
-      en: 'Built-in local full-text search with lazy index loading on first open.',
+      zhCN: '按语言与版本拆分的本地全文搜索，首次打开时按需加载索引，并提供 WebMCP 搜索工具。',
+      en: 'Locale- and version-scoped local full-text search with lazy index loading and a WebMCP search tool.',
     },
   },
   '@kawapress/plugin-shiki': {

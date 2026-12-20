@@ -18,7 +18,7 @@ description: 从安装依赖开始，创建并运行你的第一个 KawaPress �
 
 ## 用脚手架创建 {#create-with-scaffolder}
 
-最省事的方式是用脚手架 `create-kawapress`。它会替你在目标目录里准备好配置文件、首页和一篇示例文档，生成完就能直接运行。
+最省事的方式是用脚手架 `create-kawapress`。它会替你在目标目录里准备好配置文件、首页和示例页面，生成完就能直接运行。
 
 ::: code-group
 ```sh [npm]
@@ -34,13 +34,31 @@ yarn create kawapress my-kawapress-site
 ```
 :::
 
-运行过程中它会依次询问站点标题、默认语言，以及要不要顺手把依赖装上。想全部用默认值、一次生成完，加上 `--yes` 就不再提问：
+运行过程中它会依次询问站点标题、要使用的[预设](/guide/presets)（默认的 `nagi` 文档站，或单语言个人博客预设 [`iori`](/plugins/iori)）、站点语言，以及要不要顺手把依赖装上。
+
+想全部采用默认值（使用 `nagi` 预设）、一次生成完，加上 `--yes` 就不再提问：
 
 ```sh
 npm create kawapress@latest my-kawapress-site --yes
 ```
 
-常用参数还有 `--title`、`--lang`、`--second-lang`、`--pm` 和 `--install` / `--no-install`，完整说明可以用 `--help` 查看。
+也可以在命令行用 `--preset`（`nagi` 或 `iori`）直接选定预设，例如创建一个个人博客：
+
+::: code-group
+```sh [npm]
+npm create kawapress@latest my-blog -- --preset iori
+```
+
+```sh [pnpm]
+pnpm create kawapress my-blog --preset iori
+```
+
+```sh [Yarn]
+yarn create kawapress my-blog --preset iori
+```
+:::
+
+常用参数还有 `--preset`、`--title`、`--lang`、`--second-lang`（仅 `nagi`）、`--pm` 和 `--install` / `--no-install`，完整说明可以用 `--help` 查看。
 
 生成完成后进入目录，启动开发服务器：
 
@@ -61,7 +79,7 @@ yarn dev
 ```
 :::
 
-接下来的几节会把同一个站点从空目录手动搭一遍。如果你想弄清每个文件在做什么，或者打算把 KawaPress 加进已有项目，可以直接从这里往下读。
+接下来的几节会把一个 `nagi` 文档站从空目录手动搭一遍。如果你想弄清每个文件在做什么，或者打算把 KawaPress 加进已有项目，可以直接从这里往下读；如果你在搭建个人博客，后续配置请参阅 [iori 博客预设](/plugins/iori)。
 
 ## 创建项目 {#create-a-project}
 

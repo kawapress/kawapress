@@ -16,7 +16,7 @@ You need:
 
 ## Create with the Scaffolder {#create-with-scaffolder}
 
-The fastest way to start is the `create-kawapress` scaffolder. It prepares the configuration file, a home page, and one example page in the directory you name, so the site runs right away.
+The fastest way to start is the `create-kawapress` scaffolder. It prepares the configuration file, a home page, and example content in the directory you name, so the site runs right away.
 
 ::: code-group
 ```sh [npm]
@@ -32,13 +32,31 @@ yarn create kawapress my-kawapress-site
 ```
 :::
 
-While it runs, it asks for the site title, the default language, and whether to install dependencies. Add `--yes` to accept every default without any questions:
+While it runs, it asks for the site title, the [preset](/en/guide/presets) (`nagi` for a documentation site by default, or [`iori`](/en/plugins/iori) for a single-language personal blog), the site language, and whether to install dependencies.
+
+Add `--yes` to accept every default (using the `nagi` preset) without any questions:
 
 ```sh
 npm create kawapress@latest my-kawapress-site --yes
 ```
 
-The other flags are `--title`, `--lang`, `--second-lang`, `--pm`, and `--install` / `--no-install`. Run the command with `--help` to see them all.
+You can also pick a preset on the command line with `--preset` (`nagi` or `iori`)—for example, to scaffold a personal blog directly:
+
+::: code-group
+```sh [npm]
+npm create kawapress@latest my-blog -- --preset iori
+```
+
+```sh [pnpm]
+pnpm create kawapress my-blog --preset iori
+```
+
+```sh [Yarn]
+yarn create kawapress my-blog --preset iori
+```
+:::
+
+The other flags are `--preset`, `--title`, `--lang`, `--second-lang` (`nagi` only), `--pm`, and `--install` / `--no-install`. Run the command with `--help` to see them all.
 
 Once it finishes, enter the directory and start the development server:
 
@@ -59,7 +77,7 @@ yarn dev
 ```
 :::
 
-The sections below build the same site by hand, starting from an empty directory. Follow them if you want to know what each file does, or if you are adding KawaPress to a project you already have.
+The sections below build a `nagi` documentation site by hand, starting from an empty directory. Follow them if you want to see what each file does, or if you are adding KawaPress to an existing project; if you are setting up a personal blog, continue with the [iori Blog Preset guide](/en/plugins/iori).
 
 ## Create a Project {#create-a-project}
 

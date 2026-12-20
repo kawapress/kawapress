@@ -1,6 +1,6 @@
 # 006 TypeDoc 集成插件
 
-- 状态：已完成，待发布
+- 状态：done（已发布 `@kawapress/plugin-typedoc` 0.1.0）
 - 关联 issue：#105
 - 关联规约：`.agents/specs/plugin-typedoc/`；依赖 `.agents/specs/core-plugin-pages/`
 - 参照实现：`packages/plugin-vue-component-meta`（类型分析常驻、`ComponentApi` 标签改写、`SsgMarkdown` 输出）

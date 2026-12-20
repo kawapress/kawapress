@@ -171,7 +171,7 @@ export default defineConfig({
 | VitePress `themeConfig` | 状态 | nagi 写法 |
 | --- | --- | --- |
 | `logo` | 相同 | `themeConfig.logo`（支持字符串、`{ src, alt }` 或 `{ light, dark, alt }`，默认同时作为站点 favicon；`head` 中声明了 `rel="icon"` 时以它为准） |
-| `nav` | 改名 / 形态不同 | `themeConfig.nav`：数组项为 `{ text, link, activeMatch? }`。`activeMatch` 是路径前缀字符串（如 `'/guide'`），不是正则；不支持下拉分组 `items` |
+| `nav` | 改名 / 形态不同 | `themeConfig.nav`：数组项为 `{ text, link, activeMatch? }`。`activeMatch` 是路径前缀字符串（如 `'/guide'`），不是正则；不支持下拉分组 `items`（多版本切换请配置顶层 `versions`，见[版本化文档](/guide/versioned-docs)） |
 | `sidebar` | 相同 | `themeConfig.sidebar`：支持数组、按路径前缀分区的对象、`{ base, items }` 以及分组的 `collapsed: true \| false`。未命中前缀时自动读取目录与 `_meta.json` |
 | `socialLinks` | 相同 | `themeConfig.socialLinks`：`[{ icon, link, ariaLabel? }]`，`icon` 支持 Simple Icons 名称或 `{ svg }`，可按语言覆盖 |
 | `search`（`provider: 'local'`） | 改名 / 形态不同 | nagi 默认内置 `@kawapress/plugin-search`，无需配置 |
@@ -200,7 +200,7 @@ export default defineConfig({
 | 自定义容器 `::: tip` 等 | 是 | 内置 `@kawapress/plugin-container`（`info`、`tip`、`warning`、`danger`、`details`） |
 | GitHub 警报 `> [!NOTE]` 等 | 是 | 内置 `@kawapress/plugin-github-alerts`（`NOTE`、`TIP`、`IMPORTANT`、`WARNING`、`CAUTION`） |
 | 代码组 `::: code-group` | 是 | 内置 `@kawapress/plugin-code-group` |
-| 代码行号与高亮标注 | 是 | 内置 `@kawapress/plugin-shiki` 与 `@kawapress/plugin-code-block`，支持 `:line-numbers`、`{1,3-5}`、`[!code highlight]`、`[!code focus]`、`[!code ++]`、`[!code --]`、`[!code warning]`、`[!code error]` 以及 `twoslash` |
+| 代码块增强、行号与高亮标注 | 是 | 内置 `@kawapress/plugin-shiki` 与 `@kawapress/plugin-code-block`，支持 `filename="…"` 文件名标题栏、`:line-numbers`、`:fold`（或 `:fold=N`）折叠、`:wrap` 自动换行、`{1,3-5}`、`[!code highlight]`、`[!code focus]`、`[!code ++]`、`[!code --]`、`[!code warning]`、`[!code error]` 以及 `twoslash` |
 | 代码片段引入 `<<< path` | 是 | 核心直接支持 `#region`、`{1,3-5 lang attrs}`、`[title]` 与 `@/` 路径 |
 | Markdown 文件引入 `<!--@include-->` | 是 | 核心直接支持 `#region`、`{start,end}`、嵌套引入与 `@/` 路径 |
 | 页内目录 `[[toc]]` | 是 | 内置 `@kawapress/plugin-toc` |
@@ -322,14 +322,36 @@ const site = useSite()
 
 需要从带前缀的路径中去掉 `base` 时，可以使用同样从 `kawapress/client` 导出的 `withoutBase(path, site.base)`。
 
+### 多版本文档 {#versioned-docs}
+
+在 VitePress 中，多版本文档通常靠手写 `nav` 下拉菜单或拆分多次构建来维护。KawaPress 原生提供顶层 `versions` 配置：最新版本留在站点根目录，旧版本放在各自的子文件夹下，站内链接、本地搜索索引与 `llms.txt` 都会按版本自动隔离，nagi 也会在顶栏渲染版本切换菜单并在旧版页面顶部提示有更新版本可用：
+
+```ts
+import { nagi } from 'kawapress/nagi'
+
+export default nagi({
+  title: 'My Docs',
+  versions: {
+    latest: 'v2',
+    previous: ['v1'],
+  },
+})
+```
+
+完整目录结构与外部版本配置见[版本化文档](/guide/versioned-docs)。
+
+### 个人博客站点 {#blog-sites}
+
+如果你迁移的是个人博客，而不是技术文档站，可以把配置入口换成官方博客预设 [`@kawapress/preset-iori`](/plugins/iori)（iori，庵），不必手写自定义主题和归档路由。iori 提供安静的单栏阅读布局，自动生成按年分组的文章归档与标签页，支持宽屏边注、构建期按页中文字体子集化、社交分享卡片，以及基于 [`@kawapress/plugin-feed`](/plugins/feed) 的 RSS / Atom / JSON Feed 订阅源。
+
+如何切换预设以及 nagi 与 iori 的差异见[预设](/guide/presets)；如果只是想在文档站里放一个文章列表，也仍然可以用 `createContentLoader()` 汇总页面。
+
 ## 暂未提供的功能 {#not-available}
 
 以下功能目前不在 KawaPress 中提供：
 
 - **团队展示页组件（`VPTeamMembers` 等）**：KawaPress 不内置团队卡片组件，可以使用普通 Vue 组件配合 UnoCSS 工具类编写。
 - **文件级动态路由（`[pkg].paths.ts`）**：暂不提供文件级的 `[pkg].paths.ts` 动态路由加载器；如需按数据批量生成页面，可在插件中使用生成侧的 [`api.pages()`](/plugins/plugin-development#pages)。
-- **多版本文档切换**：未内置版本管理与切换功能。
-- **内置博客布局与归档页**：未内置博客主题与归档页面，文章列表可通过 `createContentLoader()` 自行汇总；RSS / Atom / JSON Feed 订阅源可安装官方插件 [`@kawapress/plugin-feed`](/plugins/feed)。
 - **单页覆盖上下篇链接**：上下篇导航固定按当前侧边栏顺序生成。
 - **`::: raw` 样式隔离容器**：未内置 `::: raw` 容器。
 - **Carbon Ads 广告位**：nagi 未内置广告配置，需要展示内容时可通过 Runtime Plugin 挂入 `doc.toc` 等 Outlet。

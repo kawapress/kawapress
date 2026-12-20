@@ -2,7 +2,7 @@
 
 包名 `@kawapress/plugin-openapi`。构建时读 OpenAPI 3.0 / 3.1 规格（JSON 或 YAML）与可选的 Arazzo 工作流文件，生成 HTTP API 参考页面：资源地图、资源页、接口页、模型页、旅程页与版本变更页；同一份模型也用于普通文章里的接口引用和给 Agent 的 Markdown 输出。
 
-状态：实施中。
+状态：已发布（`@kawapress/plugin-openapi` 0.1.0）。
 
 - 依赖的核心能力：`.agents/specs/core-plugin-pages/`（`api.pages()`）、`addPageComponent()`
 - 参照的同类插件：`.agents/specs/plugin-typedoc/`（页面组、标签改写成页面组件、虚拟模块携带数据、快照与变更页）

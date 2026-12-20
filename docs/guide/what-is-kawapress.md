@@ -12,9 +12,17 @@ KawaPress 是一个以 Vue 为核心的[静态站点生成器](https://en.wikipe
 
 - **技术文档**
 
-  KawaPress 内置默认预设 nagi（凪）。它提供类同 VitePress 默认主题的文档阅读体验，包括响应式 Sidebar、本页目录、深浅色主题、代码高亮和多语言切换。
+  KawaPress 内置默认预设 nagi（凪）。它提供类同 VitePress 默认主题的文档阅读体验，包括响应式 Sidebar、本页目录、深浅色主题、代码高亮、多版本文档切换和多语言导航。
 
   如果你只是想安心地写文档，可以直接从 nagi 开始，不必先搭建整套界面。
+
+- **组件库、TypeScript SDK 与 HTTP API 文档**
+
+  除了手写指南，你也可以用[官方插件](/plugins/)把代码与接口规格直接变成交互式参考文档：从 Vue 组件源码提取始终同步的 API 表格、嵌入带实时属性调节面板的独立 `.vue` 演示与按需加载的 Vue REPL；用 TypeDoc 生成按用途分组、示例经过 Twoslash 类型检查的 TypeScript API 参考与版本变更页；或从 OpenAPI 3.x 与 Arazzo 规格生成「报文即文档」的 HTTP API 参考与交互式 Mock 旅程。
+
+- **个人博客**
+
+  官方预设 [iori（庵）](/plugins/iori)（`@kawapress/preset-iori`）专为极简风格的个人博客设计：提供安静的单栏阅读布局，自动生成按年分组的文章归档与标签页，把脚注渲染为宽屏边注，在构建时按页面用字裁剪中文字体，并内置 RSS/Atom/JSON 订阅源与社交分享卡片。详见[预设](/guide/presets)。
 
 - **项目官网与内容型页面**
 
