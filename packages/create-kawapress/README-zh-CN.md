@@ -8,7 +8,7 @@
 
 ## 特性
 
-- 询问站点标题和默认语言，然后生成一个能直接运行的站点。
+- 询问站点标题、预设（文档站 `nagi` 或个人博客 `iori`）和语言，然后生成一个能直接运行的站点。
 - 自动识别你用的是 npm、pnpm 还是 Yarn，并给出对应的命令。
 - 可以帮你装好依赖。
 - 把答案写成命令行参数时不会再提问，适合脚本和 CI。
@@ -23,7 +23,7 @@ cd my-kawapress-site
 npm run dev
 ```
 
-`pnpm create kawapress my-kawapress-site` 和 `yarn create kawapress my-kawapress-site` 效果相同。
+`pnpm create kawapress my-kawapress-site` 和 `yarn create kawapress my-kawapress-site` 效果相同。传入 `--preset iori` 可以直接生成个人博客模板。
 
 ## 配置项
 
@@ -31,8 +31,9 @@ npm run dev
 | --- | --- |
 | `[dir]` | 创建站点的目录。 |
 | `--title` | 站点标题。 |
-| `--lang` | 站点的默认语言。 |
-| `--second-lang` | 第二种站点语言，或 `none`。 |
+| `--preset` | 站点预设：`nagi`（文档站，默认）或 `iori`（个人博客）。 |
+| `--lang` | 站点的默认语言：`en` 或 `zh-CN`。 |
+| `--second-lang` | `nagi` 站点的第二种语言，或 `none`。 |
 | `--pm` | 包管理器：`npm`、`pnpm`、`yarn` 或 `bun`。 |
 | `--install / --no-install` | 生成后安装依赖，或者跳过安装。 |
 | `--yes` | 使用默认值，跳过所有提问。 |

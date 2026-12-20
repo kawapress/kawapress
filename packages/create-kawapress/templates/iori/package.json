@@ -1,0 +1,14 @@
+{
+  "name": "{{projectName}}",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "kawapress dev",
+    "build": "kawapress build",
+    "preview": "kawapress preview"
+  },
+  "devDependencies": {
+    "@kawapress/preset-iori": "^{{ioriVersion}}",
+    "kawapress": "^{{kawapressVersion}}"
+  }
+}

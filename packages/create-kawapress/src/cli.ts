@@ -1,14 +1,14 @@
 import type { ResolvedOptions, ScaffoldArguments } from './options'
 import type { ConfirmQuestion, Prompter, SelectQuestion, TextQuestion } from './prompts'
 import { spawn } from 'node:child_process'
-import { relative } from 'node:path'
 import process from 'node:process'
 import { cancel, confirm, intro, isCancel, log, outro, select, text } from '@clack/prompts'
 import { defineCommand, runMain } from 'citty'
 import { siteLanguages } from './languages'
 import { scaffolderVersion } from './manifest'
 import { resolveOptions } from './options'
-import { installCommand, runCommand } from './package-manager'
+import { formatNextSteps, installCommand } from './package-manager'
+import { sitePresets } from './presets'
 import { askInstall, askMissingValues } from './prompts'
 import { scaffoldProject } from './scaffold'
 
@@ -56,7 +56,7 @@ async function runScaffolder(args: ScaffoldArguments, context: CliContext): Prom
   const installed = await askInstall(options.install, options.packageManager, clackPrompter)
   if (installed)
     await installDependencies(options)
-  printNextSteps(options, installed)
+  printNextSteps(options, context.cwd, installed)
 
   if (promptsEnabled)
     outro('Happy writing!')
@@ -90,16 +90,13 @@ async function installDependencies(options: ResolvedOptions): Promise<void> {
   })
 }
 
-function printNextSteps(options: ResolvedOptions, installed: boolean): void {
-  const steps = [
-    'Next steps:',
-    `  cd ${relative(process.cwd(), options.directory) || '.'}`,
-  ]
-  if (!installed)
-    steps.push(`  ${installCommand(options.packageManager)}`)
-  steps.push(`  ${runCommand(options.packageManager, 'dev')}`)
-
-  log.info(steps.join('\n'))
+function printNextSteps(options: ResolvedOptions, cwd: string, installed: boolean): void {
+  log.info(formatNextSteps({
+    cwd,
+    directory: options.directory,
+    packageManager: options.packageManager,
+    installed,
+  }))
 }
 
 /** Exits cleanly when the user aborts a prompt. */
@@ -126,6 +123,10 @@ export const command = defineCommand({
     'title': {
       type: 'string',
       description: 'Site title',
+    },
+    'preset': {
+      type: 'string',
+      description: `Site preset: ${sitePresets.join(' or ')}`,
     },
     'lang': {
       type: 'string',
@@ -155,6 +156,7 @@ export const command = defineCommand({
     const scaffoldArguments: ScaffoldArguments = {
       dir: args.dir,
       title: args.title,
+      preset: args.preset,
       lang: args.lang,
       secondLang: args['second-lang'],
       pm: args.pm,
