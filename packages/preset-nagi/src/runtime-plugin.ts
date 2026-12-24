@@ -17,7 +17,7 @@ if (!import.meta.env.SSR) {
 export default defineRuntimePlugin({
   name: '@kawapress/preset-nagi',
   setup(api) {
-    api.prependToOutlet('doc.under-title', { id: 'page-tags', component: PageTags })
+    api.appendToOutlet('doc.title.end', { id: 'page-tags', component: PageTags })
     api.vueApp((app) => {
       app.component('Layout', Layout)
       app.component('Footer', Footer)

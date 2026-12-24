@@ -268,7 +268,7 @@ titleTemplate: '%s · KawaPress'
             "title": "页面",
           },
         ],
-        "template": "<template><h1 id="%E9%A1%B5%E9%9D%A2" tabindex="-1">页面 <a class="header-anchor" href="#%E9%A1%B5%E9%9D%A2">#</a></h1>
+        "template": "<template><h1 id="%E9%A1%B5%E9%9D%A2" tabindex="-1">页面 <a class="header-anchor" href="#%E9%A1%B5%E9%9D%A2">#</a><KawaOutlet name="doc.title.end" /></h1>
 
       <KawaOutlet name="doc.under-title" />
       <h2 id="%E5%BC%80%E5%A7%8B" tabindex="-1">开始 <a class="header-anchor" href="#%E5%BC%80%E5%A7%8B">#</a></h2>
@@ -528,16 +528,21 @@ const focused = true
     expect(code).toContain('<span data-kawapress-empty-page hidden></span>')
   })
 
-  it('places the doc.under-title outlet right after the first h1', async () => {
+  it('places doc.title.end inside and doc.under-title right after the first h1', async () => {
     const { code } = await compileMarkdownToVue(
       md,
       '# First\n\n## Section\n\n# Second\n',
       '/guide/doc-header',
     )
 
+    expect(code.match(/<KawaOutlet name="doc\.title\.end" \/>/g)).toHaveLength(1)
     expect(code.match(/<KawaOutlet name="doc\.under-title" \/>/g)).toHaveLength(1)
-    expect(code.indexOf('<KawaOutlet')).toBeGreaterThan(code.indexOf('</h1>'))
-    expect(code.indexOf('<KawaOutlet')).toBeLessThan(code.indexOf('<h2'))
+    const titleEndIdx = code.indexOf('<KawaOutlet name="doc.title.end" />')
+    const underTitleIdx = code.indexOf('<KawaOutlet name="doc.under-title" />')
+    expect(titleEndIdx).toBeGreaterThan(code.indexOf('<h1'))
+    expect(titleEndIdx).toBeLessThan(code.indexOf('</h1>'))
+    expect(underTitleIdx).toBeGreaterThan(code.indexOf('</h1>'))
+    expect(underTitleIdx).toBeLessThan(code.indexOf('<h2'))
   })
 
   it('skips the doc.under-title outlet on pages without an h1', async () => {
