@@ -16,6 +16,7 @@ export const OUTLET_NAMES = [
   'layout.sidebar',
   'layout.footer',
   'doc',
+  'doc.title.end',
   'doc.under-title',
   'doc.toc',
 ] as const

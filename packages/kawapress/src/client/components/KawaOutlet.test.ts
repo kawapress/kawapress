@@ -122,7 +122,7 @@ describe('outlet rendering', () => {
 
     expect(errors).toHaveLength(1)
     expect(String(errors[0])).toContain(
-      'KawaPress: <KawaOutlet> uses the unknown outlet "doc.before". Available outlets: layout.header, layout.header.start, layout.header.end, layout.sidebar, layout.footer, doc, doc.under-title, doc.toc.',
+      'KawaPress: <KawaOutlet> uses the unknown outlet "doc.before". Available outlets: layout.header, layout.header.start, layout.header.end, layout.sidebar, layout.footer, doc, doc.title.end, doc.under-title, doc.toc.',
     )
   })
 

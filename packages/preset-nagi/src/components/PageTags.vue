@@ -17,12 +17,12 @@ const tags = computed(() => {
 </script>
 
 <template>
-  <div v-if="tags.length > 0" class="nagi-page-tags">
+  <span v-if="tags.length > 0" class="nagi-page-tags">
     <span
       v-for="tag in tags"
       :key="tag.name"
       class="nagi-tag"
       :class="`nagi-tag--${tag.type}`"
     >{{ tag.text }}</span>
-  </div>
+  </span>
 </template>

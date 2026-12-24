@@ -24,7 +24,7 @@ function item(owner: string, outlet: OutletName, id: string): OutletItem {
 }
 
 describe('outlet names', () => {
-  it('keeps the eight public outlets', () => {
+  it('keeps the nine public outlets', () => {
     expect(OUTLET_NAMES).toEqual([
       'layout.header',
       'layout.header.start',
@@ -32,6 +32,7 @@ describe('outlet names', () => {
       'layout.sidebar',
       'layout.footer',
       'doc',
+      'doc.title.end',
       'doc.under-title',
       'doc.toc',
     ])
@@ -39,10 +40,11 @@ describe('outlet names', () => {
 
   it('recognizes only the published names', () => {
     expect(isOutletName('doc')).toBe(true)
+    expect(isOutletName('doc.title.end')).toBe(true)
     expect(isOutletName('doc.before')).toBe(false)
     expect(isOutletName(undefined)).toBe(false)
     expect(() => assertOutletName('doc.before', '<KawaOutlet>')).toThrow(
-      'KawaPress: <KawaOutlet> uses the unknown outlet "doc.before". Available outlets: layout.header, layout.header.start, layout.header.end, layout.sidebar, layout.footer, doc, doc.under-title, doc.toc.',
+      'KawaPress: <KawaOutlet> uses the unknown outlet "doc.before". Available outlets: layout.header, layout.header.start, layout.header.end, layout.sidebar, layout.footer, doc, doc.title.end, doc.under-title, doc.toc.',
     )
   })
 

@@ -181,12 +181,14 @@ function installAsyncSfcRenderCompatibility(md: MarkdownExit): void {
   }
 }
 
+const DOC_TITLE_END_OUTLET = '<KawaOutlet name="doc.title.end" />'
 const DOC_UNDER_TITLE_OUTLET = '<KawaOutlet name="doc.under-title" />'
 
 /**
- * Renders the `doc.under-title` outlet right after the first H1 of every page, so
- * plugins can place interface pieces inside the Markdown body without the
- * theme reaching into compiled content. Pages without an H1 get no outlet.
+ * Renders `doc.title.end` inside the first H1 (beside the title text) and
+ * `doc.under-title` right after the first H1, so plugins can place inline
+ * badges/tags or block action bars around the page title without the theme
+ * reaching into compiled content. Pages without an H1 get neither outlet.
  */
 function installDocUnderTitleOutlet(md: MarkdownExit): void {
   const original = md.renderer.rules.heading_close
@@ -208,7 +210,7 @@ function installDocUnderTitleOutlet(md: MarkdownExit): void {
     }
 
     renderEnv.docUnderTitleOutletPlaced = true
-    return `${rendered}\n${DOC_UNDER_TITLE_OUTLET}\n`
+    return `${DOC_TITLE_END_OUTLET}${rendered}\n${DOC_UNDER_TITLE_OUTLET}\n`
   }
 }
 
