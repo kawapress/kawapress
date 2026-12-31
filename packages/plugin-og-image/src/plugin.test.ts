@@ -141,6 +141,48 @@ defineProps<{ title: string, siteTitle: string, lang: string }>()
     expect(await readdir(cacheDirectory)).toEqual(cached)
   }, 120_000)
 
+  it('passes templateProps to a custom template, under the built-in props', async () => {
+    const warn = vi.spyOn(consola, 'warn').mockImplementation(() => {})
+    const root = await createSite({
+      pluginOptions: `{
+    hostname: 'https://example.com',
+    template: 'card.vue',
+    remoteFonts: false,
+    templateProps: (props, site) => {
+      globalThis.__ogTemplatePropsCalls = (globalThis.__ogTemplatePropsCalls ?? 0) + 1
+      return { mark: props.routePath === '/' ? '甲' : '乙', owner: site.title === 'Kawa Docs' ? '丁' : '', title: '丙' }
+    },
+  }`,
+    })
+    await Promise.all([
+      writeFile(join(root, 'card.vue'), `
+<script setup lang="ts">
+defineProps<{ title: string, mark: string, owner: string }>()
+</script>
+
+<template>
+  <div :style="{ display: 'flex', width: '100%', height: '100%', fontFamily: 'Figtree' }">{{ title }} {{ mark }}{{ owner }}</div>
+</template>
+`),
+      writeFile(join(root, 'index.md'), '# Home\n'),
+      writeFile(join(root, 'guide.md'), '# Guide\n'),
+      writeFile(join(root, 'own.md'), '---\nhead:\n  - - meta\n    - property: og:image\n      content: https://example.com/own.png\n---\n# Own\n'),
+    ])
+
+    const calls = globalThis as { __ogTemplatePropsCalls?: number }
+    delete calls.__ogTemplatePropsCalls
+    await buildSite(root)
+
+    // Once per card: not for the head tags, nor for a page with its own image.
+    expect(calls.__ogTemplatePropsCalls).toBe(2)
+    delete calls.__ogTemplatePropsCalls
+    const message = warn.mock.calls.map(call => String(call[0])).find(text => text.includes('OG Image'))
+    expect(message).toContain('/  甲丁')
+    expect(message).toContain('/guide  乙丁')
+    // A built-in prop wins over an extra one of the same name.
+    expect(message).not.toContain('丙')
+  }, 120_000)
+
   it('fails on a missing template and on a missing hostname', async () => {
     const { ogImagePlugin } = await import('./plugin')
     expect(() => ogImagePlugin({} as never)).toThrow('"hostname" option is required')

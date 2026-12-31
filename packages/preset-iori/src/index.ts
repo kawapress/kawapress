@@ -20,6 +20,7 @@ import { consola } from 'consola'
 import { definePreset } from 'kawapress'
 import { ioriFontsPlugin } from './fonts'
 import { ioriUnoCSSOptions } from './icons'
+import { resolveIoriOgImageOptions } from './og-image'
 import { resolveIoriPosts } from './theme-config'
 import { ioriThemePlugin } from './theme-plugin'
 
@@ -32,7 +33,11 @@ export interface IoriConfig extends KawapressConfig {
   hostname?: string
   /** Options of the feeds; `include` defaults to every post. `false` leaves the feeds out. */
   feed?: Partial<Omit<FeedPluginOptions, 'hostname'>> | false
-  /** Options of the share images. `false` leaves them out. */
+  /**
+   * Options of the share images. Pages get iori's dark card unless `template`
+   * names your own; its logo defaults to the dark image of `themeConfig.logo`.
+   * `false` leaves them out.
+   */
   ogImage?: Partial<Omit<OgImagePluginOptions, 'hostname'>> | false
   /** Options of the sitemap. `false` leaves it out. */
   sitemap?: Omit<SitemapPluginOptions, 'hostname'> | false
@@ -43,6 +48,8 @@ export interface IoriConfig extends KawapressConfig {
 
 export type { IoriFont, IoriFontsOptions } from './fonts'
 export type { IoriBuiltInLayout, IoriCover } from './frontmatter'
+export { IORI_OG_TEMPLATE } from './og-image'
+export type { IoriOgTemplateExtraProps, IoriOgTemplateProps } from './og-image'
 export type { IoriPost } from './post-entry'
 export type { IoriSocialIcons, IoriSocialLink } from './social-links'
 export type {
@@ -81,7 +88,7 @@ export function iori(userConfig: IoriConfig = {}): IoriConfig {
     }))
   }
   if (hostname && ogImage !== false) {
-    sitePlugins.push(ogImagePlugin({ hostname, ...ogImage }))
+    sitePlugins.push(ogImagePlugin(resolveIoriOgImageOptions(hostname, ogImage, siteConfig.themeConfig)))
   }
   if (hostname && sitemap !== false) {
     sitePlugins.push(sitemapPlugin({ hostname, ...sitemap }))

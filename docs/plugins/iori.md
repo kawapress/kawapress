@@ -179,7 +179,7 @@ iori 会在正文下方以文字列表渲染 `themeConfig.projects` 中的所有
 | --- | --- | --- | --- |
 | `hostname` | `string` | `undefined` | 站点绝对地址，如 `'https://blog.example.com'`。订阅源、分享卡片和站点地图都依赖它。 |
 | `feed` | `Partial<Omit<FeedPluginOptions, 'hostname'>> \| false` | 自动启用（需 `hostname`） | 传给 `@kawapress/plugin-feed` 的选项。默认收录 `<posts.dir>/**/*.md`（排除 `<posts.dir>/index.md`），自动带入 `themeConfig.author`，默认输出 `rss`、`atom`、`json` 三种格式，并在顶栏显示订阅图标（优先链接 `/feed.xml`，其次 `/atom.xml`、`/feed.json`）。设为 `false` 关闭。 |
-| `ogImage` | `Partial<Omit<OgImagePluginOptions, 'hostname'>> \| false` | 自动启用（需 `hostname`） | 传给 `@kawapress/plugin-og-image` 的选项。设为 `false` 关闭。 |
+| `ogImage` | `Partial<Omit<OgImagePluginOptions, 'hostname'>> \| false` | 自动启用（需 `hostname`） | 传给 `@kawapress/plugin-og-image` 的选项。默认使用 iori 内置的深色分享卡片（见[分享卡片](#share-images)）；指定 `template` 则改用你自己的模板。设为 `false` 关闭。 |
 | `sitemap` | `Omit<SitemapPluginOptions, 'hostname'> \| false` | 自动启用（需 `hostname`） | 传给 `@kawapress/plugin-sitemap` 的选项。设为 `false` 关闭。 |
 | `fonts` | `IoriFontsOptions \| false` | `{ body: 'lxgw-neo-xihei', quote: 'lxgw-neo-zhisong' }` | 按页字体子集化配置；设为 `false` 关闭网络字体，仅使用系统字体栈。详见[字体](#fonts)。 |
 | `codeBlock` | `CodeBlockPluginOptions` | `undefined` | 传给 `@kawapress/plugin-code-block` 的选项。 |
@@ -253,6 +253,7 @@ iori 声明并校验的 frontmatter 字段如下（核心自带的 `title`、`de
 | `link` | `string` | 否 | 完整 URL。用于发表在站外的文章，列表直接外链跳转。 |
 | `event` | `string` | 否 | 演讲场合名称（如 `VueConf China 2025`），在文章列表与文章页头部显示为标签文字。 |
 | `image` | `string` | 否 | 封面图，支持站内路径（如 `/images/cover.png`）或完整 URL。 |
+| `cover` | `string \| { src, alt?, position?, height? }` | 否 | 页面顶部的宽幅题图。`position` 为 CSS `object-position`（如 `"center 30%"`）。站内路径或完整 URL 的题图同时铺满[分享卡片](#share-images)。 |
 | `duration` | `string` | 否 | 覆盖自动计算的阅读时间文本（如 `35 分钟`）。默认按中文 400 字/分钟、英文 200 词/分钟、代码块折半计算，至少 1 分钟。 |
 | `sidenotes` | `boolean` | 否 | `false` 让本篇文章的脚注留在文末，不转为边注。 |
 | `layout` | `IoriBuiltInLayout \| string \| false` | 否 | 覆盖自动推断的页面布局。 |
@@ -291,6 +292,18 @@ iori 内置专门调校的浅色（暖白纸底 `#fbfaf7`、朱红强调色 `#b8
 - 默认 `themeConfig.appearance: 'auto'` 跟随操作系统主题；设为 `'light'` 或 `'dark'` 可固定首次打开时的外观；
 - 点击顶栏日/月图标切换后，选择写入 `localStorage` 的 `kawapress:appearance`，首屏通过 `<head>` 内的初始化脚本在渲染前生效，不会出现闪烁；
 - 想更换品牌强调色，直接配置 `themeConfig.accent`（单一颜色值，或 `{ light, dark }` 分别指定）。
+
+### 分享卡片 {#share-images}
+
+设置 `hostname` 后，iori 为每个页面生成 1200×630 的深色分享卡片（`og:image`）：暖黑底、细线内框与强调色光晕，右上角是一枚细线镜头刻度环。所有文字都取自站点与页面配置，无需额外设置：
+
+- **刊头**：`themeConfig.logo` 的深色图片（`{ light, dark }` 取 `dark`；`{ initial }` 画成圆形首字徽章；没有 Logo 时只显示站点名）、站点 `title`、与站点名不同的 `logo.text`（以字距拉开的小号大写显示），以及当前语言或站点的 `description`。
+- **标题区**：文章显示 `date` 与前三个 `tags`；其他页面显示栏目名——首页为 `EST. <footer.since>`（仅在设置了 `since` 时），归档页、标签页与其他页面取链接到该页的 `nav` 文字，或 iori 的“文章”“标签”文案。标题下方只显示页面自己的 `description`。
+- **题图**：frontmatter 的 `cover` 铺满整张卡片，并沿用其 `position`；没有题图时使用上述暖黑底。
+- **页脚**：右下角显示 `作者 · 域名`（未设置 `themeConfig.author` 时只显示域名），左下角留空，给 X（Twitter）的域名角标让位。
+- **强调色**：取 `themeConfig.accent` 的深色值，默认 `#f08a65`。
+
+`ogImage.logo` 可另行指定卡片 Logo；`ogImage.template` 指向自己的模板时，iori 原样传入你的选项；`ogImage: false` 关闭分享卡片。
 
 ## 文章翻译 {#post-translation}
 

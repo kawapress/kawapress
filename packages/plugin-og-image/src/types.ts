@@ -1,3 +1,5 @@
+import type { ResolvedSiteConfig } from 'kawapress'
+
 export interface OgImageFont {
   /** Font family name. Templates refer to it with `font-family`. */
   name: string
@@ -37,7 +39,19 @@ export interface OgImagePluginOptions {
   logo?: string
   /** Glob patterns, matched against the page `sourcePath`, of pages without a card. */
   exclude?: string[]
+  /**
+   * Extra props for a custom template, beside the built-in ones: an object, or
+   * a function of the page's built-in props and the resolved site config,
+   * called once per card. A built-in prop of the same name wins.
+   */
+  templateProps?: Record<string, unknown> | OgImageTemplatePropsFactory
 }
+
+/** Computes extra template props for one card. */
+export type OgImageTemplatePropsFactory = (
+  props: Readonly<OgImageTemplateProps>,
+  site: ResolvedSiteConfig,
+) => Record<string, unknown>
 
 /** Props the template component receives. */
 export interface OgImageTemplateProps {

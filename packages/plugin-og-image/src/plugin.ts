@@ -86,7 +86,7 @@ export function ogImagePlugin(options: OgImagePluginOptions): KawaPressPlugin {
       imageDirectories: [resolve(root, srcDir, publicDir), root],
     }
   }
-  const createProps = (
+  const createBaseProps = (
     routePath: string,
     pageData: { title: string, description?: string, frontmatter: Record<string, unknown> },
   ): OgImageTemplateProps => {
@@ -102,6 +102,16 @@ export function ogImagePlugin(options: OgImagePluginOptions): KawaPressPlugin {
       logo: options.logo ?? '',
       frontmatter: pageData.frontmatter,
     }
+  }
+  /** The props of a card: the built-in ones, over the `templateProps`. */
+  const createProps: typeof createBaseProps = (routePath, pageData) => {
+    const props = createBaseProps(routePath, pageData)
+    const { templateProps } = options
+    if (!templateProps) {
+      return props
+    }
+    const extra = typeof templateProps === 'function' ? templateProps(props, getSite()) : templateProps
+    return { ...extra, ...props }
   }
 
   return definePlugin({
@@ -131,7 +141,7 @@ export function ogImagePlugin(options: OgImagePluginOptions): KawaPressPlugin {
         const { head, locales } = getSite()
         const locale = locales[resolveLocaleIndex(pageData.path, Object.keys(locales))]
         const authored = [head, locale?.head, pageData.head] as const
-        const { title, description, siteTitle } = createProps(pageData.path, pageData)
+        const { title, description, siteTitle } = createBaseProps(pageData.path, pageData)
         const tags = withoutAuthoredTags(
           createCardTextHead({ title, description, siteTitle, url: pageUrl(hostname, pageData.path) }),
           ...authored,

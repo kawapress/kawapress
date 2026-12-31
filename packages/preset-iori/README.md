@@ -12,7 +12,7 @@ iori (庵), a personal blog preset for KawaPress.
 - Generated pages: the archive, the tag overview and one page per tag. Write a Markdown file on the same route to replace one.
 - PingFang and Songti on Apple systems; elsewhere LXGW Neo XiHei and Neo ZhiSong, subset per page at build time, so a page downloads only the glyphs it uses (about 30–50 KB). Lighthouse scores stay the same as with system fonts.
 - Drafts show in the dev server and stay out of lists, feeds and search engines in a build.
-- RSS, Atom and JSON feeds, share images and a sitemap once you set `hostname`.
+- RSS, Atom and JSON feeds, a dark share card for every page (cover-aware) and a sitemap once you set `hostname`.
 
 ## Install
 

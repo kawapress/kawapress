@@ -154,6 +154,8 @@ export default nagi({
 | `url` | 页面绝对地址，例如 `https://example.com/guide/intro`（由 `hostname`、`base` 与路由拼接而成） |
 | `frontmatter` | 页面 Frontmatter 对象 |
 
+模板还需要其他数据（如作者、强调色）时，用 `templateProps` 选项传入：可以是对象，也可以是 `(props, site) => object` 函数，按页调用，`site` 为解析后的站点配置。同名时内置 props 优先。
+
 以下是一个带站点 Logo 的自定义模板示例：
 
 ```vue
@@ -278,6 +280,7 @@ head:
 | `remoteFonts` | 是否在构建时自动下载 Noto 字体子集以补全缺失字形。支持 `boolean` 或 `{ endpoints?, timeout? }`，默认开启；设为 `false` 可保持完全离线构建。 |
 | `logo` | 内置模板在站点名前展示的图片：可填写 `public/` 下的路径（如 `/logo.png`）或绝对 URL。未设置时显示一个强调色小方块。 |
 | `exclude` | 需要排除的页面 glob 列表，匹配页面的 `sourcePath`。 |
+| `templateProps` | 传给模板的额外 props：对象，或 `(props, site) => object` 函数（按页调用）。同名时内置 props 优先。 |
 
 ## 注意事项 {#limitations}
 

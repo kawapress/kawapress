@@ -179,7 +179,7 @@ Custom layouts can import composables and building-block components from `@kawap
 | --- | --- | --- | --- |
 | `hostname` | `string` | `undefined` | Absolute site URL such as `'https://jane.example.com'`. Needed for feeds, share images, and the sitemap. |
 | `feed` | `Partial<Omit<FeedPluginOptions, 'hostname'>> \| false` | Enabled when `hostname` is set | Options for `@kawapress/plugin-feed`. Defaults `include` to `['<posts.dir>/**/*.md']`, `exclude` to `['<posts.dir>/index.md']`, copies `themeConfig.author`, generates `rss`, `atom`, and `json` formats, and shows a feed icon in the header (linking to `/feed.xml`, `/atom.xml`, or `/feed.json`). `false` disables feeds. |
-| `ogImage` | `Partial<Omit<OgImagePluginOptions, 'hostname'>> \| false` | Enabled when `hostname` is set | Options for `@kawapress/plugin-og-image`. `false` disables share images. |
+| `ogImage` | `Partial<Omit<OgImagePluginOptions, 'hostname'>> \| false` | Enabled when `hostname` is set | Options for `@kawapress/plugin-og-image`. Pages get iori's built-in dark card (see [Share Images](#share-images)) unless `template` names your own. `false` disables share images. |
 | `sitemap` | `Omit<SitemapPluginOptions, 'hostname'> \| false` | Enabled when `hostname` is set | Options for `@kawapress/plugin-sitemap`. `false` disables the sitemap. |
 | `fonts` | `IoriFontsOptions \| false` | `{ body: 'lxgw-neo-xihei', quote: 'lxgw-neo-zhisong' }` | Per-page font subsetting options; `false` uses system fonts only. See [Fonts](#fonts). |
 | `codeBlock` | `CodeBlockPluginOptions` | `undefined` | Options for `@kawapress/plugin-code-block`. |
@@ -253,6 +253,7 @@ Frontmatter fields recognized and validated by iori (in addition to core fields 
 | `link` | `string` | No | Full URL for a post published elsewhere; list rows link out directly. |
 | `event` | `string` | No | Venue or conference where a talk was given (such as `VueConf China 2025`), shown as a label in post lists and in the post header. |
 | `image` | `string` | No | Cover image path (such as `/images/cover.png`) or absolute URL. |
+| `cover` | `string \| { src, alt?, position?, height? }` | No | Wide banner above the page. `position` is a CSS `object-position` such as `"center 30%"`. A site path or absolute URL also fills the [share card](#share-images). |
 | `duration` | `string` | No | Overrides the automatic reading time (e.g. `35 min`). By default, reading time is estimated at 400 CJK characters/min or 200 words/min, code blocks at half speed, minimum 1 minute. |
 | `sidenotes` | `boolean` | No | `false` keeps footnotes at the bottom of this post instead of converting them into sidenotes. |
 | `layout` | `IoriBuiltInLayout \| string \| false` | No | Overrides the automatically inferred layout. |
@@ -291,6 +292,18 @@ iori ships with dedicated light (`#fbfaf7` warm paper background, `#b83e26` verm
 - `themeConfig.appearance` defaults to `'auto'` (follows the OS preference); set `'light'` or `'dark'` to choose the initial mode for first-time visitors.
 - Toggling via the header button saves the preference in `localStorage` under `kawapress:appearance`, and an inline `<head>` script applies it before the first paint to prevent flashing.
 - Customize the accent color with `themeConfig.accent` (a single color string or `{ light, dark }`).
+
+### Share Images {#share-images}
+
+With `hostname` set, iori renders a 1200×630 dark share card (`og:image`) for every page: a warm charcoal canvas with a hairline inner frame, a soft accent glow and a fine-line lens scale ring at the top right. Every text comes from your site and page config:
+
+- **Masthead**: the dark image of `themeConfig.logo` (`dark` of `{ light, dark }`; `{ initial }` becomes a round initial badge; no logo shows the name alone), the site `title`, a `logo.text` that differs from it (as small tracked capitals), and the `description` of the locale or the site.
+- **Headline**: posts show their `date` and first three `tags`; other pages show a section label: `EST. <footer.since>` on the home page (only when `since` is set), and on archive, tag and other pages the text of the `nav` item linking there or iori's "Posts" and "Tags" labels. Only a page's own `description` appears under its title.
+- **Cover**: a frontmatter `cover` fills the card and keeps its `position`; without one the charcoal canvas is used.
+- **Footer**: `Author · domain` at the bottom right (just the domain without `themeConfig.author`). The bottom-left corner stays clear for the domain badge X (Twitter) overlays.
+- **Accent**: the dark value of `themeConfig.accent`, `#f08a65` by default.
+
+Set `ogImage.logo` for a different card logo. With `ogImage.template` pointing to your own template, iori passes your options through untouched; `ogImage: false` turns share images off.
 
 ## Post Translation {#post-translation}
 

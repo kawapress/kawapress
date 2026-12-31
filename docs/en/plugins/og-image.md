@@ -154,6 +154,8 @@ The template component receives these props:
 | `url` | Absolute page URL, e.g. `https://example.com/guide/intro` (`hostname` + `base` + route) |
 | `frontmatter` | Page frontmatter object |
 
+When a template needs more data, such as an author or an accent color, pass it with the `templateProps` option: an object, or a `(props, site) => object` function called for each page with the resolved site config. A built-in prop of the same name wins.
+
 Example template with a site logo:
 
 ```vue
@@ -278,6 +280,7 @@ The dev server does not inject `og:image` or related meta tags into pages.
 | `remoteFonts` | Download Noto font subsets at build time for uncovered glyphs (`boolean` or `{ endpoints?, timeout? }`). Enabled by default; set `false` for offline builds. |
 | `logo` | Image displayed beside the site title in the built-in template: a path in `public/` (e.g. `/logo.png`) or an absolute URL. Defaults to a small accent square. |
 | `exclude` | Glob patterns matching page `sourcePath` values to exclude from generation. |
+| `templateProps` | Extra template props: an object, or a `(props, site) => object` function called per page. Built-in props win on a name clash. |
 
 ## Limitations {#limitations}
 
