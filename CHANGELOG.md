@@ -6,6 +6,15 @@ All notable changes to KawaPress are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [2026-12-31] - plugin-og-image 0.2.3, preset-iori 0.5.4
+
+Published: `@kawapress/plugin-og-image` 0.2.3, `@kawapress/preset-iori` 0.5.4.
+
+### Added
+
+- **plugin-og-image**: added `templateProps` (an object or `(props, site) => object` factory, exported as `OgImageTemplatePropsFactory`) to supply extra per-card props to a template; built-in props keep precedence on name clashes.
+- **preset-iori**: added a built-in dark Open Graph share card (`IORI_OG_TEMPLATE`, along with `IoriOgTemplateProps` and `IoriOgTemplateExtraProps`) enabled by default when `hostname` is set. Pages with a frontmatter `cover` (string path or `{ src, position }`) render full-bleed artwork under a directional scrim; pages without a cover render a dark charcoal canvas with a hairline inner frame and lens-scale motif. The card derives its logo (preferring `dark` from `themeConfig.logo`), brand subtitle, site tagline, post date and tags or section label, author, and dark `themeConfig.accent` from site and page config, while leaving the bottom-left corner clear for X's domain badge. Setting `ogImage.template` or `ogImage: false` overrides or disables the default card.
+
 ## [0.10.10] - 2026-12-20
 
 Published: `kawapress`, `create-kawapress` and `@kawapress/preset-nagi` 0.10.10, `@kawapress/preset-iori` 0.5.3, `@kawapress/plugin-llms` 0.11.2, `@kawapress/plugin-file-tree` 0.2.1, `@kawapress/plugin-analytics` 0.1.4, `@kawapress/plugin-typedoc` 0.1.3, `@kawapress/plugin-vue-component-demo` 0.1.4.
@@ -686,7 +695,8 @@ What changes for each kind of user:
 - The CSS target is a browser that supports `light-dark()`, so theme override tokens no longer lose their colors in production builds.
 - A release no longer fails when a version is already on npm.
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.10...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-12-31-iori-og-image...HEAD
+[2026-12-31]: https://github.com/kawapress/kawapress/compare/v0.10.10...v2026-12-31-iori-og-image
 [0.10.10]: https://github.com/kawapress/kawapress/compare/v0.10.9...v0.10.10
 [0.10.9]: https://github.com/kawapress/kawapress/compare/v0.10.8...v0.10.9
 [0.10.8]: https://github.com/kawapress/kawapress/compare/v0.10.7...v0.10.8

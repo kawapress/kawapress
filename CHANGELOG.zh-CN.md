@@ -6,6 +6,15 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 
 ## [Unreleased]
 
+## [2026-12-31] - plugin-og-image 0.2.3, preset-iori 0.5.4
+
+发布：`@kawapress/plugin-og-image` 0.2.3，`@kawapress/preset-iori` 0.5.4。
+
+### 新增
+
+- **plugin-og-image**：新增 `templateProps` 选项（支持对象或 `(props, site) => object` 工厂函数，导出类型 `OgImageTemplatePropsFactory`），按页向模板传递额外 props；同名时内置 props 优先。
+- **preset-iori**：新增内置深色分享卡片模板（导出 `IORI_OG_TEMPLATE`、`IoriOgTemplateProps`、`IoriOgTemplateExtraProps`），配置 `hostname` 后默认启用。页面配置 `cover`（字符串路径或 `{ src, position }`）时以满幅题图加定向暗幕渲染；无题图时使用暖黑底、细线内框与镜头刻度环。卡片的 Logo（优先取 `themeConfig.logo` 的深色图）、品牌副标题、站点简介、文章日期/标签或栏目名、作者与深色 `themeConfig.accent` 均自动取自站点与页面配置，左下角留空适配 X 域名角标；指定 `ogImage.template` 或 `ogImage: false` 时仍以用户配置为准。
+
 ## [0.10.10] - 2026-12-20
 
 发布：`kawapress`、`create-kawapress`、`@kawapress/preset-nagi` 0.10.10，`@kawapress/preset-iori` 0.5.3，`@kawapress/plugin-llms` 0.11.2，`@kawapress/plugin-file-tree` 0.2.1，`@kawapress/plugin-analytics` 0.1.4，`@kawapress/plugin-typedoc` 0.1.3，`@kawapress/plugin-vue-component-demo` 0.1.4。
@@ -686,7 +695,8 @@ KawaPress 的所有重要变更都记录在这里。格式参考 [Keep a Changel
 - CSS 目标浏览器改为原生支持 `light-dark()` 的版本，主题覆盖 Token 不再在生产构建中丢失颜色。
 - 发布时某个版本已经在 npm 上，不再让整次发布失败。
 
-[Unreleased]: https://github.com/kawapress/kawapress/compare/v0.10.10...HEAD
+[Unreleased]: https://github.com/kawapress/kawapress/compare/v2026-12-31-iori-og-image...HEAD
+[2026-12-31]: https://github.com/kawapress/kawapress/compare/v0.10.10...v2026-12-31-iori-og-image
 [0.10.10]: https://github.com/kawapress/kawapress/compare/v0.10.9...v0.10.10
 [0.10.9]: https://github.com/kawapress/kawapress/compare/v0.10.8...v0.10.9
 [0.10.8]: https://github.com/kawapress/kawapress/compare/v0.10.7...v0.10.8

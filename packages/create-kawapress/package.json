@@ -45,7 +45,7 @@
     "registry": "https://registry.npmjs.org/"
   },
   "kawapressVersion": "0.10.10",
-  "ioriVersion": "0.5.3",
+  "ioriVersion": "0.5.4",
   "dependencies": {
     "@clack/prompts": "catalog:node",
     "citty": "catalog:node",
